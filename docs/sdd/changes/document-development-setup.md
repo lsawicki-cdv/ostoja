@@ -1,7 +1,7 @@
 # Change — document-development-setup
 
-Status: draft
-Approved-by: —
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-11
 Reads: docs/sdd/design/mobile-app-foundation.md §3, §5.5; docs/sdd/plan/mobile-app-foundation.md (prerequisites);
 docs/sdd/review/mobile-app-foundation.md (Departures)
 
