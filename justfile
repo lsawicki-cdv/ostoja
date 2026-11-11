@@ -12,6 +12,13 @@ lint-ci:
     bad=$(grep -nE '^\s*-?\s*uses:' .github/workflows/*.yml | grep -vE 'uses:\s*\./' | grep -vE 'uses:\s*[^@[:space:]]+@[0-9a-f]{40}(\s|$)' || true)
     if [ -n "$bad" ]; then echo "Actions not pinned to a commit SHA:"; echo "$bad"; exit 1; fi
 
+# Run the live contract tests against the real cloud (sends only STOP to the safe roller shutter).
+live:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "${OSTOJA_LIVE_TOKEN:-}" ]; then echo "OSTOJA_LIVE_TOKEN is not set; see docs/development-setup.md section 8." >&2; exit 1; fi
+    cd apps/mobile && flutter test test/live --run-skipped
+
 # Refresh the fake-cloud fixtures from the real cloud (reads OSTOJA_LIVE_TOKEN).
 record-fixtures:
     cd packages/supla_fake_cloud && dart run bin/record.dart

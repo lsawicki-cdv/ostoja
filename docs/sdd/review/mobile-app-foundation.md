@@ -110,6 +110,17 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: sign-out needs a control; the screen owns the app bar.
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`
 
+- T16
+  - Planned: "the safe channel is toggled and restored"
+  - Done: the live test sends only `STOP` to the safe roller shutter and asserts 202; nothing is restored (design revision 2 §8 Live, engineer's decision).
+  - Why: the account has no controllable switch; the engineer chose STOP-only so the shutter never moves.
+
+- T16 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps over two lines.
+  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/dart_test.yaml`, `justfile`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
