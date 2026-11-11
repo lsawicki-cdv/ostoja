@@ -1,0 +1,29 @@
+import '../domain/entities/channel.dart';
+import '../domain/repositories/channel_repository.dart';
+
+class RefreshChannelStates {
+  const RefreshChannelStates(this._channels);
+
+  final ChannelRepository _channels;
+
+  /// Returns [channels] with state and online flag taken from the cloud.
+  /// Channels without a reported state stay as they are; unknown ids are dropped.
+  Future<List<Channel>> call(List<Channel> channels) async {
+    final states = await _channels.channelStates();
+    return [
+      for (final c in channels)
+        if (states[c.id] case final s?)
+          Channel(
+            id: c.id,
+            caption: c.caption,
+            location: c.location,
+            function: c.function,
+            state: s.state,
+            online: s.online,
+            temperatureRange: c.temperatureRange,
+          )
+        else
+          c,
+    ];
+  }
+}

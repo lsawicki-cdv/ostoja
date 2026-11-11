@@ -1,0 +1,59 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+
+import 'fake_channel_repository.dart';
+
+Channel _channel(int id, {bool on = false, bool online = true}) => Channel(
+  id: id,
+  caption: 'Ch $id',
+  location: const Location(id: 1, caption: 'Hall'),
+  function: ChannelFunction.thermostat,
+  state: ChannelState(on: on),
+  online: online,
+  temperatureRange: (min: 5, max: 30),
+);
+
+void main() {
+  test('merges state and online by id, keeping other fields', () async {
+    final repo = FakeChannelRepository()
+      ..states = {
+        1: (state: const ChannelState(targetTemperature: 21), online: false),
+      };
+    final result = await RefreshChannelStates(repo)([_channel(1), _channel(2)]);
+
+    expect(result[0].id, 1);
+    expect(result[0].state, const ChannelState(targetTemperature: 21));
+    expect(result[0].online, isFalse);
+    expect(result[0].caption, 'Ch 1');
+    expect(result[0].temperatureRange, (min: 5.0, max: 30.0));
+  });
+
+  test('keeps a channel the cloud sent no state for', () async {
+    final repo = FakeChannelRepository();
+    final channel = _channel(2, on: true);
+    final result = await RefreshChannelStates(repo)([channel]);
+    expect(result.single, same(channel));
+  });
+
+  test('ignores states of unknown ids', () async {
+    final repo = FakeChannelRepository()
+      ..states = {99: (state: const ChannelState(on: true), online: true)};
+    final result = await RefreshChannelStates(repo)([_channel(1)]);
+    expect(result, hasLength(1));
+    expect(result.single.id, 1);
+    expect(result.single.state, const ChannelState(on: false));
+  });
+
+  test('passes errors through unchanged', () async {
+    final repo = FakeChannelRepository()..error = const Unauthorized('401');
+    expect(
+      RefreshChannelStates(repo)([_channel(1)]),
+      throwsA(same(repo.error)),
+    );
+  });
+}
