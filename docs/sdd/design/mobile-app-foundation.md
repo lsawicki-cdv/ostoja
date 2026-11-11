@@ -154,8 +154,8 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   functions, `ChannelFunction.php:270-277` and `:310-320`). `SetThermostatTemperature` sends
   `{"action": "HVAC_SET_TEMPERATURE", "temperature": <°C>}` (`HvacSetTemperatureActionExecutor.php:36-47`); the UI
   offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. When the target is
-  null the thermostat's list tile and detail screen show "no target set" and the stepper is disabled. The cloud answers 202. The app refreshes
-  states at once after the 202, then returns to the 10 s cadence.
+  null the thermostat's list tile and detail screen show "no target set" and the stepper is disabled. The cloud
+  answers 202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
 - **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
   request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for
   shutters it clears at the first refresh after the action, as the position keeps changing. If 30 s pass without a
