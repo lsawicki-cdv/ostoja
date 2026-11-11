@@ -68,6 +68,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/adapters/secure_access_token_store.dart`, `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/android/app/src/main/res/xml/data_extraction_rules.xml`, `apps/mobile/android/app/src/main/res/xml/backup_rules.xml`, `apps/mobile/android/app/src/main/res/xml/network_security_config.xml`, `apps/mobile/android/app/src/debug/res/xml/network_security_config.xml`, `apps/mobile/test/unit/entry/secure_access_token_store_test.dart`, `apps/mobile/test/unit/entry/android_config_test.dart`, `apps/mobile/pubspec.yaml`, `pubspec.lock`
 
+- T11 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps over two lines.
+  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/pubspec.yaml`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
