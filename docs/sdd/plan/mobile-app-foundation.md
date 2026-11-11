@@ -164,7 +164,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: the sanitiser test passes; the committed fixtures contain no real caption, id, e-mail or token
     (checked by the engineer and gitleaks).
 
-- [ ] **T8: Fake Supla Cloud server with control endpoints**
+- [x] **T8: Fake Supla Cloud server with control endpoints** — 25d13c4
   - Traces: design.md §5.4 Fake Supla Cloud; ADR-0003; threats.md T7
   - Files:
     - `packages/supla_fake_cloud/lib/supla_fake_cloud.dart`, `lib/src/server.dart`, `lib/src/state.dart`

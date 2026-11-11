@@ -86,6 +86,15 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T7 code review 1 · Minor 6 — Done-when unmet while fixtures are uncommitted — fixed in c67e741
 - T7 code review 2 · Minor 1 — single recorded device limits offline tests to one device — noted, not fixed: same as round 1 Minor 4
 - T7 code review 2 · Minor 2 — `catch Exception` and `catch Error` print the same message (record.dart) — noted, not fixed: cosmetic
+- T8 code review 1 · Important 1 — default `fixturesDir` resolved against the cwd, so T9 and T17 would not find the fixtures (server.dart:27) — fixed in 25d13c4
+- T8 code review 1 · Important 2 — wrongly typed request bodies threw unhandled TypeErrors and left responses open (server.dart:50-67) — fixed in 25d13c4
+- T8 code review 1 · Minor 1 — no control endpoint or `serve.dart` option sets scopes — noted, not fixed: `start(scopes:)` covers T9/T12; add `--scopes` only if T17 needs it
+- T8 code review 1 · Minor 2 — `/_control/*` is unauthenticated (server.dart) — noted, not fixed: loopback-only bind (threats T7)
+- T8 code review 1 · Minor 3 — `HVAC_SET_TEMPERATURE` rejects bodies with extra keys (`body.length != 2`) (state.dart) — noted, not fixed: matches the cloud's single-parameter rule for M1
+- T8 code review 1 · Minor 4 — one-shot `/_control/fail` can be consumed by an unauthenticated request (server.dart) — noted, not fixed: acceptable for tests
+- T8 code review 2 · Minor 1 — `if` followed by `throw` without braces in `_json` (server.dart) — noted, not fixed: style only, analyze is clean
+- T8 code review 2 · Minor 2 — cwd independence not yet shown from `apps/mobile` — noted, not fixed: T9's first integration test proves it
+- T8 code review 2 · Minor 3 — explicit-fixtures-dir test passes the default dir (server_test.dart) — noted, not fixed: low value
 
 ## Summary
 
