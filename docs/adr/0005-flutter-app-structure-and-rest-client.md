@@ -1,7 +1,7 @@
 # 0005. Flutter app structure and hand-written REST client
 
 Date: 2026-11-11
-Status: proposed
+Status: accepted
 Feature: mobile-app-foundation
 
 ## Context

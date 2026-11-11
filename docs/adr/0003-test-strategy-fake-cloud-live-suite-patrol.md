@@ -1,7 +1,7 @@
 # 0003. Test strategy with a fake Supla Cloud, a live suite and Patrol
 
 Date: 2026-11-11
-Status: proposed
+Status: accepted
 Feature: mobile-app-foundation
 
 ## Context

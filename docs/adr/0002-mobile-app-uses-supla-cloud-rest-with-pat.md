@@ -1,7 +1,7 @@
 # 0002. Mobile app uses the Supla Cloud REST API with a personal access token
 
 Date: 2026-11-11
-Status: proposed
+Status: accepted
 Feature: mobile-app-foundation
 
 ## Context

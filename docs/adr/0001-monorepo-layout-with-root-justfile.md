@@ -1,7 +1,7 @@
 # 0001. Monorepo layout with a root justfile
 
 Date: 2026-11-11
-Status: proposed
+Status: accepted
 Feature: mobile-app-foundation
 
 ## Context
