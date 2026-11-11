@@ -49,6 +49,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: avoids duplicating the fake in each test.
   - Files: `apps/mobile/test/unit/use_cases/fake_channel_repository.dart`
 
+- T7
+  - Planned: the commit holds the recorder, sanitiser, test, justfile recipe and the three fixture files.
+  - Done: the fixture files `channels.json`, `states.json`, `token_info.json` are recorded but left uncommitted for the
+    engineer's diff review; the sanitiser and its test are in `lib/src/` and `test/`.
+  - Why: the fixtures derive from a real home, so the engineer reviews them before they are committed.
+  - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`
+  - Files: `packages/supla_fake_cloud/test/sanitiser_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2

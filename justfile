@@ -12,6 +12,10 @@ lint-ci:
     bad=$(grep -nE '^\s*-?\s*uses:' .github/workflows/*.yml | grep -vE 'uses:\s*\./' | grep -vE 'uses:\s*[^@[:space:]]+@[0-9a-f]{40}(\s|$)' || true)
     if [ -n "$bad" ]; then echo "Actions not pinned to a commit SHA:"; echo "$bad"; exit 1; fi
 
+# Refresh the fake-cloud fixtures from the real cloud (reads OSTOJA_LIVE_TOKEN).
+record-fixtures:
+    cd packages/supla_fake_cloud && dart run bin/record.dart
+
 # Install the gitleaks pre-commit hook.
 setup-hooks:
     pre-commit install
