@@ -55,13 +55,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
     approved them.
   - Why: the fixtures derive from a real home, so the engineer reviews them before they are committed.
 
-- T9
+- T9 — ad1c58f
   - Planned: Files list without the fake cloud's `server.dart`.
-  - Done: `FakeSuplaCloud.defaultFixturesDir` falls back to the `.dart_tool/package_config.json` when
-    `Isolate.resolvePackageUri` is unsupported (`flutter test`).
-  - Why: the default fixtures did not resolve under `flutter test` in apps/mobile (T8 review Minor 2).
-  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
-  - Note: the last two are in the task's Files, on its wrapped second line, which plan-sync reads as unlisted.
+  - Done: `FakeSuplaCloud.defaultFixturesDir` falls back to reading `.dart_tool/package_config.json` (searched upward
+    from the working directory) when `Isolate.resolvePackageUri` is unsupported under `flutter test`.
+  - Why: the default fixtures did not resolve under `flutter test` in `apps/mobile` (T8 code review 2 · Minor 2).
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`
 
 ## Findings
 
@@ -101,8 +100,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T8 code review 1 · Minor 3 — `HVAC_SET_TEMPERATURE` rejects bodies with extra keys (`body.length != 2`) (state.dart) — noted, not fixed: matches the cloud's single-parameter rule for M1
 - T8 code review 1 · Minor 4 — one-shot `/_control/fail` can be consumed by an unauthenticated request (server.dart) — noted, not fixed: acceptable for tests
 - T8 code review 2 · Minor 1 — `if` followed by `throw` without braces in `_json` (server.dart) — noted, not fixed: style only, analyze is clean
-- T8 code review 2 · Minor 2 — cwd independence not yet shown from `apps/mobile` — noted, not fixed: T9's first integration test proves it
+- T8 code review 2 · Minor 2 — cwd independence not yet shown from `apps/mobile` — fixed in ad1c58f
 - T8 code review 2 · Minor 3 — explicit-fixtures-dir test passes the default dir (server_test.dart) — noted, not fixed: low value
+- T9 code review 1 · Minor 1 — T9 Departures bullet carried plan-sync noise and no SHA (review.md) — fixed in this record commit
+- T9 code review 1 · Minor 2 — a 2xx reply with an unparseable or wrongly shaped body escapes as FormatException/TypeError instead of a domain error (supla_cloud_rest_client.dart:~148) — noted, not fixed: outside the task; candidate for the feature review
+- T9 code review 1 · Minor 3 — the package_config fallback still walks up from the working directory (server.dart `_fixturesFromPackageConfig`) — noted, not fixed: only used under `flutter test`; `bin/serve.dart` takes the primary path
+- T9 code review 1 · Minor 4 — "4xx on a read → ServerError" is not stated in design §5.3 Errors — noted, not fixed: reasonable reading of the design; document if the design is revised
 
 ## Summary
 
