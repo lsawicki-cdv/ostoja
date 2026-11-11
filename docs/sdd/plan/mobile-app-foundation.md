@@ -69,7 +69,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     4. Commit `pubspec.lock`.
   - Done when: `just check` passes in under a minute; the architecture test fails on a forbidden import.
 
-- [ ] **T3: CI on push, gitleaks hook, Trivy, pinned actions**
+- [x] **T3: CI on push, gitleaks hook, Trivy, pinned actions** — 7ac1e6d
   - Traces: design.md §5.5 Feedback loop; ADR-0004; G5; threats.md T4, T6 (pin actions to SHAs)
   - Files: `.github/workflows/ci.yml`, `.pre-commit-config.yaml`, `justfile` (recipes `setup-hooks`, `lint-ci`, `ci`)
   - Test first: `just lint-ci` fails when any `uses:` line in `.github/workflows/*.yml` is not pinned to a 40-character
