@@ -47,8 +47,15 @@ class SignInController extends ChangeNotifier {
   void decode() {
     final url = _manualUrl.isEmpty ? null : _manualUrl;
     try {
-      pending = decodeCloudAccount(_token, manualUrl: url);
-      error = null;
+      final account = decodeCloudAccount(_token, manualUrl: url);
+      if (account.baseUrl.userInfo.isNotEmpty) {
+        // user@host URLs hide the real host behind a familiar name (T2).
+        pending = null;
+        error = "This token's address looks suspicious";
+      } else {
+        pending = account;
+        error = null;
+      }
     } on UrlNeeded {
       pending = null;
       needsUrl = true;
@@ -83,6 +90,9 @@ class SignInController extends ChangeNotifier {
       error = 'The cloud refused the token: ${e.message}';
     } on DomainError catch (e) {
       error = e.message;
+    } catch (_) {
+      // Fixed text: the raw error could carry the token (threats T1).
+      error = 'Could not sign in';
     }
     busy = false;
     notifyListeners();

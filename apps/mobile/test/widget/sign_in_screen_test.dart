@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -13,9 +14,11 @@ import 'package:ostoja_mobile/use_cases/save_access_token.dart';
 class FakeSave implements SaveAccessToken {
   final saved = <CloudAccount>[];
   Object? failure;
+  Completer<void>? gate;
 
   @override
   Future<void> call(CloudAccount account) async {
+    await gate?.future;
     if (failure != null) throw failure!;
     saved.add(account);
   }
@@ -113,7 +116,8 @@ void main() {
     await tester.tap(find.text('Paste token'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('cloud.example.test'), findsOneWidget);
+    expect(find.text('Sign in to cloud.example.test?'), findsOneWidget);
+    expect(find.text('https://cloud.example.test'), findsOneWidget);
     expect(find.text('Confirm and sign in'), findsOneWidget);
     expect(save.saved, isEmpty);
     expect(
@@ -207,5 +211,77 @@ void main() {
       find.textContaining('Security → Personal access tokens'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows the message for NotReachable', (tester) async {
+    save.failure = const NotReachable('offline right now');
+    await pump(tester);
+    await tester.tap(find.text('Paste token'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('offline right now'), findsOneWidget);
+    expect(signedIn, isEmpty);
+  });
+
+  testWidgets('recovers from an unexpected error without leaking it', (
+    tester,
+  ) async {
+    save.failure = FormatException('boom $fakeToken');
+    await pump(tester);
+    await tester.tap(find.text('Paste token'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not sign in'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').contains('FAKE-TOKEN'),
+      ),
+      findsNothing,
+    );
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNotNull);
+    expect(signedIn, isEmpty);
+  });
+
+  testWidgets('a second confirm while one is in flight is ignored', (
+    tester,
+  ) async {
+    save.gate = Completer<void>();
+    final controller = SignInController(
+      decodeCloudAccount: const DecodeCloudAccount(),
+      saveAccessToken: save,
+      onSignedIn: signedIn.add,
+    );
+    addTearDown(controller.dispose);
+    controller
+      ..setToken(fakeToken)
+      ..decode();
+
+    final first = controller.confirm();
+    final second = controller.confirm();
+    save.gate!.complete();
+    await Future.wait([first, second]);
+
+    expect(save.saved, hasLength(1));
+    expect(signedIn, hasLength(1));
+  });
+
+  testWidgets('refuses a decoded address that carries userinfo', (
+    tester,
+  ) async {
+    clipboardText =
+        'FAKE-TOKEN-NOT-REAL.'
+        '${base64.encode(utf8.encode('https://cloud.example@evil.example'))}';
+    await pump(tester);
+    await tester.tap(find.text('Paste token'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm and sign in'), findsNothing);
+    expect(find.textContaining('looks suspicious'), findsOneWidget);
+    expect(save.saved, isEmpty);
   });
 }

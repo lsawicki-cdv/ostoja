@@ -31,8 +31,9 @@ class _SignInScreenState extends State<SignInScreen> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text;
     if (text == null || text.isEmpty) return;
-    _token.text = text.trim();
+    if (mounted) _token.text = text.trim();
     await Clipboard.setData(const ClipboardData(text: ''));
+    if (!mounted) return;
     _c
       ..setToken(text)
       ..decode();
@@ -86,11 +87,12 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: const Text('Continue'),
                 )
               else ...[
-                const Text('The token will be sent to:'),
                 Text(
-                  pending.baseUrl.toString(),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  'Sign in to ${pending.baseUrl.host}?',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+                const Text('The token will be sent to:'),
+                Text(pending.baseUrl.toString()),
                 const SizedBox(height: 8),
                 FilledButton(
                   onPressed: _c.busy ? null : _c.confirm,
