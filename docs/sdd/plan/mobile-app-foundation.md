@@ -223,7 +223,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: implement the store; write the Android XML files.
   - Done when: both tests pass; `flutter build apk --debug` succeeds.
 
-- [ ] **T11: Poll controller with backoff**
+- [x] **T11: Poll controller with backoff** — bafb3ae
   - Traces: design.md §5.3 Flows (Poll), §8 Testing approach (Unit); threats.md T8 (back off to 60 s)
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`,
     `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/pubspec.yaml` (dev: `fake_async`)

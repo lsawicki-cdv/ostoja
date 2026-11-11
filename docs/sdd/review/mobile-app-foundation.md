@@ -68,7 +68,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/adapters/secure_access_token_store.dart`, `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/android/app/src/main/res/xml/data_extraction_rules.xml`, `apps/mobile/android/app/src/main/res/xml/backup_rules.xml`, `apps/mobile/android/app/src/main/res/xml/network_security_config.xml`, `apps/mobile/android/app/src/debug/res/xml/network_security_config.xml`, `apps/mobile/test/unit/entry/secure_access_token_store_test.dart`, `apps/mobile/test/unit/entry/android_config_test.dart`, `apps/mobile/pubspec.yaml`, `pubspec.lock`
 
-- T11 — plan-sync workaround
+- T11 — 78314f6 (plan-sync workaround)
   - Planned: the task's `Files:` list wraps over two lines.
   - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
@@ -120,6 +120,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T9 code review 1 · Minor 4 — "4xx on a read → ServerError" is not stated in design §5.3 Errors — noted, not fixed: reasonable reading of the design; document if the design is revised
 - T10 code review 1 · Minor 1 — debug network config test does not assert `includeSubdomains="false"` (android_config_test.dart, last test) — noted, not fixed: the XML sets it and Android's default is false; add with the next change to that test
 - T10 code review 1 · Minor 2 — `save` writes two keys in sequence; a failed second write leaves a lone baseUrl (secure_access_token_store.dart:24-27) — noted, not fixed: `load()` returns null then, covered by a test
+- T11 code review 1 · Important 1 — `refreshNow()` dropped while a refresh is in flight, so the refresh after a 202 could wait 10–60 s (poll_controller.dart:57,63-65) — fixed in bafb3ae
+- T11 code review 1 · Minor 1 — `catch (_)` swallowed every error and kept none, so the UI could not tell NotReachable from Unauthorized (poll_controller.dart:70-71) — fixed in bafb3ae
+- T11 code review 1 · Minor 2 — wiring contract (polls only after didPush/onTopRoute) not documented (poll_controller.dart:22) — fixed in bafb3ae
+- T11 code review 1 · Minor 3 — no tests for dispose during a refresh, bindLifecycle, or pause during a refresh (poll_controller_test.dart) — noted, not fixed: covered by the screen wiring tests in T13–T15
+- T11 code review 2 · Minor 1 — an `Error` thrown by the refresh callback stops the cadence and leaves `_queued` set until the next trigger (poll_controller.dart:80-90) — noted, not fixed: programming bugs should fail loudly
+- T11 code review 2 · Minor 2 — `refreshNow` doc does not mention queueing (poll_controller.dart:62) — noted, not fixed: wording only
+- T11 code review 2 · Minor 3 — dispose, bindLifecycle and pause-during-refresh still untested — noted, not fixed: same as round 1 Minor 3
 
 ## Summary
 
