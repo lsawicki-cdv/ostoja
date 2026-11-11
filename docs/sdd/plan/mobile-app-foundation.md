@@ -88,7 +88,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: the workflow passes on GitHub for this commit; its log shows the `just check` duration; `just lint-ci`
     fails on an unpinned action.
 
-- [ ] **T4: Domain entities, actions, errors and ports**
+- [x] **T4: Domain entities, actions, errors and ports** — 90c2ff2
   - Traces: design.md §5.2 Ports and domain types, §6 Architecture
   - Files:
     - `apps/mobile/lib/domain/entities/cloud_account.dart`, `channel.dart`, `location.dart`, `channel_state.dart`,

@@ -31,13 +31,11 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
     configuration.
   - Why: hook rule, not a design choice.
 
-- T4
-  - Planned: Files list without `apps/mobile/lib/domain/.gitkeep`; the entity, port and test files are listed with
-    shortened names (`channel.dart`, ...).
-  - Done: the placeholder `.gitkeep` is deleted now that `lib/domain/` holds code; every file is at its full path under
-    the directories the plan names.
-  - Why: the directory no longer needs a placeholder; the plan sync hook reads only full paths.
-  - Files: `apps/mobile/lib/domain/.gitkeep`, `apps/mobile/lib/domain/entities/cloud_account.dart`, `apps/mobile/lib/domain/entities/channel.dart`, `apps/mobile/lib/domain/entities/location.dart`, `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/lib/domain/entities/channel_action.dart`, `apps/mobile/lib/domain/errors/errors.dart`, `apps/mobile/lib/domain/repositories/channel_repository.dart`, `apps/mobile/lib/domain/repositories/cloud_account_verifier.dart`, `apps/mobile/lib/domain/repositories/access_token_store.dart`, `apps/mobile/test/unit/domain/cloud_account_test.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`
+- T4 — 570b93e
+  - Planned: Files list without `apps/mobile/lib/domain/.gitkeep`.
+  - Done: the placeholder `.gitkeep` is deleted now that `lib/domain/` holds code.
+  - Why: the directory no longer needs a placeholder.
+  - Files: `apps/mobile/lib/domain/.gitkeep`
 
 ## Findings
 
@@ -53,6 +51,11 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T3 code review 1 · Minor 2 — gitleaks-action v3 needs `GITLEAKS_LICENSE` for organization-owned repos (ci.yml:31-34) — noted, not fixed: repo is personal; revisit if the GitHub run fails
 - T3 code review 1 · Minor 3 — `[ -f ... ] && tojunit` inside the `ci` loop is not `set -e` guarded (justfile `ci`) — noted, not fixed: behaviour is correct
 - T3 code review 1 · Minor 4 — commit 7ac1e6d does not name T3 — noted, not fixed: recorded in the T3 departure
+- T4 code review 1 · Important 1 — speculative, untested `Channel.copyWith` (channel.dart:23-31) — fixed in 90c2ff2
+- T4 code review 1 · Minor 1 — T4 Departures bullet listed every file path to satisfy the plan-sync hook (review.md) — fixed in this record commit: cut to the `.gitkeep` deletion
+- T4 code review 1 · Minor 2 — the four domain error types have no test (errors.dart) — noted, not fixed: they carry no logic
+- T4 code review 2 · Minor 1 — T4 Departures bullet still long (review.md:34-40) — fixed in this record commit
+- T4 code review 2 · Minor 2 — domain error types untested (errors.dart) — noted, not fixed: same as round 1
 
 ## Summary
 
