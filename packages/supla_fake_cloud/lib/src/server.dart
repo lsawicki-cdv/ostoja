@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'state.dart';
 
@@ -23,13 +24,21 @@ class FakeSuplaCloud {
     required String token,
     List<String>? scopes,
     int port = 0,
-    String fixturesDir = 'fixtures',
+    String? fixturesDir,
   }) async => FakeSuplaCloud._(
     await HttpServer.bind(InternetAddress.loopbackIPv4, port),
     token,
     scopes,
-    CloudState(fixturesDir),
+    CloudState(fixturesDir ?? await defaultFixturesDir()),
   );
+
+  /// The package's own `fixtures/`, independent of the working directory.
+  static Future<String> defaultFixturesDir() async {
+    final lib = await Isolate.resolvePackageUri(
+      Uri.parse('package:supla_fake_cloud/supla_fake_cloud.dart'),
+    );
+    return lib!.resolve('../fixtures').toFilePath();
+  }
 
   InternetAddress get address => _server.address;
   int get port => _server.port;
@@ -51,13 +60,21 @@ class FakeSuplaCloud {
       req.response.statusCode = e.status;
     } on FormatException {
       req.response.statusCode = 400;
+    } on TypeError {
+      req.response.statusCode = 400;
+    } on Object {
+      req.response.statusCode = 500;
     }
     await req.response.close();
   }
 
   Future<Map<String, dynamic>> _json(HttpRequest req) async {
     final text = await utf8.decoder.bind(req).join();
-    return text.isEmpty ? {} : jsonDecode(text) as Map<String, dynamic>;
+    if (text.isEmpty) return {};
+    final body = jsonDecode(text);
+    if (body is! Map<String, dynamic>)
+      throw const FormatException('not an object');
+    return body;
   }
 
   void _send(HttpRequest req, int status, Object body) {

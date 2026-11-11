@@ -153,6 +153,61 @@ void main() {
     expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(280));
   });
 
+  test(
+    'malformed control and PATCH bodies are 400 and the server lives',
+    () async {
+      final sw = await channelByFunction('POWERSWITCH', handmade: true);
+      for (final body in <Object>[
+        [1],
+        {'status': '500'},
+        {'delayMs': 'x'},
+      ]) {
+        expect((await call('POST', '/_control/fail', body: body)).$1, 400);
+      }
+      for (final body in <Object>[
+        [1],
+        {'action': 5},
+        {'action': 'HVAC_SET_TEMPERATURE', 'temperature': 'hot'},
+      ]) {
+        expect(
+          (await call('PATCH', '/api/3/channels/${sw['id']}', body: body)).$1,
+          400,
+        );
+      }
+      expect((await call('GET', '/api/3/token-info')).$1, 200);
+    },
+  );
+
+  test(
+    'default fixtures resolve independent of the working directory',
+    () async {
+      final saved = Directory.current;
+      Directory.current = Directory.systemTemp;
+      try {
+        final other = await FakeSuplaCloud.start(token: _token);
+        final req = await http.getUrl(Uri.parse('${other.url}/api/3/channels'));
+        req.headers.set('authorization', 'Bearer $_token');
+        final res = await req.close();
+        await res.drain<void>();
+        expect(res.statusCode, 200);
+        await other.close();
+      } finally {
+        Directory.current = saved;
+      }
+    },
+  );
+
+  test('an explicit fixtures dir is used', () async {
+    final dir = await FakeSuplaCloud.defaultFixturesDir();
+    final other = await FakeSuplaCloud.start(token: _token, fixturesDir: dir);
+    final req = await http.getUrl(Uri.parse('${other.url}/api/3/token-info'));
+    req.headers.set('authorization', 'Bearer $_token');
+    final res = await req.close();
+    await res.drain<void>();
+    expect(res.statusCode, 200);
+    await other.close();
+  });
+
   test('reset restores the fixtures', () async {
     final sw = await channelByFunction('POWERSWITCH', handmade: true);
     final id = sw['id'] as int;
