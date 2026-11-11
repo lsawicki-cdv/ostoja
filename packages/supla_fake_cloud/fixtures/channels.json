@@ -1,0 +1,2050 @@
+[
+  {
+    "id": 1,
+    "caption": "Channel 1",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 0,
+        "roomMax": 40,
+        "auxMin": 5,
+        "auxMax": 75,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 2,
+    "caption": "Channel 2",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "temperature": 20.2
+    }
+  },
+  {
+    "id": 3,
+    "caption": "Channel 3",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 4,
+    "caption": "Channel 4",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 5,
+    "caption": "Channel 5",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 6,
+    "caption": "Channel 6",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 7,
+    "caption": "Channel 7",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 8,
+    "caption": "Channel 8",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 9,
+    "caption": "Channel 9",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 10,
+    "caption": "Channel 10",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19.5,
+      "temperatureCool": null,
+      "temperatureMain": 20.2,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 11,
+    "caption": "Channel 11",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "temperature": 36
+    }
+  },
+  {
+    "id": 12,
+    "caption": "Channel 12",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 960,
+    "function": {
+      "id": 960,
+      "name": "PUMPSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "id": 13,
+    "caption": "Channel 13",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 970,
+    "function": {
+      "id": 970,
+      "name": "HEATORCOLDSOURCESWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "id": 14,
+    "caption": "Channel 14",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 0,
+        "roomMax": 40,
+        "auxMin": 5,
+        "auxMax": 75,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": false,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 15,
+    "caption": "Channel 15",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "temperature": 18.9
+    }
+  },
+  {
+    "id": 16,
+    "caption": "Channel 16",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 17,
+    "caption": "Channel 17",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 18,
+    "caption": "Channel 18",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 19,
+    "caption": "Channel 19",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 20,
+    "caption": "Channel 20",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 21,
+    "caption": "Channel 21",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 22,
+    "caption": "Channel 22",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 23,
+    "caption": "Channel 23",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 4,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "mode": "HEAT",
+      "manual": true,
+      "heating": true,
+      "cooling": false,
+      "temperatureHeat": 19,
+      "temperatureCool": null,
+      "temperatureMain": 18.89,
+      "humidityMain": null
+    }
+  },
+  {
+    "id": 24,
+    "caption": "Channel 24",
+    "iodeviceId": 1,
+    "locationId": 3,
+    "location": {
+      "id": 3,
+      "caption": "Location 3"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "temperature": 38.8
+    }
+  },
+  {
+    "id": 25,
+    "caption": "Channel 25",
+    "iodeviceId": 1,
+    "locationId": 3,
+    "location": {
+      "id": 3,
+      "caption": "Location 3"
+    },
+    "functionId": 960,
+    "function": {
+      "id": 960,
+      "name": "PUMPSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true
+    }
+  },
+  {
+    "id": 26,
+    "caption": "Channel 26",
+    "iodeviceId": 1,
+    "locationId": 3,
+    "location": {
+      "id": 3,
+      "caption": "Location 3"
+    },
+    "functionId": 970,
+    "function": {
+      "id": 970,
+      "name": "HEATORCOLDSOURCESWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true
+    }
+  },
+  {
+    "id": 27,
+    "caption": "Channel 27",
+    "iodeviceId": 1,
+    "locationId": 4,
+    "location": {
+      "id": 4,
+      "caption": "Location 4"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 0,
+        "roomMax": 40,
+        "auxMin": 40,
+        "auxMax": 70,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": false,
+      "connectedCode": "NOT_CONNECTED"
+    }
+  },
+  {
+    "id": 28,
+    "caption": "Channel 28",
+    "iodeviceId": 1,
+    "locationId": 4,
+    "location": {
+      "id": 4,
+      "caption": "Location 4"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": false,
+      "connectedCode": "NOT_CONNECTED"
+    }
+  },
+  {
+    "id": 29,
+    "caption": "Channel 29",
+    "iodeviceId": 1,
+    "locationId": 4,
+    "location": {
+      "id": 4,
+      "caption": "Location 4"
+    },
+    "functionId": 970,
+    "function": {
+      "id": 970,
+      "name": "HEATORCOLDSOURCESWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": false,
+      "connectedCode": "NOT_CONNECTED"
+    }
+  },
+  {
+    "id": 30,
+    "caption": "Channel 30",
+    "iodeviceId": 1,
+    "locationId": 5,
+    "location": {
+      "id": 5,
+      "caption": "Location 5"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 100
+    }
+  },
+  {
+    "id": 31,
+    "caption": "Channel 31",
+    "iodeviceId": 1,
+    "locationId": 5,
+    "location": {
+      "id": 5,
+      "caption": "Location 5"
+    },
+    "functionId": 310,
+    "function": {
+      "id": 310,
+      "name": "ELECTRICITYMETER"
+    },
+    "type": {
+      "id": 5000,
+      "name": "ELECTRICITYMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 32,
+    "caption": "Channel 32",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 100
+    }
+  },
+  {
+    "id": 33,
+    "caption": "Channel 33",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 310,
+    "function": {
+      "id": 310,
+      "name": "ELECTRICITYMETER"
+    },
+    "type": {
+      "id": 5000,
+      "name": "ELECTRICITYMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 34,
+    "caption": "Channel 34",
+    "iodeviceId": 1,
+    "locationId": 6,
+    "location": {
+      "id": 6,
+      "caption": "Location 6"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 100
+    }
+  },
+  {
+    "id": 35,
+    "caption": "Channel 35",
+    "iodeviceId": 1,
+    "locationId": 6,
+    "location": {
+      "id": 6,
+      "caption": "Location 6"
+    },
+    "functionId": 310,
+    "function": {
+      "id": 310,
+      "name": "ELECTRICITYMETER"
+    },
+    "type": {
+      "id": 5000,
+      "name": "ELECTRICITYMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 36,
+    "caption": "Channel 36",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 100
+    }
+  },
+  {
+    "id": 37,
+    "caption": "Channel 37",
+    "iodeviceId": 1,
+    "locationId": 1,
+    "location": {
+      "id": 1,
+      "caption": "Location 1"
+    },
+    "functionId": 310,
+    "function": {
+      "id": 310,
+      "name": "ELECTRICITYMETER"
+    },
+    "type": {
+      "id": 5000,
+      "name": "ELECTRICITYMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 38,
+    "caption": "Channel 38",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 420,
+    "function": {
+      "id": 420,
+      "name": "HVAC_THERMOSTAT"
+    },
+    "type": {
+      "id": 6100,
+      "name": "HVAC"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 231,
+        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+      },
+      {
+        "id": 232,
+        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+      },
+      {
+        "id": 234,
+        "name": "HVAC_SET_TEMPERATURE"
+      }
+    ],
+    "config": {
+      "temperatureConstraints": {
+        "roomMin": 0,
+        "roomMax": 40,
+        "auxMin": 5,
+        "auxMax": 75,
+        "histeresisMin": 0.2,
+        "histeresisMax": 2,
+        "heatCoolOffsetMin": 2,
+        "heatCoolOffsetMax": 10
+      },
+      "defaultTemperatureConstraintName": "room"
+    },
+    "state": {
+      "connected": false,
+      "connectedCode": "NOT_CONNECTED"
+    }
+  },
+  {
+    "id": 39,
+    "caption": "Channel 39",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 40,
+    "function": {
+      "id": 40,
+      "name": "THERMOMETER"
+    },
+    "type": {
+      "id": 3034,
+      "name": "THERMOMETER"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": false,
+      "connectedCode": "NOT_CONNECTED"
+    }
+  },
+  {
+    "id": 40,
+    "caption": "Channel 40",
+    "iodeviceId": 1,
+    "locationId": 7,
+    "location": {
+      "id": 7,
+      "caption": "Location 7"
+    },
+    "functionId": 500,
+    "function": {
+      "id": 500,
+      "name": "VALVEOPENCLOSE"
+    },
+    "type": {
+      "id": 7000,
+      "name": "VALVEOPENCLOSE"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "closed": false
+    }
+  },
+  {
+    "id": 41,
+    "caption": "Channel 41",
+    "iodeviceId": 1,
+    "locationId": 6,
+    "location": {
+      "id": 6,
+      "caption": "Location 6"
+    },
+    "functionId": 1000,
+    "function": {
+      "id": 1000,
+      "name": "FLOOD_SENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 42,
+    "caption": "Channel 42",
+    "iodeviceId": 1,
+    "locationId": 8,
+    "location": {
+      "id": 8,
+      "caption": "Location 8"
+    },
+    "functionId": 1000,
+    "function": {
+      "id": 1000,
+      "name": "FLOOD_SENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "id": 43,
+    "caption": "Channel 43",
+    "iodeviceId": 1,
+    "locationId": 2,
+    "location": {
+      "id": 2,
+      "caption": "Location 2"
+    },
+    "functionId": 1000,
+    "function": {
+      "id": 1000,
+      "name": "FLOOD_SENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 44,
+    "caption": "Channel 44",
+    "iodeviceId": 2,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 45,
+    "caption": "Channel 45",
+    "iodeviceId": 3,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 140,
+    "function": {
+      "id": 140,
+      "name": "LIGHTSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  }
+]
