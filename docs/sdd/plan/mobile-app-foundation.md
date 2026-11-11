@@ -294,7 +294,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     `allowCleartext: false`, debug builds `true`.
   - Done when: the test passes; the debug APK starts on the emulator against `bin/serve.dart` with its test token.
 
-- [ ] **T16: Live suite**
+- [x] **T16: Live suite** — 6e0564e
   - Traces: design.md §5.5 Feedback loop (`just live`), §8 Testing approach (Live); ADR-0003; threats.md T5
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/dart_test.yaml`, `justfile` (recipe
     `live`)

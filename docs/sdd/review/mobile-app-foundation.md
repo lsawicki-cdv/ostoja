@@ -110,12 +110,15 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: sign-out needs a control; the screen owns the app bar.
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`
 
-- T16
-  - Planned: "the safe channel is toggled and restored"
-  - Done: the live test sends only `STOP` to the safe roller shutter and asserts 202; nothing is restored (design revision 2 §8 Live, engineer's decision).
-  - Why: the account has no controllable switch; the engineer chose STOP-only so the shutter never moves.
+- T16 — 6e0564e
+  - Planned: "the safe channel is toggled and restored"; design §8 Live: "`STOP` ... answered with 202"
+  - Done: the live test sends only `STOP` to the safe roller shutter, after checking it is a roller shutter, and
+    nothing is restored (design revision 2 §8 Live, engineer's decision). It asserts the cloud accepted it (any 2xx),
+    not exactly 202, because the REST adapter exposes no status code.
+  - Why: the account has no controllable switch; the engineer chose STOP-only so the shutter never moves. Exposing
+    the status only for a manual test would add an adapter seam (`references/simplicity.md`).
 
-- T16 — plan-sync workaround
+- T16 — 6e0564e (plan-sync workaround)
   - Planned: the task's `Files:` list wraps over two lines.
   - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
@@ -206,6 +209,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T15 code review 1 · Minor 3 — relaunch with a stored account and a 401 not verified on the device — noted, not fixed: covered by widget tests; T17's Patrol suite runs them on the emulator
 - T15 code review 2 · Minor 1 — if clearing fails on a user sign-out, the token stays and the next launch reopens the list (app.dart `_leave`) — noted, not fixed: accepted trade-off, no error text shown
 - T15 code review 2 · Minor 2 — RouteObserver test still checks registration only — noted, not fixed: same as round 1 Minor 1
+- T16 code review 1 · Minor 1 — the live test proves a 2xx, not exactly 202 (supla_cloud_live_test.dart:58) — noted, not fixed: recorded in the T16 departure
 
 ## Summary
 
