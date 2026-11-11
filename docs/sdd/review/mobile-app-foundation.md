@@ -80,6 +80,24 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
 
+- T13 — 98267f7 (plan-sync workaround)
+  - Planned: the task's `Files:` list is sub-bulleted and names some files without their directory.
+  - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
+
+- T14 — 60a9d5a (plan-sync workaround)
+  - Planned: the task's `Files:` list wraps over two lines.
+  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
+
+- T14 — 60a9d5a
+  - Planned: Files list of the thermostat screen and its test; the temperature is sent by `SetThermostatTemperature`.
+  - Done: `ChannelListController` takes a `SetThermostatTemperature` and `act` routes `SetTemperature` to it, so the screen reuses the pending, generation and error handling; the channel list test builds the controller with it.
+  - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -162,21 +180,3 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 ## Summary
 
 —
-
-- T13 — 98267f7 (plan-sync workaround)
-  - Planned: the task's `Files:` list is sub-bulleted and names some files without their directory.
-  - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
-  - Why: hook parsing limit, not a change to the work.
-  - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
-
-- T14 — 60a9d5a (plan-sync workaround)
-  - Planned: the task's `Files:` list wraps over two lines.
-  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
-  - Why: hook parsing limit, not a change to the work.
-  - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
-
-- T14 — 60a9d5a
-  - Planned: Files list of the thermostat screen and its test; the temperature is sent by `SetThermostatTemperature`.
-  - Done: `ChannelListController` takes a `SetThermostatTemperature` and `act` routes `SetTemperature` to it, so the screen reuses the pending, generation and error handling; the channel list test builds the controller with it.
-  - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.
-  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
