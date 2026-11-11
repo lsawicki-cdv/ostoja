@@ -1,0 +1,317 @@
+# Plan — mobile-app-foundation
+
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-11
+Reads: docs/sdd/design/mobile-app-foundation.md, docs/sdd/threats/mobile-app-foundation.md, docs/adr/0001-0005,
+docs/sdd/pipeline-review.md
+
+Build the M1 Android app and its test pyramid in a new monorepo, following the approved design (sections cited per
+task) and the four mitigations added by the threat notes (confirm decoded host; token hygiene; pinned CI actions and
+committed `pubspec.lock`; poll error backoff). The project has no local checks yet (`docs/sdd/pipeline-review.md` §2:
+"none locally"). T2 creates `just check` (format, analyze, app unit/widget/integration tests, fake-cloud package
+tests), which every later task runs before committing; T3 adds `just lint-ci`, gitleaks and Trivy. Order: verify the
+live API facts, skeleton and CI, domain and use cases, fixture recording, fake cloud, REST adapter, platform
+adapters, poll controller, UI, wiring, live suite, UX suite, pipeline-review refresh.
+
+Prerequisites (the engineer, before T1; not commits): install the Flutter SDK (current stable), Android SDK command
+line tools, emulator and an API 34 x86_64 system image; `sudo usermod -aG kvm $USER` and log in again; install
+`just`, `pre-commit`, `gitleaks`, `trivy` (`patrol_cli` is installed in T17). Create a personal access token on the
+Supla Cloud web UI with scopes `channels_r`, `channels_ea`, `locations_r`, export it as `OSTOJA_LIVE_TOKEN`, and
+choose one channel safe to switch, exported as `OSTOJA_LIVE_SAFE_CHANNEL_ID`. Tokens never go into files or commits.
+
+Conventions for every task: tests that use real sockets use `test()`, never `testWidgets()` (the widget binding
+answers every HTTP request with 400); widget tests use fakes, not HTTP. A task that adds a dependency also changes
+`apps/mobile/pubspec.yaml` or `packages/supla_fake_cloud/pubspec.yaml` and the root `pubspec.lock`.
+
+- [ ] **T1: Verify the live API facts behind A1, A3, A4, A5**
+  - Traces: design.md §12 Assumptions (A1, A3, A4, A5), §5.3 Flows
+  - Files: `docs/sdd/evidence/mobile-app-foundation/live-api-check.md`
+  - Test first: none (no code); the check is the evidence file answering each assumption.
+  - Steps:
+    1. Decode the token's last `.`-segment locally (`cut -d. -f2 | base64 -d`) and record only the scheme and whether
+       it is a URL — never the token or the host (A1).
+    2. `curl` with the token from the environment: `GET /api/3/token-info`,
+       `GET /api/3/channels?include=location,state`, `GET /api/3/channels/states`.
+    3. Record, without captions, IDs, e-mails or GUIDs: the function names of the engineer's channels (A3); the exact
+       field names for `state.connected`, `possibleActions`, `config.temperatureConstraints`,
+       `config.defaultTemperatureConstraintName` and the thermostat target temperature in `state` (A5); the
+       rate-limit response headers and the conclusion for 360 requests/hour against the limit they report (A4).
+    4. If any assumption fails, stop and tell the engineer before T2 (it may need a design change).
+  - Done when: the evidence file answers A1, A3, A4 and A5 and contains no token, host, caption or identifier.
+
+- [ ] **T2: Monorepo skeleton with `just check` and an architecture test**
+  - Traces: design.md §5.1 Repository layout, §5.5 Feedback loop, §6 Architecture; ADR-0001, ADR-0005; G1, G5;
+    threats.md (commit `pubspec.lock`)
+  - Files:
+    - `pubspec.yaml` (workspace), `pubspec.lock`, `.flutter-version`, `.gitignore`, `justfile`
+    - `apps/mobile/` (from `flutter create --platforms=android --org org.ostoja --project-name ostoja_mobile`),
+      `apps/mobile/pubspec.yaml`, `apps/mobile/analysis_options.yaml`
+    - `apps/mobile/lib/{domain,use_cases,entry}/.gitkeep`
+    - `apps/mobile/test/unit/architecture_test.dart`, `apps/mobile/test/{widget,integration}/.gitkeep`
+    - `packages/supla_fake_cloud/pubspec.yaml`, `packages/supla_fake_cloud/lib/supla_fake_cloud.dart`,
+      `packages/supla_fake_cloud/test/package_smoke_test.dart`
+  - Test first: `architecture_test.dart` scans `lib/domain/**` and `lib/use_cases/**` and fails on imports of
+    `package:flutter/`, `package:http/`, `package:ostoja_mobile/entry/` or a relative `entry/` path, and on any
+    import of `lib/use_cases/` (package or relative) from a file under `lib/domain/`; seed a deliberately bad
+    file, see it fail, remove it.
+  - Steps:
+    1. Root workspace `pubspec.yaml` listing `apps/mobile` and `packages/supla_fake_cloud`; pin the installed Flutter
+       version in `.flutter-version`.
+    2. `flutter create` the app (Android only); delete the counter sample and its test.
+    3. `justfile` recipe `check`: `dart format --set-exit-if-changed .`; `flutter analyze`;
+       `cd apps/mobile && flutter test --reporter expanded` over every existing directory among `test/unit`,
+       `test/widget`, `test/integration` (the recipe builds the list with a shell `for` loop over `[ -d ]` checks);
+       `cd packages/supla_fake_cloud && dart test --reporter expanded`. The package smoke test (library imports)
+       keeps `dart test` from failing with "no tests".
+    4. Commit `pubspec.lock`.
+  - Done when: `just check` passes in under a minute; the architecture test fails on a forbidden import.
+
+- [ ] **T3: CI on push, gitleaks hook, Trivy, pinned actions**
+  - Traces: design.md §5.5 Feedback loop; ADR-0004; G5; threats.md T4, T6 (pin actions to SHAs)
+  - Files: `.github/workflows/ci.yml`, `.pre-commit-config.yaml`, `justfile` (recipes `setup-hooks`, `lint-ci`, `ci`)
+  - Test first: `just lint-ci` fails when any `uses:` line in `.github/workflows/*.yml` is not pinned to a 40-character
+    commit SHA (write the recipe first, run it against a draft workflow using `@v4`, see it fail).
+  - Steps:
+    1. `.pre-commit-config.yaml` with the gitleaks hook at a pinned `rev`; `just setup-hooks` runs `pre-commit install`.
+    2. `just lint-ci` is part of `just check`. `check` takes a parameter `*test_args=""` passed to both the
+       `flutter test` and `dart test` lines; `just ci` calls it with
+       `--file-reporter json:build/test-results/<suite>.json` and converts the files to JUnit with `tojunit`
+       (`junitreport`, pinned version, `dart pub global activate`).
+    3. `ci.yml` on push: checkout with `fetch-depth: 0` (needed by gitleaks); read `.flutter-version` into a step
+       output and pass it as `flutter-version` to
+       `subosito/flutter-action`; install pinned `just`; `just ci`; publish the JUnit files; gitleaks via the pinned
+       `gitleaks/gitleaks-action`; Trivy via the pinned `aquasecurity/trivy-action` with `exit-code: 1`,
+       `severity: HIGH,CRITICAL`, `scan-type: fs`. Every action pinned by SHA with the version in a comment.
+  - Done when: the workflow passes on GitHub for this commit; its log shows the `just check` duration; `just lint-ci`
+    fails on an unpinned action.
+
+- [ ] **T4: Domain entities, actions, errors and ports**
+  - Traces: design.md §5.2 Ports and domain types, §6 Architecture
+  - Files:
+    - `apps/mobile/lib/domain/entities/cloud_account.dart`, `channel.dart`, `location.dart`, `channel_state.dart`,
+      `channel_function.dart`, `channel_action.dart`
+    - `apps/mobile/lib/domain/errors/errors.dart`
+    - `apps/mobile/lib/domain/repositories/channel_repository.dart`, `cloud_account_verifier.dart`,
+      `access_token_store.dart`
+    - `apps/mobile/test/unit/domain/cloud_account_test.dart`, `channel_function_test.dart`
+  - Test first: `cloud_account_test.dart` (`toString()` never contains the token); `channel_function_test.dart`
+    (ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`; which are
+    controllable and which read-only; which `ChannelAction`s each controllable function offers in the UI).
+  - Steps:
+    1. Immutable entities exactly as §5.2 lists them; `ChannelAction` as a sealed class with `TurnOn`, `TurnOff`,
+       `Reveal`, `Shut`, `Stop`, `SetTemperature(celsius)`.
+    2. The four error types; the three ports as abstract interfaces with the §5.2 methods.
+  - Done when: domain tests and the architecture test pass.
+
+- [ ] **T5: Sign-in use cases with host confirmation**
+  - Traces: design.md §5.3 Flows (Sign in), §7 Security-relevant surface; threats.md T2 (confirm decoded host)
+  - Files:
+    - `apps/mobile/lib/use_cases/decode_cloud_account.dart`, `save_access_token.dart`, `sign_out.dart`
+    - `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`, `save_access_token_test.dart`,
+      `sign_out_test.dart`
+  - Test first: `decode_cloud_account_test.dart`: a token ending in `.<base64 https URL>` decodes to that URL; a
+    non-decodable suffix yields "URL needed"; an `http://` URL is rejected when `allowCleartext` is false.
+    `save_access_token_test.dart` with in-memory verifier and store: missing scopes are named and nothing is saved;
+    `Unauthorized` passes through; all three scopes present → saved.
+  - Steps:
+    1. `DecodeCloudAccount` is split out of `SaveAccessToken` (design §6) for the threats.md T2 confirmation step:
+       it returns the `CloudAccount` (or "URL needed") so the UI can show the host before any request; manual URL
+       input goes through the same validation.
+    2. `SaveAccessToken` runs after confirmation: verify, check `channels_r`, `channels_ea`, `locations_r`, save.
+    3. `SignOut` clears the store.
+  - Done when: the three test files pass.
+
+- [ ] **T6: Channel use cases**
+  - Traces: design.md §5.3 Flows (Load, Poll, Act), §5.2 Ports and domain types
+  - Files:
+    - `apps/mobile/lib/use_cases/list_channels.dart`, `refresh_channel_states.dart`, `execute_channel_action.dart`,
+      `set_thermostat_temperature.dart`
+    - `apps/mobile/test/unit/use_cases/list_channels_test.dart`, `refresh_channel_states_test.dart`,
+      `execute_channel_action_test.dart`, `set_thermostat_temperature_test.dart`
+  - Test first: `refresh_channel_states_test.dart` (states and online flags merge into loaded channels by id; unknown
+    ids ignored); the other three assert the repository call and that errors pass through unchanged.
+  - Steps: implement each use case over `ChannelRepository`. No client-side re-validation of actions or ranges: the
+    cloud rejects invalid actions (`ActionRejected`) and the thermostat stepper (T14) limits the range.
+  - Done when: all four test files pass.
+
+- [ ] **T7: Fixture recorder and sanitiser**
+  - Traces: design.md §5.4 Fake Supla Cloud (recording), §5.5 Feedback loop (`just record-fixtures`); ADR-0003;
+    threats.md T4; A5
+  - Files:
+    - `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/bin/record.dart`
+    - `packages/supla_fake_cloud/test/sanitiser_test.dart`
+    - `packages/supla_fake_cloud/fixtures/channels.json`, `states.json`, `token_info.json`
+    - `justfile` (recipe `record-fixtures`)
+  - Test first: `sanitiser_test.dart`: captions, e-mails, GUIDs, auth keys, short unique IDs and token-like strings
+    become placeholders; each original channel/iodevice/location id maps to the same placeholder id in every file, so
+    `channels.json` and `states.json` still match; structure, `function`, `possibleActions`, `config` and `state`
+    field names are kept.
+  - Steps:
+    1. `bin/record.dart` reads `OSTOJA_LIVE_TOKEN`, fetches `/token-info`, `/channels?include=location,state` and
+       `/channels/states`, sanitises, writes the three fixture files.
+    2. Run `just record-fixtures`; the engineer reviews the diff before commit.
+    3. Append hand-made entries, marked `"_handmade": true`, only for supported functions the account lacks (for
+       example a roller shutter) and one unsupported function, copying the recorded field layout.
+  - Done when: the sanitiser test passes; the committed fixtures contain no real caption, id, e-mail or token
+    (checked by the engineer and gitleaks).
+
+- [ ] **T8: Fake Supla Cloud server with control endpoints**
+  - Traces: design.md §5.4 Fake Supla Cloud; ADR-0003; threats.md T7
+  - Files:
+    - `packages/supla_fake_cloud/lib/supla_fake_cloud.dart`, `lib/src/server.dart`, `lib/src/state.dart`
+    - `packages/supla_fake_cloud/bin/serve.dart`
+    - `packages/supla_fake_cloud/test/server_test.dart`
+  - Test first: `server_test.dart` (`test()` with real sockets): binds to 127.0.0.1 only; 401 without the configured
+    bearer token; `/token-info` returns the configured scopes; `PATCH` with an action not in the channel's
+    `possibleActions` → 400; `TURN_ON` shows in the next `/channels/states`; `POST /_control/devices/<id>/offline`
+    sets `connected` false; `POST /_control/revoke-token` makes the next request 401; `POST /_control/fail` with
+    `{status}` or `{delayMs}` affects the next request; `POST /_control/reset` restores the fixtures.
+  - Steps:
+    1. Server over the T7 fixtures with an in-memory state, serving the Supla endpoints under `/api/3/`; an accepted
+       action updates the state served by both `/channels?include=state` and `/channels/states`; `/_control/*`
+       endpoints for tests on the same loopback server. Tests find channels by function (or `_handmade` entries),
+       never by recorded ids.
+    2. `bin/serve.dart --port <p> --advertise-url <url>` prints a test token `<random>.<base64(advertise-url)>`
+       (for Patrol: `http://10.0.2.2:<p>`), which is the only token it accepts.
+  - Done when: the package tests pass under `just check` in a few seconds.
+
+- [ ] **T9: Supla Cloud REST adapter**
+  - Traces: design.md §5.2 Ports and domain types, §5.3 Flows (Load, Poll, Act, Errors), §8 Testing approach
+    (Integration); ADR-0002
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`,
+    `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/pubspec.yaml` (`http`;
+    dev: `supla_fake_cloud`)
+  - Test first: integration test (`test()`) against the in-process fake cloud, finding channels by function:
+    `verify` returns the scopes;
+    `listChannels` maps functions, locations, `online`, `temperatureRange`; `channelStates` merges device `connected`;
+    each `ChannelAction` sends the right action (`TURN_ON`, `TURN_OFF`, `REVEAL`, `SHUT`, `STOP`,
+    `HVAC_SET_TEMPERATURE` with `temperature`); 401/403 → `Unauthorized`; 400 on action → `ActionRejected`; 500 →
+    `ServerError`; client constructed with `timeout: 200 ms` and fake delay 500 ms → `NotReachable`; connection
+    refused → `NotReachable`.
+  - Steps: implement with `package:http`, `Authorization: Bearer`, base `<baseUrl>/api/3/`, a `timeout` constructor
+    parameter (default 10 s, used by the app), parse only the fields the domain uses, never log the token.
+  - Done when: the integration test passes; `just check` stays under a minute.
+
+- [ ] **T10: Secure token store, backup exclusion, network security config**
+  - Traces: design.md §5.2 Ports and domain types (AccessTokenStore), §6 Architecture (Entry/Config), §7
+    Security-relevant surface; threats.md T1 (exclude from auto-backup), T3
+  - Files:
+    - `apps/mobile/lib/entry/adapters/secure_access_token_store.dart`
+    - `apps/mobile/android/app/src/main/AndroidManifest.xml`
+    - `apps/mobile/android/app/src/main/res/xml/data_extraction_rules.xml`, `backup_rules.xml`,
+      `network_security_config.xml`
+    - `apps/mobile/android/app/src/debug/res/xml/network_security_config.xml`
+    - `apps/mobile/test/unit/entry/secure_access_token_store_test.dart`, `android_config_test.dart`
+    - `apps/mobile/pubspec.yaml` (`flutter_secure_storage`; dev: `xml`)
+  - Test first: `android_config_test.dart` parses the manifest and XML: `allowBackup="false"`, extraction and backup
+    rules exclude everything; main network config forbids cleartext; debug config permits cleartext only to
+    `10.0.2.2`. `secure_access_token_store_test.dart`: save/load/clear round trip through a fake of the
+    secure-storage plugin.
+  - Steps: implement the store; write the Android XML files.
+  - Done when: both tests pass; `flutter build apk --debug` succeeds.
+
+- [ ] **T11: Poll controller with backoff**
+  - Traces: design.md §5.3 Flows (Poll), §8 Testing approach (Unit); threats.md T8 (back off to 60 s)
+  - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`,
+    `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/pubspec.yaml` (dev: `fake_async`)
+  - Test first: with `fake_async`: refresh every 10 s while resumed and top route; none while paused or covered;
+    immediate refresh on resume, on becoming top route, and on `refreshNow()`; after 3 consecutive errors the
+    interval becomes 60 s until a success restores 10 s.
+  - Steps: implement as a `ChangeNotifier` driven by `AppLifecycleListener` and `RouteAware` callbacks.
+  - Done when: the test passes.
+
+- [ ] **T12: Sign-in screen with host confirmation and token hygiene**
+  - Traces: design.md §5.3 Flows (Sign in), §8 Testing approach (Widget); threats.md T1 (clear clipboard, revoke
+    hint), T2 (confirm host)
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `sign_in_controller.dart`,
+    `apps/mobile/test/widget/sign_in_screen_test.dart`
+  - Test first: widget test: the "Paste token" button reads `Clipboard.getData`, fills the obscured field and clears
+    the clipboard (`SystemChannels.platform` clipboard calls mocked, clear asserted); the decoded host is shown with
+    a confirm button and no verification happens before confirming; a non-decodable token shows the URL field;
+    missing scopes are named; `Unauthorized` shows the reason; the screen shows how to revoke a token in the cloud
+    web UI.
+  - Steps: implement the screen and controller over `DecodeCloudAccount` and `SaveAccessToken`. Typing or
+    keyboard-pasting into the field stays possible; only the button clears the clipboard.
+  - Done when: the widget test passes.
+
+- [ ] **T13: Pending tracker and channel list screen**
+  - Traces: design.md §5.3 Flows (Supported functions, Act, Pending, Offline, Errors), §8 Testing approach (Unit,
+    Widget); G2, G3
+  - Files:
+    - `apps/mobile/lib/entry/flutter/pending_tracker.dart`
+    - `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `channel_list_controller.dart`,
+      `channel_tile.dart`
+    - `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
+  - Test first: `pending_tracker_test.dart` (fake clock): switch pending clears on a refresh with matching `on`;
+    thermostat pending clears when the target matches within 0.05 °C; shutter pending clears at the first refresh
+    after the action; after 30 s without a match the entry becomes "not confirmed" until the next action or a
+    matching refresh. Widget test with fake use cases: grouped by location; unsupported label; switch toggle and
+    shutter reveal/shut/stop call `ExecuteChannelAction`; a 202 triggers `PollController.refreshNow()`; offline
+    greys the value and disables controls; `NotReachable`/`ServerError` banners keep the last state;
+    `ActionRejected` shows on the control; `Unauthorized` navigates to sign-in.
+  - Steps: `PendingTracker` is one app-wide `ChangeNotifier` keyed by channel id, used by the list and (T14) the
+    thermostat screen; implement the controller and screen with the `PollController`.
+  - Done when: both tests pass.
+
+- [ ] **T14: Thermostat detail screen**
+  - Traces: design.md §5.3 Flows (Act, Pending), §8 Testing approach (Widget); G3; A2
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,
+    `apps/mobile/test/widget/thermostat_screen_test.dart`
+  - Test first: shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange` (or
+    5–30 °C); confirming calls `SetThermostatTemperature` and marks the channel pending in the shared
+    `PendingTracker`; "Not confirmed by the device" after 30 s without a match; offline disables the stepper.
+  - Steps: implement the screen, reached by tapping a thermostat tile; it uses the shared `PollController` and
+    `PendingTracker`.
+  - Done when: the widget test passes.
+
+- [ ] **T15: Composition root and start-up flow**
+  - Traces: design.md §5.2 Ports and domain types (client per account), §6 Architecture (Entry/Config)
+  - Files: `apps/mobile/lib/main.dart`, `apps/mobile/lib/entry/config/app.dart`,
+    `apps/mobile/test/widget/app_test.dart`
+  - Test first: `app_test.dart` with a fake client factory and in-memory store (no HTTP): empty store opens sign-in;
+    stored account opens the channel list; signing in creates a repository for that account; sign-out returns to
+    sign-in and clears the store; the `RouteObserver` is registered in `MaterialApp.navigatorObservers`.
+  - Steps: build the composition root (no DI library); register the `RouteObserver`; release builds pass
+    `allowCleartext: false`, debug builds `true`.
+  - Done when: the test passes; the debug APK starts on the emulator against `bin/serve.dart` with its test token.
+
+- [ ] **T16: Live suite**
+  - Traces: design.md §5.5 Feedback loop (`just live`), §8 Testing approach (Live); ADR-0003; threats.md T5
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/dart_test.yaml`, `justfile` (recipe
+    `live`)
+  - Test first: the live test itself, which fails before the recipe and tag exist.
+  - Steps:
+    1. `dart_test.yaml`: `tags: {live: {skip: "run with just live"}}`.
+    2. Live test (tag `live`): token-info has the three scopes; list and states parse with the adapter; the safe
+       channel is toggled and restored; skipped with a message if `OSTOJA_LIVE_SAFE_CHANNEL_ID` is unset.
+    3. `just live` fails fast without `OSTOJA_LIVE_TOKEN`, then runs `cd apps/mobile && flutter test test/live
+       --run-skipped`.
+  - Done when: `just live` passes against the engineer's account (run by the engineer); `just check` and CI never run
+    it.
+
+- [ ] **T17: Patrol UX suite and CI on pull requests**
+  - Traces: design.md §5.5 Feedback loop (`just ux`, CI), §8 Testing approach (UX); ADR-0003, ADR-0004; G4; A6;
+    threats.md T6 (pinned actions)
+  - Files: `apps/mobile/patrol_test/app_test.dart`, Patrol Android setup files in `apps/mobile/android/app/`,
+    `apps/mobile/pubspec.yaml` (dev: `patrol`), `justfile` (recipe `ux`), `.github/workflows/ux.yml`
+  - Test first: the Patrol test "sign in, see list, toggle a switch" fails before the Patrol setup is complete.
+  - Steps:
+    1. Pin a `patrol_cli` version in the `justfile` (recipe `setup-patrol` runs `dart pub global activate
+       patrol_cli <version>`; CI uses the same version). Patrol native setup. `just ux` starts
+       `bin/serve.dart --port <p> --advertise-url http://10.0.2.2:<p>`,
+       passes the printed test token and `--dart-define=FAKE_CLOUD_CONTROL_URL=http://10.0.2.2:<p>` to
+       `patrol test`, runs against the running emulator, stops the server.
+    2. Tests call `/_control/*` over `10.0.2.2` to set state: sign in (confirm host), list, toggle a switch, stop a
+       shutter, change a thermostat target, offline device disables controls, `revoke-token` returns to sign-in;
+       `reset` before each test.
+    3. `ux.yml` on pull requests: pinned `reactivecircus/android-emulator-runner` with the KVM udev rule and API 34;
+       pinned `patrol_cli` version; actions pinned by SHA.
+  - Done when: `just ux` passes locally; the `ux` workflow passes on a pull request.
+
+- [ ] **T18: Refresh the pipeline review**
+  - Traces: design.md §5.5 Feedback loop (pipeline-review refresh)
+  - Files: `docs/sdd/pipeline-review.md`
+  - Test first: none (artifact); the refreshed file lists `justfile`, workflows and pre-commit config under
+    "Pipeline files" and the real commands under "Local checks".
+  - Steps: run wizzdev-pipeline-review against the new files.
+  - Done when: `Reviewed-at` is the current commit and the L1 gates show secret and dependency scanning as blocking.
