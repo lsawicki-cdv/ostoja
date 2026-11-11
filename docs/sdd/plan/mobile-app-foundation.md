@@ -26,7 +26,7 @@ Conventions for every task: tests that use real sockets use `test()`, never `tes
 answers every HTTP request with 400); widget tests use fakes, not HTTP. A task that adds a dependency also changes
 `apps/mobile/pubspec.yaml` or `packages/supla_fake_cloud/pubspec.yaml` and the root `pubspec.lock`.
 
-- [ ] **T1: Verify the live API facts behind A1, A3, A4, A5**
+- [x] **T1: Verify the live API facts behind A1, A3, A4, A5** — 62734a6
   - Traces: design.md §12 Assumptions (A1, A3, A4, A5), §5.3 Flows
   - Files: `docs/sdd/evidence/mobile-app-foundation/live-api-check.md`
   - Test first: none (no code); the check is the evidence file answering each assumption.
