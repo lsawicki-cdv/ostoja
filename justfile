@@ -23,6 +23,36 @@ live:
 record-fixtures:
     cd packages/supla_fake_cloud && dart run bin/record.dart
 
+# Pinned patrol_cli; CI (.github/workflows/ux.yml) calls `just setup-patrol`.
+patrol_cli_version := "4.9.0"
+
+# Install the pinned patrol_cli.
+setup-patrol:
+    dart pub global activate patrol_cli {{patrol_cli_version}}
+
+# Run the Patrol UX suite against the fake cloud. Needs a running emulator or device
+# (and `just setup-patrol`); the fake cloud is started on a free port and always stopped.
+ux:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PATH="$PATH:$HOME/.pub-cache/bin"
+    port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    log=$(mktemp)
+    pid=""
+    root=$PWD
+    trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null || true; rm -f "$log" "$root/apps/mobile/patrol_test/test_bundle.dart"' EXIT
+    dart run packages/supla_fake_cloud/bin/serve.dart --port "$port" --advertise-url "http://10.0.2.2:$port" > "$log" &
+    pid=$!
+    for _ in $(seq 60); do grep -q '^listening:' "$log" && break; sleep 0.5; done
+    token=$(sed -n 's/^token: //p' "$log")
+    [ -n "$token" ] || { echo "fake cloud did not start" >&2; exit 1; }
+    device=${ANDROID_SERIAL:-$(adb devices | awk '$2 == "device" {print $1; exit}')}
+    [ -n "$device" ] || { echo "no running emulator or device (adb devices)" >&2; exit 1; }
+    cd apps/mobile
+    patrol test --device "$device" </dev/null \
+        --dart-define=FAKE_CLOUD_TOKEN="$token" \
+        --dart-define=FAKE_CLOUD_CONTROL_URL="http://10.0.2.2:$port"
+
 # Install the gitleaks pre-commit hook.
 setup-hooks:
     pre-commit install

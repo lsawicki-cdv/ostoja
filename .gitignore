@@ -19,3 +19,4 @@ coverage/
 # Tooling
 .wizzdev-sdd/
 .DS_Store
+**/patrol_test/test_bundle.dart

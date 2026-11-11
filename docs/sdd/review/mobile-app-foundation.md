@@ -124,6 +124,18 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/dart_test.yaml`, `justfile`
 
+- T17 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps and names "Patrol Android setup files in `apps/mobile/android/app/`" without paths.
+  - Done: the files actually changed, named here with full paths on one line so the plan-sync hook can match them.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/android/app/build.gradle.kts`, `apps/mobile/android/app/src/androidTest/java/org/ostoja/ostoja_mobile/MainActivityTest.java`, `apps/mobile/pubspec.yaml`, `pubspec.lock`, `justfile`, `.github/workflows/ux.yml`, `.gitignore`
+
+- T17
+  - Planned: Files list without `.gitignore`.
+  - Done: `.gitignore` ignores `**/patrol_test/test_bundle.dart`, which `patrol test` generates; the `ux` recipe also deletes it on exit so `just check` (format, analyze) never sees it.
+  - Why: the generated bundle is unformatted and would fail `dart format --set-exit-if-changed`.
+  - Files: `.gitignore`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
