@@ -7,6 +7,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
@@ -33,6 +34,15 @@ class FakeRepo implements ChannelRepository {
       executed.add((channelId, action));
 }
 
+class SpySetTemperature extends SetThermostatTemperature {
+  SpySetTemperature(super.repo);
+  final calls = <(int, double)>[];
+
+  @override
+  Future<void> call(int channelId, double celsius) async =>
+      calls.add((channelId, celsius));
+}
+
 Channel thermostat({
   double? target = 21.0,
   bool online = true,
@@ -52,13 +62,17 @@ void main() {
   late PendingTracker tracker;
   late ChannelListController controller;
 
-  Future<void> pump(WidgetTester tester, Channel channel) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Channel channel, {
+    SetThermostatTemperature? setTemperature,
+  }) async {
     repo.channels = [channel];
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
       executeAction: ExecuteChannelAction(repo),
-      setTemperature: SetThermostatTemperature(repo),
+      setTemperature: setTemperature ?? SetThermostatTemperature(repo),
       tracker: tracker,
       onUnauthorized: (_) {},
     );
@@ -178,5 +192,126 @@ void main() {
     expect(repo.stateCalls, 1);
     await tester.pump(const Duration(seconds: 10));
     expect(repo.stateCalls, 2);
+  });
+
+  screenTest('confirm goes through SetThermostatTemperature', (tester) async {
+    final spy = SpySetTemperature(repo);
+    await pump(tester, thermostat(), setTemperature: spy);
+    await tester.tap(plus);
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pump();
+    expect(spy.calls, [(7, 21.5)]);
+    expect(repo.executed, isEmpty);
+  });
+
+  screenTest('snaps the starting value to the 0.5 grid', (tester) async {
+    await pump(tester, thermostat(target: 21.3));
+    expect(find.text('Target 21.5 °C'), findsOneWidget);
+  });
+
+  screenTest('a start beyond the range snaps inside it', (tester) async {
+    await pump(tester, thermostat(target: 24.8, range: (min: 10.0, max: 24.8)));
+    expect(find.text('Target 24.8 °C'), findsOneWidget);
+    expect(tester.widget<IconButton>(plus).onPressed, isNull);
+  });
+
+  screenTest('the last step clamps to an off-grid maximum', (tester) async {
+    await pump(tester, thermostat(target: 24.5, range: (min: 10.0, max: 24.8)));
+    await tester.tap(plus);
+    await tester.pump();
+    expect(find.text('Target 24.8 °C'), findsOneWidget);
+    expect(tester.widget<IconButton>(plus).onPressed, isNull);
+  });
+
+  screenTest('the last step clamps to an off-grid minimum', (tester) async {
+    await pump(tester, thermostat(target: 10.5, range: (min: 10.2, max: 25.0)));
+    await tester.tap(minus);
+    await tester.pump();
+    expect(find.text('Target 10.2 °C'), findsOneWidget);
+    expect(tester.widget<IconButton>(minus).onPressed, isNull);
+  });
+
+  screenTest('a changed remote target replaces the chosen value', (
+    tester,
+  ) async {
+    await pump(tester, thermostat());
+    await tester.tap(plus);
+    await tester.pump();
+    expect(find.text('Target 21.5 °C'), findsOneWidget);
+    repo.channels = [thermostat(target: 18.0)];
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.text('Target 18.0 °C'), findsOneWidget);
+  });
+
+  screenTest('confirm is enabled only when the value differs', (tester) async {
+    await pump(tester, thermostat());
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.tap(plus);
+    await tester.pump();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+    await tester.tap(minus);
+    await tester.pump();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+  });
+
+  testWidgets('polling stays at 10 s across push and pop', (tester) async {
+    repo.channels = [thermostat()];
+    final observer = RouteObserver<ModalRoute<void>>();
+    controller = ChannelListController(
+      listChannels: ListChannels(repo),
+      refreshStates: RefreshChannelStates(repo),
+      executeAction: ExecuteChannelAction(repo),
+      setTemperature: SetThermostatTemperature(repo),
+      tracker: tracker,
+      onUnauthorized: (_) {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorObservers: [observer],
+        home: Builder(
+          builder: (context) => ChannelListScreen(
+            controller: controller,
+            routeObserver: observer,
+            onOpenThermostat: (c) => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ThermostatScreen(controller: controller, channelId: c.id),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    // The first poll loads the list; states are refreshed every 10 s after.
+    expect(repo.stateCalls, 0);
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, 1);
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, 2);
+
+    await tester.tap(find.text('Bedroom'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final atPush = repo.stateCalls;
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, atPush + 1);
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, atPush + 2);
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final atPop = repo.stateCalls;
+    expect(atPop, greaterThan(atPush + 2)); // immediate refresh on return
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, atPop + 1);
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.stateCalls, atPop + 2);
+
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    tracker.dispose();
   });
 }

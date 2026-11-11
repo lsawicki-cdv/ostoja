@@ -27,6 +27,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
 
   ChannelListController get _c => widget.controller;
   double? _chosen;
+  double? _seenTarget;
 
   @override
   void initState() {
@@ -63,7 +64,13 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
 
   Widget _content(Channel channel) {
     final range = channel.temperatureRange ?? _defaultRange;
-    final target = _chosen ?? channel.state.targetTemperature;
+    final current = channel.state.targetTemperature;
+    // A new target from the device or a schedule replaces the user's choice.
+    if (current != _seenTarget) {
+      _seenTarget = current;
+      _chosen = null;
+    }
+    final target = _chosen ?? (current == null ? null : _snap(current, range));
     final canStep = channel.online && target != null;
     final pending = _c.tracker.statusOf(channel.id);
     final error = _c.actionError(channel.id);
@@ -86,7 +93,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
                 IconButton(
                   key: const Key('target-down'),
                   icon: const Icon(Icons.remove),
-                  onPressed: canStep && target - _step >= range.min
+                  onPressed: canStep && target > range.min
                       ? () => stepBy(-_step)
                       : null,
                 ),
@@ -96,7 +103,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
                 IconButton(
                   key: const Key('target-up'),
                   icon: const Icon(Icons.add),
-                  onPressed: canStep && target + _step <= range.max
+                  onPressed: canStep && target < range.max
                       ? () => stepBy(_step)
                       : null,
                 ),
@@ -105,7 +112,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
           ),
           FilledButton(
             key: const Key('target-confirm'),
-            onPressed: canStep
+            onPressed: canStep && target != current
                 ? () => _c.act(channel, SetTemperature(target))
                 : null,
             child: const Text('Confirm'),
@@ -122,6 +129,9 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
       ),
     );
   }
+
+  double _snap(double t, ({double min, double max}) range) =>
+      ((t / _step).round() * _step).clamp(range.min, range.max);
 
   String _temp(double? v) =>
       v == null ? 'unknown' : '${v.toStringAsFixed(1)} °C';
