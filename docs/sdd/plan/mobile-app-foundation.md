@@ -247,7 +247,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     keyboard-pasting into the field stays possible; only the button clears the clipboard.
   - Done when: the widget test passes.
 
-- [ ] **T13: Pending tracker and channel list screen**
+- [x] **T13: Pending tracker and channel list screen** — b4c338f
   - Traces: design.md §5.3 Flows (Supported functions, Act, Pending, Offline, Errors), §8 Testing approach (Unit,
     Widget); G2, G3
   - Files:

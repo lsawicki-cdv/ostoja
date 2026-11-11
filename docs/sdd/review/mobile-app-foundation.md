@@ -141,12 +141,21 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T12 code review 2 · Minor 1 — userinfo rejection sits in the controller, better in `DecodeCloudAccount` (sign_in_controller.dart:50-53) — noted, not fixed: candidate for the feature review
 - T12 code review 2 · Minor 2 — "This token's address looks suspicious" also shows for a typed URL (sign_in_controller.dart) — noted, not fixed: wording only
 - T12 code review 2 · Minor 3 — edits while `busy` still not ignored — noted, not fixed: same as round 1 Minor 3
+- T13 code review 1 · Important 1 — a poll started before the PATCH cleared a shutter's pending on pre-action state (channel_list_controller.dart:57-70) — fixed in b4c338f
+- T13 code review 1 · Important 2 — Unauthorized during polling did not stop polling and re-fired `onUnauthorized` each interval (channel_list_controller.dart:50-53,77-80) — fixed in b4c338f
+- T13 code review 1 · Minor 1 — unreachable `ActionRejected` branch in `_handle` (channel_list_controller.dart:84-85) — fixed in b4c338f: kept as a documented no-op because the sealed switch must be exhaustive
+- T13 code review 1 · Minor 2 — nobody disposes the controller and its lifecycle listener (channel_list_screen.dart) — fixed in b4c338f: ownership documented; T15 disposes it
+- T13 code review 1 · Minor 3 — `MaterialBanner` with a placeholder action (channel_list_screen.dart:~68) — noted, not fixed: works; simplify when the screen is next touched
+- T13 code review 1 · Minor 4 — offline grey covers only the value line; pending on an offline channel untested (channel_tile.dart) — noted, not fixed: meets design §5.3 Offline
+- T13 code review 1 · Minor 5 — test-first not followed in the first commit (pending_tracker_test.dart, channel_list_screen_test.dart) — noted, not fixed: the fix loop ran red-then-green for each change
+- T13 code review 2 · Minor 1 — generation tests use hardcoded values; first-load generation 0 not covered (pending_tracker_test.dart) — noted, not fixed: trivial
+- T13 code review 2 · Minor 2 — after Unauthorized only `didPopNext` restarts polling — noted, not fixed: T15 navigates to sign-in by replacing the route
 
 ## Summary
 
 —
 
-- T13 — plan-sync workaround
+- T13 — 98267f7 (plan-sync workaround)
   - Planned: the task's `Files:` list is sub-bulleted and names some files without their directory.
   - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
