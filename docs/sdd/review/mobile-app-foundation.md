@@ -145,3 +145,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 ## Summary
 
 —
+
+- T13 — plan-sync workaround
+  - Planned: the task's `Files:` list is sub-bulleted and names some files without their directory.
+  - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
