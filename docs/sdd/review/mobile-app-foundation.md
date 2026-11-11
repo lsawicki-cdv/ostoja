@@ -31,6 +31,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
     configuration.
   - Why: hook rule, not a design choice.
 
+- T4
+  - Planned: Files list without `apps/mobile/lib/domain/.gitkeep`; the entity, port and test files are listed with
+    shortened names (`channel.dart`, ...).
+  - Done: the placeholder `.gitkeep` is deleted now that `lib/domain/` holds code; every file is at its full path under
+    the directories the plan names.
+  - Why: the directory no longer needs a placeholder; the plan sync hook reads only full paths.
+  - Files: `apps/mobile/lib/domain/.gitkeep`, `apps/mobile/lib/domain/entities/cloud_account.dart`, `apps/mobile/lib/domain/entities/channel.dart`, `apps/mobile/lib/domain/entities/location.dart`, `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/lib/domain/entities/channel_action.dart`, `apps/mobile/lib/domain/errors/errors.dart`, `apps/mobile/lib/domain/repositories/channel_repository.dart`, `apps/mobile/lib/domain/repositories/cloud_account_verifier.dart`, `apps/mobile/lib/domain/repositories/access_token_store.dart`, `apps/mobile/test/unit/domain/cloud_account_test.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
