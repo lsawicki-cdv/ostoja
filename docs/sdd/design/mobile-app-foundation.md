@@ -269,9 +269,9 @@ No code existed before this feature. Against design revision 1, which plan T2–
   (poll cadence and backoff, threats T8); consequence: none, polling stays at 10 s.
 - Live action: revision 1 said "one action on the safe channel and back", which plan T16 and the plan prerequisites
   read as toggling a switch; the account has no controllable switch, and the engineer's safe channel is a roller
-  shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16 and
-  `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite proves the action path, not a
-  state change.
+  shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16, threats T5 ("safe channel
+  whose state is restored") and `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite
+  proves the action path, not a state change; a `STOP` while the shutter moves leaves it where it stopped.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
@@ -287,6 +287,7 @@ No code existed before this feature. Against design revision 1, which plan T2–
 | docs/sdd/plan/mobile-app-foundation.md | T13 Test first | "grouped by location; unsupported label;" | stale | Also: 960/970 tiles show on/off or "unknown" with no control; a null-target thermostat tile shows "no target set" (design §8 Widget, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T16 Steps 2 | "the safe channel is toggled and restored" | contradiction | The live test sends only `STOP` to the safe roller shutter and asserts 202; nothing to restore (design §8 Live, revision 2) |
+| docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
 
 ## 12. Assumptions
 
