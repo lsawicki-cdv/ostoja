@@ -150,6 +150,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T13 code review 1 · Minor 5 — test-first not followed in the first commit (pending_tracker_test.dart, channel_list_screen_test.dart) — noted, not fixed: the fix loop ran red-then-green for each change
 - T13 code review 2 · Minor 1 — generation tests use hardcoded values; first-load generation 0 not covered (pending_tracker_test.dart) — noted, not fixed: trivial
 - T13 code review 2 · Minor 2 — after Unauthorized only `didPopNext` restarts polling — noted, not fixed: T15 navigates to sign-in by replacing the route
+- T14 code review 1 · Important 1 — no widget test of the polling hand-off with a real RouteObserver and Navigator (thermostat_screen_test.dart) — fixed in e3afb31: test added, the hand-off was already correct
+- T14 code review 1 · Important 2 — no test shows SetTemperature routes through SetThermostatTemperature (channel_list_controller.dart:75-80) — fixed in e3afb31: spy test added
+- T14 code review 1 · Minor 1 — stepper did not snap to the 0.5 °C grid and could not reach an off-grid range bound (thermostat_screen.dart:53-54, 86-93) — fixed in e3afb31
+- T14 code review 1 · Minor 2 — chosen value kept after a remote target change (thermostat_screen.dart:35) — fixed in e3afb31
+- T14 code review 1 · Minor 3 — Confirm enabled with an unchanged target (thermostat_screen.dart:103) — fixed in e3afb31
+- T14 code review 1 · Minor 4 — null target with no range has no useful starting value (thermostat_screen.dart) — noted, not fixed: the stepper is disabled then
+- T14 code review 2 · Minor 1 — chosen-value reset happens inside `build` (thermostat_screen.dart:~67-72) — noted, not fixed: works without setState
+- T14 code review 2 · Minor 2 — Confirm is enabled for an off-grid target without a step — noted, not fixed: sends the snapped value, intended
 
 ## Summary
 
@@ -161,13 +169,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
 
-- T14 — plan-sync workaround
+- T14 — 60a9d5a (plan-sync workaround)
   - Planned: the task's `Files:` list wraps over two lines.
   - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
 
-- T14
+- T14 — 60a9d5a
   - Planned: Files list of the thermostat screen and its test; the temperature is sent by `SetThermostatTemperature`.
   - Done: `ChannelListController` takes a `SetThermostatTemperature` and `act` routes `SetTemperature` to it, so the screen reuses the pending, generation and error handling; the channel list test builds the controller with it.
   - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.

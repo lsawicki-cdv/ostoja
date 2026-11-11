@@ -269,7 +269,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     thermostat screen; implement the controller and screen with the `PollController`.
   - Done when: both tests pass.
 
-- [ ] **T14: Thermostat detail screen**
+- [x] **T14: Thermostat detail screen** — e3afb31
   - Traces: design.md §5.3 Flows (Act, Pending), §8 Testing approach (Widget); G3; A2
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,
     `apps/mobile/test/widget/thermostat_screen_test.dart`
