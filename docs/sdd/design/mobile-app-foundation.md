@@ -41,8 +41,9 @@ Rust cloud; Mill devices; release signing and store publishing.
   `v3`). No WebSocket/SSE exists (K5).
 - PAT scopes needed: `channels_r` (channel list and `/channels/states`), `channels_ea` (execute actions),
   `locations_r` (location captions). `/token-info` needs no extra scope (`TokenController.php:148`).
-- Rate limits on the cloud: the public cloud reports `X-RateLimit-Limit: 2000` per window of at most an hour
-  (plan T1 evidence; the supla-cloud default in `supla.yaml:25-28` is 1000); polling must stay well below.
+- Rate limits on the cloud: the public cloud reports `X-RateLimit-Limit: 2000` per window of about an hour (reset
+  about 52 min ahead; plan T1 evidence; the supla-cloud default in `supla.yaml:25-28` is 1000); polling must stay
+  well below.
 - Development host: Linux with KVM (user not yet in the `kvm` group). Not installed yet (K18): Flutter SDK, Android
   SDK and emulator, `just`, `pre-commit`, gitleaks, Trivy, `patrol_cli`. Rust is not needed in M1. iOS cannot be
   built here.
@@ -79,7 +80,7 @@ Diagrams, in [docs/sdd/diagrams/mobile-app-foundation/][diagrams] (`.puml` sourc
 - Sign in and load: ![sign-in][d-sign-in]
 - Poll and act: ![poll][d-poll]
 
-ADRs (proposed):
+ADRs (accepted):
 
 - [ADR-0001][adr1] Monorepo layout with a root justfile
 - [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
@@ -140,19 +141,20 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   2 of 20). Channels group by location in the UI.
 - **Supported functions.** Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER`
   (110), `HVAC_THERMOSTAT` (420). Read-only: `THERMOMETER` (40), `HUMIDITYANDTEMPERATURE` (45), `PUMPSWITCH` (960)
-  and `HEATORCOLDSOURCESWITCH` (970), the last two shown as on/off from `state.on`. Every other function shows its
+  and `HEATORCOLDSOURCESWITCH` (970), the last two shown as on/off from `state.on` (a bool; "unknown" when absent,
+  as on one heat-or-cold-source switch in the plan T1 data) with no control. Every other function shows its
   caption and an "unsupported in this version" label; it is listed, never hidden.
 - **Poll.** `RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its
   device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s while the app is in the
   foreground (`AppLifecycleState.resumed`) and a channel screen is the top route (detected with a `RouteObserver` and
   `RouteAware`); it stops on `paused` or when another route covers the screen, and refreshes at once when either
-  condition returns. At 10 s polling uses at most 360 requests an hour, 18% of the reported 2000 limit.
+  condition returns. At 10 s polling uses at most 360 requests an hour, about 18% of the reported 2000 limit.
 - **Act.** `ExecuteChannelAction` sends `PATCH /api/3/channels/{id}` with `{"action": A}`, where A is `TURN_ON` /
   `TURN_OFF` for switches and `REVEAL` / `SHUT` / `STOP` for roller shutters (the actions the cloud allows for these
-  functions, `ChannelFunction.php:270-277`). `SetThermostatTemperature` sends
+  functions, `ChannelFunction.php:270-277` and `:310-320`). `SetThermostatTemperature` sends
   `{"action": "HVAC_SET_TEMPERATURE", "temperature": <°C>}` (`HvacSetTemperatureActionExecutor.php:36-47`); the UI
   offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. When the target is
-  null the thermostat shows "no target set" and its stepper is disabled. The cloud answers 202. The app refreshes
+  null the thermostat's list tile and detail screen show "no target set" and the stepper is disabled. The cloud answers 202. The app refreshes
   states at once after the 202, then returns to the 10 s cadence.
 - **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
   request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for
@@ -183,7 +185,7 @@ with placeholders; the engineer reviews the diff before committing.
 | --- | --- | --- |
 | `just check` | `dart format --set-exit-if-changed`, `flutter analyze`, unit + widget + fake-cloud integration tests | < 1 min |
 | `just ux` | Patrol suite on a running emulator against the fake cloud | a few minutes |
-| `just live` | Contract tests tagged `live` against the real cloud (`OSTOJA_LIVE_TOKEN`, `OSTOJA_LIVE_SAFE_CHANNEL_ID`) | < 1 min |
+| `just live` | Contract tests tagged `live` against the real cloud (`OSTOJA_LIVE_TOKEN`, `OSTOJA_LIVE_SAFE_CHANNEL_ID`, a roller shutter that only ever receives `STOP`) | < 1 min |
 | `just record-fixtures` | Refresh fake-cloud fixtures from the real cloud | on demand |
 | `just setup-hooks` | Install the gitleaks pre-commit hook | once |
 
@@ -237,9 +239,9 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 | Level | What | Where | Runs in |
 | --- | --- | --- | --- |
 | Unit | Entities; token URL decoding; scope check; each use case against in-memory ports; `PollController` with a fake clock (`fake_async`): 10 s cadence, stop on `paused` and on route covered, immediate refresh on resume and after an action; pending timeout at 30 s | `test/unit/` | `just check` |
-| Widget | Screens with fake use cases: grouping by location, unsupported label, offline state, pending and "not confirmed", error banners, sign-in validation and missing-scope message, thermostat range limits | `test/widget/` | `just check` |
-| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout | `test/integration/` | `just check` |
-| Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, one action on the safe channel and back | `test/live/` | `just live` (manual) |
+| Widget | Screens with fake use cases: grouping by location, unsupported label, offline state, pending and "not confirmed", error banners, sign-in validation and missing-scope message, thermostat range limits; pump and heat-or-cold-source tiles show on/off (or "unknown") with no control; a thermostat with a null target shows "no target set" on its tile and detail screen with the stepper disabled | `test/widget/` | `just check` |
+| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout; thermostat `temperatureMain` → temperature and `temperatureHeat` → target, null `temperatureHeat` → null target; 960/970 `state.on` → on, absent → unknown | `test/integration/` | `just check` |
+| Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, `STOP` on the safe roller shutter answered with 202 (nothing to restore; no other action, no other channel) | `test/live/` | `just live` (manual) |
 | UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux`, CI on PRs |
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
@@ -255,21 +257,36 @@ tracked in [docs/roadmap.md][roadmap].
 No code existed before this feature. Against design revision 1, which plan T2–T18 were written from:
 
 - Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
-  shows their on/off state read-only. Relied on by plan T4 (function mapping) and T13 (list tiles); consequence: two
-  more read-only functions to map and test, no new action.
+  shows their on/off state read-only ("unknown" when `state.on` is absent). Relied on by plan T4 (function mapping),
+  T9 (adapter mapping) and T13 (list tiles); consequence: two more read-only functions to map and test, no action.
 - Thermostat with a null target (`state.temperatureHeat` null): revision 1 did not specify it; revision 2 shows
-  "no target set" and disables the stepper. Relied on by plan T9 (mapping) and T14 (thermostat screen);
-  consequence: one more mapping case and one more widget test.
-- Thermostat field mapping and rate limit: revision 1 named only the domain fields and assumed 1000 requests per
-  hour; revision 2 names the cloud fields (`temperatureMain`, `temperatureHeat`) and the reported 2000 limit.
-  Relied on by plan T7–T9; consequence: none beyond using the named fields; polling stays at 10 s.
+  "no target set" on the tile and detail screen and disables the stepper. Relied on by plan T9 (mapping), T13
+  (pending match on the target), T14 (thermostat screen) and T17 (Patrol "change a thermostat target", which needs a
+  fixture thermostat with a non-null target); consequence: one more mapping case and two more widget cases.
+- Thermostat field mapping: revision 1 named only the domain fields; revision 2 names the cloud fields
+  (`temperatureMain`, `temperatureHeat`). Relied on by plan T7–T9; consequence: none beyond using the named fields.
+- Rate limit: revision 1 assumed 1000 requests per hour; revision 2 uses the reported 2000. Relied on by plan T11
+  (poll cadence and backoff, threats T8); consequence: none, polling stays at 10 s.
+- Live action: revision 1 said "one action on the safe channel and back", which plan T16 and the plan prerequisites
+  read as toggling a switch; the account has no controllable switch, and the engineer's safe channel is a roller
+  shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16 and
+  `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite proves the action path, not a
+  state change.
+- Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
+  `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
+  T17; consequence: none beyond which entries are hand-made.
 
 ## 11. Effect on existing specs
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | stale | Ids 960 and 970 also map to their functions, read-only (design §5.3 Supported functions, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | Prerequisites | "choose one channel safe to switch, exported as `OSTOJA_LIVE_SAFE_CHANNEL_ID`" | assumption | The safe channel is a roller shutter that only receives `STOP` (design §8 Live, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | contradiction | Ids 960 and 970 also map to their functions, read-only (design §5.3 Supported functions, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T7 Steps 3 | "only for supported functions the account lacks (for example a roller shutter)" | stale | The account lacks power and light switches; hand-made entries are `POWERSWITCH` and `LIGHTSWITCH` (design §10, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T9 Test first | "`listChannels` maps functions, locations, `online`, `temperatureRange`" | stale | It also maps thermostat `temperatureMain`/`temperatureHeat` (null target) and 960/970 `state.on` (design §8 Integration, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T13 Test first | "grouped by location; unsupported label;" | stale | Also: 960/970 tiles show on/off or "unknown" with no control; a null-target thermostat tile shows "no target set" (design §8 Widget, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T16 Steps 2 | "the safe channel is toggled and restored" | contradiction | The live test sends only `STOP` to the safe roller shutter and asserts 202; nothing to restore (design §8 Live, revision 2) |
 
 ## 12. Assumptions
 
