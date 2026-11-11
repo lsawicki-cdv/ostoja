@@ -98,13 +98,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
 
-- T15 — plan-sync workaround
+- T15 — f286dd9 (plan-sync workaround)
   - Planned: the task's `Files:` list wraps over two lines.
   - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/main.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/app_test.dart`
 
-- T15
+- T15 — f286dd9
   - Planned: Files list of `main.dart`, `app.dart` and `app_test.dart`; no sign-out UI named.
   - Done: `ChannelListScreen` takes an optional `onSignOut` and shows a "Sign out" app-bar action when set.
   - Why: sign-out needs a control; the screen owns the app bar.
@@ -188,6 +188,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T14 code review 1 · Minor 4 — null target with no range has no useful starting value (thermostat_screen.dart) — noted, not fixed: the stepper is disabled then
 - T14 code review 2 · Minor 1 — chosen-value reset happens inside `build` (thermostat_screen.dart:~67-72) — noted, not fixed: works without setState
 - T14 code review 2 · Minor 2 — Confirm is enabled for an off-grid target without a step — noted, not fixed: sends the snapped value, intended
+- T15 code review 1 · Important 1 — a throwing `store.load()` left the app on the start-up spinner (app.dart:62-69) — fixed in 2392015
+- T15 code review 1 · Important 2 — a throwing `SignOut` left the user on the list with a dead Sign out button (app.dart:108-113) — fixed in 2392015
+- T15 code review 1 · Minor 1 — the RouteObserver test checks registration only, not that the same instance reaches ChannelListScreen (app_test.dart:151-155) — noted, not fixed: the push/pop hand-off is tested in thermostat_screen_test.dart
+- T15 code review 1 · Minor 2 — `_PerAccountVerifier` plus the client record add some indirection (app.dart) — noted, not fixed: one client per account is the design
+- T15 code review 1 · Minor 3 — relaunch with a stored account and a 401 not verified on the device — noted, not fixed: covered by widget tests; T17's Patrol suite runs them on the emulator
+- T15 code review 2 · Minor 1 — if clearing fails on a user sign-out, the token stays and the next launch reopens the list (app.dart `_leave`) — noted, not fixed: accepted trade-off, no error text shown
+- T15 code review 2 · Minor 2 — RouteObserver test still checks registration only — noted, not fixed: same as round 1 Minor 1
 
 ## Summary
 

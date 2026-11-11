@@ -283,7 +283,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     `PendingTracker`.
   - Done when: the widget test passes.
 
-- [ ] **T15: Composition root and start-up flow**
+- [x] **T15: Composition root and start-up flow** — 2392015
   - Traces: design.md §5.2 Ports and domain types (client per account), §6 Architecture (Entry/Config)
   - Files: `apps/mobile/lib/main.dart`, `apps/mobile/lib/entry/config/app.dart`,
     `apps/mobile/test/widget/app_test.dart`
