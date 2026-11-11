@@ -42,7 +42,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     4. If any assumption fails, stop and tell the engineer before T2 (it may need a design change).
   - Done when: the evidence file answers A1, A3, A4 and A5 and contains no token, host, caption or identifier.
 
-- [ ] **T2: Monorepo skeleton with `just check` and an architecture test**
+- [x] **T2: Monorepo skeleton with `just check` and an architecture test** — 486a960
   - Traces: design.md §5.1 Repository layout, §5.5 Feedback loop, §6 Architecture; ADR-0001, ADR-0005; G1, G5;
     threats.md (commit `pubspec.lock`)
   - Files:
