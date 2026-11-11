@@ -15,6 +15,7 @@ import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 const home = Location(id: 1, caption: 'Home');
 const garage = Location(id: 2, caption: 'Garage');
@@ -78,6 +79,7 @@ void main() {
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
       executeAction: ExecuteChannelAction(repo),
+      setTemperature: SetThermostatTemperature(repo),
       tracker: tracker,
       onUnauthorized: unauthorized.add,
     );

@@ -160,3 +160,15 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
+
+- T14 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps over two lines.
+  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
+
+- T14
+  - Planned: Files list of the thermostat screen and its test; the temperature is sent by `SetThermostatTemperature`.
+  - Done: `ChannelListController` takes a `SetThermostatTemperature` and `act` routes `SetTemperature` to it, so the screen reuses the pending, generation and error handling; the channel list test builds the controller with it.
+  - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`

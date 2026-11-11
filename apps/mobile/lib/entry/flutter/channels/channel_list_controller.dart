@@ -6,6 +6,7 @@ import '../../../domain/errors/errors.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/refresh_channel_states.dart';
+import '../../../use_cases/set_thermostat_temperature.dart';
 import '../pending_tracker.dart';
 import '../poll_controller.dart';
 
@@ -17,6 +18,7 @@ class ChannelListController extends ChangeNotifier {
     required ListChannels listChannels,
     required this._refreshStates,
     required ExecuteChannelAction executeAction,
+    required this._setTemperature,
     required this.tracker,
     required this.onUnauthorized,
   }) : _list = listChannels,
@@ -27,6 +29,7 @@ class ChannelListController extends ChangeNotifier {
   final ListChannels _list;
   final RefreshChannelStates _refreshStates;
   final ExecuteChannelAction _execute;
+  final SetThermostatTemperature _setTemperature;
   final PendingTracker tracker;
 
   /// Called with the reason when the cloud rejects the token.
@@ -69,7 +72,12 @@ class ChannelListController extends ChangeNotifier {
   Future<void> act(Channel channel, ChannelAction action) async {
     _actionErrors.remove(channel.id);
     try {
-      await _execute(channel.id, action);
+      switch (action) {
+        case SetTemperature(:final celsius):
+          await _setTemperature(channel.id, celsius);
+        default:
+          await _execute(channel.id, action);
+      }
     } on ActionRejected catch (e) {
       _actionErrors[channel.id] = e.message;
       _notify();
