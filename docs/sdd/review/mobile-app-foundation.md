@@ -62,7 +62,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the default fixtures did not resolve under `flutter test` in `apps/mobile` (T8 code review 2 · Minor 2).
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`
 
-- T10 — plan-sync workaround
+- T10 — e34dd6f (plan-sync workaround)
   - Planned: the task's `Files:` list is written as indented sub-bullets.
   - Done: the same files, named here with full paths so the plan-sync hook, which reads only one-line `Files:` values, can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
@@ -112,6 +112,8 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T9 code review 1 · Minor 2 — a 2xx reply with an unparseable or wrongly shaped body escapes as FormatException/TypeError instead of a domain error (supla_cloud_rest_client.dart:~148) — noted, not fixed: outside the task; candidate for the feature review
 - T9 code review 1 · Minor 3 — the package_config fallback still walks up from the working directory (server.dart `_fixturesFromPackageConfig`) — noted, not fixed: only used under `flutter test`; `bin/serve.dart` takes the primary path
 - T9 code review 1 · Minor 4 — "4xx on a read → ServerError" is not stated in design §5.3 Errors — noted, not fixed: reasonable reading of the design; document if the design is revised
+- T10 code review 1 · Minor 1 — debug network config test does not assert `includeSubdomains="false"` (android_config_test.dart, last test) — noted, not fixed: the XML sets it and Android's default is false; add with the next change to that test
+- T10 code review 1 · Minor 2 — `save` writes two keys in sequence; a failed second write leaves a lone baseUrl (secure_access_token_store.dart:24-27) — noted, not fixed: `load()` returns null then, covered by a test
 
 ## Summary
 

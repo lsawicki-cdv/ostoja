@@ -205,7 +205,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     parameter (default 10 s, used by the app), parse only the fields the domain uses, never log the token.
   - Done when: the integration test passes; `just check` stays under a minute.
 
-- [ ] **T10: Secure token store, backup exclusion, network security config**
+- [x] **T10: Secure token store, backup exclusion, network security config** — e34dd6f
   - Traces: design.md §5.2 Ports and domain types (AccessTokenStore), §6 Architecture (Entry/Config), §7
     Security-relevant surface; threats.md T1 (exclude from auto-backup), T3
   - Files:
