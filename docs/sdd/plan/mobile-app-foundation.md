@@ -109,7 +109,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     2. The four error types; the three ports as abstract interfaces with the §5.2 methods.
   - Done when: domain tests and the architecture test pass.
 
-- [ ] **T5: Sign-in use cases with host confirmation**
+- [x] **T5: Sign-in use cases with host confirmation** — e21552d
   - Traces: design.md §5.3 Flows (Sign in), §7 Security-relevant surface; threats.md T2 (confirm decoded host)
   - Files:
     - `apps/mobile/lib/use_cases/decode_cloud_account.dart`, `save_access_token.dart`, `sign_out.dart`

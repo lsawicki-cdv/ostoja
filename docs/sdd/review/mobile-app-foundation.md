@@ -37,18 +37,11 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the directory no longer needs a placeholder.
   - Files: `apps/mobile/lib/domain/.gitkeep`
 
-- T5
+- T5 — e21552d
   - Planned: Files list without `apps/mobile/lib/use_cases/.gitkeep`.
   - Done: the placeholder `.gitkeep` is deleted now that `lib/use_cases/` holds code.
   - Why: the directory no longer needs a placeholder.
   - Files: `apps/mobile/lib/use_cases/.gitkeep`
-  - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`
-  - Files: `apps/mobile/lib/use_cases/save_access_token.dart`
-  - Files: `apps/mobile/lib/use_cases/sign_out.dart`
-  - Files: `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`
-  - Files: `apps/mobile/test/unit/use_cases/save_access_token_test.dart`
-  - Files: `apps/mobile/test/unit/use_cases/sign_out_test.dart`
-  - Note: the plan abbreviates its Files entries for T5, which the plan-sync hook does not resolve.
 
 ## Findings
 
@@ -69,6 +62,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T4 code review 1 · Minor 2 — the four domain error types have no test (errors.dart) — noted, not fixed: they carry no logic
 - T4 code review 2 · Minor 1 — T4 Departures bullet still long (review.md:34-40) — fixed in this record commit
 - T4 code review 2 · Minor 2 — domain error types untested (errors.dart) — noted, not fixed: same as round 1
+- T5 code review 1 · Minor 1 — `DecodeCloudAccount` is not in design §6's UseCases table (decode_cloud_account.dart:23) — noted, not fixed: the plan asks for the split (threats T2); add it to §6 if the design is revised again
+- T5 code review 1 · Minor 2 — pasted token is not trimmed, only the URL is (decode_cloud_account.dart:33) — noted, not fixed: the sign-in screen (T12) trims input before calling the use case
+- T5 code review 1 · Minor 3 — T5 Departures bullet carried per-file Files lines for the plan-sync hook (review.md) — fixed in this record commit
 
 ## Summary
 
