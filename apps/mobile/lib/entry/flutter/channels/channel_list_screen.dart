@@ -5,6 +5,7 @@ import 'channel_list_controller.dart';
 import 'channel_tile.dart';
 
 /// Channels grouped by location. Polls while it is the top route.
+/// The caller owns [controller] and must dispose it.
 class ChannelListScreen extends StatefulWidget {
   const ChannelListScreen({
     super.key,

@@ -18,11 +18,17 @@ class PendingTracker extends ChangeNotifier {
   PendingStatus? statusOf(int channelId) => _entries[channelId]?.status;
 
   /// Marks [action] on [channelId] as pending, replacing any earlier entry.
-  void start(int channelId, ChannelAction action) {
+  /// Only refreshes that started after [afterGeneration] can confirm it.
+  void start(
+    int channelId,
+    ChannelAction action, {
+    required int afterGeneration,
+  }) {
     _entries[channelId]?.timer.cancel();
     late final _Entry entry;
     entry = _Entry(
       action,
+      afterGeneration,
       Timer(timeout, () {
         entry.status = PendingStatus.notConfirmed;
         notifyListeners();
@@ -32,12 +38,15 @@ class PendingTracker extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clears the entries that [channels], a fresh state, confirms.
-  void onRefresh(List<Channel> channels) {
+  /// Clears the entries that [channels], a state fetched by the refresh
+  /// numbered [startedAt], confirms.
+  void onRefresh(List<Channel> channels, {required int startedAt}) {
     var changed = false;
     for (final c in channels) {
       final entry = _entries[c.id];
-      if (entry != null && _confirms(entry.action, c)) {
+      if (entry != null &&
+          startedAt > entry.afterGeneration &&
+          _confirms(entry.action, c)) {
         entry.timer.cancel();
         _entries.remove(c.id);
         changed = true;
@@ -65,9 +74,10 @@ class PendingTracker extends ChangeNotifier {
 }
 
 class _Entry {
-  _Entry(this.action, this.timer);
+  _Entry(this.action, this.afterGeneration, this.timer);
 
   final ChannelAction action;
+  final int afterGeneration;
   final Timer timer;
   PendingStatus status = PendingStatus.pending;
 }

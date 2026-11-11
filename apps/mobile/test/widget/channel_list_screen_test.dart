@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -39,6 +41,7 @@ class FakeRepo implements ChannelRepository {
   Object? statesFailure;
   Object? executeFailure;
   int stateCalls = 0;
+  final stateGates = <Future<void>>[];
   final executed = <(int, ChannelAction)>[];
 
   @override
@@ -50,6 +53,7 @@ class FakeRepo implements ChannelRepository {
   @override
   Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
     stateCalls++;
+    if (stateGates.isNotEmpty) await stateGates.removeAt(0);
     if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
   }
@@ -281,5 +285,36 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(unauthorized, ['Expired']);
+  });
+
+  screenTest('a poll in flight before a shutter action does not clear it', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Blind', ChannelFunction.rollerShutter)]);
+    final stale = Completer<void>();
+    final followUp = Completer<void>();
+    repo.stateGates.addAll([stale.future, followUp.future]);
+    unawaited(controller.poll.refreshNow());
+    await tester.tap(find.text('Shut'));
+    await tester.pump();
+    stale.complete();
+    await tester.pump();
+    expect(find.text('pending'), findsOneWidget);
+    followUp.complete();
+    await tester.pump();
+    expect(find.text('pending'), findsNothing);
+  });
+
+  screenTest('Unauthorized on a poll stops polling and reports once', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Lamp', ChannelFunction.lightSwitch)]);
+    repo.statesFailure = const Unauthorized('Revoked');
+    await controller.poll.refreshNow();
+    await tester.pump();
+    final calls = repo.stateCalls;
+    await tester.pump(const Duration(seconds: 70));
+    expect(unauthorized, ['Revoked']);
+    expect(repo.stateCalls, calls);
   });
 }

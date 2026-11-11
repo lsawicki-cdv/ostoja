@@ -10,6 +10,8 @@ import '../pending_tracker.dart';
 import '../poll_controller.dart';
 
 /// State of the channel list: loads once, then refreshes states on each poll.
+/// The caller owns it and must dispose it, which disposes the poll and its
+/// lifecycle listener.
 class ChannelListController extends ChangeNotifier {
   ChannelListController({
     required ListChannels listChannels,
@@ -36,6 +38,7 @@ class ChannelListController extends ChangeNotifier {
   String? _banner;
   final _actionErrors = <int, String>{};
   bool _disposed = false;
+  int _generation = 0;
 
   /// Null until the first load succeeds.
   List<Channel>? get channels => _channels;
@@ -47,13 +50,14 @@ class ChannelListController extends ChangeNotifier {
   String? actionError(int channelId) => _actionErrors[channelId];
 
   Future<void> _refresh() async {
+    final generation = ++_generation;
     try {
       final current = _channels;
       _channels = current == null
           ? await _list()
           : await _refreshStates(current);
       _banner = null;
-      tracker.onRefresh(_channels!);
+      tracker.onRefresh(_channels!, startedAt: generation);
     } on DomainError catch (e) {
       _handle(e);
       rethrow;
@@ -75,7 +79,7 @@ class ChannelListController extends ChangeNotifier {
       _notify();
       return;
     }
-    tracker.start(channel.id, action);
+    tracker.start(channel.id, action, afterGeneration: _generation);
     _notify();
     await poll.refreshNow();
   }
@@ -83,13 +87,14 @@ class ChannelListController extends ChangeNotifier {
   void _handle(DomainError e) {
     switch (e) {
       case Unauthorized():
+        poll.onCovered();
         onUnauthorized(e.message);
       case NotReachable():
         _banner = 'Cannot reach the Supla Cloud. Showing the last known state.';
       case ServerError():
         _banner = 'The Supla Cloud had a server error. Will retry.';
       case ActionRejected():
-        _banner = e.message;
+        break; // Shown on the control by act; the switch must be exhaustive.
     }
   }
 

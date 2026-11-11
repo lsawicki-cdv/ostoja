@@ -20,21 +20,22 @@ void main() {
   const thirty = Duration(seconds: 30);
 
   test('switch pending clears on a refresh with matching on', () {
-    final t = PendingTracker()..start(1, const TurnOn());
+    final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
     expect(t.statusOf(1), PendingStatus.pending);
-    t.onRefresh([
+    t.onRefresh(startedAt: 1, [
       channel(1, ChannelFunction.powerSwitch, const ChannelState(on: false)),
     ]);
     expect(t.statusOf(1), PendingStatus.pending);
-    t.onRefresh([
+    t.onRefresh(startedAt: 1, [
       channel(1, ChannelFunction.powerSwitch, const ChannelState(on: true)),
     ]);
     expect(t.statusOf(1), isNull);
   });
 
   test('thermostat pending clears when target matches within 0.05 C', () {
-    final t = PendingTracker()..start(2, const SetTemperature(21.5));
-    t.onRefresh([
+    final t = PendingTracker()
+      ..start(2, const SetTemperature(21.5), afterGeneration: 0);
+    t.onRefresh(startedAt: 1, [
       channel(
         2,
         ChannelFunction.thermostat,
@@ -42,9 +43,11 @@ void main() {
       ),
     ]);
     expect(t.statusOf(2), PendingStatus.pending);
-    t.onRefresh([channel(2, ChannelFunction.thermostat, const ChannelState())]);
+    t.onRefresh(startedAt: 1, [
+      channel(2, ChannelFunction.thermostat, const ChannelState()),
+    ]);
     expect(t.statusOf(2), PendingStatus.pending);
-    t.onRefresh([
+    t.onRefresh(startedAt: 1, [
       channel(
         2,
         ChannelFunction.thermostat,
@@ -55,22 +58,22 @@ void main() {
   });
 
   test('shutter pending clears at the first refresh after the action', () {
-    final t = PendingTracker()..start(3, const Shut());
-    t.onRefresh([
+    final t = PendingTracker()..start(3, const Shut(), afterGeneration: 0);
+    t.onRefresh(startedAt: 1, [
       channel(3, ChannelFunction.rollerShutter, const ChannelState()),
     ]);
     expect(t.statusOf(3), isNull);
   });
 
   test('refresh without the channel leaves pending untouched', () {
-    final t = PendingTracker()..start(1, const TurnOn());
-    t.onRefresh([]);
+    final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
+    t.onRefresh([], startedAt: 1);
     expect(t.statusOf(1), PendingStatus.pending);
   });
 
   test('after 30 s without a match the entry is not confirmed', () {
     fakeAsync((async) {
-      final t = PendingTracker()..start(1, const TurnOn());
+      final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
       var notified = 0;
       t.addListener(() => notified++);
       async.elapse(thirty - const Duration(seconds: 1));
@@ -84,9 +87,9 @@ void main() {
 
   test('not confirmed clears on a matching refresh', () {
     fakeAsync((async) {
-      final t = PendingTracker()..start(1, const TurnOn());
+      final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
       async.elapse(thirty);
-      t.onRefresh([
+      t.onRefresh(startedAt: 1, [
         channel(1, ChannelFunction.powerSwitch, const ChannelState(on: true)),
       ]);
       expect(t.statusOf(1), isNull);
@@ -96,9 +99,9 @@ void main() {
 
   test('a new action restarts pending and its 30 s window', () {
     fakeAsync((async) {
-      final t = PendingTracker()..start(1, const TurnOn());
+      final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
       async.elapse(thirty);
-      t.start(1, const TurnOff());
+      t.start(1, const TurnOff(), afterGeneration: 0);
       expect(t.statusOf(1), PendingStatus.pending);
       async.elapse(const Duration(seconds: 29));
       expect(t.statusOf(1), PendingStatus.pending);
@@ -106,5 +109,14 @@ void main() {
       expect(t.statusOf(1), PendingStatus.notConfirmed);
       t.dispose();
     });
+  });
+
+  test('a refresh not newer than the action does not clear a shutter', () {
+    final t = PendingTracker()..start(3, const Shut(), afterGeneration: 2);
+    final c = channel(3, ChannelFunction.rollerShutter, const ChannelState());
+    t.onRefresh([c], startedAt: 2);
+    expect(t.statusOf(3), PendingStatus.pending);
+    t.onRefresh([c], startedAt: 3);
+    expect(t.statusOf(3), isNull);
   });
 }
