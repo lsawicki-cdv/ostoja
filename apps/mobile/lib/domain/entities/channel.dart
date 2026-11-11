@@ -20,14 +20,4 @@ class Channel {
   final ChannelState state;
   final bool online;
   final ({double min, double max})? temperatureRange;
-
-  Channel copyWith({ChannelState? state, bool? online}) => Channel(
-    id: id,
-    caption: caption,
-    location: location,
-    function: function,
-    state: state ?? this.state,
-    online: online ?? this.online,
-    temperatureRange: temperatureRange,
-  );
 }
