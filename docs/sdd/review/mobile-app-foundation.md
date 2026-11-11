@@ -62,6 +62,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the default fixtures did not resolve under `flutter test` in `apps/mobile` (T8 code review 2 · Minor 2).
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`
 
+- T10 — plan-sync workaround
+  - Planned: the task's `Files:` list is written as indented sub-bullets.
+  - Done: the same files, named here with full paths so the plan-sync hook, which reads only one-line `Files:` values, can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/adapters/secure_access_token_store.dart`, `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/android/app/src/main/res/xml/data_extraction_rules.xml`, `apps/mobile/android/app/src/main/res/xml/backup_rules.xml`, `apps/mobile/android/app/src/main/res/xml/network_security_config.xml`, `apps/mobile/android/app/src/debug/res/xml/network_security_config.xml`, `apps/mobile/test/unit/entry/secure_access_token_store_test.dart`, `apps/mobile/test/unit/entry/android_config_test.dart`, `apps/mobile/pubspec.yaml`, `pubspec.lock`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
