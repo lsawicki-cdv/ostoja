@@ -1,0 +1,29 @@
+# Ostoja roadmap
+
+Status: draft (proposed with the mobile-app-foundation design, 2026-11-11)
+
+Each milestone becomes its own feature with its own design, threat model and plan. The order follows the
+engineer's choice: app parity first, then the cloud, then Mill, then devices. Evidence for the feature list:
+`docs/sdd/research/2026-11-11-mobile-app-foundation/research.md` (K1–K18).
+
+| # | Milestone | Content | Depends on |
+| --- | --- | --- | --- |
+| M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers; fake cloud, live suite, Patrol, `just`, CI | — |
+| M2 | Sensors and history | All read-only sensor functions (humidity, pressure, wind, rain, flood, motion, open/close sensors, smoke/CO/gas, containers, battery state); meters (electricity, impulse counters); history charts from `measurement-logs`; user icons | M1 |
+| M3 | Control breadth | Dimmers, RGB/RGBW, CCT; gates, garage doors, locks; valves; other window types (roof window, facade blinds, awnings, curtains); staircase timer; thermostat modes, heat/cool, weekly schedule; rename channels | M1 |
+| M4 | Scenes, groups, schedules | Execute/stop scenes, channel groups and group actions, schedules list and enable/disable (REST, API ≥ 2.4) | M1 |
+| M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, e-mail/Access ID login; REST polling stays as fallback | M1 |
+| M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 |
+| M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 |
+| M8 | Self-hosted Supla | Official `supla-docker` on a home server; register with Autodiscover; switch the AURATON Box; app and live suite pointed at the own instance | M1 |
+| M9 | Rust Supla Cloud | REST-compatible subset first (verified by the M1–M4 contract tests and fake-cloud fixtures), then the SRPC server for clients and devices; replaces M8's instance | M8 |
+| M10 | Mill devices | Mill socket (Gen3 local API if the socket is Gen3, otherwise the Mill cloud) and air purifier (Mill cloud, payloads to be captured); where the integration lives (app or Rust cloud) decided then | M9 (or M1 for an app-only variant) |
+| M11 | Rust devices | Device firmware in Rust speaking the Supla device protocol to the Rust cloud | M9 |
+
+## Open questions
+
+- Does the AURATON Box configuration page (AP mode) have a server-address field? Blocks M8's switch-over plan.
+- Exact Mill models: is the socket Gen3; which purifier (Silent Pro / Compact); is capturing Mill app traffic
+  acceptable? Blocks M10.
+- GPL-2.0: will M5, M9 or M11 port Supla protocol code (e.g. `proto.h` structures)? Porting makes that code
+  GPL-2.0; a clean-room implementation from the protocol behaviour keeps Apache-2.0. Decide before M5.

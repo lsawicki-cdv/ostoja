@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+title apps/mobile — components by Clean Architecture layer
+Container_Boundary(app, "apps/mobile") {
+  Component(ui, "Screens + controllers", "Entry/Framework (Flutter)", "Sign-in, channel list, thermostat detail, poll timer")
+  Component(cfg, "main.dart", "Entry/Config", "Composition root")
+  Component(uc, "SaveAccessToken, SignOut, ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature", "UseCases")
+  Component(ent, "Channel, Location, ChannelState, ChannelFunction, CloudAccount, errors", "Domain/Entities")
+  Component(repo, "ChannelRepository", "Domain/Repositories (port)")
+  Component(tok, "AccessTokenStore", "Domain/Repositories (port)")
+  Component(rest, "SuplaCloudRestClient", "Entry/Adapters", "package:http")
+  Component(sec, "SecureAccessTokenStore", "Entry/Adapters", "secure storage")
+}
+System_Ext(cloud, "Supla Cloud")
+Rel(cfg, ui, "Wires")
+Rel(ui, uc, "Calls")
+Rel(uc, ent, "Uses")
+Rel(uc, repo, "Uses")
+Rel(uc, tok, "Uses")
+Rel(rest, repo, "Implements")
+Rel(sec, tok, "Implements")
+Rel(rest, cloud, "HTTPS /api/3")
+@enduml

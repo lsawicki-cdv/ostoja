@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="600px" preserveAspectRatio="none" style="width:471px;height:600px;" version="1.1" viewBox="0 0 471 600" width="471px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="246" x="116" y="19.2419">Ostoja M1 — system context</text><!--MD5=[55f2968de154b8cc740615bf6e5af92f]
+entity owner--><rect fill="#08427B" height="115.3399" style="stroke: #073B6F; stroke-width: 1.5;" width="210" x="6" y="32.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="49" x="86.5" y="55.3439">«person»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="102" x="60" y="75.964">Home owner</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="113" y="95.6179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="186" x="16" y="114.6859">Engineer; uses the app and</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="93" x="64.5" y="133.7538">runs the tests</text><!--MD5=[0a5ffc1f1b7ee9dc0f3d38f9d03a7016]
+entity ostoja--><rect fill="#1168BD" height="96.272" style="stroke: #3C7FC0; stroke-width: 1.5;" width="166" x="28" y="272.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="49" x="86.5" y="294.8439">«system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="146" x="38" y="315.464">Ostoja mobile app</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="113" y="335.1179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="106" x="58" y="354.1859">Flutter, Android</text><!--MD5=[3a4d72efb1b53e1acbdd1189cccbc328]
+entity cloud--><rect fill="#999999" height="115.3399" style="stroke: #8A8A8A; stroke-width: 1.5;" width="215" x="114.5" y="474.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="173" y="497.3439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="95" x="174.5" y="517.964">Supla Cloud</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="224" y="537.6179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="191" x="124.5" y="556.6859">REST API v3 (cloud.supla.org</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="41" x="201.5" y="575.7538">today)</text><!--MD5=[04e4a2251c3862c47f83d33e110a0fce]
+entity box--><rect fill="#999999" height="115.3399" style="stroke: #8A8A8A; stroke-width: 1.5;" width="209" x="229.5" y="262.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="285" y="285.3439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="189" x="239.5" y="305.964">AURATON Box + devices</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="336" y="325.6179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="172" x="248" y="344.6859">Supla IO device with sub-</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="50" x="309" y="363.7538">devices</text><!--MD5=[09580bf961e7caf16f360bb5821a4485]
+link owner to ostoja--><path d="M111,147.6658 C111,184.1258 111,231.1558 111,266.7158 " fill="none" id="owner-&gt;ostoja" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="111,271.8858,115,262.8858,111,266.8858,107,262.8858,111,271.8858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="126" x="112" y="192.4129">Signs in with a PAT,</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="121" x="114.5" y="210.1189">views and controls</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="60" x="146.5" y="227.8249">channels</text><!--MD5=[d71d848fa0bd0984192b19760e5211d5]
+link ostoja to cloud--><path d="M116.13,368.2558 C120.18,392.1858 127.35,421.0658 140,444.5158 C144.81,453.4358 150.78,462.1158 157.3,470.3058 " fill="none" id="ostoja-&gt;cloud" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="160.54,474.2858,157.9691,464.7784,157.387,470.4053,151.7602,469.8232,160.54,474.2858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="146" x="141" y="422.4129">HTTPS REST: channels,</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="95" x="168" y="440.1189">states, actions</text><!--MD5=[3ab24555dcb5df91e7991849cc97731a]
+link box to cloud--><path d="M321.19,377.6458 C315,399.3458 306.39,423.8358 295,444.5158 C290.19,453.2458 284.43,461.9058 278.27,470.1858 " fill="none" id="box-&gt;cloud" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="275.22,474.2258,283.85,469.4799,278.2451,470.2448,277.4802,464.6398,275.22,474.2258" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="311" y="422.4129">Native Supla protocol (</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="311" y="440.1189">not touched by Ostoja)</text><!--MD5=[d01f8b63513b3f0d4e471c6a3ab4e1a7]
+@startuml
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam Arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 0
+    FontColor #444444
+    BorderColor #444444
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+
+
+
+
+
+
+title Ostoja M1 — system context
+rectangle "==Home owner\n\n Engineer; uses the app and runs the tests" <<person>> as owner
+rectangle "==Ostoja mobile app\n\n Flutter, Android" <<system>> as ostoja
+rectangle "==Supla Cloud\n\n REST API v3 (cloud.supla.org today)" <<external_system>> as cloud
+rectangle "==AURATON Box + devices\n\n Supla IO device with sub-devices" <<external_system>> as box
+owner - -> ostoja : "===Signs in with a PAT, views and controls channels"
+ostoja - -> cloud : "===HTTPS REST: channels, states, actions"
+box - -> cloud : "===Native Supla protocol (not touched by Ostoja)"
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.0.3+1-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
