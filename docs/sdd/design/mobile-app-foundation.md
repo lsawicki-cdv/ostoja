@@ -140,9 +140,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. The cloud answers
   202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
 - **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
-  request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for shutters it clears at the first refresh after the
-  action, as the position keeps changing. If 30 s pass without a match, the control shows "Not confirmed by the
-  device" until the next action or a matching refresh.
+  request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for
+  shutters it clears at the first refresh after the action, as the position keeps changing. If 30 s pass without a
+  match, the control shows "Not confirmed by the device" until the next action or a matching refresh.
 - **Offline.** A channel whose `online` is false shows "offline", its last known value greyed, and its controls
   disabled.
 - **Errors.** The REST adapter maps failures to four domain errors: `Unauthorized` (401/403 → back to sign-in with
