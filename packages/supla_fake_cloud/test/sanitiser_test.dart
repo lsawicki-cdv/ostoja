@@ -188,6 +188,10 @@ void main() {
       'LIGHTSWITCH',
     ]);
     expect(made.map((c) => c['functionId']), [130, 140]);
+    expect(
+      made.map((c) => c['type']),
+      everyElement({'id': 2900, 'name': 'RELAY'}),
+    );
     for (final c in made) {
       expect((c['possibleActions']! as List).map((a) => (a as Map)['name']), [
         'TURN_ON',
@@ -201,5 +205,20 @@ void main() {
     expect(stateIds.toSet(), ids);
     final deviceIds = (states['devices']! as List).map((d) => (d as Map)['id']);
     expect(deviceIds.toSet(), channels.map((c) => c['iodeviceId']).toSet());
+  });
+
+  test('throws a value-free StateError for a non-integer id', () {
+    expect(
+      () => Sanitiser().channels([
+        {'id': 'secret-id'},
+      ]),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          isNot(contains('secret')),
+        ),
+      ),
+    );
   });
 }

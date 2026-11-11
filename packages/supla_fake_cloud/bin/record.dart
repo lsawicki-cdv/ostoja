@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:supla_fake_cloud/src/sanitiser.dart';
 
 const _fixtures = 'fixtures';
+const _timeout = Duration(seconds: 30);
 
 Never _fail(String message) {
   stderr.writeln(message);
@@ -26,8 +27,9 @@ Uri _apiBase(String token) {
     final uri = Uri.parse(
       utf8.decode(base64.decode(base64.normalize(segment))),
     );
-    if (uri.scheme != 'https' || uri.host.isEmpty)
+    if (uri.scheme != 'https' || uri.host.isEmpty) {
       throw const FormatException();
+    }
     return Uri(
       scheme: 'https',
       host: uri.host,
@@ -48,11 +50,12 @@ Future<Object?> _get(
 ]) async {
   final uri = base.replace(path: '${base.path}$path', query: query);
   final request = await client.getUrl(uri);
+  request.followRedirects = false;
   request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-  final response = await request.close();
-  final body = await utf8.decodeStream(response);
+  final response = await request.close().timeout(_timeout);
+  final body = await utf8.decodeStream(response).timeout(_timeout);
   if (response.statusCode != 200) {
-    _fail('GET $path answered ${response.statusCode}.');
+    _fail('A request did not answer 200.');
   }
   return jsonDecode(body);
 }
@@ -67,7 +70,7 @@ Future<void> main() async {
   final token = Platform.environment['OSTOJA_LIVE_TOKEN'];
   if (token == null || token.isEmpty) _fail('OSTOJA_LIVE_TOKEN is not set.');
   final base = _apiBase(token);
-  final client = HttpClient();
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
     final info = await _get(client, base, token, '/token-info');
     final channels = await _get(
@@ -94,12 +97,10 @@ Future<void> main() async {
     _write('channels.json', channelFixture);
     _write('states.json', stateFixture);
     stdout.writeln('Recorded ${channelFixture.length} channels.');
-  } on SocketException {
-    _fail('The cloud could not be reached.');
-  } on HandshakeException {
-    _fail('The TLS handshake failed.');
-  } on TypeError {
-    _fail('A reply had an unexpected shape.');
+  } on Exception {
+    _fail('The recording failed; no detail is shown to protect private data.');
+  } on Error {
+    _fail('The recording failed; no detail is shown to protect private data.');
   } finally {
     client.close();
   }

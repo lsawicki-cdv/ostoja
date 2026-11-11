@@ -79,6 +79,7 @@ class Sanitiser {
         'location': {'id': location, 'caption': 'Location $location'},
         'functionId': functionId,
         'function': {'id': functionId, 'name': name},
+        'type': {'id': 2900, 'name': 'RELAY'},
         'possibleActions': [
           {'id': 60, 'name': 'TURN_ON'},
           {'id': 70, 'name': 'TURN_OFF'},
@@ -201,10 +202,8 @@ class Sanitiser {
   // Sequential placeholder by first appearance, the same in every file.
   int _id(String kind, Object? original) {
     final map = _ids.putIfAbsent(kind, () => {});
-    return map.putIfAbsent(
-      original is int ? original : -1,
-      () => map.length + 1,
-    );
+    if (original is! int) throw StateError('An id was not an integer.');
+    return map.putIfAbsent(original, () => map.length + 1);
   }
 
   // Next placeholder for a hand-made entry; negative keys never match a real id.
