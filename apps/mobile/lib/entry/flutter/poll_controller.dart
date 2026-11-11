@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 /// top route. After 3 consecutive errors it slows to 60 s until one succeeds.
 ///
 /// Register it as a `RouteAware` with the app's `RouteObserver`, and call
-/// [bindLifecycle] once; tests call the `on*` methods directly.
+/// [bindLifecycle] once; tests call the `on*` methods directly. Polling starts
+/// only after `didPush`/[onTopRoute].
 class PollController extends ChangeNotifier implements RouteAware {
   PollController(this._refresh);
 
@@ -20,11 +21,16 @@ class PollController extends ChangeNotifier implements RouteAware {
   bool _resumed = true;
   bool _top = false;
   bool _running = false;
+  bool _queued = false;
   bool _disposed = false;
   int _failures = 0;
+  Exception? _lastError;
 
   Duration get interval =>
       _failures >= _failuresBeforeBackoff ? _backoff : _normal;
+
+  /// The last refresh error; null after a success.
+  Exception? get lastError => _lastError;
 
   bool get _active => _resumed && _top && !_disposed;
 
@@ -62,7 +68,11 @@ class PollController extends ChangeNotifier implements RouteAware {
   }
 
   Future<void> _run() async {
-    if (_running || _disposed) {
+    if (_disposed) {
+      return;
+    }
+    if (_running) {
+      _queued = true;
       return;
     }
     _running = true;
@@ -70,8 +80,10 @@ class PollController extends ChangeNotifier implements RouteAware {
     try {
       await _refresh();
       _failures = 0;
-    } catch (_) {
+      _lastError = null;
+    } on Exception catch (e) {
       _failures++;
+      _lastError = e;
     } finally {
       _running = false;
     }
@@ -79,6 +91,12 @@ class PollController extends ChangeNotifier implements RouteAware {
       return;
     }
     notifyListeners();
+    if (_queued) {
+      _queued = false;
+      if (_active) {
+        return _run();
+      }
+    }
     if (_active) {
       _timer = Timer(interval, () => unawaited(_run()));
     }

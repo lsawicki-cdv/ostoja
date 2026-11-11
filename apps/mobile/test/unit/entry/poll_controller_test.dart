@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/poll_controller.dart';
@@ -10,7 +12,7 @@ void main() {
   Future<void> refresh() async {
     calls++;
     if (failing) {
-      throw StateError('down');
+      throw Exception('down');
     }
   }
 
@@ -144,6 +146,45 @@ void main() {
       async.elapse(const Duration(seconds: 10));
       expect(calls, 2);
       expect(controller.interval, const Duration(seconds: 10));
+      controller.dispose();
+    });
+  });
+
+  test('refreshNow during a refresh in flight runs again at once', () {
+    fakeAsync((async) {
+      calls = 0;
+      final gate = Completer<void>();
+      final c = PollController(() {
+        calls++;
+        return calls == 1 ? gate.future : Future.value();
+      });
+      c.onTopRoute();
+      async.flushMicrotasks();
+      expect(calls, 1);
+      unawaited(c.refreshNow());
+      async.flushMicrotasks();
+      expect(calls, 1);
+      gate.complete();
+      async.flushMicrotasks();
+      expect(calls, 2);
+      async.elapse(const Duration(seconds: 9));
+      expect(calls, 2);
+      async.elapse(const Duration(seconds: 1));
+      expect(calls, 3);
+      c.dispose();
+    });
+  });
+
+  test('lastError is set on failure and cleared on success', () {
+    fakeAsync((async) {
+      setUpController();
+      failing = true;
+      controller.onTopRoute();
+      async.flushMicrotasks();
+      expect(controller.lastError, isA<Exception>());
+      failing = false;
+      async.elapse(const Duration(seconds: 10));
+      expect(controller.lastError, isNull);
       controller.dispose();
     });
   });
