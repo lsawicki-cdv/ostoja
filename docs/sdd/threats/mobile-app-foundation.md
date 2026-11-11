@@ -1,7 +1,7 @@
 # Threats — mobile-app-foundation
 
-Status: draft
-Approved-by: —
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-11
 Reads: docs/sdd/design/mobile-app-foundation.md, docs/sdd/psp.md
 
 Tier L1 threat discussion, 2026-11-11, between the engineer (Łukasz Sawicki, Tech Lead and author of the design) and
