@@ -55,6 +55,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
     approved them.
   - Why: the fixtures derive from a real home, so the engineer reviews them before they are committed.
 
+- T9
+  - Planned: Files list without the fake cloud's `server.dart`.
+  - Done: `FakeSuplaCloud.defaultFixturesDir` falls back to the `.dart_tool/package_config.json` when
+    `Isolate.resolvePackageUri` is unsupported (`flutter test`).
+  - Why: the default fixtures did not resolve under `flutter test` in apps/mobile (T8 review Minor 2).
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+  - Note: the last two are in the task's Files, on its wrapped second line, which plan-sync reads as unlisted.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2

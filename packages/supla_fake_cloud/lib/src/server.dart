@@ -34,10 +34,36 @@ class FakeSuplaCloud {
 
   /// The package's own `fixtures/`, independent of the working directory.
   static Future<String> defaultFixturesDir() async {
-    final lib = await Isolate.resolvePackageUri(
-      Uri.parse('package:supla_fake_cloud/supla_fake_cloud.dart'),
-    );
+    final Uri? lib;
+    try {
+      lib = await Isolate.resolvePackageUri(
+        Uri.parse('package:supla_fake_cloud/supla_fake_cloud.dart'),
+      );
+    } on UnsupportedError {
+      // `flutter test` cannot resolve package URIs; read the package config.
+      return _fixturesFromPackageConfig();
+    }
     return lib!.resolve('../fixtures').toFilePath();
+  }
+
+  static String _fixturesFromPackageConfig() {
+    var dir = Directory.current.absolute;
+    while (true) {
+      final file = File('${dir.path}/.dart_tool/package_config.json');
+      if (file.existsSync()) {
+        final config = jsonDecode(file.readAsStringSync()) as Map;
+        for (final p in (config['packages'] as List).cast<Map>()) {
+          if (p['name'] == 'supla_fake_cloud') {
+            final root = file.uri.resolve('${p['rootUri']}/');
+            return root.resolve('fixtures').toFilePath();
+          }
+        }
+      }
+      if (dir.parent.path == dir.path) {
+        throw StateError('supla_fake_cloud not found in a package config');
+      }
+      dir = dir.parent;
+    }
   }
 
   InternetAddress get address => _server.address;

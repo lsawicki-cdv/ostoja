@@ -1,0 +1,156 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../../domain/entities/channel.dart';
+import '../../domain/entities/channel_action.dart';
+import '../../domain/entities/channel_function.dart';
+import '../../domain/entities/channel_state.dart';
+import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/location.dart';
+import '../../domain/errors/errors.dart';
+import '../../domain/repositories/channel_repository.dart';
+import '../../domain/repositories/cloud_account_verifier.dart';
+
+/// Supla Cloud REST API v3 client, authenticated with a bearer token.
+class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
+  SuplaCloudRestClient(
+    this._account, {
+    this.timeout = const Duration(seconds: 10),
+    http.Client? httpClient,
+  }) : _http = httpClient ?? http.Client();
+
+  final CloudAccount _account;
+  final Duration timeout;
+  final http.Client _http;
+
+  @override
+  Future<Set<String>> verify(CloudAccount account) async {
+    final info = await _send('GET', 'token-info', account: account);
+    final scope = (info as Map<String, dynamic>)['scope'] as String? ?? '';
+    return scope.split(' ').where((s) => s.isNotEmpty).toSet();
+  }
+
+  @override
+  Future<List<Channel>> listChannels() async {
+    final list = await _send('GET', 'channels?include=location,state');
+    return [
+      for (final c in (list as List).cast<Map<String, dynamic>>()) _channel(c),
+    ];
+  }
+
+  @override
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+    final reply = await _send('GET', 'channels/states') as Map<String, dynamic>;
+    final connected = {
+      for (final d in (reply['devices'] as List).cast<Map<String, dynamic>>())
+        d['id'] as int: d['connected'] as bool? ?? false,
+    };
+    return {
+      for (final s in (reply['states'] as List).cast<Map<String, dynamic>>())
+        s['id'] as int: (
+          state: _state(s['state'] as Map<String, dynamic>? ?? const {}),
+          online: connected[s['iodeviceId']] ?? false,
+        ),
+    };
+  }
+
+  @override
+  Future<void> execute(int channelId, ChannelAction action) async {
+    final body = <String, Object>{
+      'action': switch (action) {
+        TurnOn() => 'TURN_ON',
+        TurnOff() => 'TURN_OFF',
+        Reveal() => 'REVEAL',
+        Shut() => 'SHUT',
+        Stop() => 'STOP',
+        SetTemperature() => 'HVAC_SET_TEMPERATURE',
+      },
+      if (action is SetTemperature) 'temperature': action.celsius,
+    };
+    await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
+  }
+
+  Channel _channel(Map<String, dynamic> c) {
+    final state = c['state'] as Map<String, dynamic>? ?? const {};
+    final location = c['location'] as Map<String, dynamic>? ?? const {};
+    return Channel(
+      id: c['id'] as int,
+      caption: c['caption'] as String? ?? '',
+      location: Location(
+        id: location['id'] as int? ?? c['locationId'] as int? ?? 0,
+        caption: location['caption'] as String? ?? '',
+      ),
+      function: ChannelFunction.fromId(c['functionId'] as int? ?? -1),
+      state: _state(state),
+      online: state['connected'] as bool? ?? false,
+      temperatureRange: _range(c['config'] as Map<String, dynamic>?),
+    );
+  }
+
+  ({double min, double max})? _range(Map<String, dynamic>? config) {
+    final constraints =
+        config?['temperatureConstraints'] as Map<String, dynamic>?;
+    if (constraints == null) return null;
+    final name =
+        config?['defaultTemperatureConstraintName'] as String? ?? 'room';
+    final min = constraints['${name}Min'];
+    final max = constraints['${name}Max'];
+    if (min is! num || max is! num) return null;
+    return (min: min.toDouble(), max: max.toDouble());
+  }
+
+  ChannelState _state(Map<String, dynamic> s) => ChannelState(
+    on: s['on'] as bool?,
+    shutPercent: (s['shut'] as num?)?.toInt(),
+    temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
+        ?.toDouble(),
+    humidity: ((s['humidityMain'] ?? s['humidity']) as num?)?.toDouble(),
+    targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+  );
+
+  Future<Object?> _send(
+    String method,
+    String path, {
+    CloudAccount? account,
+    Map<String, Object>? body,
+    bool isAction = false,
+  }) async {
+    final acct = account ?? _account;
+    final base = acct.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+    final request = http.Request(method, Uri.parse('$base/api/3/$path'))
+      ..headers['Authorization'] = 'Bearer ${acct.token}'
+      ..headers['Accept'] = 'application/json';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(timeout),
+      ).timeout(timeout);
+    } on TimeoutException {
+      throw const NotReachable('The cloud did not answer in time.');
+    } on SocketException {
+      throw const NotReachable('The cloud is not reachable.');
+    } on http.ClientException {
+      throw const NotReachable('The cloud is not reachable.');
+    } on HandshakeException {
+      throw const NotReachable('The secure connection failed.');
+    }
+    final status = response.statusCode;
+    if (status == 401 || status == 403) {
+      throw Unauthorized('The cloud refused the token (HTTP $status).');
+    }
+    if (status >= 500) throw ServerError('The cloud failed (HTTP $status).');
+    if (status >= 400) {
+      if (isAction) throw ActionRejected('The cloud rejected the action.');
+      throw ServerError('Unexpected answer from the cloud (HTTP $status).');
+    }
+    if (response.body.isEmpty) return null;
+    return jsonDecode(response.body);
+  }
+}
