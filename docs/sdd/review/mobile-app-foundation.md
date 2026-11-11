@@ -74,6 +74,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/pubspec.yaml`
 
+- T12 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps and names `sign_in_controller.dart` without its directory.
+  - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
