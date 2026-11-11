@@ -1,7 +1,12 @@
 # Development setup
 
 How to prepare a Linux machine to build and test Ostoja. Verified on Ubuntu 24.04 x86_64 on 2026-11-11 with the
-versions in the table at the end. iOS cannot be built on Linux and is not covered.
+versions in the table at the end; web UI labels and download pages may have changed since. iOS cannot be built on
+Linux and is not covered.
+
+Some commands below (`just setup-hooks`, `just check`, `just ux`, `just live`, `just record-fixtures`,
+`just setup-patrol`) and the `.flutter-version` file arrive with the mobile-app-foundation plan tasks T2, T3, T7,
+T16 and T17; until then, skip them.
 
 ## 1. KVM for the Android emulator
 
@@ -10,19 +15,44 @@ sudo apt install -y cpu-checker && kvm-ok     # expect "KVM acceleration can be 
 sudo usermod -aG kvm "$USER"                  # log out and back in afterwards
 ```
 
-## 2. Flutter SDK
-
-Use a git clone of the stable channel; `.flutter-version` in the repository pins the version CI uses.
+## 2. Base packages
 
 ```bash
-sudo apt install -y curl git unzip xz-utils zip libglu1-mesa
-mkdir -p ~/development && cd ~/development
-git clone -b stable --depth 1 https://github.com/flutter/flutter.git
+sudo apt install -y curl git unzip xz-utils zip libglu1-mesa openjdk-21-jdk-headless pipx
+pipx ensurepath
+mkdir -p ~/.local/bin ~/.config
 ```
 
-Any directory works; the PATH line in section 6 must point at its `bin/`.
+The JDK is needed by `sdkmanager`, `avdmanager` and the Gradle build; Java 21 is what was verified.
 
-## 3. Android SDK without Android Studio
+## 3. PATH for every shell
+
+Put the exports in `~/.profile`, not only in `~/.bashrc`: non-interactive shells (Claude Code, `just` recipes, IDE
+tasks) do not read `~/.bashrc`, and the tools then look missing.
+
+```bash
+cat >> ~/.profile <<'EOF'
+export PATH="$HOME/development/flutter/bin:$PATH"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.local/bin:$PATH"
+EOF
+```
+
+Adjust the Flutter path if you clone it elsewhere in section 4, then log out and back in (or `source ~/.profile`
+in the current terminal).
+
+## 4. Flutter SDK
+
+Use a git clone of the stable channel. Once T2 has run, `.flutter-version` in the repository pins the version CI
+uses; check out that tag if your clone differs.
+
+```bash
+mkdir -p ~/development && cd ~/development
+git clone -b stable --depth 1 https://github.com/flutter/flutter.git
+flutter --version        # downloads the Dart SDK on first run
+```
+
+## 5. Android SDK without Android Studio
 
 1. Download "Command line tools only" for Linux from <https://developer.android.com/studio#command-line-tools-only>
    and unpack it so that the tools end up in `~/Android/Sdk/cmdline-tools/latest/`:
@@ -33,8 +63,8 @@ Any directory works; the PATH line in section 6 must point at its `bin/`.
    mv ~/Android/Sdk/cmdline-tools/cmdline-tools ~/Android/Sdk/cmdline-tools/latest
    ```
 
-2. With the PATH from section 6 in place, install the packages. Flutter 3.47 asks for platform 36 and build-tools
-   28.0.3 in `flutter doctor`; platform 35 is kept for older plugins.
+2. Install the packages. Flutter 3.47 asks for platform 36 and build-tools 28.0.3 in `flutter doctor`; platform 35
+   is kept for older plugins.
 
    ```bash
    sdkmanager "platform-tools" "emulator" \
@@ -56,7 +86,7 @@ Any directory works; the PATH line in section 6 must point at its `bin/`.
    For Google APIs images `avdmanager` prints `Error: Could not load devices from …/devices.xml`. The AVD is still
    created; check with `avdmanager list avd`.
 
-## 4. Starting the emulator
+## 6. Starting the emulator
 
 ```bash
 adb start-server                                  # avoids "Unable to connect to adb daemon"
@@ -64,11 +94,12 @@ emulator -avd ostoja_api34 -gpu swiftshader &
 adb devices                                       # emulator-5554 once booted (about 40 s)
 ```
 
-GPU modes in emulator 37 are `auto`, `host`, `software`, `lavapipe`, `swiftshader` and `swangle`;
-`swiftshader_indirect` from older guides is rejected ("not valid, switching to 'auto' mode").
+GPU modes in emulator 37 (`emulator -help-gpu`) are `auto`, `host`, `software`, `lavapipe`, `swiftshader` and
+`swangle`. `swiftshader_indirect` from older guides is rejected with "Selected GPU option 'swiftshader_indirect' is
+not valid, switching to 'auto' mode".
 
-On laptops with hybrid graphics (Intel + NVIDIA), `-gpu host` and `auto` can segfault right after the window opens.
-Use `swiftshader` (or `swangle`), or try rendering on the NVIDIA GPU:
+On laptops with hybrid graphics (Intel + NVIDIA), `-gpu host` can segfault right after the window opens. Use
+`swiftshader` (or `swangle`), or try rendering on the NVIDIA GPU:
 
 ```bash
 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia emulator -avd ostoja_api34 -gpu host &
@@ -81,42 +112,32 @@ sed -i 's/^hw.gpu.enabled=.*/hw.gpu.enabled=yes/; s/^hw.gpu.mode=.*/hw.gpu.mode=
     ~/.android/avd/ostoja_api34.avd/config.ini
 ```
 
-## 5. Command-line tools
+## 7. Command-line tools
 
 | Tool | Install | Used by |
 | --- | --- | --- |
 | `just` | release binary from <https://github.com/casey/just/releases> (`x86_64-unknown-linux-musl`), checked against `SHA256SUMS`, into `~/.local/bin` | every check (`just check`, `just ux`, `just live`) |
 | gitleaks | release binary from <https://github.com/gitleaks/gitleaks/releases> (`linux_x64`), checked against the release `checksums.txt`, into `~/.local/bin` | pre-commit hook, CI |
 | Trivy | release binary from <https://github.com/aquasecurity/trivy/releases> (`Linux-64bit`), checked against the release `checksums.txt`, into `~/.local/bin` | CI dependency scan |
-| pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`) |
-| patrol_cli | `just setup-patrol` (pinned version, added with the UX tests) | `just ux` |
+| pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`, from T3) |
+| patrol_cli | `just setup-patrol` (pinned version, from T17) | `just ux` |
 
-Ubuntu's `apt` packages of gitleaks and `just` are older; the release binaries avoid that. Example for gitleaks:
+Ubuntu's `apt` packages of gitleaks and `just` are older; the release binaries avoid that. Example for gitleaks,
+pinned to the verified version (the same pattern works for `just` and Trivy with their file names):
 
 ```bash
-V=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest | grep -oP '"tag_name": "v\K[^"]+')
+V=8.30.1
+cd "$(mktemp -d)"
 curl -LO "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz"
 curl -LO "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_checksums.txt"
 grep " gitleaks_${V}_linux_x64.tar.gz" "gitleaks_${V}_checksums.txt" | sha256sum -c -
 tar -xzf "gitleaks_${V}_linux_x64.tar.gz" gitleaks && install -m755 gitleaks ~/.local/bin/
 ```
 
-## 6. PATH for every shell
+After cloning the repository, run `just setup-hooks` once (from T3). gitleaks blocks commits containing secrets only
+after that.
 
-Put the exports in `~/.profile`, not only in `~/.bashrc`: non-interactive shells (Claude Code, `just` recipes, IDE
-tasks) do not read `~/.bashrc`, and the tools then look missing.
-
-```bash
-cat >> ~/.profile <<'EOF'
-export PATH="$HOME/development/flutter/bin:$PATH"
-export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.local/bin:$PATH"
-EOF
-```
-
-Adjust the Flutter path if you cloned it elsewhere, then log out and back in.
-
-## 7. Supla Cloud token for live tests and fixture recording
+## 8. Supla Cloud token for live tests and fixture recording
 
 Only `just live` and `just record-fixtures` talk to the real cloud; `just check` and `just ux` use the fake cloud and
 need no token.
@@ -135,7 +156,7 @@ need no token.
 5. Keep both values in a file only you can read, outside the repository, and source it before working:
 
    ```bash
-   umask 077
+   install -m 600 /dev/null ~/.config/ostoja.env
    cat > ~/.config/ostoja.env <<'EOF'
    export OSTOJA_LIVE_TOKEN='<token>'
    export OSTOJA_LIVE_SAFE_CHANNEL_ID=<channel id>
@@ -143,13 +164,14 @@ need no token.
    source ~/.config/ostoja.env
    ```
 
-   Never commit the token, paste it into issues or chats, or put it in `~/.bashrc` shared with others. gitleaks
-   blocks commits that contain one.
+   Never commit the token, paste it into issues or chats, or put it in any shell startup file or dotfiles
+   repository; anyone who can read your home directory can read this file.
 
-## 8. Verify
+## 9. Verify
 
 ```bash
 groups | grep -qw kvm && echo "kvm ok"
+java -version
 flutter doctor            # Flutter and Android toolchain must be ✓
 just --version; pre-commit --version; gitleaks version; trivy --version
 adb devices               # with the emulator running
@@ -160,6 +182,7 @@ Versions verified on 2026-11-11:
 | Component | Version |
 | --- | --- |
 | Flutter / Dart | 3.47.9 / 3.13.7 |
+| OpenJDK | 21 |
 | Android SDK command-line tools | 22.0 |
 | Android emulator | 37.2.13 |
 | Android platforms / build-tools | 36, 35 / 36.0.0, 28.0.3 |
