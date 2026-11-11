@@ -49,13 +49,11 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: avoids duplicating the fake in each test.
   - Files: `apps/mobile/test/unit/use_cases/fake_channel_repository.dart`
 
-- T7
-  - Planned: the commit holds the recorder, sanitiser, test, justfile recipe and the three fixture files.
-  - Done: the fixture files `channels.json`, `states.json`, `token_info.json` are recorded but left uncommitted for the
-    engineer's diff review; the sanitiser and its test are in `lib/src/` and `test/`.
+- T7 — 2dc3a04
+  - Planned: one commit holds the recorder, sanitiser, test, justfile recipe and the three fixture files.
+  - Done: the code is in 2dc3a04 and 0ff8c19; the fixtures were committed separately in c67e741 after the engineer
+    approved them.
   - Why: the fixtures derive from a real home, so the engineer reviews them before they are committed.
-  - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`
-  - Files: `packages/supla_fake_cloud/test/sanitiser_test.dart`
 
 ## Findings
 
@@ -80,6 +78,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T5 code review 1 · Minor 2 — pasted token is not trimmed, only the URL is (decode_cloud_account.dart:33) — noted, not fixed: the sign-in screen (T12) trims input before calling the use case
 - T5 code review 1 · Minor 3 — T5 Departures bullet carried per-file Files lines for the plan-sync hook (review.md) — fixed in this record commit
 - T6 code review 1 · Minor 1 — doc comment "unknown ids are dropped" reads as dropping channels (refresh_channel_states.dart:10-11) — noted, not fixed: wording only, fix when the file is next touched
+- T7 code review 1 · Minor 1 — recorder printed uncaught exception text that can include the host; no timeout; redirects followed with the bearer header (record.dart:78-103) — fixed in 0ff8c19
+- T7 code review 1 · Minor 2 — sanitiser mapped every non-int id to -1 (sanitiser.dart:206-212) — fixed in 0ff8c19
+- T7 code review 1 · Minor 3 — hand-made switches lacked the recorded `type` field (sanitiser.dart:62-87) — fixed in 0ff8c19
+- T7 code review 1 · Minor 4 — all 43 recorded channels share one iodevice — noted, not fixed: expected, the AURATON Box registers as one device with sub-devices (research K12)
+- T7 code review 1 · Minor 5 — one-line `if` followed by `throw` without braces (record.dart:23-24) — fixed in 0ff8c19
+- T7 code review 1 · Minor 6 — Done-when unmet while fixtures are uncommitted — fixed in c67e741
+- T7 code review 2 · Minor 1 — single recorded device limits offline tests to one device — noted, not fixed: same as round 1 Minor 4
+- T7 code review 2 · Minor 2 — `catch Exception` and `catch Error` print the same message (record.dart) — noted, not fixed: cosmetic
 
 ## Summary
 

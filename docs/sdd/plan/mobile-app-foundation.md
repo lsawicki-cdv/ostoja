@@ -140,7 +140,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     cloud rejects invalid actions (`ActionRejected`) and the thermostat stepper (T14) limits the range.
   - Done when: all four test files pass.
 
-- [ ] **T7: Fixture recorder and sanitiser**
+- [x] **T7: Fixture recorder and sanitiser** — c67e741
   - Traces: design.md §5.4 Fake Supla Cloud (recording), §5.5 Feedback loop (`just record-fixtures`); ADR-0003;
     threats.md T4; A5
   - Files:
