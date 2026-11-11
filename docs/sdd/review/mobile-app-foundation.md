@@ -43,6 +43,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the directory no longer needs a placeholder.
   - Files: `apps/mobile/lib/use_cases/.gitkeep`
 
+- T6 — dbb3427
+  - Planned: Files list of four use cases and their four tests.
+  - Done: an extra shared in-memory `ChannelRepository` fake used by the four test files.
+  - Why: avoids duplicating the fake in each test.
+  - Files: `apps/mobile/test/unit/use_cases/fake_channel_repository.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -65,6 +71,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T5 code review 1 · Minor 1 — `DecodeCloudAccount` is not in design §6's UseCases table (decode_cloud_account.dart:23) — noted, not fixed: the plan asks for the split (threats T2); add it to §6 if the design is revised again
 - T5 code review 1 · Minor 2 — pasted token is not trimmed, only the URL is (decode_cloud_account.dart:33) — noted, not fixed: the sign-in screen (T12) trims input before calling the use case
 - T5 code review 1 · Minor 3 — T5 Departures bullet carried per-file Files lines for the plan-sync hook (review.md) — fixed in this record commit
+- T6 code review 1 · Minor 1 — doc comment "unknown ids are dropped" reads as dropping channels (refresh_channel_states.dart:10-11) — noted, not fixed: wording only, fix when the file is next touched
 
 ## Summary
 

@@ -127,7 +127,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     3. `SignOut` clears the store.
   - Done when: the three test files pass.
 
-- [ ] **T6: Channel use cases**
+- [x] **T6: Channel use cases** — dbb3427
   - Traces: design.md §5.3 Flows (Load, Poll, Act), §5.2 Ports and domain types
   - Files:
     - `apps/mobile/lib/use_cases/list_channels.dart`, `refresh_channel_states.dart`, `execute_channel_action.dart`,
