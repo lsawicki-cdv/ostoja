@@ -7,14 +7,16 @@ Feature: mobile-app-foundation
 ## Context
 
 The engineer wants unit, cloud-API integration and emulator UX tests from day one, with a fast and precise feedback
-loop. The real cloud is `cloud.supla.org` with real home devices: slow, networked, and acting on it changes the house.
+loop. The real cloud is the public Supla Cloud with real home devices: slow, networked, and acting on it changes
+the house.
 Running the official supla-cloud locally needs PHP, MariaDB and TimescaleDB, and has no real devices. Flutter's
 `integration_test` cannot drive native UI; Patrol can, in Dart.
 
 ## Decision
 
 - Everyday tests (unit, widget, integration) never touch the network: integration tests run the REST adapter against
-  `packages/supla_fake_cloud`, a Dart HTTP server replaying sanitised fixtures recorded from the real cloud.
+  `packages/supla_fake_cloud`, a Dart HTTP server replaying sanitised fixtures recorded from the real cloud and
+  rejecting actions the real cloud would reject.
 - The same contract tests, tagged `live`, run on demand against the real cloud with a token and one designated safe
   channel taken from environment variables.
 - Emulator UX tests use Patrol and run against the fake cloud as a standalone process.

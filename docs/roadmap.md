@@ -8,8 +8,8 @@ engineer's choice: app parity first, then the cloud, then Mill, then devices. Ev
 
 | # | Milestone | Content | Depends on |
 | --- | --- | --- | --- |
-| M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers; fake cloud, live suite, Patrol, `just`, CI | — |
-| M2 | Sensors and history | All read-only sensor functions (humidity, pressure, wind, rain, flood, motion, open/close sensors, smoke/CO/gas, containers, battery state); meters (electricity, impulse counters); history charts from `measurement-logs`; user icons | M1 |
+| M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers and humidity-and-temperature sensors; fake cloud, live suite, Patrol, `just`, CI | — |
+| M2 | Sensors and history | All other read-only sensor functions (humidity-only, pressure, wind, rain, flood, motion, open/close sensors, smoke/CO/gas, containers, battery state); meters (electricity, impulse counters); history charts from `measurement-logs`; user icons | M1 |
 | M3 | Control breadth | Dimmers, RGB/RGBW, CCT; gates, garage doors, locks; valves; other window types (roof window, facade blinds, awnings, curtains); staircase timer; thermostat modes, heat/cool, weekly schedule; rename channels | M1 |
 | M4 | Scenes, groups, schedules | Execute/stop scenes, channel groups and group actions, schedules list and enable/disable (REST, API ≥ 2.4) | M1 |
 | M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, e-mail/Access ID login; REST polling stays as fallback | M1 |

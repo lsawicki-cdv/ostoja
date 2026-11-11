@@ -3,7 +3,7 @@ title Poll states and execute an action
 participant "ChannelListController" as ctl
 participant "RefreshChannelStates" as refresh
 participant "ExecuteChannelAction" as act
-participant "SuplaCloudRestClient" as rest
+participant "ChannelRepository\n(SuplaCloudRestClient)" as rest
 participant "Supla Cloud" as cloud
 loop every 10 s while visible and in foreground
   ctl -> refresh : execute()
@@ -13,8 +13,8 @@ loop every 10 s while visible and in foreground
   rest --> refresh : states
   refresh --> ctl : merged channels
 end
-ctl -> act : execute(channelId, TURN_ON)
-act -> rest : executeAction(channelId, TURN_ON)
+ctl -> act : execute(channelId, TurnOn)
+act -> rest : execute(channelId, TurnOn)
 rest -> cloud : PATCH /api/3/channels/{id} {"action":"TURN_ON"}
 alt accepted
   cloud --> rest : 202

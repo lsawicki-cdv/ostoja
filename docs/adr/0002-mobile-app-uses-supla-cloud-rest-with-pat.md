@@ -16,7 +16,8 @@ must stay simple and must later work against a self-hosted cloud and Ostoja's ow
 
 - The mobile app talks to Supla Cloud over the REST API, pinned to version 3 (`/api/3/`).
 - It authenticates with a PAT the user creates in the cloud web UI (scopes `channels_r`, `channels_ea`,
-  `locations_r`, `iodevices_r`); the cloud URL comes from the token, with manual entry as fallback.
+  `locations_r`), checked at sign-in through `GET /api/3/token-info`; the cloud URL comes from the token, with
+  manual entry as fallback.
 - State is kept fresh by polling `GET /api/3/channels/states` while a screen is visible.
 - Native SRPC (live updates, e-mail login) is a later milestone (roadmap M5) and arrives as an additional adapter,
   not a replacement.

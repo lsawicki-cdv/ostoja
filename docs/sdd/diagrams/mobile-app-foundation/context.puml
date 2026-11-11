@@ -3,7 +3,7 @@
 title Ostoja M1 — system context
 Person(owner, "Home owner", "Engineer; uses the app and runs the tests")
 System(ostoja, "Ostoja mobile app", "Flutter, Android")
-System_Ext(cloud, "Supla Cloud", "REST API v3 (cloud.supla.org today)")
+System_Ext(cloud, "Supla Cloud", "REST API v3 (public Supla Cloud today)")
 System_Ext(box, "AURATON Box + devices", "Supla IO device with sub-devices")
 Rel(owner, ostoja, "Signs in with a PAT, views and controls channels")
 Rel(ostoja, cloud, "HTTPS REST: channels, states, actions")

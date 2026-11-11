@@ -17,27 +17,32 @@ must exist from day one, with an efficient, precise feedback loop.
 Goals:
 
 - G1 Monorepo skeleton that will also hold the Rust cloud and devices, with one root command runner.
-- G2 Android app: sign in with a Supla personal access token (PAT), list channels by location with current state,
-  keep state fresh by polling while visible.
-- G3 Control: on/off for switches, open/close/stop for roller shutters, set target temperature on HVAC thermostats.
+- G2 Android app: sign in with a Supla personal access token (PAT), list channels by location with current state
+  and online/offline status, keep state fresh by polling while a screen is visible. Read-only display for
+  thermometers and humidity-and-temperature sensors.
+- G3 Control: on/off for power and light switches, reveal/shut/stop for roller shutters, set the target temperature
+  on HVAC thermostats.
 - G4 Test pyramid from day one: unit, widget, integration against a fake Supla Cloud, an on-demand live suite against
   the real cloud, Patrol UX tests on an Android emulator.
 - G5 Feedback loop: `just check` in under a minute locally; CI on every push; UX suite on pull requests.
 - G6 A roadmap to parity with the official apps, then self-hosting, the Rust cloud, Mill and Rust devices:
-  [docs/roadmap.md](../../roadmap.md).
+  [docs/roadmap.md][roadmap].
 
 Non-goals (each is a later roadmap milestone): iOS build; native SRPC protocol and live push updates; e-mail/Access
 ID or OAuth login; history charts, scenes, groups, schedules, notifications, widgets, add-device wizard; channel
-functions beyond those in G3 and read-only sensors; self-hosted or Rust cloud; Mill devices; release signing and
-store publishing.
+functions beyond those in G2 and G3 (other sensors, dimmers, gates, …); heat/cool thermostat modes; self-hosted or
+Rust cloud; Mill devices; release signing and store publishing.
 
 ## 3. Constraints
 
-- Supla Cloud REST API only, pinned to version 3 (`/api/3/...`, research K3). No WebSocket/SSE exists (K5).
-- PAT scopes needed: `channels_r`, `channels_ea`, `locations_r`, `iodevices_r` (supla-cloud `OAuthScope.php`).
+- Supla Cloud REST API only, pinned to version 3 (`/api/3/...`, research K3; `ApiVersions.php` accepts `3` and
+  `v3`). No WebSocket/SSE exists (K5).
+- PAT scopes needed: `channels_r` (channel list and `/channels/states`), `channels_ea` (execute actions),
+  `locations_r` (location captions). `/token-info` needs no extra scope (`TokenController.php:148`).
 - Rate limits on the cloud: 1000 requests per user per hour (`supla.yaml:25-28`); polling must stay well below.
-- Development host: Linux with KVM; iOS cannot be built here. Flutter, Android SDK, Rust and `just` are not
-  installed yet (K18).
+- Development host: Linux with KVM (user not yet in the `kvm` group). Not installed yet (K18): Flutter SDK, Android
+  SDK and emulator, `just`, `pre-commit`, gitleaks, Trivy, `patrol_cli`. Rust is not needed in M1. iOS cannot be
+  built here.
 - Licence: the repository is Apache-2.0; the Supla repositories are GPL-2.0 (K17). M1 copies no Supla code; it uses
   the public REST interface only.
 - Tier L1: threat model is a short discussion; gates are secret scanning and dependency scanning (pipeline review).
@@ -57,20 +62,21 @@ scaffold); root `just` + GitHub Actions (vs local only or Melos).
 
 ## 5. Chosen design
 
-Diagrams ([sources](../diagrams/mobile-app-foundation/)):
+Diagrams, in [docs/sdd/diagrams/mobile-app-foundation/][diagrams] (`.puml` sources beside each SVG):
 
-- Context: ![context](../diagrams/mobile-app-foundation/context.svg) ([puml](../diagrams/mobile-app-foundation/context.puml))
-- Containers: ![containers](../diagrams/mobile-app-foundation/containers.svg) ([puml](../diagrams/mobile-app-foundation/containers.puml))
-- App components: ![components](../diagrams/mobile-app-foundation/components.svg) ([puml](../diagrams/mobile-app-foundation/components.puml))
-- Sign in and load: ![sign-in](../diagrams/mobile-app-foundation/sign-in-and-load.svg) ([puml](../diagrams/mobile-app-foundation/sign-in-and-load.puml))
-- Poll and act: ![poll](../diagrams/mobile-app-foundation/poll-and-act.svg) ([puml](../diagrams/mobile-app-foundation/poll-and-act.puml))
+- Context: ![context][d-context]
+- Containers: ![containers][d-containers]
+- App components: ![components][d-components]
+- Sign in and load: ![sign-in][d-sign-in]
+- Poll and act: ![poll][d-poll]
 
 ADRs (proposed):
 
-- [ADR-0001 Monorepo layout with a root justfile](../../adr/0001-monorepo-layout-with-root-justfile.md)
-- [ADR-0002 Mobile app uses the Supla Cloud REST API with a personal access token](../../adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md)
-- [ADR-0003 Test strategy with a fake Supla Cloud, a live suite and Patrol](../../adr/0003-test-strategy-fake-cloud-live-suite-patrol.md)
-- [ADR-0004 GitHub Actions as CI](../../adr/0004-github-actions-as-ci.md)
+- [ADR-0001][adr1] Monorepo layout with a root justfile
+- [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
+- [ADR-0003][adr3] Test strategy with a fake Supla Cloud, a live suite and Patrol
+- [ADR-0004][adr4] GitHub Actions as CI
+- [ADR-0005][adr5] Flutter app structure and hand-written REST client
 
 ### 5.1 Repository layout
 
@@ -87,42 +93,76 @@ ostoja/
 └── devices/                     # reserved for Rust devices (M11), not created in M1
 ```
 
-### 5.2 Components and data flow
+### 5.2 Ports and domain types
 
-- **Sign in.** The user pastes a PAT. `SaveAccessToken` validates it: the token's last `.`-separated segment is the
-  base64 cloud URL (research K2, assumption A1); the URL must be `https://` in release builds. If the segment does not
-  decode, the user enters the cloud URL by hand. The token is checked with one `GET /api/3/users/current`, then
-  stored in Android Keystore-backed secure storage. `SignOut` deletes it.
-- **Load.** `ListChannels` fetches `GET /api/3/channels?include=location,state` and maps each channel to a domain
-  `Channel` (id, caption, location, function, state). Channels group by location in the UI.
+```text
+CloudAccount        { baseUrl: Uri, token: String }        // toString() never prints the token
+ChannelAction       TurnOn | TurnOff | Reveal | Shut | Stop | SetTemperature(celsius)
+Channel             { id, caption, location: Location, function: ChannelFunction,
+                      state: ChannelState, online: bool, temperatureRange: (min, max)? }
+ChannelState        { on?, shutPercent?, temperature?, humidity?, targetTemperature? }
+
+AccessTokenStore    load() -> CloudAccount?;  save(CloudAccount);  clear()
+CloudAccountVerifier verify(CloudAccount) -> Set<String> grantedScopes
+ChannelRepository   listChannels() -> List<Channel>
+                    channelStates() -> Map<channelId, (ChannelState, online)>
+                    execute(channelId, ChannelAction)
+```
+
+`SuplaCloudRestClient` implements `CloudAccountVerifier` and `ChannelRepository`. The composition root creates one
+`SuplaCloudRestClient` per signed-in `CloudAccount` (at start-up from `AccessTokenStore.load()`, and after sign-in);
+sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseUrl>/api/3/...`.
+
+### 5.3 Flows
+
+- **Sign in.** The user pastes a PAT. `SaveAccessToken` decodes the cloud URL from the token's last `.`-separated
+  segment: Supla generates every access token, PATs included, as `<random>.<base64(cloud address)>`
+  (`SuplaOAuth2.php:65-67`, `:114-121`; research `cloudrest-auth.md` §3.4). If the segment does not decode to a URL,
+  the sign-in screen asks for the cloud URL. Release builds accept only `https://`. `CloudAccountVerifier.verify`
+  calls `GET /api/3/token-info`; if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned
+  scope, sign-in fails and names the missing scopes. On success the account is saved; `SignOut` clears it.
+- **Load.** `ListChannels` calls `GET /api/3/channels?include=location,state` and maps each item to a `Channel`.
+  `online` comes from `state.connected`; `temperatureRange` from `config.temperatureConstraints`
+  (`<name>Min`/`<name>Max`, where `<name>` is `config.defaultTemperatureConstraintName` or `room`, as
+  `HvacSetTemperatureActionExecutor.php:42-45` reads them). Channels group by location in the UI.
 - **Supported functions.** Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER`
   (110), `HVAC_THERMOSTAT` (420). Read-only: `THERMOMETER` (40), `HUMIDITYANDTEMPERATURE` (45). Every other function
   shows its caption and an "unsupported in this version" label; it is listed, never hidden.
-- **Poll.** `RefreshChannelStates` calls `GET /api/3/channels/states` and merges the states into the loaded
-  channels. The list and detail screens poll every 10 s while the app is in the foreground and the screen is
-  visible; polling stops on `AppLifecycleState.paused`. At 10 s polling uses at most 360 requests an hour, within the
-  1000/h limit.
-- **Act.** `ExecuteChannelAction` sends `PATCH /api/3/channels/{id}` with `{"action": "TURN_ON" | "TURN_OFF" |
-  "OPEN" | "CLOSE" | "STOP"}` (the cloud answers 202). `SetThermostatTemperature` sends `{"action":
-  "HVAC_SET_TEMPERATURE", "temperature": <°C>}`; the cloud requires exactly that one parameter and enforces the
-  channel's `temperatureConstraints` (`HvacSetTemperatureActionExecutor.php:36-47`), so the UI limits the value to the
-  constraints in the channel's config and shows `ActionRejected` otherwise. After each action the app refreshes states at once, then returns to the
-  10 s cadence. The control shows a pending state until the next refresh confirms the change.
-- **Errors.** The REST adapter maps failures to four domain errors: `Unauthorized` (401/403: token revoked or missing
-  scope → back to sign-in with the reason), `NotReachable` (network/timeout → banner, keep last known state, retry on
-  the next poll), `ActionRejected` (4xx on an action → message on the control), `ServerError` (5xx → banner).
-  Use cases pass errors through; the UI decides how to show them. Requests time out after 10 s.
+- **Poll.** `RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its
+  device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s while the app is in the
+  foreground (`AppLifecycleState.resumed`) and a channel screen is the top route (detected with a `RouteObserver` and
+  `RouteAware`); it stops on `paused` or when another route covers the screen, and refreshes at once when either
+  condition returns. At 10 s polling uses at most 360 requests an hour, within the 1000/h limit.
+- **Act.** `ExecuteChannelAction` sends `PATCH /api/3/channels/{id}` with `{"action": A}`, where A is `TURN_ON` /
+  `TURN_OFF` for switches and `REVEAL` / `SHUT` / `STOP` for roller shutters (the actions the cloud allows for these
+  functions, `ChannelFunction.php:270-277`). `SetThermostatTemperature` sends
+  `{"action": "HVAC_SET_TEMPERATURE", "temperature": <°C>}` (`HvacSetTemperatureActionExecutor.php:36-47`); the UI
+  offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. The cloud answers
+  202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
+- **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
+  request (switch `on`, thermostat `targetTemperature`); for shutters it clears at the first refresh after the
+  action, as the position keeps changing. If 30 s pass without a match, the control shows "Not confirmed by the
+  device" until the next action or a matching refresh.
+- **Offline.** A channel whose `online` is false shows "offline", its last known value greyed, and its controls
+  disabled.
+- **Errors.** The REST adapter maps failures to four domain errors: `Unauthorized` (401/403 → back to sign-in with
+  the reason), `NotReachable` (network error or 10 s timeout → banner, keep last known state, retry on the next poll),
+  `ActionRejected` (4xx on an action → message on the control), `ServerError` (5xx → banner). Use cases pass errors
+  through; the UI decides how to show them.
 
-### 5.3 Fake Supla Cloud (`packages/supla_fake_cloud`)
+### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
-A Dart `HttpServer` that serves the endpoints in 5.2 from JSON fixtures, checks the bearer token, applies actions to
-its in-memory state (so a `TURN_ON` shows up in the next `/channels/states`), and can be told to fail (401, timeout,
-500) per test. It runs in-process for integration tests and as a standalone process (`dart run`) on the host for
-Patrol tests, reached from the emulator at `10.0.2.2`. Fixtures are recorded from the engineer's account by
+A Dart `HttpServer` bound to `127.0.0.1` only (never `0.0.0.0`). It serves `/token-info`, `/channels`,
+`/channels/states` and `PATCH /channels/{id}` from JSON fixtures; checks the bearer token; returns the scopes a test
+sets; rejects any action not in the channel's `possibleActions` (taken from the recorded `/channels` reply) with 400,
+as the real cloud does; applies accepted actions to its in-memory state, so a `TURN_ON` shows up in the next
+`/channels/states`; can mark a device offline; and can be told to fail (401, 403, timeout, 500) per test. It runs
+in-process for integration tests and as a standalone process (`dart run`) for Patrol tests, which reach the host's
+loopback through the emulator's `10.0.2.2` alias. Fixtures are recorded from the engineer's account by
 `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token
 with placeholders; the engineer reviews the diff before committing.
 
-### 5.4 Feedback loop
+### 5.5 Feedback loop
 
 | Command | Runs | Target time |
 | --- | --- | --- |
@@ -134,40 +174,45 @@ with placeholders; the engineer reviews the diff before committing.
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical); on
 pull requests also run `just ux` on a hardware-accelerated emulator (`android-emulator-runner`). Test output uses
-the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line.
+the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line. The CI job
+log shows the duration of `just check`, which is how G5's one-minute target is checked.
 
 `docs/sdd/pipeline-review.md` is refreshed once these files exist.
 
 ## 6. Architecture
 
-Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/lib/`:
+Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/lib/` (ADR-0005):
 
 | Layer | Directory | Elements |
 | --- | --- | --- |
-| Domain / Entities | `lib/domain/entities/` | `Channel`, `Location`, `ChannelState`, `ChannelFunction`, `CloudAccount` |
-| Domain / Repositories (ports) | `lib/domain/repositories/` | `ChannelRepository`, `AccessTokenStore` |
+| Domain / Entities | `lib/domain/entities/` | `CloudAccount`, `Channel`, `Location`, `ChannelState`, `ChannelFunction`, `ChannelAction` |
 | Domain / Errors | `lib/domain/errors/` | `Unauthorized`, `NotReachable`, `ActionRejected`, `ServerError` |
+| Domain / Repositories (ports) | `lib/domain/repositories/` | `ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore` |
 | UseCases | `lib/use_cases/` | `SaveAccessToken`, `SignOut`, `ListChannels`, `RefreshChannelStates`, `ExecuteChannelAction`, `SetThermostatTemperature` |
-| Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient` (implements `ChannelRepository`), `SecureAccessTokenStore` (implements `AccessTokenStore`) |
-| Entry / Framework | `lib/entry/flutter/` | screens (sign-in, channel list, thermostat detail), `ChangeNotifier` controllers, poll timer |
-| Entry / Config | `lib/entry/config/` | composition root (`main.dart` wiring), build flavours (debug allows cleartext to `10.0.2.2` only) |
+| Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient` (implements `ChannelRepository`, `CloudAccountVerifier`), `SecureAccessTokenStore` (implements `AccessTokenStore`) |
+| Entry / Framework | `lib/entry/flutter/` | screens (sign-in, channel list, thermostat detail), `ChangeNotifier` controllers, `PollController` |
+| Entry / Config | `lib/entry/config/` | composition root (`main.dart` wiring); Android debug build type network security config allowing cleartext to `10.0.2.2` only |
 | Tests | `apps/mobile/test/{unit,widget,integration,live}/`, `apps/mobile/patrol_test/` | see §8 |
+| Test support | `packages/supla_fake_cloud/` | fake cloud server, fixtures, fixture recorder |
+| Tooling | repo root: `justfile`, `pubspec.yaml`, `.pre-commit-config.yaml`, `.github/workflows/` | §5.5 |
 
 Domain and use cases import no Flutter or HTTP packages. The project uses no dependency-injection or
 state-management library: `main.dart` constructs the adapters and use cases and hands them to the controllers.
 
 ## 7. Security-relevant surface
 
-- **Inputs:** the pasted PAT and the cloud URL decoded from it; REST responses from the cloud (parsed defensively,
-  unknown functions shown as unsupported); in tests, fake-cloud responses.
+- **Inputs:** the pasted PAT and the cloud URL decoded from it (or typed); REST responses from the cloud (parsed
+  defensively; unknown functions shown as unsupported); in tests, fake-cloud responses.
 - **Trust boundaries:** phone ↔ Supla Cloud over HTTPS with the platform's default certificate and hostname
-  validation (no custom trust manager, unlike the official Android app, K16); test host ↔ emulator (cleartext to
-  `10.0.2.2`, debug builds only); developer machine/CI ↔ real cloud in the live suite.
-- **Secrets:** the PAT (full control of the account's channels within its scopes). Stored only in Keystore-backed
-  secure storage; never logged, never in fixtures; the live suite reads it from an environment variable / CI
-  secret. gitleaks runs in pre-commit and CI.
-- **Network exposure:** the app opens no ports; the fake cloud binds to loopback (and the emulator bridge) in test
-  runs only and is not part of the release app.
+  validation (no custom trust manager, unlike the official Android app, K16); emulator ↔ test host (cleartext to the
+  `10.0.2.2` alias, debug builds only); developer machine/CI ↔ real cloud in the live suite.
+- **Secrets:** the PAT (control of the account's channels within its scopes; never expires). Stored only in
+  Keystore-backed secure storage; never logged, never in fixtures; the live suite reads it from an environment
+  variable. gitleaks runs in pre-commit and CI.
+- **Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`; it warns about
+  nothing else but works with broader tokens.
+- **Network exposure:** the app opens no ports; the fake cloud binds to `127.0.0.1` during test runs only and is not
+  part of the release app.
 - **PSP §3 data:** the PSP §3 table is still empty. Data this feature handles: the PAT (secret), channel captions,
   locations and states of the engineer's home (personal data, confidential). PSP §2 security context: unchanged
   (tier L1, personal use).
@@ -176,36 +221,52 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 
 | Level | What | Where | Runs in |
 | --- | --- | --- | --- |
-| Unit | Entities, token decoding, each use case against an in-memory `ChannelRepository` | `test/unit/` | `just check` |
-| Widget | Screens with fake use cases: grouping by location, unsupported label, pending state, error banners, sign-in validation | `test/widget/` | `just check` |
-| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, the four error mappings, timeouts | `test/integration/` | `just check` |
-| Live | The integration contract, tagged `live`, against the real cloud: list, states, one action on the safe channel and back | `test/live/` | `just live` (manual) |
-| UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, revoked token returns to sign-in | `patrol_test/` | `just ux`, CI on PRs |
+| Unit | Entities; token URL decoding; scope check; each use case against in-memory ports; `PollController` with a fake clock (`fake_async`): 10 s cadence, stop on `paused` and on route covered, immediate refresh on resume and after an action; pending timeout at 30 s | `test/unit/` | `just check` |
+| Widget | Screens with fake use cases: grouping by location, unsupported label, offline state, pending and "not confirmed", error banners, sign-in validation and missing-scope message, thermostat range limits | `test/widget/` | `just check` |
+| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout | `test/integration/` | `just check` |
+| Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, one action on the safe channel and back | `test/live/` | `just live` (manual) |
+| UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux`, CI on PRs |
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
 report reads as the broken behaviour.
 
 ## 9. Open questions
 
-- None block M1. Roadmap-level questions (AURATON Box server field, Mill models, porting GPL-2.0 protocol code) are
-  tracked in [docs/roadmap.md](../../roadmap.md).
+None block M1. Roadmap-level questions (AURATON Box server field, Mill models, porting GPL-2.0 protocol code) are
+tracked in [docs/roadmap.md][roadmap].
 
 ## 10. Behaviour changes and consequences
 
-Behaviour changes: none — the repository contains no behaviour yet.
+Behaviour changes: none
 
 ## 11. Effect on existing specs
 
-Effect on existing specs: none.
+Effect on existing specs: none
 
 ## 12. Assumptions
 
-- A1: A Supla personal access token ends in `.<base64 cloud URL>` like the SRPC-issued tokens (research K2); if not,
-  the manual URL field covers it. Verified in the first plan task against `cloud.supla.org`.
-- A2: Setting one target temperature is enough for the engineer's thermostats (heating only); heat/cool
-  thermostats needing `HVAC_SET_TEMPERATURES` are left to M3.
+- A1: `cloud.supla.org` runs the token generator of the checked-out supla-cloud, so its PATs carry the base64 cloud
+  address; the manual URL field covers a mismatch. The first plan task checks this with a real token.
+- A2: Setting one target temperature is enough for the engineer's thermostats (heating only); heat/cool thermostats
+  needing `HVAC_SET_TEMPERATURES` are left to M3.
 - A3: The engineer's Auraton thermostats and heads appear as `HVAC_THERMOSTAT` (420) channels (inferred, research
   K12); if they use another function, the live suite shows it and the supported list is adjusted.
 - A4: `cloud.supla.org` accepts PATs on `/api/3` and does not block 10 s polling.
-- A5: GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the Patrol suite on
+- A5: The `/api/3/channels` reply carries `state.connected`, `possibleActions` and, for thermostats, `config` and a
+  target-temperature field in `state`; the recorded fixtures confirm the exact field names before the mapping is
+  written.
+- A6: GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the Patrol suite on
   pull requests.
+
+[roadmap]: ../../roadmap.md
+[diagrams]: ../diagrams/mobile-app-foundation/
+[d-context]: ../diagrams/mobile-app-foundation/context.svg
+[d-containers]: ../diagrams/mobile-app-foundation/containers.svg
+[d-components]: ../diagrams/mobile-app-foundation/components.svg
+[d-sign-in]: ../diagrams/mobile-app-foundation/sign-in-and-load.svg
+[d-poll]: ../diagrams/mobile-app-foundation/poll-and-act.svg
+[adr1]: ../../adr/0001-monorepo-layout-with-root-justfile.md
+[adr2]: ../../adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md
+[adr3]: ../../adr/0003-test-strategy-fake-cloud-live-suite-patrol.md
+[adr4]: ../../adr/0004-github-actions-as-ci.md
+[adr5]: ../../adr/0005-flutter-app-structure-and-rest-client.md

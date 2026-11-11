@@ -3,22 +3,28 @@ title Sign in and load channels
 actor "Home owner" as user
 participant "SignInScreen" as ui
 participant "SaveAccessToken" as save
-participant "SuplaCloudRestClient" as rest
-participant "SecureAccessTokenStore" as store
+participant "CloudAccountVerifier\n(SuplaCloudRestClient)" as ver
+participant "AccessTokenStore\n(SecureAccessTokenStore)" as store
 participant "ListChannels" as list
+participant "ChannelRepository\n(SuplaCloudRestClient)" as repo
 participant "Supla Cloud" as cloud
 user -> ui : paste PAT
 ui -> save : execute(token)
-save -> save : decode cloud URL from token suffix\n(manual URL if it does not decode)
-save -> rest : verify(account)
-rest -> cloud : GET /api/3/users/current
-cloud --> rest : 200 user
-save -> store : save(account)
-save --> ui : signed in
-ui -> list : execute()
-list -> rest : listChannels()
-rest -> cloud : GET /api/3/channels?include=location,state
-cloud --> rest : channels
-rest --> list : Channel[]
-list --> ui : channels grouped by location
+save -> save : decode cloud URL from token suffix\n(ask for URL if it does not decode)
+save -> ver : verify(account)
+ver -> cloud : GET /api/3/token-info
+cloud --> ver : 200 {scope}
+ver --> save : granted scopes
+alt channels_r, channels_ea, locations_r granted
+  save -> store : save(account)
+  save --> ui : signed in
+  ui -> list : execute()
+  list -> repo : listChannels()
+  repo -> cloud : GET /api/3/channels?include=location,state
+  cloud --> repo : channels
+  repo --> list : Channel[]
+  list --> ui : channels grouped by location
+else scope missing or 401/403
+  save --> ui : error naming missing scopes / Unauthorized
+end
 @enduml

@@ -12,7 +12,7 @@ System_Ext(cloud, "Supla Cloud", "REST API v3")
 Rel(owner, app, "Uses")
 Rel(app, store, "Reads / writes token")
 Rel(app, cloud, "HTTPS, Bearer PAT")
-Rel(app, fake, "HTTP via 10.0.2.2 (debug/test builds only)")
+Rel(app, fake, "HTTP to host loopback via the emulator alias (debug/test builds only)")
 Rel(just, fake, "Starts for tests")
 Rel(just, cloud, "Live suite and fixture recording (on demand)")
 @enduml
