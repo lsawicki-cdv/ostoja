@@ -37,6 +37,19 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the directory no longer needs a placeholder.
   - Files: `apps/mobile/lib/domain/.gitkeep`
 
+- T5
+  - Planned: Files list without `apps/mobile/lib/use_cases/.gitkeep`.
+  - Done: the placeholder `.gitkeep` is deleted now that `lib/use_cases/` holds code.
+  - Why: the directory no longer needs a placeholder.
+  - Files: `apps/mobile/lib/use_cases/.gitkeep`
+  - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`
+  - Files: `apps/mobile/lib/use_cases/save_access_token.dart`
+  - Files: `apps/mobile/lib/use_cases/sign_out.dart`
+  - Files: `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`
+  - Files: `apps/mobile/test/unit/use_cases/save_access_token_test.dart`
+  - Files: `apps/mobile/test/unit/use_cases/sign_out_test.dart`
+  - Note: the plan abbreviates its Files entries for T5, which the plan-sync hook does not resolve.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
