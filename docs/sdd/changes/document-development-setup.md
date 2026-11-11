@@ -57,4 +57,6 @@ Non-code check: `gitleaks detect --no-git --source docs/development-setup.md` fi
 for the live token's suffix, `OSTOJA_LIVE_TOKEN=` followed by a value, and any numeric channel ID after
 `OSTOJA_LIVE_SAFE_CHANNEL_ID=` finds only placeholders. Run before the file exists, the check fails (no such file).
 
-- [ ] Done
+- [x] Done — 1ec1bef
+
+Code review: PASS — dc83d99
