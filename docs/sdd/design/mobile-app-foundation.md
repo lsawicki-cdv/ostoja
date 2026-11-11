@@ -140,7 +140,7 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. The cloud answers
   202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
 - **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
-  request (switch `on`, thermostat `targetTemperature`); for shutters it clears at the first refresh after the
+  request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for shutters it clears at the first refresh after the
   action, as the position keeps changing. If 30 s pass without a match, the control shows "Not confirmed by the
   device" until the next action or a matching refresh.
 - **Offline.** A channel whose `online` is false shows "offline", its last known value greyed, and its controls
@@ -209,8 +209,8 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 - **Secrets:** the PAT (control of the account's channels within its scopes; never expires). Stored only in
   Keystore-backed secure storage; never logged, never in fixtures; the live suite reads it from an environment
   variable. gitleaks runs in pre-commit and CI.
-- **Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`; it warns about
-  nothing else but works with broader tokens.
+- **Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`; it does not
+  warn about extra scopes, and a token with broader scopes works.
 - **Network exposure:** the app opens no ports; the fake cloud binds to `127.0.0.1` during test runs only and is not
   part of the release app.
 - **PSP §3 data:** the PSP §3 table is still empty. Data this feature handles: the PAT (secret), channel captions,

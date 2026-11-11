@@ -1,11 +1,11 @@
 @startuml
 title Poll states and execute an action
-participant "ChannelListController" as ctl
+participant "PollController" as ctl
 participant "RefreshChannelStates" as refresh
 participant "ExecuteChannelAction" as act
 participant "ChannelRepository\n(SuplaCloudRestClient)" as rest
 participant "Supla Cloud" as cloud
-loop every 10 s while visible and in foreground
+loop every 10 s while resumed and top route
   ctl -> refresh : execute()
   refresh -> rest : channelStates()
   rest -> cloud : GET /api/3/channels/states
