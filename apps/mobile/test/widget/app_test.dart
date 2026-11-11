@@ -16,15 +16,25 @@ import 'package:ostoja_mobile/entry/config/app.dart';
 
 class MemoryStore implements AccessTokenStore {
   CloudAccount? account;
+  bool loadFails = false;
+  bool clearFails = false;
+  int clears = 0;
 
   @override
-  Future<CloudAccount?> load() async => account;
+  Future<CloudAccount?> load() async {
+    if (loadFails) throw const FormatException('secret-token-text');
+    return account;
+  }
 
   @override
   Future<void> save(CloudAccount a) async => account = a;
 
   @override
-  Future<void> clear() async => account = null;
+  Future<void> clear() async {
+    clears++;
+    if (clearFails) throw StateError('secret-token-text');
+    account = null;
+  }
 }
 
 class FakeClient implements ChannelRepository, CloudAccountVerifier {
@@ -148,6 +158,52 @@ void main() {
     expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
     expect(find.textContaining('token revoked'), findsOneWidget);
     expect(store.account, isNull);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(nav.canPop(), isFalse);
+  });
+
+  appTest('unreadable store opens sign-in with a fixed reason', (tester) async {
+    store.loadFails = true;
+    await pump(tester);
+    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(
+      find.text('Could not read the saved sign-in. Sign in again.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('secret-token-text'), findsNothing);
+    expect(store.clears, 1);
+  });
+
+  appTest('unreadable store still opens sign-in when clear fails', (
+    tester,
+  ) async {
+    store.loadFails = true;
+    store.clearFails = true;
+    await pump(tester);
+    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+  });
+
+  appTest('sign-out lands on sign-in even when clearing fails', (tester) async {
+    store.account = account;
+    store.clearFails = true;
+    await pump(tester);
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.text('Lamp'), findsNothing);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(nav.canPop(), isFalse);
+  });
+
+  appTest('unauthorized lands on sign-in even when clearing fails', (
+    tester,
+  ) async {
+    store.account = account;
+    store.clearFails = true;
+    client.listFailure = const Unauthorized('token revoked');
+    await pump(tester);
+    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.textContaining('token revoked'), findsOneWidget);
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
     expect(nav.canPop(), isFalse);
   });

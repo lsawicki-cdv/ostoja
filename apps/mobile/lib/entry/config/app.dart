@@ -56,13 +56,25 @@ class _OstojaAppState extends State<OstojaApp> {
   }
 
   Future<void> _start() async {
-    final account = await widget.store.load();
+    CloudAccount? account;
+    String? reason;
+    try {
+      account = await widget.store.load();
+    } on Object {
+      // Unreadable saved sign-in: drop it, never echo the error.
+      reason = 'Could not read the saved sign-in. Sign in again.';
+      try {
+        await widget.store.clear();
+      } on Object {
+        // Best effort.
+      }
+    }
     // The navigator exists only after the first frame.
     if (_navigator.currentState == null) {
       await WidgetsBinding.instance.endOfFrame;
     }
     if (!mounted) return;
-    account == null ? _showSignIn() : _showList(account);
+    account == null ? _showSignIn(reason: reason) : _showList(account);
   }
 
   /// Replaces the whole stack so no old route can resume with a dead token.
@@ -109,7 +121,11 @@ class _OstojaAppState extends State<OstojaApp> {
   Future<void> _leave({String? reason}) async {
     if (!_inList) return;
     _inList = false;
-    await SignOut(widget.store)();
+    try {
+      await SignOut(widget.store)();
+    } on Object {
+      // Leave the list anyway; the token must not stay usable on screen.
+    }
     if (mounted) _showSignIn(reason: reason);
   }
 
