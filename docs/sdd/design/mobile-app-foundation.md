@@ -1,8 +1,10 @@
 # Design — mobile-app-foundation
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-11-11
-Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md
+Status: draft
+Approved-by: —
+Revision: 2 (revision 1 approved 2026-11-11; revision 2 applies the plan T1 live API findings)
+Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
+docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md
 
 ## 1. Problem
 
@@ -21,7 +23,7 @@ Goals:
   and online/offline status, keep state fresh by polling while a screen is visible. Read-only display for
   thermometers and humidity-and-temperature sensors.
 - G3 Control: on/off for power and light switches, reveal/shut/stop for roller shutters, set the target temperature
-  on HVAC thermostats.
+  on HVAC thermostats. Read-only on/off display for heat-or-cold-source and pump switches (driven by thermostats).
 - G4 Test pyramid from day one: unit, widget, integration against a fake Supla Cloud, an on-demand live suite against
   the real cloud, Patrol UX tests on an Android emulator.
 - G5 Feedback loop: `just check` in under a minute locally; CI on every push; UX suite on pull requests.
@@ -39,7 +41,8 @@ Rust cloud; Mill devices; release signing and store publishing.
   `v3`). No WebSocket/SSE exists (K5).
 - PAT scopes needed: `channels_r` (channel list and `/channels/states`), `channels_ea` (execute actions),
   `locations_r` (location captions). `/token-info` needs no extra scope (`TokenController.php:148`).
-- Rate limits on the cloud: 1000 requests per user per hour (`supla.yaml:25-28`); polling must stay well below.
+- Rate limits on the cloud: the public cloud reports `X-RateLimit-Limit: 2000` per window of at most an hour
+  (plan T1 evidence; the supla-cloud default in `supla.yaml:25-28` is 1000); polling must stay well below.
 - Development host: Linux with KVM (user not yet in the `kvm` group). Not installed yet (K18): Flutter SDK, Android
   SDK and emulator, `just`, `pre-commit`, gitleaks, Trivy, `patrol_cli`. Rust is not needed in M1. iOS cannot be
   built here.
@@ -59,6 +62,12 @@ Earlier choices made in dialogue, each with its alternatives: sign-in with a PAT
 native SRPC login); polling while visible (vs manual refresh or SRPC live); fake cloud plus live suite (vs local
 supla-cloud in docker or live only); Patrol (vs `integration_test` or Maestro); Android only (vs an untested iOS
 scaffold); root `just` + GitHub Actions (vs local only or Melos).
+
+Revision 2 options for the T1 findings: keep the design and treat the field mapping as an adapter detail, or revise
+the design so the mapping, the null target and the real rate limit are stated. The engineer chose to revise. The
+account has no power or light switches but has heat-or-cold-source and pump switches; controlling them was
+considered and is impossible (the cloud offers no actions for them: empty `possibleActions`, and no entry in
+`ChannelFunction.php`'s action table), so they are shown read-only instead of being left unsupported until M3.
 
 ## 5. Chosen design
 
@@ -101,6 +110,8 @@ ChannelAction       TurnOn | TurnOff | Reveal | Shut | Stop | SetTemperature(cel
 Channel             { id, caption, location: Location, function: ChannelFunction,
                       state: ChannelState, online: bool, temperatureRange: (min, max)? }
 ChannelState        { on?, shutPercent?, temperature?, humidity?, targetTemperature? }
+                    // thermostats: temperature <- state.temperatureMain,
+                    //              targetTemperature <- state.temperatureHeat (null = no target set)
 
 AccessTokenStore    load() -> CloudAccount?;  save(CloudAccount);  clear()
 CloudAccountVerifier verify(CloudAccount) -> Set<String> grantedScopes
@@ -124,21 +135,24 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 - **Load.** `ListChannels` calls `GET /api/3/channels?include=location,state` and maps each item to a `Channel`.
   `online` comes from `state.connected`; `temperatureRange` from `config.temperatureConstraints`
   (`<name>Min`/`<name>Max`, where `<name>` is `config.defaultTemperatureConstraintName` or `room`, as
-  `HvacSetTemperatureActionExecutor.php:42-45` reads them). Channels group by location in the UI.
+  `HvacSetTemperatureActionExecutor.php:42-45` reads them). For thermostats the measured temperature comes from
+  `state.temperatureMain` and the target from `state.temperatureHeat`, which may be null (plan T1 evidence: null on
+  2 of 20). Channels group by location in the UI.
 - **Supported functions.** Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER`
-  (110), `HVAC_THERMOSTAT` (420). Read-only: `THERMOMETER` (40), `HUMIDITYANDTEMPERATURE` (45). Every other function
-  shows its caption and an "unsupported in this version" label; it is listed, never hidden.
+  (110), `HVAC_THERMOSTAT` (420). Read-only: `THERMOMETER` (40), `HUMIDITYANDTEMPERATURE` (45), `PUMPSWITCH` (960)
+  and `HEATORCOLDSOURCESWITCH` (970), the last two shown as on/off from `state.on`. Every other function shows its
+  caption and an "unsupported in this version" label; it is listed, never hidden.
 - **Poll.** `RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its
   device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s while the app is in the
   foreground (`AppLifecycleState.resumed`) and a channel screen is the top route (detected with a `RouteObserver` and
   `RouteAware`); it stops on `paused` or when another route covers the screen, and refreshes at once when either
-  condition returns. At 10 s polling uses at most 360 requests an hour, within the 1000/h limit.
+  condition returns. At 10 s polling uses at most 360 requests an hour, 18% of the reported 2000 limit.
 - **Act.** `ExecuteChannelAction` sends `PATCH /api/3/channels/{id}` with `{"action": A}`, where A is `TURN_ON` /
   `TURN_OFF` for switches and `REVEAL` / `SHUT` / `STOP` for roller shutters (the actions the cloud allows for these
   functions, `ChannelFunction.php:270-277`). `SetThermostatTemperature` sends
   `{"action": "HVAC_SET_TEMPERATURE", "temperature": <°C>}` (`HvacSetTemperatureActionExecutor.php:36-47`); the UI
-  offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. The cloud answers
-  202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
+  offers 0.5 °C steps within `temperatureRange`, or 5–30 °C when the channel has no constraints. When the target is
+  null the thermostat shows "no target set" and its stepper is disabled. The cloud answers 202. The app refreshes states at once after the 202, then returns to the 10 s cadence.
 - **Pending.** After a 202 the control shows "pending". Pending clears at the first refresh whose state matches the
   request (switch `on`; thermostat `targetTemperature` within 0.05 °C, as the cloud rounds to 0.01 °C); for
   shutters it clears at the first refresh after the action, as the position keeps changing. If 30 s pass without a
@@ -237,24 +251,40 @@ tracked in [docs/roadmap.md][roadmap].
 
 ## 10. Behaviour changes and consequences
 
-Behaviour changes: none
+No code existed before this feature. Against design revision 1, which plan T2–T18 were written from:
+
+- Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
+  shows their on/off state read-only. Relied on by plan T4 (function mapping) and T13 (list tiles); consequence: two
+  more read-only functions to map and test, no new action.
+- Thermostat with a null target (`state.temperatureHeat` null): revision 1 did not specify it; revision 2 shows
+  "no target set" and disables the stepper. Relied on by plan T9 (mapping) and T14 (thermostat screen);
+  consequence: one more mapping case and one more widget test.
+- Thermostat field mapping and rate limit: revision 1 named only the domain fields and assumed 1000 requests per
+  hour; revision 2 names the cloud fields (`temperatureMain`, `temperatureHeat`) and the reported 2000 limit.
+  Relied on by plan T7–T9; consequence: none beyond using the named fields; polling stays at 10 s.
 
 ## 11. Effect on existing specs
 
-Effect on existing specs: none
+| Artifact | Section | Statement | Kind | What holds now |
+| --- | --- | --- | --- | --- |
+| docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | stale | Ids 960 and 970 also map to their functions, read-only (design §5.3 Supported functions, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
 
 ## 12. Assumptions
 
-- A1: `cloud.supla.org` runs the token generator of the checked-out supla-cloud, so its PATs carry the base64 cloud
-  address; the manual URL field covers a mismatch. The first plan task checks this with a real token.
-- A2: Setting one target temperature is enough for the engineer's thermostats (heating only); heat/cool thermostats
-  needing `HVAC_SET_TEMPERATURES` are left to M3.
-- A3: The engineer's Auraton thermostats and heads appear as `HVAC_THERMOSTAT` (420) channels (inferred, research
-  K12); if they use another function, the live suite shows it and the supported list is adjusted.
-- A4: `cloud.supla.org` accepts PATs on `/api/3` and does not block 10 s polling.
-- A5: The `/api/3/channels` reply carries `state.connected`, `possibleActions` and, for thermostats, `config` and a
-  target-temperature field in `state`; the recorded fixtures confirm the exact field names before the mapping is
-  written.
+A1, A3, A4 and A5 were verified against the engineer's account in plan T1
+(`docs/sdd/evidence/mobile-app-foundation/live-api-check.md`); they stay listed with their outcome.
+
+- A1 (verified): `cloud.supla.org` PATs carry the base64 cloud address (an https URL); the manual URL field stays for
+  other clouds.
+- A2: Setting one target temperature is enough for the engineer's thermostats. They report heating and cooling as
+  available but run in `HEAT`, and all offer `HVAC_SET_TEMPERATURE`; heat/cool use with `HVAC_SET_TEMPERATURES` is
+  left to M3.
+- A3 (verified): the engineer's Auraton thermostats are `HVAC_THERMOSTAT` (420) channels (20 on the account).
+- A4 (verified): `cloud.supla.org` accepts PATs on `/api/3` and reports a limit of 2000 requests per window.
+- A5 (verified): `/api/3/channels` carries `state.connected`, `possibleActions[].name`,
+  `config.temperatureConstraints.roomMin`/`roomMax`, `config.defaultTemperatureConstraintName` and, for thermostats,
+  `state.temperatureMain` and `state.temperatureHeat`.
 - A6: GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the Patrol suite on
   pull requests.
 
