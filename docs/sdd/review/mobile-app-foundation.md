@@ -98,6 +98,18 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: avoids duplicating `tracker.start` and the refresh logic in the screen.
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
 
+- T15 — plan-sync workaround
+  - Planned: the task's `Files:` list wraps over two lines.
+  - Done: the same files, named here on one line so the plan-sync hook can match them. No file outside the task's list.
+  - Why: hook parsing limit, not a change to the work.
+  - Files: `apps/mobile/lib/main.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/app_test.dart`
+
+- T15
+  - Planned: Files list of `main.dart`, `app.dart` and `app_test.dart`; no sign-out UI named.
+  - Done: `ChannelListScreen` takes an optional `onSignOut` and shows a "Sign out" app-bar action when set.
+  - Why: sign-out needs a control; the screen owns the app bar.
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2

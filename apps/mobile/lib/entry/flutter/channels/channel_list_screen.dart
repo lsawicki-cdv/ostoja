@@ -12,6 +12,7 @@ class ChannelListScreen extends StatefulWidget {
     required this.controller,
     required this.onOpenThermostat,
     this.routeObserver,
+    this.onSignOut,
   });
 
   final ChannelListController controller;
@@ -19,6 +20,9 @@ class ChannelListScreen extends StatefulWidget {
 
   /// The app's observer; without it the screen counts as always on top.
   final RouteObserver<ModalRoute<void>>? routeObserver;
+
+  /// Shows a sign-out action in the app bar when set.
+  final VoidCallback? onSignOut;
 
   @override
   State<ChannelListScreen> createState() => _ChannelListScreenState();
@@ -52,7 +56,17 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Channels')),
+      appBar: AppBar(
+        title: const Text('Channels'),
+        actions: [
+          if (widget.onSignOut != null)
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Sign out',
+              onPressed: widget.onSignOut,
+            ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([_c, _c.tracker]),
         builder: (context, _) => Column(
