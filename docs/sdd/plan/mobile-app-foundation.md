@@ -233,7 +233,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: implement as a `ChangeNotifier` driven by `AppLifecycleListener` and `RouteAware` callbacks.
   - Done when: the test passes.
 
-- [ ] **T12: Sign-in screen with host confirmation and token hygiene**
+- [x] **T12: Sign-in screen with host confirmation and token hygiene** — f726fe9
   - Traces: design.md §5.3 Flows (Sign in), §8 Testing approach (Widget); threats.md T1 (clear clipboard, revoke
     hint), T2 (confirm host)
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `sign_in_controller.dart`,

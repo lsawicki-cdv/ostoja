@@ -74,7 +74,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: hook parsing limit, not a change to the work.
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/pubspec.yaml`
 
-- T12 — plan-sync workaround
+- T12 — 02fb29f (plan-sync workaround)
   - Planned: the task's `Files:` list wraps and names `sign_in_controller.dart` without its directory.
   - Done: the same files, named here with full paths on one line so the plan-sync hook can match them. No file outside the task's list.
   - Why: hook parsing limit, not a change to the work.
@@ -133,6 +133,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T11 code review 2 · Minor 1 — an `Error` thrown by the refresh callback stops the cadence and leaves `_queued` set until the next trigger (poll_controller.dart:80-90) — noted, not fixed: programming bugs should fail loudly
 - T11 code review 2 · Minor 2 — `refreshNow` doc does not mention queueing (poll_controller.dart:62) — noted, not fixed: wording only
 - T11 code review 2 · Minor 3 — dispose, bindLifecycle and pause-during-refresh still untested — noted, not fixed: same as round 1 Minor 3
+- T12 code review 1 · Important 1 — `confirm()` left `busy` set and showed nothing on non-domain errors (sign_in_controller.dart:68-83) — fixed in f726fe9
+- T12 code review 1 · Important 2 — no tests for the busy guard or for NotReachable/ServerError messages (sign_in_screen_test.dart) — fixed in f726fe9
+- T12 code review 1 · Minor 1 — `_paste` had no `mounted` check after its awaits (sign_in_screen.dart:34-43) — fixed in f726fe9
+- T12 code review 1 · Minor 2 — confirmation showed only the full URL, so a userinfo address could mislead (sign_in_screen.dart:78-82) — fixed in f726fe9: host shown as the title, userinfo addresses refused
+- T12 code review 1 · Minor 3 — edits while `busy` are not ignored (sign_in_controller.dart:40-44, 81-85) — noted, not fixed: low impact
+- T12 code review 2 · Minor 1 — userinfo rejection sits in the controller, better in `DecodeCloudAccount` (sign_in_controller.dart:50-53) — noted, not fixed: candidate for the feature review
+- T12 code review 2 · Minor 2 — "This token's address looks suspicious" also shows for a typed URL (sign_in_controller.dart) — noted, not fixed: wording only
+- T12 code review 2 · Minor 3 — edits while `busy` still not ignored — noted, not fixed: same as round 1 Minor 3
 
 ## Summary
 
