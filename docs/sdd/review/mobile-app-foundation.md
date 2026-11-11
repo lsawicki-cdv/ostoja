@@ -20,6 +20,17 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: `flutter analyze` and `flutter build` need an entry point.
   - Files: `apps/mobile/lib/main.dart`
 
+- T3 — baff6c2
+  - Planned: "`just ci` calls it with `--file-reporter json:build/test-results/<suite>.json`"
+  - Done: one shared argument `--file-reporter json:build/test-results/results.json`; each package writes its own
+    `build/test-results/results.json`, converted to `junit.xml` there.
+  - Why: `check` passes the same `*test_args` to both test commands, so a per-suite name cannot differ per package.
+- T3 — 7ac1e6d
+  - Planned: the implementer writes `.pre-commit-config.yaml`.
+  - Done: the engineer created and committed it; the WizzDev bypass-guard hook lets only the engineer change gate
+    configuration.
+  - Why: hook rule, not a design choice.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -30,6 +41,10 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T2 code review 1 · Minor 2 — architecture test matches `/entry/` and `/use_cases/` by substring and single-line imports only (architecture_test.dart:29-37) — noted, not fixed: acceptable for current code, revisit if a false hit appears
 - T2 code review 1 · Minor 3 — package smoke test is an empty body with an ignored unused import (package_smoke_test.dart:1) — noted, not fixed: placeholder until T7/T8 add real tests
 - T2 code review 1 · Minor 4 — `apps/mobile/lib/main.dart` not in the task's Files list — noted, not fixed: recorded as a T2 departure
+- T3 code review 1 · Minor 1 — JSON reporter file is `results.json`, not `<suite>.json` (justfile `ci`) — noted, not fixed: recorded as a T3 departure
+- T3 code review 1 · Minor 2 — gitleaks-action v3 needs `GITLEAKS_LICENSE` for organization-owned repos (ci.yml:31-34) — noted, not fixed: repo is personal; revisit if the GitHub run fails
+- T3 code review 1 · Minor 3 — `[ -f ... ] && tojunit` inside the `ci` loop is not `set -e` guarded (justfile `ci`) — noted, not fixed: behaviour is correct
+- T3 code review 1 · Minor 4 — commit 7ac1e6d does not name T3 — noted, not fixed: recorded in the T3 departure
 
 ## Summary
 
