@@ -142,7 +142,7 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 - **Supported functions.** Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER`
   (110), `HVAC_THERMOSTAT` (420). Read-only: `THERMOMETER` (40), `HUMIDITYANDTEMPERATURE` (45), `PUMPSWITCH` (960)
   and `HEATORCOLDSOURCESWITCH` (970), the last two shown as on/off from `state.on` (a bool; "unknown" when absent,
-  as on one heat-or-cold-source switch in the plan T1 data) with no control. Every other function shows its
+  as on one heat-or-cold-source switch, live-api-check.md Addendum) with no control. Every other function shows its
   caption and an "unsupported in this version" label; it is listed, never hidden.
 - **Poll.** `RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its
   device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s while the app is in the
@@ -280,7 +280,7 @@ No code existed before this feature. Against design revision 1, which plan T2–
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/plan/mobile-app-foundation.md | Prerequisites | "choose one channel safe to switch, exported as `OSTOJA_LIVE_SAFE_CHANNEL_ID`" | assumption | The safe channel is a roller shutter that only receives `STOP` (design §8 Live, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | Prerequisites | "choose one channel safe to switch, exported as `OSTOJA_LIVE_SAFE_CHANNEL_ID`" | contradiction | The safe channel is a roller shutter that only receives `STOP` (design §8 Live, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | contradiction | Ids 960 and 970 also map to their functions, read-only (design §5.3 Supported functions, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T7 Steps 3 | "only for supported functions the account lacks (for example a roller shutter)" | stale | The account lacks power and light switches; hand-made entries are `POWERSWITCH` and `LIGHTSWITCH` (design §10, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T9 Test first | "`listChannels` maps functions, locations, `online`, `temperatureRange`" | stale | It also maps thermostat `temperatureMain`/`temperatureHeat` (null target) and 960/970 `state.on` (design §8 Integration, revision 2) |

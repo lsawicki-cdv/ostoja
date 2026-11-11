@@ -79,3 +79,21 @@ in design §5.3; 360 requests an hour (10 s polling) uses 18% of it, and 36% of 
 ## Conclusion
 
 A1, A3, A4, A5 hold. One field name in design §5.3 is wrong: `targetTemperature` is `temperatureHeat`.
+
+## Addendum — 2026-11-11, for design revision 2
+
+Two more read-only `GET /api/3/channels` checks (`?include=state`), made while revising the design; no action sent.
+
+- `PUMPSWITCH` (2) and `HEATORCOLDSOURCESWITCH` (3): `possibleActions` is empty on all five, so they cannot be
+  controlled through the cloud (matching supla-cloud `ChannelFunction.php`, whose action table has no entry for
+  them). Their `state` keys are `connected`, `connectedCode`, `extendedState` and `on` (a bool), except one
+  heat-or-cold-source switch whose `state` has only `connected` and `connectedCode` (no `on`).
+- `HVAC_THERMOSTAT` (20) `possibleActions`: `HVAC_SET_TEMPERATURE`, `HVAC_SWITCH_TO_MANUAL_MODE`,
+  `HVAC_SWITCH_TO_PROGRAM_MODE`, `TURN_ON`, `TURN_OFF`.
+- `CONTROLLINGTHEROLLERSHUTTER` (4) `possibleActions`: `REVEAL`, `SHUT`, `REVEAL_PARTIALLY`, `SHUT_PARTIALLY`,
+  `STOP`, `COPY`.
+- The channel in `OSTOJA_LIVE_SAFE_CHANNEL_ID` is a `CONTROLLINGTHEROLLERSHUTTER`; the engineer decided the live
+  suite sends it only `STOP`.
+
+Design revision 2 shows the pump and heat-or-cold-source switches read-only instead of "unsupported in this version"
+(line above under A3 describes revision 1).
