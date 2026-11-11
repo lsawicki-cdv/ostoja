@@ -1,7 +1,7 @@
 # Design — mobile-app-foundation
 
-Status: draft
-Approved-by: —
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-11
 Revision: 2 (revision 1 approved 2026-11-11; revision 2 applies the plan T1 live API findings)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md

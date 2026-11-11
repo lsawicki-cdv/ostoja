@@ -21,3 +21,6 @@ storage from Android auto-backup, clear the clipboard after the token is pasted,
 token in the cloud web UI (T1); pin third-party GitHub Actions to commit SHAs and commit `pubspec.lock` (T6); after
 consecutive poll errors back off to 60 s until a request succeeds (T8). No residual risk is accepted beyond the token
 never expiring, which is inherent to Supla personal access tokens and is limited by revocation in the cloud.
+
+> Superseded by mobile-app-foundation design §11 · 2026-11-11: T5's safe channel is a roller shutter that only
+> receives `STOP`, never run in CI; nothing is restored.

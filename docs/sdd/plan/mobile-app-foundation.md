@@ -19,6 +19,9 @@ line tools, emulator and an API 34 x86_64 system image; `sudo usermod -aG kvm $U
 Supla Cloud web UI with scopes `channels_r`, `channels_ea`, `locations_r`, export it as `OSTOJA_LIVE_TOKEN`, and
 choose one channel safe to switch, exported as `OSTOJA_LIVE_SAFE_CHANNEL_ID`. Tokens never go into files or commits.
 
+> Superseded by mobile-app-foundation design §11 · 2026-11-11: the safe channel is a roller shutter that only
+> receives `STOP` (design §8 Live, revision 2).
+
 Conventions for every task: tests that use real sockets use `test()`, never `testWidgets()` (the widget binding
 answers every HTTP request with 400); widget tests use fakes, not HTTP. A task that adds a dependency also changes
 `apps/mobile/pubspec.yaml` or `packages/supla_fake_cloud/pubspec.yaml` and the root `pubspec.lock`.
@@ -97,6 +100,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Test first: `cloud_account_test.dart` (`toString()` never contains the token); `channel_function_test.dart`
     (ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`; which are
     controllable and which read-only; which `ChannelAction`s each controllable function offers in the UI).
+
+    > Superseded by mobile-app-foundation design §11 · 2026-11-11: ids 960 and 970 also map to their functions,
+    > read-only (design §5.3 Supported functions, revision 2).
   - Steps:
     1. Immutable entities exactly as §5.2 lists them; `ChannelAction` as a sealed class with `TurnOn`, `TurnOff`,
        `Reveal`, `Shut`, `Stop`, `SetTemperature(celsius)`.
@@ -152,6 +158,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     2. Run `just record-fixtures`; the engineer reviews the diff before commit.
     3. Append hand-made entries, marked `"_handmade": true`, only for supported functions the account lacks (for
        example a roller shutter) and one unsupported function, copying the recorded field layout.
+
+       > Superseded by mobile-app-foundation design §11 · 2026-11-11: the account lacks power and light switches;
+       > the hand-made entries are `POWERSWITCH` and `LIGHTSWITCH`.
   - Done when: the sanitiser test passes; the committed fixtures contain no real caption, id, e-mail or token
     (checked by the engineer and gitleaks).
 
@@ -188,6 +197,10 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     `HVAC_SET_TEMPERATURE` with `temperature`); 401/403 → `Unauthorized`; 400 on action → `ActionRejected`; 500 →
     `ServerError`; client constructed with `timeout: 200 ms` and fake delay 500 ms → `NotReachable`; connection
     refused → `NotReachable`.
+
+    > Superseded by mobile-app-foundation design §11 · 2026-11-11: `listChannels` also maps thermostat
+    > `temperatureMain` → temperature and `temperatureHeat` → target (null → no target), and 960/970 `state.on`
+    > (absent → unknown) (design §8 Integration, revision 2).
   - Steps: implement with `package:http`, `Authorization: Bearer`, base `<baseUrl>/api/3/`, a `timeout` constructor
     parameter (default 10 s, used by the app), parse only the fields the domain uses, never log the token.
   - Done when: the integration test passes; `just check` stays under a minute.
@@ -249,6 +262,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     shutter reveal/shut/stop call `ExecuteChannelAction`; a 202 triggers `PollController.refreshNow()`; offline
     greys the value and disables controls; `NotReachable`/`ServerError` banners keep the last state;
     `ActionRejected` shows on the control; `Unauthorized` navigates to sign-in.
+
+    > Superseded by mobile-app-foundation design §11 · 2026-11-11: also, 960/970 tiles show on/off or "unknown" with
+    > no control, and a null-target thermostat tile shows "no target set" (design §8 Widget, revision 2).
   - Steps: `PendingTracker` is one app-wide `ChangeNotifier` keyed by channel id, used by the list and (T14) the
     thermostat screen; implement the controller and screen with the `PollController`.
   - Done when: both tests pass.
@@ -260,6 +276,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Test first: shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange` (or
     5–30 °C); confirming calls `SetThermostatTemperature` and marks the channel pending in the shared
     `PendingTracker`; "Not confirmed by the device" after 30 s without a match; offline disables the stepper.
+
+    > Superseded by mobile-app-foundation design §11 · 2026-11-11: a null target shows "no target set" and
+    > disables the stepper (design §5.3 Act, revision 2).
   - Steps: implement the screen, reached by tapping a thermostat tile; it uses the shared `PollController` and
     `PendingTracker`.
   - Done when: the widget test passes.
@@ -284,6 +303,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     1. `dart_test.yaml`: `tags: {live: {skip: "run with just live"}}`.
     2. Live test (tag `live`): token-info has the three scopes; list and states parse with the adapter; the safe
        channel is toggled and restored; skipped with a message if `OSTOJA_LIVE_SAFE_CHANNEL_ID` is unset.
+
+       > Superseded by mobile-app-foundation design §11 · 2026-11-11: the live test sends only `STOP` to the safe
+       > roller shutter and asserts 202; nothing is restored (design §8 Live, revision 2).
     3. `just live` fails fast without `OSTOJA_LIVE_TOKEN`, then runs `cd apps/mobile && flutter test test/live
        --run-skipped`.
   - Done when: `just live` passes against the engineer's account (run by the engineer); `just check` and CI never run
