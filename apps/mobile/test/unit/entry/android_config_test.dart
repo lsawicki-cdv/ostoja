@@ -19,6 +19,13 @@ void main() {
     expect(attr('networkSecurityConfig'), '@xml/network_security_config');
   });
 
+  test('main manifest declares INTERNET for release builds', () {
+    final permissions = _root('main/AndroidManifest.xml')
+        .findElements('uses-permission')
+        .map((e) => e.getAttribute('name', namespaceUri: _android));
+    expect(permissions, contains('android.permission.INTERNET'));
+  });
+
   test('backup rules exclude everything', () {
     final excludes = _root('main/res/xml/backup_rules.xml')
         .findElements('exclude')
