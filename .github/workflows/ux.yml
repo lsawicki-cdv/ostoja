@@ -16,8 +16,19 @@ jobs:
       - name: Free runner disk
         run: |
           df -h /
+          free -h
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL"
           df -h /
+          free -h
+      - name: Cap Gradle memory
+        run: |
+          # User-level properties override apps/mobile/android/gradle.properties (-Xmx8G).
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=768m -XX:+HeapDumpOnOutOfMemoryError
+          org.gradle.workers.max=2
+          org.gradle.daemon=false
+          EOF
       - name: Read Flutter version
         id: flutter
         run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
@@ -40,5 +51,8 @@ jobs:
           target: google_apis
           arch: x86_64
           disk-size: 3G
+          ram-size: 2048M
           emulator-options: -gpu swiftshader -no-window -no-snapshot -noaudio -no-boot-anim -no-metrics
-          script: just ux
+          script: |
+            free -h
+            just ux
