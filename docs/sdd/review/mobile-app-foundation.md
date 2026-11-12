@@ -280,13 +280,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T25 code review 1 · Minor 1 — the setup guide still names plan tasks: "Once T2 has run", "(from T3)" (development-setup.md:45, 121, 136) — noted, not fixed: harmless history; candidate for the feature review
 - T25 code review 1 · Minor 2 — the ux.yml part of feature review Minor 13 is outside T25's Files — noted, no change needed: T24 already shortened it
 - feature review 2 · Important 1 — a 2xx body with invalid UTF-8 or a malformed Content-Type still throws FormatException from `response.body`, before `_read`'s try (supla_cloud_rest_client.dart:130-137, 179) — added as T26
-- feature review 2 · Important 2 — design change: the `ServerError` doc says "5xx answer." but since revision 4 it also covers other 4xx on a read and an unparseable 2xx (errors.dart:25) — design change pending
-- feature review 2 · Minor 1 — `ChannelFunction.isControllable` and `PollController.lastError`/notifications have no production user (channel_function.dart:24, poll_controller.dart:11, 27-33, 93) — decision pending
-- feature review 2 · Minor 2 — the error `MaterialBanner` and "spinner unless banner" body are copied in both screens (thermostat_screen.dart:60-71, channel_list_screen.dart:74-92) — decision pending
-- feature review 2 · Minor 3 — the empty-token test's `textContaining('Paste')` always matches (sign_in_screen_test.dart:~296) — decision pending
-- feature review 2 · Minor 4 — the pending-client paths in app.dart are untested (app.dart:120-133) — decision pending
-- feature review 2 · Minor 5 — the setup guide still says "Once T2 has run" and "(from T3)" (development-setup.md:45, 121, 136) — decision pending
-- feature review 2 · Minor 6 — `just check`'s `dart format .` rewrites the generated Patrol bundle while `just ux` runs (justfile:105) — decision pending
+- feature review 2 · Important 2 — design change: the `ServerError` doc says "5xx answer." but since revision 4 it also covers other 4xx on a read and an unparseable 2xx (errors.dart:25) — engineer chose to fix the comment only (revision 4 already declares the behaviour); folded into T26
+- feature review 2 · Minor 1 — `ChannelFunction.isControllable` and `PollController.lastError`/notifications have no production user (channel_function.dart:24, poll_controller.dart:11, 27-33, 93) — added as T27
+- feature review 2 · Minor 2 — the error `MaterialBanner` and "spinner unless banner" body are copied in both screens (thermostat_screen.dart:60-71, channel_list_screen.dart:74-92) — added as T27
+- feature review 2 · Minor 3 — the empty-token test's `textContaining('Paste')` always matches (sign_in_screen_test.dart:~296) — added as T28
+- feature review 2 · Minor 4 — the pending-client paths in app.dart are untested (app.dart:120-133) — added as T28
+- feature review 2 · Minor 5 — the setup guide still says "Once T2 has run" and "(from T3)" (development-setup.md:45, 121, 136) — added as T29
+- feature review 2 · Minor 6 — `just check`'s `dart format .` rewrites the generated Patrol bundle while `just ux` runs (justfile:105) — added as T29
 
 ## Summary
 

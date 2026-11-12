@@ -414,12 +414,43 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: `just check` passes; the debug APK builds.
 
 - [ ] **T26: Undecodable 2xx bodies become ServerError**
-  - Traces: feature review (round 2, Important 1); design.md §5.3 Flows (Errors); threats.md T9
-  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+  - Traces: feature review (round 2, Important 1, 2); design.md §5.3 Flows (Errors); threats.md T9
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/lib/domain/errors/errors.dart`
   - Test first: `MockClient` tests: `listChannels` with a 200 `application/json` body of invalid UTF-8 bytes, and with a
     malformed `Content-Type`, each give `ServerError`; `execute(Stop())` with a 202 body of invalid UTF-8 bytes
     completes without an exception.
   - Steps: `_send` returns `bodyBytes` (actions ignore them); `_read` runs `jsonDecode(utf8.decode(bytes))` inside its
-    existing try, so every decode failure maps to `ServerError('Unexpected answer from the cloud.')`.
+    existing try, so every decode failure maps to `ServerError('Unexpected answer from the cloud.')`. Update the
+    `ServerError` doc comment to design §5.3 Errors: a 5xx, any other 4xx on a read, or a 2xx that cannot be parsed.
   - Done when: the tests pass; no non-domain exception can leave the adapter for a 2xx answer, whatever its bytes or
     headers.
+
+- [ ] **T27: Remove dead code and share the error banner**
+  - Traces: feature review (round 2, Minor 1, 2); design.md §5.3 Flows (Supported functions, Errors)
+  - Files: `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`, `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/error_banner.dart`
+  - Test first: none new (refactor); the existing widget tests for the list and thermostat banners and the poll
+    controller tests keep passing.
+  - Steps: the tile decides "has controls" with `ChannelFunction.isControllable` and the specific buttons with
+    `offers`; remove `PollController.lastError` and its unused notifications (and the tests of them only); move the
+    error `MaterialBanner` and the "spinner unless banner" body into one small widget in `error_banner.dart`, used by
+    both screens.
+  - Done when: `just check` passes; no production code is unused; the banner exists once.
+
+- [ ] **T28: Close test gaps in sign-in and the client lifecycle**
+  - Traces: feature review (round 2, Minor 3, 4); design.md §5.2 Ports and domain types (client per account),
+    §5.3 Flows (Sign in)
+  - Files: `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`
+  - Test first: the tests are the task: the empty-token test asserts `find.text('Paste your access token first.')`;
+    `app_test.dart` asserts that a failed sign-in followed by a different token closes the first client, and that
+    leaving sign-in closes the pending client.
+  - Steps: change only tests; if a new test exposes a bug, stop and report it.
+  - Done when: the tests pass.
+
+- [ ] **T29: Setup guide wording and format scope**
+  - Traces: feature review (round 2, Minor 5, 6); design.md §5.5 Feedback loop
+  - Files: `docs/development-setup.md`, `justfile`
+  - Test first: none (docs and tooling); `just check` passes while the generated
+    `apps/mobile/patrol_test/test_bundle.dart` is present and unformatted.
+  - Steps: drop "Once T2 has run" and "(from T3)" from the guide; make the `just check` format step skip the generated
+    Patrol bundle (format tracked Dart files only, or exclude the file).
+  - Done when: `just check` passes with an unformatted bundle present and leaves it untouched.
