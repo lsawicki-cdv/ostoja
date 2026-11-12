@@ -413,7 +413,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     pull request.
   - Done when: `just check` passes; the debug APK builds.
 
-- [ ] **T26: Undecodable 2xx bodies become ServerError**
+- [x] **T26: Undecodable 2xx bodies become ServerError** — dde08b1
   - Traces: feature review (round 2, Important 1, 2); design.md §5.3 Flows (Errors); threats.md T9
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/lib/domain/errors/errors.dart`
   - Test first: `MockClient` tests: `listChannels` with a 200 `application/json` body of invalid UTF-8 bytes, and with a

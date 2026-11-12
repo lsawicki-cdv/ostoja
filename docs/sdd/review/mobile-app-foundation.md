@@ -149,6 +149,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: no code change was needed once the adapter maps every 2xx parse failure to `ServerError`.
   - Files: none beyond the plan's list.
 
+- T26 — dde08b1
+  - Planned: "`listChannels` ... with a malformed `Content-Type` ... give[s] `ServerError`".
+  - Done: the test "listChannels ignores a malformed Content-Type" expects a normal (empty) result.
+  - Why: the adapter now decodes `bodyBytes` as UTF-8 and never reads the header, so a malformed header cannot fail
+    the call; the Done-when goal (no non-domain exception for any 2xx headers) holds.
+  - Files: none beyond the plan's list.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -287,6 +294,14 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 2 · Minor 4 — the pending-client paths in app.dart are untested (app.dart:120-133) — added as T28
 - feature review 2 · Minor 5 — the setup guide still says "Once T2 has run" and "(from T3)" (development-setup.md:45, 121, 136) — added as T29
 - feature review 2 · Minor 6 — `just check`'s `dart format .` rewrites the generated Patrol bundle while `just ux` runs (justfile:105) — added as T29
+- T26 code review 1 · Important 1 — a 2xx body with a non-finite number (`"shut": 1e999`) throws `UnsupportedError` from `.toInt()`, escaping `_read` (supla_cloud_rest_client.dart:99-107, 131-136) — fixed in dde08b1 (`on Object` scoped to decode and parse, plus a test)
+- T26 code review 1 · Minor 1 — the malformed Content-Type test used `{}`, which fails via TypeError anyway — fixed in dde08b1 (body `[]`; see Departures)
+- T26 code review 1 · Minor 2 — the undecodable-202 test asserted nothing — fixed in dde08b1 (`expectLater(..., completes)`)
+- T26 code review 1 · Minor 3 — `_send` returns `List<int>`, `Uint8List` would be exact — noted, not fixed: trivial
+- T26 code review 1 · Minor 4 — `CertificateException` is not mapped to `NotReachable` (not a 2xx case) — noted, not fixed: outside T26
+- T26 code review 2 · Minor 1 — `on Object` also catches `Error`s such as OutOfMemoryError — noted, not fixed: intended and commented
+- T26 code review 2 · Minor 2 — the original and fix commits have near-identical subjects — noted, not fixed: history
+- T26 code review 2 · Minor 3 — no departure entry for the changed Content-Type test — fixed: Departures bullet added
 
 ## Summary
 
