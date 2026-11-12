@@ -234,7 +234,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T17 code review 1 · Minor 3 — `ux` recipe did not print the fake cloud log when it failed to start (justfile) — fixed in 7f8d011
 - T17 code review 1 · Minor 4 — CI uses Java 17, local builds Java 21 (ux.yml) — noted, not fixed: both build
 - T17 CI run 43161035178 · Important 1 — emulator could not create its userdata partition on the hosted runner (5.4 GB free, 7.4 GB needed) (ux.yml) — fixed in 53f98c3
-- T17 CI run 43162688005 · Important 1 — the hosted runner (2 cores, ~7 GB RAM) was shut down during the first Gradle build with the emulator running (ux.yml) — design change: run the emulator suite locally until a self-hosted runner exists (feature ci-aws-runner); `ux.yml` becomes manual-trigger only — design change pending
+- T17 CI run 43162688005 · Important 1 — the hosted runner (2 cores, ~7 GB RAM) was shut down during the first Gradle build with the emulator running (ux.yml) — design change: run the emulator suite locally until a self-hosted runner exists (feature ci-aws-runner); `ux.yml` becomes manual-trigger only — accepted, design revision 3
 - T17 CI fix review · Minor 1 — `$AGENT_TOOLSDIRECTORY` would expand to `/CodeQL` if unset (ux.yml:19) — noted, not fixed: always set on hosted runners
 - T17 CI fix review 2 · Minor 1 — Kotlin compile daemon has no own memory cap (ux.yml:30-33) — noted, not fixed: it inherits the Gradle cap; moot while ux.yml is manual
 

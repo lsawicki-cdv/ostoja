@@ -1,7 +1,7 @@
 # 0006. GitHub Actions as CI, emulator UX suite local-only
 
 Date: 2026-11-12
-Status: proposed, supersedes ADR-0004
+Status: accepted, supersedes ADR-0004
 Feature: mobile-app-foundation
 
 ## Context

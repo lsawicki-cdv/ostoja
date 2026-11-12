@@ -1,7 +1,7 @@
 # Design — mobile-app-foundation
 
-Status: draft
-Approved-by: —
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-12
 Revision: 3 (revision 2 approved 2026-11-11; revision 3 moves the emulator UX suite out of CI after plan T17)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md
@@ -92,9 +92,9 @@ ADRs:
 - [ADR-0001][adr1] Monorepo layout with a root justfile
 - [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
 - [ADR-0003][adr3] Test strategy with a fake Supla Cloud, a live suite and Patrol
-- [ADR-0004][adr4] GitHub Actions as CI (accepted; superseded by ADR-0006 when revision 3 is approved)
+- [ADR-0004][adr4] GitHub Actions as CI (superseded by ADR-0006)
 - [ADR-0005][adr5] Flutter app structure and hand-written REST client
-- [ADR-0006][adr6] GitHub Actions as CI, emulator UX suite local-only (proposed, supersedes ADR-0004)
+- [ADR-0006][adr6] GitHub Actions as CI, emulator UX suite local-only (supersedes ADR-0004)
 
 ### 5.1 Repository layout
 

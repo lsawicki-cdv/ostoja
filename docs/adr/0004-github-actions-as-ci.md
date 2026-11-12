@@ -1,7 +1,7 @@
 # 0004. GitHub Actions as CI
 
 Date: 2026-11-11
-Status: accepted
+Status: superseded by ADR-0006
 Feature: mobile-app-foundation
 
 ## Context

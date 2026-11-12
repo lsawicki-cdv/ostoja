@@ -330,6 +330,12 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
        pinned `patrol_cli` version; actions pinned by SHA.
   - Done when: `just ux` passes locally; the `ux` workflow passes on a pull request.
 
+    > Superseded by mobile-app-foundation design §11 · 2026-11-12: the title's "CI on pull requests", step 3's
+    > "`ux.yml` on pull requests" and the Done when's "the `ux` workflow passes on a pull request" no longer hold —
+    > the Patrol UX suite runs locally with `just ux`, and `ux.yml` runs on manual trigger (`workflow_dispatch`)
+    > only; Done when is `just ux` passes locally (design §5.5, revision 3). Traces: ADR-0003 and ADR-0006, which
+    > supersedes ADR-0004.
+
 - [ ] **T18: Refresh the pipeline review**
   - Traces: design.md §5.5 Feedback loop (pipeline-review refresh)
   - Files: `docs/sdd/pipeline-review.md`
