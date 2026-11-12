@@ -4,9 +4,8 @@ How to prepare a Linux machine to build and test Ostoja. Verified on Ubuntu 24.0
 versions in the table at the end; web UI labels and download pages may have changed since. iOS cannot be built on
 Linux and is not covered.
 
-Some commands below (`just setup-hooks`, `just check`, `just ux`, `just live`, `just record-fixtures`,
-`just setup-patrol`) and the `.flutter-version` file arrive with the mobile-app-foundation plan tasks T2, T3, T7,
-T16 and T17; until then, skip them.
+`just ux` drives the app on an emulator; run it before merging and put its result in the pull request. CI does not
+run it.
 
 ## 1. KVM for the Android emulator
 
@@ -120,7 +119,7 @@ sed -i 's/^hw.gpu.enabled=.*/hw.gpu.enabled=yes/; s/^hw.gpu.mode=.*/hw.gpu.mode=
 | gitleaks | release binary from <https://github.com/gitleaks/gitleaks/releases> (`linux_x64`), checked against the release `checksums.txt`, into `~/.local/bin` | pre-commit hook, CI |
 | Trivy | release binary from <https://github.com/aquasecurity/trivy/releases> (`Linux-64bit`), checked against the release `checksums.txt`, into `~/.local/bin` | CI dependency scan |
 | pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`, from T3) |
-| patrol_cli | `just setup-patrol` (pinned version, from T17) | `just ux` |
+| patrol_cli | `just setup-patrol` (pinned version) | `just ux` |
 
 Ubuntu's `apt` packages of gitleaks and `just` are older; the release binaries avoid that. Example for gitleaks,
 pinned to the verified version (the same pattern works for `just` and Trivy with their file names):

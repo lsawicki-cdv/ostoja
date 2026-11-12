@@ -7,7 +7,8 @@ class RefreshChannelStates {
   final ChannelRepository _channels;
 
   /// Returns [channels] with state and online flag taken from the cloud.
-  /// Channels without a reported state stay as they are; unknown ids are dropped.
+  /// Channels without a reported state stay as they are; states for ids not
+  /// in [channels] are ignored.
   Future<List<Channel>> call(List<Channel> channels) async {
     final states = await _channels.channelStates();
     return [
