@@ -1,0 +1,45 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1]
+  failed_phases: []
+  created: 2026-11-12T08:00:00+01:00
+  updated: 2026-11-12T08:00:00+01:00
+  task_path: docs/sdd/research/2026-11-12-ci-aws-runner
+task:
+  title: Research for ci-aws-runner (on-demand self-hosted GitHub Actions runner on AWS with KVM)
+  status: blocked
+workflow_type: wizzdev-research
+research_context:
+  feature: ci-aws-runner
+  research_type: mixed
+  research_question: >-
+    Which options give a self-hosted GitHub Actions runner on AWS that starts only when a job is queued, can run the
+    Android emulator with KVM, and how do they compare on cost, setup, maintenance and security?
+  scope:
+    included:
+      - AWS CodeBuild-hosted GitHub Actions runners
+      - github-aws-runners/terraform-aws-github-runner
+      - EC2 KVM support (metal, nested virtualization)
+      - simpler alternatives and GitHub larger runners for comparison
+      - repo CI workflows, ADR-0004, T17 CI evidence
+    excluded:
+      - choosing an option (design phase)
+      - infrastructure code
+      - non-AWS clouds, macOS runners
+    constraints:
+      - every finding cites a URL with access date or a repo path:line
+      - at most 4 gathering categories
+      - region eu-north-1 (Stockholm), engineer's choice 2026-11-12
+  methodology: []
+  sources: []
+  gathering_strategy:
+    categories: []
+    count: 0
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for ci-aws-runner, six questions (CodeBuild runners, Terraform module, EC2 KVM, alternatives,
+      security, cost). Brief in planning/research-brief.md.
+    paused: >-
+      2026-11-12: engineer paused before planning — "Run UX locally for now, custom runner is for the next separate
+      PR". Resume at phase 2 (planner) on a new branch after mobile-app-foundation.
