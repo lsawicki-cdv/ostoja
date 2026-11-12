@@ -285,9 +285,9 @@ from; the revision 3 entry is against revision 2:
   whose state is restored") and `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite
   proves the action path, not a state change; a `STOP` while the shutter moves leaves it where it stopped.
 - Emulator suite on pull requests (revision 3): revision 2 ran `just ux` in CI on every pull request; revision 3 runs it
-  locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (title, Traces, step 3, Done when),
-  ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a self-hosted
-  runner; the engineer runs `just ux` and writes the result in the pull request description.
+  locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (title, Traces, step 3,
+  Done when), ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a
+  self-hosted runner; the engineer runs `just ux` and writes the result in the pull request description.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
