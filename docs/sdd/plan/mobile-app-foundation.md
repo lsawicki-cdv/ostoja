@@ -425,7 +425,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: the tests pass; no non-domain exception can leave the adapter for a 2xx answer, whatever its bytes or
     headers.
 
-- [ ] **T27: Remove dead code and share the error banner**
+- [x] **T27: Remove dead code and share the error banner** — 7fa45ad
   - Traces: feature review (round 2, Minor 1, 2); design.md §5.3 Flows (Supported functions, Errors)
   - Files: `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`, `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/error_banner.dart`
   - Test first: none new (refactor); the existing widget tests for the list and thermostat banners and the poll

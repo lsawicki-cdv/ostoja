@@ -302,6 +302,8 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T26 code review 2 · Minor 1 — `on Object` also catches `Error`s such as OutOfMemoryError — noted, not fixed: intended and commented
 - T26 code review 2 · Minor 2 — the original and fix commits have near-identical subjects — noted, not fixed: history
 - T26 code review 2 · Minor 3 — no departure entry for the changed Content-Type test — fixed: Departures bullet added
+- T27 code review 1 · Minor 1 — imports in thermostat_screen.dart are not alphabetical (thermostat_screen.dart:6-7) — noted, not fixed: the analyzer accepts it
+- T27 code review 1 · Minor 2 — the `isControllable` guard in `_trailing` is redundant with `offers` (channel_tile.dart:82-84) — noted, not fixed: the task asked for it; it keeps `isControllable` in use
 
 ## Summary
 
