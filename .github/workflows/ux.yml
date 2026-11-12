@@ -13,6 +13,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Free runner disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL"
+          df -h /
       - name: Read Flutter version
         id: flutter
         run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
@@ -34,5 +39,6 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          emulator-options: -gpu swiftshader -no-window -no-snapshot -noaudio -no-boot-anim
+          disk-size: 3G
+          emulator-options: -gpu swiftshader -no-window -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: just ux
