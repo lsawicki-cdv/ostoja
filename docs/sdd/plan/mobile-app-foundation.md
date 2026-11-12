@@ -412,3 +412,14 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     the setup guide drop the "arrives with T…" notes and say `just ux` is run before merging with its result in the
     pull request.
   - Done when: `just check` passes; the debug APK builds.
+
+- [ ] **T26: Undecodable 2xx bodies become ServerError**
+  - Traces: feature review (round 2, Important 1); design.md §5.3 Flows (Errors); threats.md T9
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+  - Test first: `MockClient` tests: `listChannels` with a 200 `application/json` body of invalid UTF-8 bytes, and with a
+    malformed `Content-Type`, each give `ServerError`; `execute(Stop())` with a 202 body of invalid UTF-8 bytes
+    completes without an exception.
+  - Steps: `_send` returns `bodyBytes` (actions ignore them); `_read` runs `jsonDecode(utf8.decode(bytes))` inside its
+    existing try, so every decode failure maps to `ServerError('Unexpected answer from the cloud.')`.
+  - Done when: the tests pass; no non-domain exception can leave the adapter for a 2xx answer, whatever its bytes or
+    headers.
