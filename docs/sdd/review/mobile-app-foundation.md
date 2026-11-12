@@ -237,6 +237,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T17 CI run 43162688005 · Important 1 — the hosted runner (2 cores, ~7 GB RAM) was shut down during the first Gradle build with the emulator running (ux.yml) — design change: run the emulator suite locally until a self-hosted runner exists (feature ci-aws-runner); `ux.yml` becomes manual-trigger only — accepted, design revision 3
 - T17 CI fix review · Minor 1 — `$AGENT_TOOLSDIRECTORY` would expand to `/CodeQL` if unset (ux.yml:19) — noted, not fixed: always set on hosted runners
 - T17 CI fix review 2 · Minor 1 — Kotlin compile daemon has no own memory cap (ux.yml:30-33) — noted, not fixed: it inherits the Gradle cap; moot while ux.yml is manual
+- T17 code review 3 · Minor 1 — the top comment of ux.yml is 174 characters on one line (ux.yml:1) — noted, not fixed: accurate; shorten when the runner feature rewrites the workflow
 
 ## Summary
 

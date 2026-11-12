@@ -311,7 +311,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: `just live` passes against the engineer's account (run by the engineer); `just check` and CI never run
     it.
 
-- [ ] **T17: Patrol UX suite and CI on pull requests**
+- [x] **T17: Patrol UX suite and CI on pull requests** — fc47365
   - Traces: design.md §5.5 Feedback loop (`just ux`, CI), §8 Testing approach (UX); ADR-0003, ADR-0004; G4; A6;
     threats.md T6 (pinned actions)
   - Files: `apps/mobile/patrol_test/app_test.dart`, Patrol Android setup files in `apps/mobile/android/app/`,
