@@ -256,6 +256,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 1 · Minor 12 — Patrol test duplicates the composition-root client factory (app_test.dart:72) — added as T23
 - feature review 1 · Minor 13 — misleading comment, long ux.yml comment, stale setup-guide notes (refresh_channel_states.dart:10, ux.yml:1, development-setup.md:7) — added as T25
 - feature review 1 · Minor 14 — ci-aws-runner research brief committed on this branch (f9bef62) — noted, not fixed: engineer keeps it here
+- T19 code review 1 — PASS, no findings (release APK built, 50.2 MB)
 
 ## Summary
 

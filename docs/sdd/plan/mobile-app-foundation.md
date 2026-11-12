@@ -344,7 +344,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: run wizzdev-pipeline-review against the new files.
   - Done when: `Reviewed-at` is the current commit and the L1 gates show secret and dependency scanning as blocking.
 
-- [ ] **T19: INTERNET permission for release builds**
+- [x] **T19: INTERNET permission for release builds** — c251da2
   - Traces: feature review (Critical 1); design.md §5.3 Flows, §7 Security-relevant surface
   - Files: `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/test/unit/entry/android_config_test.dart`
   - Test first: `android_config_test.dart` asserts the main manifest declares `android.permission.INTERNET`; it fails
