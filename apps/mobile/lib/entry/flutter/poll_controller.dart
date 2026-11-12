@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// Register it as a `RouteAware` with the app's `RouteObserver`, and call
 /// [bindLifecycle] once; tests call the `on*` methods directly. Polling starts
 /// only after `didPush`/[onTopRoute].
-class PollController extends ChangeNotifier implements RouteAware {
+class PollController implements RouteAware {
   PollController(this._refresh);
 
   static const _normal = Duration(seconds: 10);
@@ -24,13 +24,9 @@ class PollController extends ChangeNotifier implements RouteAware {
   bool _queued = false;
   bool _disposed = false;
   int _failures = 0;
-  Exception? _lastError;
 
   Duration get interval =>
       _failures >= _failuresBeforeBackoff ? _backoff : _normal;
-
-  /// The last refresh error; null after a success.
-  Exception? get lastError => _lastError;
 
   bool get _active => _resumed && _top && !_disposed;
 
@@ -80,17 +76,14 @@ class PollController extends ChangeNotifier implements RouteAware {
     try {
       await _refresh();
       _failures = 0;
-      _lastError = null;
-    } on Exception catch (e) {
+    } on Exception {
       _failures++;
-      _lastError = e;
     } finally {
       _running = false;
     }
     if (_disposed) {
       return;
     }
-    notifyListeners();
     if (_queued) {
       _queued = false;
       if (_active) {
@@ -114,11 +107,9 @@ class PollController extends ChangeNotifier implements RouteAware {
   @override
   void didPop() => onCovered();
 
-  @override
   void dispose() {
     _disposed = true;
     _timer?.cancel();
     _lifecycle?.dispose();
-    super.dispose();
   }
 }

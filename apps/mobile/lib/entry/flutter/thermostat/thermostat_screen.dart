@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../channels/channel_list_controller.dart';
+import '../error_banner.dart';
 import '../channel_texts.dart';
 
 /// Target temperature stepper for one thermostat. It shares the list's
@@ -57,17 +58,10 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
           appBar: AppBar(title: Text(channel?.caption ?? 'Thermostat')),
           body: Column(
             children: [
-              if (banner != null)
-                MaterialBanner(
-                  key: const Key('error-banner'),
-                  content: Text(banner),
-                  actions: const [SizedBox.shrink()],
-                ),
+              if (banner != null) ErrorBanner(message: banner),
               Expanded(
                 child: channel == null
-                    ? (banner == null
-                          ? const Center(child: CircularProgressIndicator())
-                          : const SizedBox.shrink())
+                    ? LoadingUnlessBanner(hasBanner: banner != null)
                     : _content(channel),
               ),
             ],

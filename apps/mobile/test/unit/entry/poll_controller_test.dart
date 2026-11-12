@@ -174,18 +174,4 @@ void main() {
       c.dispose();
     });
   });
-
-  test('lastError is set on failure and cleared on success', () {
-    fakeAsync((async) {
-      setUpController();
-      failing = true;
-      controller.onTopRoute();
-      async.flushMicrotasks();
-      expect(controller.lastError, isA<Exception>());
-      failing = false;
-      async.elapse(const Duration(seconds: 10));
-      expect(controller.lastError, isNull);
-      controller.dispose();
-    });
-  });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/channel.dart';
+import '../error_banner.dart';
 import 'channel_list_controller.dart';
 import 'channel_tile.dart';
 
@@ -71,12 +72,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
         listenable: Listenable.merge([_c, _c.tracker]),
         builder: (context, _) => Column(
           children: [
-            if (_c.banner != null)
-              MaterialBanner(
-                key: const Key('error-banner'),
-                content: Text(_c.banner!),
-                actions: const [SizedBox.shrink()],
-              ),
+            if (_c.banner != null) ErrorBanner(message: _c.banner!),
             Expanded(child: _body()),
           ],
         ),
@@ -87,9 +83,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
   Widget _body() {
     final channels = _c.channels;
     if (channels == null) {
-      return _c.banner == null
-          ? const Center(child: CircularProgressIndicator())
-          : const SizedBox.shrink();
+      return LoadingUnlessBanner(hasBanner: _c.banner != null);
     }
     final groups = <int, List<Channel>>{};
     for (final ch in channels) {

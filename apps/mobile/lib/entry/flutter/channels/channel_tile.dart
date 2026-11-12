@@ -79,6 +79,9 @@ class ChannelTile extends StatelessWidget {
 
   Widget? _trailing() {
     final c = channel;
+    if (!c.function.isControllable) {
+      return null;
+    }
     if (!c.function.offers(const TurnOn())) {
       return c.function.offers(const SetTemperature(0))
           ? const Icon(Icons.chevron_right)
