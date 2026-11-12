@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../channels/channel_list_controller.dart';
-import '../pending_tracker.dart';
+import '../channel_texts.dart';
 
 /// Target temperature stepper for one thermostat. It shares the list's
 /// [controller] (poll, pending tracker, action handling), which the caller owns.
@@ -52,11 +52,26 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
       listenable: Listenable.merge([_c, _c.tracker]),
       builder: (context, _) {
         final channel = _channel();
+        final banner = _c.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Thermostat')),
-          body: channel == null
-              ? const Center(child: CircularProgressIndicator())
-              : _content(channel),
+          body: Column(
+            children: [
+              if (banner != null)
+                MaterialBanner(
+                  key: const Key('error-banner'),
+                  content: Text(banner),
+                  actions: const [SizedBox.shrink()],
+                ),
+              Expanded(
+                child: channel == null
+                    ? (banner == null
+                          ? const Center(child: CircularProgressIndicator())
+                          : const SizedBox.shrink())
+                    : _content(channel),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -72,7 +87,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
     }
     final target = _chosen ?? (current == null ? null : _snap(current, range));
     final canStep = channel.online && target != null;
-    final pending = _c.tracker.statusOf(channel.id);
+    final pendingLabel = pendingText(_c.tracker.statusOf(channel.id));
     final error = _c.actionError(channel.id);
 
     void stepBy(double delta) =>
@@ -83,7 +98,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Current ${_temp(channel.state.temperature)}'),
+          Text('Current ${formatTemperature(channel.state.temperature)}'),
           if (!channel.online) const Text('offline'),
           const SizedBox(height: 16),
           Opacity(
@@ -98,7 +113,9 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
                       : null,
                 ),
                 Text(
-                  target == null ? 'no target set' : 'Target ${_temp(target)}',
+                  target == null
+                      ? 'no target set'
+                      : 'Target ${formatTemperature(target)}',
                 ),
                 IconButton(
                   key: const Key('target-up'),
@@ -117,9 +134,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
                 : null,
             child: const Text('Confirm'),
           ),
-          if (pending == PendingStatus.pending) const Text('pending'),
-          if (pending == PendingStatus.notConfirmed)
-            const Text('Not confirmed by the device'),
+          if (pendingLabel != null) Text(pendingLabel),
           if (error != null)
             Text(
               error,
@@ -132,7 +147,4 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
 
   double _snap(double t, ({double min, double max}) range) =>
       ((t / _step).round() * _step).clamp(range.min, range.max);
-
-  String _temp(double? v) =>
-      v == null ? 'unknown' : '${v.toStringAsFixed(1)} °C';
 }

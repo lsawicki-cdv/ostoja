@@ -317,6 +317,17 @@ void main() {
     expect(find.text('pending'), findsNothing);
   });
 
+  screenTest('a tile says not confirmed after 30 s without a match', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Lamp', ChannelFunction.lightSwitch)]);
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    await tester.pump(PendingTracker.timeout);
+    expect(find.text('Not confirmed by the device'), findsOneWidget);
+    expect(find.text('pending'), findsNothing);
+  });
+
   screenTest('Unauthorized on a poll stops polling and reports once', (
     tester,
   ) async {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/channel_function.dart';
+import '../channel_texts.dart';
 import '../pending_tracker.dart';
 
 class ChannelTile extends StatelessWidget {
@@ -28,8 +29,7 @@ class ChannelTile extends StatelessWidget {
     final lines = <String>[
       _value(),
       if (!c.online) 'offline',
-      if (pending == PendingStatus.pending) 'pending',
-      if (pending == PendingStatus.notConfirmed) 'Not confirmed by the device',
+      ?pendingText(pending),
     ];
     return ListTile(
       title: Text(c.caption),
@@ -43,20 +43,22 @@ class ChannelTile extends StatelessWidget {
               actionError!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          if (c.function == ChannelFunction.rollerShutter) _shutterButtons(),
+          if (c.function.offers(const Stop())) _shutterButtons(),
         ],
       ),
       trailing: _trailing(),
-      onTap: c.function == ChannelFunction.thermostat ? onOpenThermostat : null,
+      onTap: c.function.offers(const SetTemperature(0))
+          ? onOpenThermostat
+          : null,
     );
   }
 
   String _value() {
     final s = channel.state;
     return switch (channel.function) {
-      ChannelFunction.thermometer => _temp(s.temperature),
+      ChannelFunction.thermometer => formatTemperature(s.temperature),
       ChannelFunction.humidityAndTemperature =>
-        '${_temp(s.temperature)}, ${s.humidity == null ? 'unknown' : '${s.humidity!.toStringAsFixed(0)} %'}',
+        '${formatTemperature(s.temperature)}, ${s.humidity == null ? 'unknown' : '${s.humidity!.toStringAsFixed(0)} %'}',
       ChannelFunction.powerSwitch ||
       ChannelFunction.lightSwitch ||
       ChannelFunction.pumpSwitch ||
@@ -69,20 +71,16 @@ class ChannelTile extends StatelessWidget {
         s.shutPercent == null ? 'unknown' : 'Shut ${s.shutPercent} %',
       ChannelFunction.thermostat =>
         s.targetTemperature == null
-            ? '${_temp(s.temperature)}, no target set'
-            : '${_temp(s.temperature)}, target ${_temp(s.targetTemperature)}',
+            ? '${formatTemperature(s.temperature)}, no target set'
+            : '${formatTemperature(s.temperature)}, target ${formatTemperature(s.targetTemperature)}',
       ChannelFunction.unsupported => 'unsupported in this version',
     };
   }
 
-  String _temp(double? v) =>
-      v == null ? 'unknown' : '${v.toStringAsFixed(1)} °C';
-
   Widget? _trailing() {
     final c = channel;
-    if (c.function != ChannelFunction.powerSwitch &&
-        c.function != ChannelFunction.lightSwitch) {
-      return c.function == ChannelFunction.thermostat
+    if (!c.function.offers(const TurnOn())) {
+      return c.function.offers(const SetTemperature(0))
           ? const Icon(Icons.chevron_right)
           : null;
     }

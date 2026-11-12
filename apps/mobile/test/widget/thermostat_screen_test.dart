@@ -5,6 +5,7 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
@@ -18,6 +19,7 @@ import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 class FakeRepo implements ChannelRepository {
   List<Channel> channels = [];
   int stateCalls = 0;
+  Object? statesFailure;
   final executed = <(int, ChannelAction)>[];
 
   @override
@@ -26,6 +28,7 @@ class FakeRepo implements ChannelRepository {
   @override
   Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
     stateCalls++;
+    if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
   }
 
@@ -167,6 +170,17 @@ void main() {
     await tester.pump(PendingTracker.timeout);
     expect(find.text('Not confirmed by the device'), findsOneWidget);
     expect(find.text('pending'), findsNothing);
+  });
+
+  screenTest('NotReachable shows the controller banner', (tester) async {
+    await pump(tester, thermostat());
+    expect(find.byKey(const Key('error-banner')), findsNothing);
+    repo.statesFailure = const NotReachable('down');
+    await controller.poll.refreshNow();
+    await tester.pump();
+    expect(find.byKey(const Key('error-banner')), findsOneWidget);
+    expect(find.text(controller.banner!), findsOneWidget);
+    expect(find.text('Current 19.5 °C'), findsOneWidget);
   });
 
   screenTest('offline disables the stepper', (tester) async {
