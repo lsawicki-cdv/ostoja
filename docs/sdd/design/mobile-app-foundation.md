@@ -86,7 +86,7 @@ Diagrams, in [docs/sdd/diagrams/mobile-app-foundation/][diagrams] (`.puml` sourc
 - Sign in and load: ![sign-in][d-sign-in]
 - Poll and act: ![poll][d-poll]
 
-ADRs (accepted):
+ADRs:
 
 - [ADR-0001][adr1] Monorepo layout with a root justfile
 - [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
@@ -197,7 +197,8 @@ with placeholders; the engineer reviews the diff before committing.
 | `just setup-hooks` | Install the gitleaks pre-commit hook | once |
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
-Patrol suite runs locally with `just ux` before a pull request is merged. `ux.yml` stays as a manually triggered
+Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer states the result in the
+pull request. `ux.yml` stays as a manually triggered
 workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not run on pull
 requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test output uses
 the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line. The CI job
@@ -300,6 +301,7 @@ No code existed before this feature. Against design revision 1, which plan T2–
 | docs/sdd/plan/mobile-app-foundation.md | T13 Test first | "grouped by location; unsupported label;" | stale | Also: 960/970 tiles show on/off or "unknown" with no control; a null-target thermostat tile shows "no target set" (design §8 Widget, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T16 Steps 2 | "the safe channel is toggled and restored" | contradiction | The live test sends only `STOP` to the safe roller shutter and asserts 202; nothing to restore (design §8 Live, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T17 title | "Patrol UX suite and CI on pull requests" | contradiction | Patrol UX suite run locally; `ux.yml` on manual trigger only (design §5.5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Steps 3 | "`ux.yml` on pull requests" | contradiction | `ux.yml` runs on manual trigger (`workflow_dispatch`) only (design §5.5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
