@@ -10,8 +10,9 @@ The repository is hosted on GitHub; this is a personal project outside the compa
 secret scanning and dependency scanning. ADR-0004 chose GitHub Actions as CI and ran the Patrol UX suite on an
 Android emulator on every pull request. Plan task T17 showed that GitHub's standard hosted runner for private
 repositories (2 cores, about 7 GB RAM) cannot run it: the emulator first lacked disk for its data partition, and
-after that was fixed the runner was shut down during the first Gradle build with the emulator running. The suite passes locally with `just ux`. The engineer wants an
-on-demand self-hosted runner on AWS for it, as a separate feature (ci-aws-runner).
+after that was fixed the runner was shut down during the first Gradle build with the emulator running. The suite
+passes locally with `just ux`. The engineer wants an on-demand self-hosted runner on AWS for it, as a separate
+feature (ci-aws-runner).
 
 ## Decision
 
