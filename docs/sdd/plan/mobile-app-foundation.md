@@ -343,3 +343,72 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     "Pipeline files" and the real commands under "Local checks".
   - Steps: run wizzdev-pipeline-review against the new files.
   - Done when: `Reviewed-at` is the current commit and the L1 gates show secret and dependency scanning as blocking.
+
+- [ ] **T19: INTERNET permission for release builds**
+  - Traces: feature review (Critical 1); design.md §5.3 Flows, §7 Security-relevant surface
+  - Files: `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/test/unit/entry/android_config_test.dart`
+  - Test first: `android_config_test.dart` asserts the main manifest declares `android.permission.INTERNET`; it fails
+    before the manifest change.
+  - Steps: add `<uses-permission android:name="android.permission.INTERNET"/>` to the main manifest; build
+    `flutter build apk --release` once and record the result.
+  - Done when: the test passes; the release APK builds.
+
+- [ ] **T20: Unparseable cloud answers become ServerError**
+  - Traces: feature review (Important 1, Minor 7); design.md §5.3 Flows (Errors), §7, §8 Testing approach; threats.md
+    T9
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`
+  - Test first: integration tests with `package:http/testing.dart` `MockClient`: a 200 HTML body and a 200 `{}` for
+    `listChannels`, `channelStates` and `verify` each give `ServerError`; a 404 on a read gives `ServerError`. Widget
+    test: a first load that fails with `ServerError` shows the error banner, not an endless spinner.
+  - Steps: map `FormatException` and `TypeError` from decoding and field casts to
+    `ServerError('Unexpected answer from the cloud.')` in one place in the adapter; make the first load show the
+    banner on any domain error.
+  - Done when: the tests pass; no non-domain exception can leave the adapter for a 2xx answer.
+
+- [ ] **T21: Sign-in fixes**
+  - Traces: feature review (Minor 2, 3, 10); design.md §5.3 Flows (Sign in), §7; threats.md T2
+  - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`, `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
+  - Test first: `DecodeCloudAccount` throws a `SuspiciousAddress` for a URL with user info; the sign-in screen shows
+    the adapter's Unauthorized message once (not prefixed); Continue with an empty token shows an error and makes no
+    request.
+  - Steps: move the user-info rejection into `DecodeCloudAccount`; the controller maps `SuspiciousAddress` to its text,
+    shows `Unauthorized.message` as is, and refuses an empty token.
+  - Done when: the tests pass.
+
+- [ ] **T22: Channel UI consistency**
+  - Traces: feature review (Minor 4, 5, 6, 7); design.md §5.3 Flows (Supported functions, Pending, Errors), §8
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
+  - Test first: the thermostat screen shows the controller's error banner on `NotReachable`; a list tile shows
+    "Not confirmed by the device" after 30 s without a match.
+  - Steps: one small shared helper `channel_texts.dart` for temperature formatting and the pending texts; the tile
+    decides its controls with `ChannelFunction.isControllable` / `offers` instead of its own mapping; the thermostat
+    screen shows `banner`.
+  - Done when: the tests pass and the tile and thermostat screen share the helper.
+
+- [ ] **T23: One HTTP client per account, closed on sign-out**
+  - Traces: feature review (Minor 9, 12); design.md §5.2 Ports and domain types (client per account), §6
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/main.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/widget/app_test.dart`
+  - Test first: `app_test.dart` asserts that verify and the channel list use the same client for one account and that
+    the client is closed on sign-out.
+  - Steps: build one client per decoded account and reuse it for verification and the repository; add `close()` to
+    `SuplaCloudRestClient`; close it when the signed-in part is disposed; export one `restClientFactory` from
+    `entry/config` and use it in `main.dart` and the Patrol test.
+  - Done when: the tests pass; `just ux` passes locally.
+
+- [ ] **T24: CI scans run even when tests fail**
+  - Traces: feature review (Minor 1, 13); design.md §5.5 Feedback loop; ADR-0006
+  - Files: `.github/workflows/ci.yml`, `.github/workflows/ux.yml`
+  - Test first: none (CI configuration); the check is that gitleaks and Trivy carry `if: ${{ !cancelled() }}` and
+    `just lint-ci` passes.
+  - Steps: add `if: ${{ !cancelled() }}` to the gitleaks and Trivy steps; shorten the `ux.yml` top comment.
+  - Done when: `just lint-ci` passes; the push CI run passes.
+
+- [ ] **T25: Leftovers and setup guide**
+  - Traces: feature review (Minor 11, 13)
+  - Files: `apps/mobile/lib/entry/.gitkeep`, `apps/mobile/test/widget/.gitkeep`, `apps/mobile/test/integration/.gitkeep`, `apps/mobile/pubspec.yaml`, `apps/mobile/android/app/build.gradle.kts`, `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `docs/development-setup.md`
+  - Test first: none (cleanup); `just check` passes and `flutter build apk --debug` builds.
+  - Steps: remove the three `.gitkeep` files; drop the template comments from `pubspec.yaml` and the template TODOs
+    from `build.gradle.kts`; set the app label to "Ostoja"; reword the `refresh_channel_states.dart` doc comment; in
+    the setup guide drop the "arrives with T…" notes and say `just ux` is run before merging with its result in the
+    pull request.
+  - Done when: `just check` passes; the debug APK builds.

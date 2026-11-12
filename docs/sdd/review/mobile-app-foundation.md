@@ -236,10 +236,26 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T17 CI run 43161035178 · Important 1 — emulator could not create its userdata partition on the hosted runner (5.4 GB free, 7.4 GB needed) (ux.yml) — fixed in 53f98c3
 - T17 CI run 43162688005 · Important 1 — the hosted runner (2 cores, ~7 GB RAM) was shut down during the first Gradle build with the emulator running (ux.yml) — design change: run the emulator suite locally until a self-hosted runner exists (feature ci-aws-runner); `ux.yml` becomes manual-trigger only — accepted, design revision 3
 - T17 CI fix review · Minor 1 — `$AGENT_TOOLSDIRECTORY` would expand to `/CodeQL` if unset (ux.yml:19) — noted, not fixed: always set on hosted runners
-- T17 CI fix review 2 · Minor 1 — Kotlin compile daemon has no own memory cap (ux.yml:30-33) — noted, not fixed: it inherits the Gradle cap; moot while ux.yml is manual
+- T17 CI fix review 2 · Minor 1 — Kotlin compile daemon has no own memory cap (ux.yml:30-33) — noted, not fixed: it inherits the Gradle cap; run 43164468009 on b81075f passed 5/5 with it
 - T17 code review 3 · Minor 1 — the top comment of ux.yml is 174 characters on one line (ux.yml:1) — noted, not fixed: accurate; shorten when the runner feature rewrites the workflow
 - T18 code review 1 · Minor 1 — in ci.yml gitleaks and Trivy run after `just ci` without `if: ${{ !cancelled() }}`, so a failing test run skips both scans (ci.yml:32-41) — noted, not fixed: the job still fails; candidate for the feature review
 - T18 code review 1 · Minor 2 — `Reviewed-at` names the commit before the review commit (pipeline-review.md:3) — noted, not fixed: a file cannot name its own commit
+- feature review 1 · Critical 1 — release builds have no INTERNET permission in the main manifest (AndroidManifest.xml:1) — added as T19
+- feature review 1 · Important 1 — an unparseable or wrongly shaped 2xx body escapes as FormatException/TypeError: endless spinner, polling stops (supla_cloud_rest_client.dart:153) — added as T20
+- feature review 1 · Minor 1 — CI scans skipped after failing tests (ci.yml:32) — added as T24
+- feature review 1 · Minor 2 — user-info rejection belongs in DecodeCloudAccount (sign_in_controller.dart:51) — added as T21
+- feature review 1 · Minor 3 — Unauthorized text doubled on sign-in (sign_in_controller.dart:90) — added as T21
+- feature review 1 · Minor 4 — ChannelFunction.isControllable/offers used only by tests; the tile repeats the mapping (channel_function.dart:24) — added as T22
+- feature review 1 · Minor 5 — temperature formatting and pending texts duplicated (thermostat_screen.dart:136, channel_tile.dart:78) — added as T22
+- feature review 1 · Minor 6 — no error banner on the thermostat screen (thermostat_screen.dart:50) — added as T22
+- feature review 1 · Minor 7 — tile "Not confirmed" and 4xx-on-read mapping untested (channel_list_screen_test.dart, supla_cloud_rest_client_test.dart) — added as T20
+- feature review 1 · Minor 8 — design change: design §6 omits DecodeCloudAccount and §5.3 omits "4xx on a read → ServerError" (design.md) — design change pending
+- feature review 1 · Minor 9 — two http.Clients per sign-in, never closed (app.dart:90) — added as T23
+- feature review 1 · Minor 10 — empty token accepted on sign-in (sign_in_controller.dart:47) — added as T21
+- feature review 1 · Minor 11 — leftover .gitkeep files, template comments and TODOs, app label (pubspec.yaml:3, build.gradle.kts:18) — added as T25
+- feature review 1 · Minor 12 — Patrol test duplicates the composition-root client factory (app_test.dart:72) — added as T23
+- feature review 1 · Minor 13 — misleading comment, long ux.yml comment, stale setup-guide notes (refresh_channel_states.dart:10, ux.yml:1, development-setup.md:7) — added as T25
+- feature review 1 · Minor 14 — ci-aws-runner research brief committed on this branch (f9bef62) — noted, not fixed: engineer keeps it here
 
 ## Summary
 
