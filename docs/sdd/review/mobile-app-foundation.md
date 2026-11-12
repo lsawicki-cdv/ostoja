@@ -275,6 +275,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T23 code review 1 · Minor 1 — pending-client paths untested: failed sign-in then a different token, leaving sign-in with an unused client, stored-account start then sign-out (app_test.dart) — noted, not fixed: traced correct by the reviewer; candidate for the feature review
 - T23 code review 1 · Minor 2 — no adapter-level test of `close()` (supla_cloud_rest_client.dart:29) — noted, not fixed: a closed client's `ClientException` already maps to `NotReachable`
 - T23 code review 1 · Minor 3 — `_pendingAccount` and `_pending` could be one nullable record; reset duplicated in `_dropPending` (app.dart:59) — noted, not fixed: style
+- T24 code review 1 — PASS, no findings (push CI run 43169744456 passed)
 
 ## Summary
 

@@ -395,7 +395,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     `entry/config` and use it in `main.dart` and the Patrol test.
   - Done when: the tests pass; `just ux` passes locally.
 
-- [ ] **T24: CI scans run even when tests fail**
+- [x] **T24: CI scans run even when tests fail** — a890778
   - Traces: feature review (Minor 1, 13); design.md §5.5 Feedback loop; ADR-0006
   - Files: `.github/workflows/ci.yml`, `.github/workflows/ux.yml`
   - Test first: none (CI configuration); the check is that gitleaks and Trivy carry `if: ${{ !cancelled() }}` and
