@@ -336,7 +336,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     > only; Done when is `just ux` passes locally (design §5.5, revision 3). Traces: ADR-0003 and ADR-0006, which
     > supersedes ADR-0004.
 
-- [ ] **T18: Refresh the pipeline review**
+- [x] **T18: Refresh the pipeline review** — e76a82a
   - Traces: design.md §5.5 Feedback loop (pipeline-review refresh)
   - Files: `docs/sdd/pipeline-review.md`
   - Test first: none (artifact); the refreshed file lists `justfile`, workflows and pre-commit config under

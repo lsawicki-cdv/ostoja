@@ -238,6 +238,8 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T17 CI fix review · Minor 1 — `$AGENT_TOOLSDIRECTORY` would expand to `/CodeQL` if unset (ux.yml:19) — noted, not fixed: always set on hosted runners
 - T17 CI fix review 2 · Minor 1 — Kotlin compile daemon has no own memory cap (ux.yml:30-33) — noted, not fixed: it inherits the Gradle cap; moot while ux.yml is manual
 - T17 code review 3 · Minor 1 — the top comment of ux.yml is 174 characters on one line (ux.yml:1) — noted, not fixed: accurate; shorten when the runner feature rewrites the workflow
+- T18 code review 1 · Minor 1 — in ci.yml gitleaks and Trivy run after `just ci` without `if: ${{ !cancelled() }}`, so a failing test run skips both scans (ci.yml:32-41) — noted, not fixed: the job still fails; candidate for the feature review
+- T18 code review 1 · Minor 2 — `Reviewed-at` names the commit before the review commit (pipeline-review.md:3) — noted, not fixed: a file cannot name its own commit
 
 ## Summary
 
