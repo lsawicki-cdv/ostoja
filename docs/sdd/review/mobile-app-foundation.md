@@ -249,7 +249,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 1 · Minor 5 — temperature formatting and pending texts duplicated (thermostat_screen.dart:136, channel_tile.dart:78) — added as T22
 - feature review 1 · Minor 6 — no error banner on the thermostat screen (thermostat_screen.dart:50) — added as T22
 - feature review 1 · Minor 7 — tile "Not confirmed" and 4xx-on-read mapping untested (channel_list_screen_test.dart, supla_cloud_rest_client_test.dart) — added as T20
-- feature review 1 · Minor 8 — design change: design §6 omits DecodeCloudAccount and §5.3 omits "4xx on a read → ServerError" (design.md) — design change pending
+- feature review 1 · Minor 8 — design change: design §6 omits DecodeCloudAccount and §5.3 omits "4xx on a read → ServerError" (design.md) — accepted, design revision 4 (approved 2026-11-12)
 - feature review 1 · Minor 9 — two http.Clients per sign-in, never closed (app.dart:90) — added as T23
 - feature review 1 · Minor 10 — empty token accepted on sign-in (sign_in_controller.dart:47) — added as T21
 - feature review 1 · Minor 11 — leftover .gitkeep files, template comments and TODOs, app label (pubspec.yaml:3, build.gradle.kts:18) — added as T25
