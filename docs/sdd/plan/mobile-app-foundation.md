@@ -353,7 +353,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     `flutter build apk --release` once and record the result.
   - Done when: the test passes; the release APK builds.
 
-- [ ] **T20: Unparseable cloud answers become ServerError**
+- [x] **T20: Unparseable cloud answers become ServerError** — cda44a3
   - Traces: feature review (Important 1, Minor 7); design.md §5.3 Flows (Errors), §7, §8 Testing approach; threats.md
     T9
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`

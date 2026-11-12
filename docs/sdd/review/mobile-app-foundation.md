@@ -142,6 +142,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: without it the "stop a shutter" test could not fail when the tap did nothing.
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
+- T20 — cda44a3
+  - Planned: "`channel_list_controller.dart`" in Files; "make the first load show the banner on any domain error".
+  - Done: the controller is unchanged; its `_handle` already shows the banner for every domain error, and the new
+    widget test pins that behaviour.
+  - Why: no code change was needed once the adapter maps every 2xx parse failure to `ServerError`.
+  - Files: none beyond the plan's list.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -257,6 +264,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 1 · Minor 13 — misleading comment, long ux.yml comment, stale setup-guide notes (refresh_channel_states.dart:10, ux.yml:1, development-setup.md:7) — added as T25
 - feature review 1 · Minor 14 — ci-aws-runner research brief committed on this branch (f9bef62) — noted, not fixed: engineer keeps it here
 - T19 code review 1 — PASS, no findings (release APK built, 50.2 MB)
+- T20 code review 1 · Minor 1 — the two catch clauses in `_read` throw the same `ServerError` (supla_cloud_rest_client.dart:128-132) — noted, not fixed: Dart has no multi-catch
+- T20 code review 1 · Minor 2 — no tests for an empty 2xx body on a read or a non-string `scope` (supla_cloud_rest_client_test.dart:~290) — noted, not fixed: covered by the same `_read` mapping; candidate for the feature review
+- T20 code review 1 · Minor 3 — the first-load widget test uses the fake repository, not the adapter path (channel_list_screen_test.dart) — noted, not fixed: the integration tests cover the adapter side
 
 ## Summary
 
