@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
-import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:patrol/patrol.dart';
 
@@ -69,10 +68,7 @@ Future<void> _launch(PatrolIntegrationTester $) async {
       // A fresh key so no state survives from the previous test.
       key: UniqueKey(),
       store: store,
-      clientFactory: (account) {
-        final client = SuplaCloudRestClient(account);
-        return (repository: client, verifier: client);
-      },
+      clientFactory: restClientFactory,
       allowCleartext: true,
     ),
   );

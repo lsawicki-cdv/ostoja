@@ -26,6 +26,9 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
   final Duration timeout;
   final http.Client _http;
 
+  /// Releases the HTTP connections; the client is unusable afterwards.
+  void close() => _http.close();
+
   @override
   Future<Set<String>> verify(CloudAccount account) async {
     return _read('token-info', account: account, (info) {

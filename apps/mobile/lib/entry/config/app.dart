@@ -11,6 +11,7 @@ import '../../use_cases/refresh_channel_states.dart';
 import '../../use_cases/save_access_token.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
+import '../adapters/supla_cloud_rest_client.dart';
 import '../flutter/channels/channel_list_controller.dart';
 import '../flutter/channels/channel_list_screen.dart';
 import '../flutter/pending_tracker.dart';
@@ -22,10 +23,17 @@ import '../flutter/thermostat/thermostat_screen.dart';
 typedef CloudClient = ({
   ChannelRepository repository,
   CloudAccountVerifier verifier,
+  void Function() close,
 });
 
 /// Builds the client for an account; one per signed-in account.
 typedef ClientFactory = CloudClient Function(CloudAccount account);
+
+/// The production factory: one [SuplaCloudRestClient] per account.
+CloudClient restClientFactory(CloudAccount account) {
+  final client = SuplaCloudRestClient(account);
+  return (repository: client, verifier: client, close: client.close);
+}
 
 /// The composition root: wires adapters, use cases and controllers by hand.
 class OstojaApp extends StatefulWidget {
@@ -48,6 +56,9 @@ class _OstojaAppState extends State<OstojaApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _observer = RouteObserver<ModalRoute<void>>();
   bool _inList = false;
+  // Client built while signing in; the list reuses it for the same account.
+  CloudAccount? _pendingAccount;
+  CloudClient? _pending;
 
   @override
   void initState() {
@@ -87,9 +98,7 @@ class _OstojaAppState extends State<OstojaApp> {
 
   void _showSignIn({String? reason}) {
     _inList = false;
-    final verifier = _PerAccountVerifier(
-      (a) => widget.clientFactory(a).verifier,
-    );
+    final verifier = _PerAccountVerifier((a) => _pendingClient(a).verifier);
     final controller = SignInController(
       decodeCloudAccount: DecodeCloudAccount(
         allowCleartext: widget.allowCleartext,
@@ -99,17 +108,39 @@ class _OstojaAppState extends State<OstojaApp> {
     )..error = reason;
     _replaceStack(
       _Owner(
-        dispose: controller.dispose,
+        dispose: () {
+          controller.dispose();
+          _dropPending();
+        },
         child: SignInScreen(controller: controller),
       ),
     );
   }
 
+  CloudClient _pendingClient(CloudAccount account) {
+    if (_pending == null || _pendingAccount != account) {
+      _dropPending();
+      _pendingAccount = account;
+      _pending = widget.clientFactory(account);
+    }
+    return _pending!;
+  }
+
+  void _dropPending() {
+    _pending?.close();
+    _pending = null;
+    _pendingAccount = null;
+  }
+
   void _showList(CloudAccount account) {
     _inList = true;
+    final client = _pendingClient(account);
+    // Ownership passes to the signed-in part, which closes it.
+    _pending = null;
+    _pendingAccount = null;
     _replaceStack(
       _SignedIn(
-        client: widget.clientFactory(account).repository,
+        client: client,
         observer: _observer,
         onUnauthorized: (reason) => _leave(reason: reason),
         onSignOut: () => _leave(),
@@ -183,7 +214,7 @@ class _SignedIn extends StatefulWidget {
     required this.onSignOut,
   });
 
-  final ChannelRepository client;
+  final CloudClient client;
   final RouteObserver<ModalRoute<void>> observer;
   final void Function(String reason) onUnauthorized;
   final VoidCallback onSignOut;
@@ -195,10 +226,10 @@ class _SignedIn extends StatefulWidget {
 class _SignedInState extends State<_SignedIn> {
   late final PendingTracker _tracker = PendingTracker();
   late final ChannelListController _controller = ChannelListController(
-    listChannels: ListChannels(widget.client),
-    refreshStates: RefreshChannelStates(widget.client),
-    executeAction: ExecuteChannelAction(widget.client),
-    setTemperature: SetThermostatTemperature(widget.client),
+    listChannels: ListChannels(widget.client.repository),
+    refreshStates: RefreshChannelStates(widget.client.repository),
+    executeAction: ExecuteChannelAction(widget.client.repository),
+    setTemperature: SetThermostatTemperature(widget.client.repository),
     tracker: _tracker,
     onUnauthorized: widget.onUnauthorized,
   );
@@ -207,6 +238,7 @@ class _SignedInState extends State<_SignedIn> {
   void dispose() {
     _controller.dispose();
     _tracker.dispose();
+    widget.client.close();
     super.dispose();
   }
 

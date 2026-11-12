@@ -80,11 +80,13 @@ void main() {
   late MemoryStore store;
   late FakeClient client;
   late List<CloudAccount> created;
+  late List<CloudAccount> closed;
 
   setUp(() {
     store = MemoryStore();
     client = FakeClient();
     created = [];
+    closed = [];
   });
 
   Future<void> pump(WidgetTester tester) async {
@@ -93,7 +95,11 @@ void main() {
         store: store,
         clientFactory: (a) {
           created.add(a);
-          return (repository: client, verifier: client);
+          return (
+            repository: client,
+            verifier: client,
+            close: () => closed.add(a),
+          );
         },
       ),
     );
@@ -138,7 +144,8 @@ void main() {
     await signIn(tester);
     expect(find.text('Lamp'), findsOneWidget);
     expect(store.account, account);
-    expect(created.last, account);
+    expect(created, [account]);
+    expect(closed, isEmpty);
   });
 
   appTest('sign-out returns to sign-in and clears the store', (tester) async {
@@ -149,6 +156,7 @@ void main() {
     expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
     expect(find.text('Lamp'), findsNothing);
     expect(store.account, isNull);
+    expect(closed, [account]);
   });
 
   appTest('unauthorized replaces the stack with sign-in', (tester) async {
