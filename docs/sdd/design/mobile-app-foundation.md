@@ -199,11 +199,11 @@ with placeholders; the engineer reviews the diff before committing.
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
 Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass
-or fail, date) in the pull request description; no pull-request template is added. `ux.yml` stays as a manually triggered
-workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not run on pull
-requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test output uses
-the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line. The CI job
-log shows the duration of `just check`, which is how G5's one-minute target is checked.
+or fail, date) in the pull request description; no pull-request template is added. `ux.yml` stays as a manually
+triggered workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not
+run on pull requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test
+output uses the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line.
+The CI job log shows the duration of `just check`, which is how G5's one-minute target is checked.
 
 `docs/sdd/pipeline-review.md` is refreshed once these files exist.
 
