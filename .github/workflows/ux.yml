@@ -1,4 +1,4 @@
-# Emulator suite runs locally with `just ux` until a self-hosted runner exists (ADR-0006, feature ci-aws-runner); the disk and Gradle settings below are kept for that runner.
+# Manual only: the emulator suite runs locally (`just ux`, ADR-0006); kept for a self-hosted runner.
 name: ux
 on: workflow_dispatch
 permissions:
