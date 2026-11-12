@@ -136,15 +136,15 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 
 ### 5.3 Flows
 
-- **Sign in.** The user pastes a PAT. `SaveAccessToken` decodes the cloud URL from the token's last `.`-separated
+- **Sign in.** The user pastes a PAT. `DecodeCloudAccount` decodes the cloud URL from the token's last `.`-separated
   segment: Supla generates every access token, PATs included, as `<random>.<base64(cloud address)>`
   (`SuplaOAuth2.php:65-67`, `:114-121`; research `cloudrest-auth.md` §3.4). If the segment does not decode to a URL,
-  the sign-in screen asks for the cloud URL. `DecodeCloudAccount` does this decoding and validation before any
-  request, so the screen can show the host for confirmation (threats T2); it refuses an address that carries user
-  info (`user@host`), which could disguise the real host. Release builds accept only `https://`. An empty token is
-  refused before any request. `CloudAccountVerifier.verify`
-  calls `GET /api/3/token-info`; if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned
-  scope, sign-in fails and names the missing scopes. On success the account is saved; `SignOut` clears it.
+  the sign-in screen asks for the cloud URL. This happens before any request, so the screen can show the host for
+  confirmation (threats T2); `DecodeCloudAccount` refuses an address that carries user info (`user@host`), which
+  could disguise the real host. Release builds accept only `https://`. An empty token is refused before any request.
+  `CloudAccountVerifier.verify` calls `GET /api/3/token-info`; if any of `channels_r`, `channels_ea`, `locations_r`
+  is missing from the returned scope, sign-in fails and names the missing scopes; an `Unauthorized` answer shows its
+  message once. On success the account is saved; `SignOut` clears it.
 - **Load.** `ListChannels` calls `GET /api/3/channels?include=location,state` and maps each item to a `Channel`.
   `online` comes from `state.connected`; `temperatureRange` from `config.temperatureConstraints`
   (`<name>Min`/`<name>Max`, where `<name>` is `config.defaultTemperatureConstraintName` or `room`, as
@@ -273,7 +273,7 @@ tracked in [docs/roadmap.md][roadmap].
 ## 10. Behaviour changes and consequences
 
 No code existed before this feature. The revision 2 entries are against revision 1, which plan T2–T18 were written
-from; the revision 3 entry is against revision 2; the revision 4 entry is against revision 3:
+from; the revision 3 entry is against revision 2; the revision 4 entries are against revision 3:
 
 - Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
   shows their on/off state read-only ("unknown" when `state.on` is absent). Relied on by plan T4 (function mapping),
@@ -288,9 +288,10 @@ from; the revision 3 entry is against revision 2; the revision 4 entry is agains
   (poll cadence and backoff, threats T8); consequence: none, polling stays at 10 s.
 - Live action: revision 1 said "one action on the safe channel and back", which plan T16 and the plan prerequisites
   read as toggling a switch; the account has no controllable switch, and the engineer's safe channel is a roller
-  shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16, threats T5 ("safe channel
-  whose state is restored") and `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite
-  proves the action path, not a state change; a `STOP` while the shutter moves leaves it where it stopped.
+  shutter. Revision 2 sends only `STOP` to it and asserts a 2xx (the cloud sends 202). Relied on by plan T16,
+  threats T5 ("safe channel whose state is restored") and `docs/development-setup.md` §8 (already STOP-only);
+  consequence: the live suite proves the action path, not a state change; a `STOP` while the shutter moves leaves it
+  where it stopped.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
