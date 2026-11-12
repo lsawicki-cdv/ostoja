@@ -4,7 +4,7 @@ title apps/mobile — components by Clean Architecture layer
 Container_Boundary(app, "apps/mobile") {
   Component(ui, "Screens, controllers, PollController", "Entry/Framework (Flutter)", "Sign-in, channel list, thermostat detail")
   Component(cfg, "main.dart", "Entry/Config", "Composition root")
-  Component(uc, "SaveAccessToken, SignOut, ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature", "UseCases")
+  Component(uc, "DecodeCloudAccount, SaveAccessToken, SignOut, ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature", "UseCases")
   Component(ent, "CloudAccount, Channel, Location, ChannelState, ChannelFunction, ChannelAction", "Domain/Entities")
   Component(err, "Unauthorized, NotReachable, ActionRejected, ServerError", "Domain/Errors")
   Component(repo, "ChannelRepository", "Domain/Repositories (port)")

@@ -65,8 +65,8 @@ native SRPC login); polling while visible (vs manual refresh or SRPC live); fake
 supla-cloud in docker or live only); Patrol (vs `integration_test` or Maestro); Android only (vs an untested iOS
 scaffold); root `just` + GitHub Actions (vs local only or Melos).
 
-Revision 3 options for the emulator suite after plan T17 showed it does not fit GitHub's standard hosted runner for
-private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner (already failed twice: disk, then
+Revision 3 options for the emulator suite after plan T17 showed it did not fit, without tuning (see A6), GitHub's
+standard hosted runner for private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner (already failed twice: disk, then
 memory), pay for a larger hosted runner (per-minute cost, KVM support unverified), run the suite locally until a
 self-hosted runner exists (simplest; loses the automatic pull-request gate), or build that runner now (delays M1).
 The engineer chose to run it locally and to build an on-demand AWS runner as a separate feature (ci-aws-runner).
@@ -206,9 +206,10 @@ CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy f
 Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass
 or fail, date) in the pull request description; no pull-request template is added. `ux.yml` stays as a manually
 triggered workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not
-run on pull requests by the engineer's choice (A6: the hosted runner can run it only with the Gradle memory cap). Test
-output uses the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line.
-The CI job log shows the duration of `just check`, which is how G5's one-minute target is checked.
+run on pull requests by the engineer's choice (A6: the hosted runner can run it only with a smaller data partition
+and the Gradle memory cap). Test output uses the expanded reporter locally and JUnit in CI, so a failure names the
+test and the Dart file and line. The CI job log shows the duration of `just check`, which is how G5's one-minute
+target is checked. gitleaks and Trivy run even when the tests fail.
 
 `docs/sdd/pipeline-review.md` is refreshed once these files exist.
 
@@ -224,7 +225,7 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 | UseCases | `lib/use_cases/` | `DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, `ListChannels`, `RefreshChannelStates`, `ExecuteChannelAction`, `SetThermostatTemperature` |
 | Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient` (implements `ChannelRepository`, `CloudAccountVerifier`), `SecureAccessTokenStore` (implements `AccessTokenStore`) |
 | Entry / Framework | `lib/entry/flutter/` | screens (sign-in, channel list, thermostat detail), `ChangeNotifier` controllers, `PollController` |
-| Entry / Config | `lib/entry/config/` | composition root (`main.dart` wiring); Android debug build type network security config allowing cleartext to `10.0.2.2` only |
+| Entry / Config | `lib/entry/config/` | composition root (`main.dart` wiring); Android debug build type network security config allowing cleartext to `10.0.2.2` only; the main manifest declares `android.permission.INTERNET`; app label "Ostoja" |
 | Tests | `apps/mobile/test/{unit,widget,integration,live}/`, `apps/mobile/patrol_test/` | see §8 |
 | Test support | `packages/supla_fake_cloud/` | fake cloud server, fixtures, fixture recorder |
 | Tooling | repo root: `justfile`, `pubspec.yaml`, `.pre-commit-config.yaml`, `.github/workflows/` | §5.5 |
@@ -256,8 +257,8 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 | --- | --- | --- | --- |
 | Unit | Entities; token URL decoding; scope check; each use case against in-memory ports; `PollController` with a fake clock (`fake_async`): 10 s cadence, stop on `paused` and on route covered, immediate refresh on resume and after an action; pending timeout at 30 s | `test/unit/` | `just check` |
 | Widget | Screens with fake use cases: grouping by location, unsupported label, offline state, pending and "not confirmed", error banners, sign-in validation and missing-scope message, thermostat range limits; pump and heat-or-cold-source tiles show on/off (or "unknown") with no control; a thermostat with a null target shows "no target set" on its tile and detail screen with the stepper disabled | `test/widget/` | `just check` |
-| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout; thermostat `temperatureMain` → temperature and `temperatureHeat` → target, null `temperatureHeat` → null target; 960/970 `state.on` → on, absent → unknown | `test/integration/` | `just check` |
-| Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, `STOP` on the safe roller shutter answered with 202 (nothing to restore; no other action, no other channel) | `test/live/` | `just live` (manual) |
+| Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout; with `package:http/testing.dart` `MockClient` instead of the fake cloud: an unparseable or wrongly shaped 2xx and a 4xx on a read → `ServerError`; thermostat `temperatureMain` → temperature and `temperatureHeat` → target, null `temperatureHeat` → null target; 960/970 `state.on` → on, absent → unknown | `test/integration/` | `just check` |
+| Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, `STOP` on the safe roller shutter answered with a 2xx (the cloud sends 202) (nothing to restore; no other action, no other channel) | `test/live/` | `just live` (manual) |
 | UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux` (local; manual `ux` workflow) |
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
@@ -289,18 +290,31 @@ from; the revision 3 entry is against revision 2; the revision 4 entry is agains
   shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16, threats T5 ("safe channel
   whose state is restored") and `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite
   proves the action path, not a state change; a `STOP` while the shutter moves leaves it where it stopped.
+- Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
+  `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
+  T17; consequence: none beyond which entries are hand-made.
 - Emulator suite on pull requests (revision 3): revision 2 ran `just ux` in CI on every pull request; revision 3 runs it
   locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (title, Traces, step 3,
   Done when), ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a
   self-hosted runner; the engineer runs `just ux` and writes the result in the pull request description.
-- Feature-review behaviours (revision 4, against revision 3): a 2xx answer that cannot be parsed now gives
-  `ServerError` and a banner instead of an endless spinner and stopped polling; the user-info check moves from the
-  sign-in controller into `DecodeCloudAccount` (same screen behaviour, also applies to other callers); an empty token
-  is refused; the thermostat screen shows the error banner; release builds declare the INTERNET permission they
-  always needed. Relied on by plan T19–T23; consequence: none beyond the fixes.
-- Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
-  `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
-  T17; consequence: none beyond which entries are hand-made.
+- Unparseable 2xx answer (revision 4): revision 3 left it to a FormatException/TypeError that kept the list on an
+  endless spinner, stopped polling and was unhandled in actions; revision 4 maps it to `ServerError` with the banner.
+  Relied on by the poll backoff (plan T11, threats T8: such answers now count as errors and back off) and the list's
+  first load (T13); consequence: polling continues and the user sees why.
+- 4xx answer on a read (revision 4): newly specified as `ServerError` with the banner; the adapter already did this
+  (plan T9). Relied on by plan T9 and T13; consequence: none in behaviour, only now stated and tested.
+- User-info address check (revision 4): moves from the sign-in controller (plan T12) into `DecodeCloudAccount`
+  (plan T5, which also validates the manual URL); the sign-in screen behaves the same. Relied on by plan T5 and T12;
+  consequence: the rule sits with the other address checks and is unit-tested.
+- Empty token and Unauthorized text on sign-in (revision 4): an empty token is refused before any request, and the
+  Unauthorized message is shown once instead of doubled. Relied on by plan T12; consequence: clearer sign-in errors.
+- Thermostat error banner (revision 4): the thermostat screen now shows the same banner as the list. Relied on by
+  plan T14; consequence: errors stay visible while the detail screen is on top.
+- INTERNET permission and app label (revision 4): release builds declare the permission they always needed (they
+  could not reach the network before), and the app is labelled "Ostoja". Relied on by plan T10 (Android config and
+  its test); consequence: release builds work.
+- CI scans after failing tests (revision 4): gitleaks and Trivy run even when `just ci` fails (plan T24). Relied on by
+  plan T3; consequence: a failing test run still reports secrets and vulnerable dependencies.
 
 ## 11. Effect on existing specs
 
@@ -317,7 +331,7 @@ from; the revision 3 entry is against revision 2; the revision 4 entry is agains
 | docs/sdd/plan/mobile-app-foundation.md | T17 Traces | "ADR-0003, ADR-0004" | stale | ADR-0003 and ADR-0006, which supersedes ADR-0004 (design §5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Steps 3 | "`ux.yml` on pull requests" | contradiction | `ux.yml` runs on manual trigger (`workflow_dispatch`) only (design §5.5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
-| docs/adr/0006-github-actions-ci-emulator-suite-local.md | Context | "Plan task T17 showed that GitHub's standard hosted runner for private repositories (2 cores, about 7 GB RAM) cannot run it" | stale | With the disk and Gradle memory settings the hosted runner ran it (run 43164468009); the local-only decision stands by the engineer's choice (ADR, not annotated) |
+| docs/adr/0006-github-actions-ci-emulator-suite-local.md | Context | "Plan task T17 showed that GitHub's standard hosted runner for private repositories (2 cores, about 7 GB RAM) cannot run it" | stale | With the disk and Gradle memory settings the hosted runner ran it (run 43164468009); the local-only decision stands by the engineer's choice (design §12 A6, revision 4; ADR, not annotated) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
 
 ## 12. Assumptions
