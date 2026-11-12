@@ -375,7 +375,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     shows `Unauthorized.message` as is, and refuses an empty token.
   - Done when: the tests pass.
 
-- [ ] **T22: Channel UI consistency**
+- [x] **T22: Channel UI consistency** — 373dba0
   - Traces: feature review (Minor 4, 5, 6, 7); design.md §5.3 Flows (Supported functions, Pending, Errors), §8
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
   - Test first: the thermostat screen shows the controller's error banner on `NotReachable`; a list tile shows

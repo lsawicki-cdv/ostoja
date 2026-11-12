@@ -269,6 +269,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T20 code review 1 · Minor 3 — the first-load widget test uses the fake repository, not the adapter path (channel_list_screen_test.dart) — noted, not fixed: the integration tests cover the adapter side
 - T21 code review 1 · Minor 1 — the empty-token test matches `textContaining('Paste')` with `findsWidgets`, which a field hint could satisfy (sign_in_screen_test.dart:~295) — noted, not fixed: the `save.saved` check proves no request; candidate for the feature review
 - T21 — implementer wrote code and tests together; the reviewer confirmed the new tests fail against the parent's `lib`
+- T22 code review 1 · Minor 1 — the tile probes `offers` with sample actions (`Stop()`, `TurnOn()`, `SetTemperature(0)`) instead of a direct function check; `isControllable` unused, so feature review Minor 4 is only partly addressed (channel_tile.dart) — noted, not fixed: the task allows `offers`; 960/970 stay read-only
+- T22 code review 1 · Minor 2 — the error `MaterialBanner` is duplicated between thermostat_screen.dart and channel_list_screen.dart — noted, not fixed: optional; candidate for the feature review
+- T22 code review 1 · Minor 3 — humidity "unknown" and the tile's temperature strings stay inline in channel_tile.dart — noted, not fixed: outside the stated scope
 
 ## Summary
 
