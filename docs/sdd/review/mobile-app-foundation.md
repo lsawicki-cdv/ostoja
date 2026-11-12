@@ -267,6 +267,8 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T20 code review 1 · Minor 1 — the two catch clauses in `_read` throw the same `ServerError` (supla_cloud_rest_client.dart:128-132) — noted, not fixed: Dart has no multi-catch
 - T20 code review 1 · Minor 2 — no tests for an empty 2xx body on a read or a non-string `scope` (supla_cloud_rest_client_test.dart:~290) — noted, not fixed: covered by the same `_read` mapping; candidate for the feature review
 - T20 code review 1 · Minor 3 — the first-load widget test uses the fake repository, not the adapter path (channel_list_screen_test.dart) — noted, not fixed: the integration tests cover the adapter side
+- T21 code review 1 · Minor 1 — the empty-token test matches `textContaining('Paste')` with `findsWidgets`, which a field hint could satisfy (sign_in_screen_test.dart:~295) — noted, not fixed: the `save.saved` check proves no request; candidate for the feature review
+- T21 — implementer wrote code and tests together; the reviewer confirmed the new tests fail against the parent's `lib`
 
 ## Summary
 

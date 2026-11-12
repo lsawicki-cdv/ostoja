@@ -365,7 +365,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     banner on any domain error.
   - Done when: the tests pass; no non-domain exception can leave the adapter for a 2xx answer.
 
-- [ ] **T21: Sign-in fixes**
+- [x] **T21: Sign-in fixes** — 753f6b0
   - Traces: feature review (Minor 2, 3, 10); design.md §5.3 Flows (Sign in), §7; threats.md T2
   - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`, `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
   - Test first: `DecodeCloudAccount` throws a `SuspiciousAddress` for a URL with user info; the sign-in screen shows
