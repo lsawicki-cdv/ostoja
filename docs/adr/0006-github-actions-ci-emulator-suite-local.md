@@ -6,7 +6,8 @@ Feature: mobile-app-foundation
 
 ## Context
 
-ADR-0004 chose GitHub Actions as CI and ran the Patrol UX suite on an Android emulator on every pull request. Plan
+The repository is hosted on GitHub; this is a personal project outside the company Jenkins, and tier L1 requires
+secret scanning and dependency scanning. ADR-0004 chose GitHub Actions as CI and ran the Patrol UX suite on an Android emulator on every pull request. Plan
 task T17 showed that GitHub's standard hosted runner for private repositories (2 cores, about 7 GB RAM) cannot run
 it: the emulator first lacked disk for its data partition, and after that was fixed the runner was shut down during
 the first Gradle build with the emulator running. The suite passes locally with `just ux`. The engineer wants an
@@ -25,6 +26,7 @@ on-demand self-hosted runner on AWS for it, as a separate feature (ci-aws-runner
 
 - Deviation from the handbook's Jenkins default, justified by hosting and project ownership; the WizzDev shared
   pipeline library is not available (as in ADR-0004).
-- Pull requests have no automatic UX gate; the engineer runs `just ux` and states the result in the pull request.
+- Pull requests have no automatic UX gate; the engineer runs `just ux` and writes the result (pass or fail, date) in
+  the pull request description.
 - Feature ci-aws-runner is expected to restore the pull-request trigger with a superseding ADR.
 - Secrets for CI (none needed in M1) would live in GitHub repository secrets.

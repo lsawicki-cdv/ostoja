@@ -66,9 +66,10 @@ supla-cloud in docker or live only); Patrol (vs `integration_test` or Maestro); 
 scaffold); root `just` + GitHub Actions (vs local only or Melos).
 
 Revision 3 options for the emulator suite after plan T17 showed it does not fit GitHub's standard hosted runner for
-private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner, pay for a larger hosted runner, run
-the suite locally until a self-hosted runner exists, or build that runner now. The engineer chose to run it locally
-and to build an on-demand AWS runner as a separate feature (ci-aws-runner).
+private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner (already failed twice: disk, then
+memory), pay for a larger hosted runner (per-minute cost, KVM support unverified), run the suite locally until a
+self-hosted runner exists (simplest; loses the automatic pull-request gate), or build that runner now (delays M1).
+The engineer chose to run it locally and to build an on-demand AWS runner as a separate feature (ci-aws-runner).
 
 Revision 2 options for the T1 findings: keep the design and treat the field mapping as an adapter detail, or revise
 the design so the mapping, the null target and the real rate limit are stated. The engineer chose to revise. The
@@ -91,9 +92,9 @@ ADRs:
 - [ADR-0001][adr1] Monorepo layout with a root justfile
 - [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
 - [ADR-0003][adr3] Test strategy with a fake Supla Cloud, a live suite and Patrol
-- [ADR-0004][adr4] GitHub Actions as CI — superseded by ADR-0006
-- [ADR-0006][adr6] GitHub Actions as CI, emulator UX suite local-only (proposed, supersedes ADR-0004)
+- [ADR-0004][adr4] GitHub Actions as CI (accepted; superseded by ADR-0006 when revision 3 is approved)
 - [ADR-0005][adr5] Flutter app structure and hand-written REST client
+- [ADR-0006][adr6] GitHub Actions as CI, emulator UX suite local-only (proposed, supersedes ADR-0004)
 
 ### 5.1 Repository layout
 
@@ -197,8 +198,8 @@ with placeholders; the engineer reviews the diff before committing.
 | `just setup-hooks` | Install the gitleaks pre-commit hook | once |
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
-Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer states the result in the
-pull request. `ux.yml` stays as a manually triggered
+Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass
+or fail, date) in the pull request description; no pull-request template is added. `ux.yml` stays as a manually triggered
 workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not run on pull
 requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test output uses
 the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line. The CI job
@@ -264,7 +265,8 @@ tracked in [docs/roadmap.md][roadmap].
 
 ## 10. Behaviour changes and consequences
 
-No code existed before this feature. Against design revision 1, which plan T2–T18 were written from:
+No code existed before this feature. The revision 2 entries are against revision 1, which plan T2–T18 were written
+from; the revision 3 entry is against revision 2:
 
 - Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
   shows their on/off state read-only ("unknown" when `state.on` is absent). Relied on by plan T4 (function mapping),
@@ -285,7 +287,7 @@ No code existed before this feature. Against design revision 1, which plan T2–
 - Emulator suite on pull requests (revision 3): revision 2 ran `just ux` in CI on every pull request; revision 3 runs it
   locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (step 3 and Done when),
   ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a self-hosted
-  runner; the engineer runs `just ux` and records the result in the pull request.
+  runner; the engineer runs `just ux` and writes the result in the pull request description.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
@@ -302,6 +304,7 @@ No code existed before this feature. Against design revision 1, which plan T2–
 | docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T16 Steps 2 | "the safe channel is toggled and restored" | contradiction | The live test sends only `STOP` to the safe roller shutter and asserts 202; nothing to restore (design §8 Live, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 title | "Patrol UX suite and CI on pull requests" | contradiction | Patrol UX suite run locally; `ux.yml` on manual trigger only (design §5.5, revision 3) |
+| docs/sdd/plan/mobile-app-foundation.md | T17 Traces | "ADR-0003, ADR-0004" | stale | ADR-0003 and ADR-0006, which supersedes ADR-0004 (design §5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Steps 3 | "`ux.yml` on pull requests" | contradiction | `ux.yml` runs on manual trigger (`workflow_dispatch`) only (design §5.5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
@@ -337,5 +340,5 @@ A1, A3, A4 and A5 were verified against the engineer's account in plan T1
 [adr2]: ../../adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md
 [adr3]: ../../adr/0003-test-strategy-fake-cloud-live-suite-patrol.md
 [adr4]: ../../adr/0004-github-actions-as-ci.md
-[adr6]: ../../adr/0006-github-actions-ci-emulator-suite-local.md
 [adr5]: ../../adr/0005-flutter-app-structure-and-rest-client.md
+[adr6]: ../../adr/0006-github-actions-ci-emulator-suite-local.md
