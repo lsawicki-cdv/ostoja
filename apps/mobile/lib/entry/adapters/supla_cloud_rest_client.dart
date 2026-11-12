@@ -127,9 +127,9 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     T Function(Object? json) parse, {
     CloudAccount? account,
   }) async {
-    final body = await _send('GET', path, account: account);
+    final bytes = await _send('GET', path, account: account);
     try {
-      return parse(jsonDecode(body));
+      return parse(jsonDecode(utf8.decode(bytes)));
     } on FormatException {
       throw const ServerError('Unexpected answer from the cloud.');
     } on TypeError {
@@ -137,7 +137,7 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     }
   }
 
-  Future<String> _send(
+  Future<List<int>> _send(
     String method,
     String path, {
     CloudAccount? account,
@@ -176,6 +176,6 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
       if (isAction) throw ActionRejected('The cloud rejected the action.');
       throw ServerError('Unexpected answer from the cloud (HTTP $status).');
     }
-    return response.body;
+    return response.bodyBytes;
   }
 }

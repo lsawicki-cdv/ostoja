@@ -292,5 +292,47 @@ void main() {
         expect(call(answering(404, '{}')), throwsA(isA<ServerError>()));
       });
     }
+
+    test('listChannels with invalid UTF-8 bytes is ServerError', () {
+      final client = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient(
+          (_) async => http.Response.bytes(
+            [0xff, 0xfe],
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+      expect(client.listChannels(), throwsA(isA<ServerError>()));
+    });
+
+    test('listChannels with a malformed Content-Type is ServerError', () {
+      final client = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode('{}'),
+            200,
+            headers: {'content-type': ';;;'},
+          ),
+        ),
+      );
+      expect(client.listChannels(), throwsA(isA<ServerError>()));
+    });
+
+    test('execute ignores an undecodable 202 body', () async {
+      final client = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient(
+          (_) async => http.Response.bytes(
+            [0xff],
+            202,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+      await client.execute(1, const Stop());
+    });
   });
 }
