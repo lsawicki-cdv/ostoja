@@ -1,8 +1,8 @@
 # Design — mobile-app-foundation
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-11-12
-Revision: 3 (revision 2 approved 2026-11-11; revision 3 moves the emulator UX suite out of CI after plan T17)
+Status: draft
+Approved-by: —
+Revision: 4 (revision 3 approved 2026-11-12; revision 4 records feature-review behaviours and corrects A6)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md
 
@@ -138,7 +138,10 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 - **Sign in.** The user pastes a PAT. `SaveAccessToken` decodes the cloud URL from the token's last `.`-separated
   segment: Supla generates every access token, PATs included, as `<random>.<base64(cloud address)>`
   (`SuplaOAuth2.php:65-67`, `:114-121`; research `cloudrest-auth.md` §3.4). If the segment does not decode to a URL,
-  the sign-in screen asks for the cloud URL. Release builds accept only `https://`. `CloudAccountVerifier.verify`
+  the sign-in screen asks for the cloud URL. `DecodeCloudAccount` does this decoding and validation before any
+  request, so the screen can show the host for confirmation (threats T2); it refuses an address that carries user
+  info (`user@host`), which could disguise the real host. Release builds accept only `https://`. An empty token is
+  refused before any request. `CloudAccountVerifier.verify`
   calls `GET /api/3/token-info`; if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned
   scope, sign-in fails and names the missing scopes. On success the account is saved; `SignOut` clears it.
 - **Load.** `ListChannels` calls `GET /api/3/channels?include=location,state` and maps each item to a `Channel`.
@@ -172,8 +175,10 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   disabled.
 - **Errors.** The REST adapter maps failures to four domain errors: `Unauthorized` (401/403 → back to sign-in with
   the reason), `NotReachable` (network error or 10 s timeout → banner, keep last known state, retry on the next poll),
-  `ActionRejected` (4xx on an action → message on the control), `ServerError` (5xx → banner). Use cases pass errors
-  through; the UI decides how to show them.
+  `ActionRejected` (4xx on an action → message on the control), `ServerError` (5xx, any other 4xx on a read, or a
+  2xx answer whose body cannot be parsed → banner). Use cases pass errors through; the UI decides how to show them:
+  a failed first load shows the banner, never an endless spinner, and the thermostat screen shows the same banner as
+  the list.
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
@@ -201,7 +206,7 @@ CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy f
 Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass
 or fail, date) in the pull request description; no pull-request template is added. `ux.yml` stays as a manually
 triggered workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not
-run on pull requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test
+run on pull requests by the engineer's choice (A6: the hosted runner can run it only with the Gradle memory cap). Test
 output uses the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line.
 The CI job log shows the duration of `just check`, which is how G5's one-minute target is checked.
 
@@ -216,7 +221,7 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 | Domain / Entities | `lib/domain/entities/` | `CloudAccount`, `Channel`, `Location`, `ChannelState`, `ChannelFunction`, `ChannelAction` |
 | Domain / Errors | `lib/domain/errors/` | `Unauthorized`, `NotReachable`, `ActionRejected`, `ServerError` |
 | Domain / Repositories (ports) | `lib/domain/repositories/` | `ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore` |
-| UseCases | `lib/use_cases/` | `SaveAccessToken`, `SignOut`, `ListChannels`, `RefreshChannelStates`, `ExecuteChannelAction`, `SetThermostatTemperature` |
+| UseCases | `lib/use_cases/` | `DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, `ListChannels`, `RefreshChannelStates`, `ExecuteChannelAction`, `SetThermostatTemperature` |
 | Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient` (implements `ChannelRepository`, `CloudAccountVerifier`), `SecureAccessTokenStore` (implements `AccessTokenStore`) |
 | Entry / Framework | `lib/entry/flutter/` | screens (sign-in, channel list, thermostat detail), `ChangeNotifier` controllers, `PollController` |
 | Entry / Config | `lib/entry/config/` | composition root (`main.dart` wiring); Android debug build type network security config allowing cleartext to `10.0.2.2` only |
@@ -266,7 +271,7 @@ tracked in [docs/roadmap.md][roadmap].
 ## 10. Behaviour changes and consequences
 
 No code existed before this feature. The revision 2 entries are against revision 1, which plan T2–T18 were written
-from; the revision 3 entry is against revision 2:
+from; the revision 3 entry is against revision 2; the revision 4 entry is against revision 3:
 
 - Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
   shows their on/off state read-only ("unknown" when `state.on` is absent). Relied on by plan T4 (function mapping),
@@ -288,6 +293,11 @@ from; the revision 3 entry is against revision 2:
   locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (title, Traces, step 3,
   Done when), ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a
   self-hosted runner; the engineer runs `just ux` and writes the result in the pull request description.
+- Feature-review behaviours (revision 4, against revision 3): a 2xx answer that cannot be parsed now gives
+  `ServerError` and a banner instead of an endless spinner and stopped polling; the user-info check moves from the
+  sign-in controller into `DecodeCloudAccount` (same screen behaviour, also applies to other callers); an empty token
+  is refused; the thermostat screen shows the error banner; release builds declare the INTERNET permission they
+  always needed. Relied on by plan T19–T23; consequence: none beyond the fixes.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
@@ -307,6 +317,7 @@ from; the revision 3 entry is against revision 2:
 | docs/sdd/plan/mobile-app-foundation.md | T17 Traces | "ADR-0003, ADR-0004" | stale | ADR-0003 and ADR-0006, which supersedes ADR-0004 (design §5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Steps 3 | "`ux.yml` on pull requests" | contradiction | `ux.yml` runs on manual trigger (`workflow_dispatch`) only (design §5.5, revision 3) |
 | docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
+| docs/adr/0006-github-actions-ci-emulator-suite-local.md | Context | "Plan task T17 showed that GitHub's standard hosted runner for private repositories (2 cores, about 7 GB RAM) cannot run it" | stale | With the disk and Gradle memory settings the hosted runner ran it (run 43164468009); the local-only decision stands by the engineer's choice (ADR, not annotated) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
 
 ## 12. Assumptions
@@ -324,10 +335,12 @@ A1, A3, A4 and A5 were verified against the engineer's account in plan T1
 - A5 (verified): `/api/3/channels` carries `state.connected`, `possibleActions[].name`,
   `config.temperatureConstraints.roomMin`/`roomMax`, `config.defaultTemperatureConstraintName` and, for thermostats,
   `state.temperatureMain` and `state.temperatureHeat`.
-- A6 (failed, plan T17): GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the
-  Patrol suite on pull requests. The standard hosted runner for private repositories first lacked disk for the
-  emulator's data partition (run 43161035178) and, after that was fixed, was shut down during the first Gradle build
-  with the emulator running (run 43162688005); see `docs/sdd/review/mobile-app-foundation.md`.
+- A6 (holds only with tuning, plan T17): GitHub-hosted Linux runners run a hardware-accelerated Android emulator
+  fast enough for the Patrol suite. The standard hosted runner for private repositories first lacked disk for the
+  emulator's data partition (run 43161035178), then was shut down during the first Gradle build with the emulator
+  running (run 43162688005). With a smaller data partition and Gradle capped at 2 GB it passed 5/5 in about
+  19 minutes with little memory to spare (run 43164468009). The engineer keeps the suite local-only by choice
+  (ADR-0006); see `docs/sdd/review/mobile-app-foundation.md`.
 
 [roadmap]: ../../roadmap.md
 [diagrams]: ../diagrams/mobile-app-foundation/
