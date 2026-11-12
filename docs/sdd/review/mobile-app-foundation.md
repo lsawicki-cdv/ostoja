@@ -276,6 +276,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T23 code review 1 · Minor 2 — no adapter-level test of `close()` (supla_cloud_rest_client.dart:29) — noted, not fixed: a closed client's `ClientException` already maps to `NotReachable`
 - T23 code review 1 · Minor 3 — `_pendingAccount` and `_pending` could be one nullable record; reset duplicated in `_dropPending` (app.dart:59) — noted, not fixed: style
 - T24 code review 1 — PASS, no findings (push CI run 43169744456 passed)
+- T25 — the implementer stopped on a login error mid-task and was resumed; its uncommitted edits were checked and finished in the same run
+- T25 code review 1 · Minor 1 — the setup guide still names plan tasks: "Once T2 has run", "(from T3)" (development-setup.md:45, 121, 136) — noted, not fixed: harmless history; candidate for the feature review
+- T25 code review 1 · Minor 2 — the ux.yml part of feature review Minor 13 is outside T25's Files — noted, no change needed: T24 already shortened it
 
 ## Summary
 

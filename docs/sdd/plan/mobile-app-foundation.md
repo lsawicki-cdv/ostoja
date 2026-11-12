@@ -403,7 +403,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: add `if: ${{ !cancelled() }}` to the gitleaks and Trivy steps; shorten the `ux.yml` top comment.
   - Done when: `just lint-ci` passes; the push CI run passes.
 
-- [ ] **T25: Leftovers and setup guide**
+- [x] **T25: Leftovers and setup guide** — d75af87
   - Traces: feature review (Minor 11, 13)
   - Files: `apps/mobile/lib/entry/.gitkeep`, `apps/mobile/test/widget/.gitkeep`, `apps/mobile/test/integration/.gitkeep`, `apps/mobile/pubspec.yaml`, `apps/mobile/android/app/build.gradle.kts`, `apps/mobile/android/app/src/main/AndroidManifest.xml`, `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `docs/development-setup.md`
   - Test first: none (cleanup); `just check` passes and `flutter build apk --debug` builds.
