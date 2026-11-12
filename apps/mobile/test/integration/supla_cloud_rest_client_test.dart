@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -262,5 +263,34 @@ void main() {
         expect(e.toString(), isNot(contains(_token)));
       }
     });
+  });
+
+  group('unexpected 2xx and 4xx answers', () {
+    final account = CloudAccount(
+      baseUrl: Uri.parse('https://cloud.example'),
+      token: _token,
+    );
+    SuplaCloudRestClient answering(int status, String body) =>
+        SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((_) async => http.Response(body, status)),
+        );
+
+    final calls = <String, Future<Object?> Function(SuplaCloudRestClient)>{
+      'listChannels': (c) => c.listChannels(),
+      'channelStates': (c) => c.channelStates(),
+      'verify': (c) => c.verify(account),
+    };
+
+    for (final MapEntry(key: name, value: call) in calls.entries) {
+      for (final body in ['<html>maintenance</html>', '{}']) {
+        test('$name with a 200 body $body is ServerError', () {
+          expect(call(answering(200, body)), throwsA(isA<ServerError>()));
+        });
+      }
+      test('$name with a 404 is ServerError', () {
+        expect(call(answering(404, '{}')), throwsA(isA<ServerError>()));
+      });
+    }
   });
 }

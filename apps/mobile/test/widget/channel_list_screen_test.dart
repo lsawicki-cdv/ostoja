@@ -263,6 +263,16 @@ void main() {
     expect(find.byKey(const Key('error-banner')), findsNothing);
   });
 
+  screenTest('a first load that fails with ServerError shows the banner', (
+    tester,
+  ) async {
+    repo.listFailure = const ServerError('bad body');
+    await pump(tester, []);
+    await tester.pump();
+    expect(find.byKey(const Key('error-banner')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   screenTest('ActionRejected shows on the control', (tester) async {
     await pump(tester, [ch(1, 'Lamp', ChannelFunction.lightSwitch)]);
     repo.executeFailure = const ActionRejected('Not allowed');

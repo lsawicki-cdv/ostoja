@@ -28,33 +28,39 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
 
   @override
   Future<Set<String>> verify(CloudAccount account) async {
-    final info = await _send('GET', 'token-info', account: account);
-    final scope = (info as Map<String, dynamic>)['scope'] as String? ?? '';
-    return scope.split(' ').where((s) => s.isNotEmpty).toSet();
+    return _read('token-info', account: account, (info) {
+      final scope = (info as Map<String, dynamic>)['scope'] as String;
+      return scope.split(' ').where((s) => s.isNotEmpty).toSet();
+    });
   }
 
   @override
   Future<List<Channel>> listChannels() async {
-    final list = await _send('GET', 'channels?include=location,state');
-    return [
-      for (final c in (list as List).cast<Map<String, dynamic>>()) _channel(c),
-    ];
+    return _read(
+      'channels?include=location,state',
+      (list) => [
+        for (final c in (list as List).cast<Map<String, dynamic>>())
+          _channel(c),
+      ],
+    );
   }
 
   @override
   Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
-    final reply = await _send('GET', 'channels/states') as Map<String, dynamic>;
-    final connected = {
-      for (final d in (reply['devices'] as List).cast<Map<String, dynamic>>())
-        d['id'] as int: d['connected'] as bool? ?? false,
-    };
-    return {
-      for (final s in (reply['states'] as List).cast<Map<String, dynamic>>())
-        s['id'] as int: (
-          state: _state(s['state'] as Map<String, dynamic>? ?? const {}),
-          online: connected[s['iodeviceId']] ?? false,
-        ),
-    };
+    return _read('channels/states', (json) {
+      final reply = json as Map<String, dynamic>;
+      final connected = {
+        for (final d in (reply['devices'] as List).cast<Map<String, dynamic>>())
+          d['id'] as int: d['connected'] as bool? ?? false,
+      };
+      return {
+        for (final s in (reply['states'] as List).cast<Map<String, dynamic>>())
+          s['id'] as int: (
+            state: _state(s['state'] as Map<String, dynamic>? ?? const {}),
+            online: connected[s['iodeviceId']] ?? false,
+          ),
+      };
+    });
   }
 
   @override
@@ -111,7 +117,24 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
   );
 
-  Future<Object?> _send(
+  /// GETs [path] and parses the JSON body; an unparseable or wrongly shaped
+  /// answer becomes [ServerError].
+  Future<T> _read<T>(
+    String path,
+    T Function(Object? json) parse, {
+    CloudAccount? account,
+  }) async {
+    final body = await _send('GET', path, account: account);
+    try {
+      return parse(jsonDecode(body));
+    } on FormatException {
+      throw const ServerError('Unexpected answer from the cloud.');
+    } on TypeError {
+      throw const ServerError('Unexpected answer from the cloud.');
+    }
+  }
+
+  Future<String> _send(
     String method,
     String path, {
     CloudAccount? account,
@@ -150,7 +173,6 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
       if (isAction) throw ActionRejected('The cloud rejected the action.');
       throw ServerError('Unexpected answer from the cloud (HTTP $status).');
     }
-    if (response.body.isEmpty) return null;
-    return jsonDecode(response.body);
+    return response.body;
   }
 }
