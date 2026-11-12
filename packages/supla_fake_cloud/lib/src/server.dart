@@ -118,6 +118,9 @@ class FakeSuplaCloud {
         _revoked = false;
         _failStatus = null;
         _failDelay = Duration.zero;
+      case ['actions']:
+        _send(req, 200, _state.actions);
+        return;
       case ['revoke-token']:
         _revoked = true;
       case ['fail']:

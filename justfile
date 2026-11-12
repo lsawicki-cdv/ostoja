@@ -40,12 +40,12 @@ ux:
     log=$(mktemp)
     pid=""
     root=$PWD
-    trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null || true; rm -f "$log" "$root/apps/mobile/patrol_test/test_bundle.dart"' EXIT
+    trap '[ -n "$pid" ] && { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; } || true; rm -f "$log" "$root/apps/mobile/patrol_test/test_bundle.dart"' EXIT
     dart run packages/supla_fake_cloud/bin/serve.dart --port "$port" --advertise-url "http://10.0.2.2:$port" > "$log" &
     pid=$!
     for _ in $(seq 60); do grep -q '^listening:' "$log" && break; sleep 0.5; done
     token=$(sed -n 's/^token: //p' "$log")
-    [ -n "$token" ] || { echo "fake cloud did not start" >&2; exit 1; }
+    [ -n "$token" ] || { echo "fake cloud did not start" >&2; cat "$log" >&2; exit 1; }
     device=${ANDROID_SERIAL:-$(adb devices | awk '$2 == "device" {print $1; exit}')}
     [ -n "$device" ] || { echo "no running emulator or device (adb devices)" >&2; exit 1; }
     cd apps/mobile

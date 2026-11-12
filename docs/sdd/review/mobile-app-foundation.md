@@ -136,6 +136,12 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
   - Why: the generated bundle is unformatted and would fail `dart format --set-exit-if-changed`.
   - Files: `.gitignore`
 
+- T17 code review 1
+  - Planned: Files list without the fake cloud sources.
+  - Done: the fake cloud gains `GET /_control/actions` (accepted actions since the last reset) so the Patrol test can see a STOP, which changes no state.
+  - Why: without it the "stop a shutter" test could not fail when the tap did nothing.
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2

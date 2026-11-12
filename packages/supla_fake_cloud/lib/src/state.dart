@@ -19,10 +19,14 @@ class CloudState {
   late List<Map<String, dynamic>> devices;
   late Map<String, dynamic> tokenInfo;
 
+  /// Actions accepted since the last reset, oldest first.
+  final List<Map<String, Object?>> actions = [];
+
   Object? _load(String name) =>
       jsonDecode(File('$_dir/$name').readAsStringSync());
 
   void reset() {
+    actions.clear();
     channels = (_load('channels.json') as List).cast<Map<String, dynamic>>();
     final all = _load('states.json') as Map<String, dynamic>;
     final list = (all['states'] as List).cast<Map<String, dynamic>>();
@@ -89,5 +93,6 @@ class CloudState {
         }
         state?['temperatureHeat'] = t;
     }
+    actions.add({'channelId': id, 'action': action});
   }
 }

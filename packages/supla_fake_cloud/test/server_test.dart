@@ -124,6 +124,20 @@ void main() {
     expect((await stateOf(id))['shut'], 0);
   });
 
+  test('actions lists accepted actions until reset', () async {
+    final s = await channelByFunction('CONTROLLINGTHEROLLERSHUTTER');
+    final id = s['id'] as int;
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'STOP'});
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'BOGUS'});
+    final (status, body) = await call('GET', '/_control/actions');
+    expect(status, 200);
+    expect(body, [
+      {'channelId': id, 'action': 'STOP'},
+    ]);
+    await call('POST', '/_control/reset');
+    expect((await call('GET', '/_control/actions')).$2, isEmpty);
+  });
+
   test('device offline sets connected false', () async {
     final t = await channelByFunction('HVAC_THERMOSTAT');
     final dev = t['iodeviceId'];

@@ -111,8 +111,18 @@ void main() {
     await $('Stop').scrollTo(step: 300, maxScrolls: 60).tap();
     await $.pump(const Duration(seconds: 2));
 
+    // STOP changes no state, so the cloud's record of accepted actions is
+    // the proof that the tap reached it.
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final stop = actions.single as Map<String, dynamic>;
+    expect(stop['action'], 'STOP');
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final channel = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['id'] == stop['channelId'],
+    );
+    expect(channel['function']['name'], 'CONTROLLINGTHEROLLERSHUTTER');
     expect($('pending'), findsNothing);
-    expect($('Channels'), findsOneWidget);
   });
 
   patrolTest('change a thermostat target', ($) async {
@@ -141,21 +151,21 @@ void main() {
     expect(after[changed.single]! - before[changed.single]!, 0.5);
   });
 
-  patrolTest('offline device disables controls', ($) async {
+  patrolTest('offline device disables its controls only', ($) async {
     await _launch($);
     await _signIn($);
-    for (final d in (await _stateReply())['devices'] as List) {
-      await _call('POST', '/_control/devices/${d['id']}/offline');
-    }
+    // The hand-made POWERSWITCH and LIGHTSWITCH sit on devices 2 and 3.
+    await _call('POST', '/_control/devices/2/offline');
 
     await $(Switch).scrollTo(step: 300, maxScrolls: 60);
     // The next poll (10 s) picks the change up.
-    await _until(
-      $,
-      () => $.tester
-          .widgetList<Switch>(find.byType(Switch))
-          .every((s) => s.onChanged == null),
-    );
+    await _until($, () {
+      final enabled = [
+        for (final s in $.tester.widgetList<Switch>(find.byType(Switch)))
+          s.onChanged != null,
+      ];
+      return enabled.contains(false) && enabled.contains(true);
+    });
     expect($('offline'), findsWidgets);
   });
 
