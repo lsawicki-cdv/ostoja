@@ -1,8 +1,8 @@
 # Design — mobile-app-foundation
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-11-11
-Revision: 2 (revision 1 approved 2026-11-11; revision 2 applies the plan T1 live API findings)
+Status: draft
+Approved-by: —
+Revision: 3 (revision 2 approved 2026-11-11; revision 3 moves the emulator UX suite out of CI after plan T17)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md
 
@@ -26,7 +26,8 @@ Goals:
   on HVAC thermostats. Read-only on/off display for heat-or-cold-source and pump switches (driven by thermostats).
 - G4 Test pyramid from day one: unit, widget, integration against a fake Supla Cloud, an on-demand live suite against
   the real cloud, Patrol UX tests on an Android emulator.
-- G5 Feedback loop: `just check` in under a minute locally; CI on every push; UX suite on pull requests.
+- G5 Feedback loop: `just check` in under a minute locally; CI on every push; UX suite run locally with `just ux`
+  (on CI only once a self-hosted runner exists, feature ci-aws-runner).
 - G6 A roadmap to parity with the official apps, then self-hosting, the Rust cloud, Mill and Rust devices:
   [docs/roadmap.md][roadmap].
 
@@ -64,6 +65,11 @@ native SRPC login); polling while visible (vs manual refresh or SRPC live); fake
 supla-cloud in docker or live only); Patrol (vs `integration_test` or Maestro); Android only (vs an untested iOS
 scaffold); root `just` + GitHub Actions (vs local only or Melos).
 
+Revision 3 options for the emulator suite after plan T17 showed it does not fit GitHub's standard hosted runner for
+private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner, pay for a larger hosted runner, run
+the suite locally until a self-hosted runner exists, or build that runner now. The engineer chose to run it locally
+and to build an on-demand AWS runner as a separate feature (ci-aws-runner).
+
 Revision 2 options for the T1 findings: keep the design and treat the field mapping as an adapter detail, or revise
 the design so the mapping, the null target and the real rate limit are stated. The engineer chose to revise. The
 account has no power or light switches but has heat-or-cold-source and pump switches; controlling them was
@@ -85,7 +91,8 @@ ADRs (accepted):
 - [ADR-0001][adr1] Monorepo layout with a root justfile
 - [ADR-0002][adr2] Mobile app uses the Supla Cloud REST API with a personal access token
 - [ADR-0003][adr3] Test strategy with a fake Supla Cloud, a live suite and Patrol
-- [ADR-0004][adr4] GitHub Actions as CI
+- [ADR-0004][adr4] GitHub Actions as CI — superseded by ADR-0006
+- [ADR-0006][adr6] GitHub Actions as CI, emulator UX suite local-only (proposed, supersedes ADR-0004)
 - [ADR-0005][adr5] Flutter app structure and hand-written REST client
 
 ### 5.1 Repository layout
@@ -96,7 +103,7 @@ ostoja/
 ├── pubspec.yaml                 # Dart pub workspace: apps/mobile, packages/supla_fake_cloud
 ├── .flutter-version             # pinned Flutter SDK version, read by CI
 ├── .pre-commit-config.yaml      # gitleaks
-├── .github/workflows/           # ci.yml (push), ux.yml (pull request)
+├── .github/workflows/           # ci.yml (push), ux.yml (manual)
 ├── apps/mobile/                 # Flutter app (Android only in M1)
 ├── packages/supla_fake_cloud/   # fake Supla Cloud REST server + recorded fixtures
 ├── cloud/                       # reserved for the Rust cloud (M9), not created in M1
@@ -189,8 +196,10 @@ with placeholders; the engineer reviews the diff before committing.
 | `just record-fixtures` | Refresh fake-cloud fixtures from the real cloud | on demand |
 | `just setup-hooks` | Install the gitleaks pre-commit hook | once |
 
-CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical); on
-pull requests also run `just ux` on a hardware-accelerated emulator (`android-emulator-runner`). Test output uses
+CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
+Patrol suite runs locally with `just ux` before a pull request is merged. `ux.yml` stays as a manually triggered
+workflow (`workflow_dispatch`) with the emulator, disk and Gradle settings found in plan T17; it is not run on pull
+requests because GitHub's standard hosted runner for private repositories cannot run it (A6). Test output uses
 the expanded reporter locally and JUnit in CI, so a failure names the test and the Dart file and line. The CI job
 log shows the duration of `just check`, which is how G5's one-minute target is checked.
 
@@ -242,7 +251,7 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 | Widget | Screens with fake use cases: grouping by location, unsupported label, offline state, pending and "not confirmed", error banners, sign-in validation and missing-scope message, thermostat range limits; pump and heat-or-cold-source tiles show on/off (or "unknown") with no control; a thermostat with a null target shows "no target set" on its tile and detail screen with the stepper disabled | `test/widget/` | `just check` |
 | Integration | `SuplaCloudRestClient` against the in-process fake cloud: every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout; thermostat `temperatureMain` → temperature and `temperatureHeat` → target, null `temperatureHeat` → null target; 960/970 `state.on` → on, absent → unknown | `test/integration/` | `just check` |
 | Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, `STOP` on the safe roller shutter answered with 202 (nothing to restore; no other action, no other channel) | `test/live/` | `just live` (manual) |
-| UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux`, CI on PRs |
+| UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux` (local; manual `ux` workflow) |
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
 report reads as the broken behaviour.
@@ -272,6 +281,10 @@ No code existed before this feature. Against design revision 1, which plan T2–
   shutter. Revision 2 sends only `STOP` to it and asserts 202. Relied on by plan T16, threats T5 ("safe channel
   whose state is restored") and `docs/development-setup.md` §8 (already STOP-only); consequence: the live suite
   proves the action path, not a state change; a `STOP` while the shutter moves leaves it where it stopped.
+- Emulator suite on pull requests (revision 3): revision 2 ran `just ux` in CI on every pull request; revision 3 runs it
+  locally before merging, and `ux.yml` is triggered manually only. Relied on by plan T17 (step 3 and Done when),
+  ADR-0004 and G5; consequence: no automatic UX gate on pull requests until feature ci-aws-runner adds a self-hosted
+  runner; the engineer runs `just ux` and records the result in the pull request.
 - Switch fixtures: the account has no power or light switches, so the fake-cloud fixtures need hand-made
   `POWERSWITCH`/`LIGHTSWITCH` entries for the switch tests and Patrol's "toggle a switch". Relied on by plan T7 and
   T17; consequence: none beyond which entries are hand-made.
@@ -287,6 +300,8 @@ No code existed before this feature. Against design revision 1, which plan T2–
 | docs/sdd/plan/mobile-app-foundation.md | T13 Test first | "grouped by location; unsupported label;" | stale | Also: 960/970 tiles show on/off or "unknown" with no control; a null-target thermostat tile shows "no target set" (design §8 Widget, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T14 Test first | "shows current and target temperature; the stepper moves by 0.5 °C within `temperatureRange`" | stale | A null target shows "no target set" and disables the stepper (design §5.3 Act, revision 2) |
 | docs/sdd/plan/mobile-app-foundation.md | T16 Steps 2 | "the safe channel is toggled and restored" | contradiction | The live test sends only `STOP` to the safe roller shutter and asserts 202; nothing to restore (design §8 Live, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T17 Steps 3 | "`ux.yml` on pull requests" | contradiction | `ux.yml` runs on manual trigger (`workflow_dispatch`) only (design §5.5, revision 3) |
+| docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
 
 ## 12. Assumptions
@@ -304,8 +319,10 @@ A1, A3, A4 and A5 were verified against the engineer's account in plan T1
 - A5 (verified): `/api/3/channels` carries `state.connected`, `possibleActions[].name`,
   `config.temperatureConstraints.roomMin`/`roomMax`, `config.defaultTemperatureConstraintName` and, for thermostats,
   `state.temperatureMain` and `state.temperatureHeat`.
-- A6: GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the Patrol suite on
-  pull requests.
+- A6 (failed, plan T17): GitHub-hosted Linux runners run a hardware-accelerated Android emulator fast enough for the
+  Patrol suite on pull requests. The standard hosted runner for private repositories first lacked disk for the
+  emulator's data partition (run 43161035178) and, after that was fixed, was shut down during the first Gradle build
+  with the emulator running (run 43162688005); see `docs/sdd/review/mobile-app-foundation.md`.
 
 [roadmap]: ../../roadmap.md
 [diagrams]: ../diagrams/mobile-app-foundation/
@@ -318,4 +335,5 @@ A1, A3, A4 and A5 were verified against the engineer's account in plan T1
 [adr2]: ../../adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md
 [adr3]: ../../adr/0003-test-strategy-fake-cloud-live-suite-patrol.md
 [adr4]: ../../adr/0004-github-actions-as-ci.md
+[adr6]: ../../adr/0006-github-actions-ci-emulator-suite-local.md
 [adr5]: ../../adr/0005-flutter-app-structure-and-rest-client.md
