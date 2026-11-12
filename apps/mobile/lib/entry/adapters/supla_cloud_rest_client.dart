@@ -130,9 +130,8 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     final bytes = await _send('GET', path, account: account);
     try {
       return parse(jsonDecode(utf8.decode(bytes)));
-    } on FormatException {
-      throw const ServerError('Unexpected answer from the cloud.');
-    } on TypeError {
+    } on Object {
+      // Any decode or parse failure, e.g. UnsupportedError from Infinity.
       throw const ServerError('Unexpected answer from the cloud.');
     }
   }

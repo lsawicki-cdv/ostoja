@@ -307,18 +307,18 @@ void main() {
       expect(client.listChannels(), throwsA(isA<ServerError>()));
     });
 
-    test('listChannels with a malformed Content-Type is ServerError', () {
+    test('listChannels ignores a malformed Content-Type', () {
       final client = SuplaCloudRestClient(
         account,
         httpClient: MockClient(
           (_) async => http.Response.bytes(
-            utf8.encode('{}'),
+            utf8.encode('[]'),
             200,
             headers: {'content-type': ';;;'},
           ),
         ),
       );
-      expect(client.listChannels(), throwsA(isA<ServerError>()));
+      expect(client.listChannels(), completion(isEmpty));
     });
 
     test('execute ignores an undecodable 202 body', () async {
@@ -332,7 +332,12 @@ void main() {
           ),
         ),
       );
-      await client.execute(1, const Stop());
+      await expectLater(client.execute(1, const Stop()), completes);
+    });
+
+    test('a non-finite number in a state is ServerError', () {
+      const body = '{"states":[{"id":1,"state":{"shut":1e999}}],"devices":[]}';
+      expect(answering(200, body).channelStates(), throwsA(isA<ServerError>()));
     });
   });
 }
