@@ -66,9 +66,10 @@ supla-cloud in docker or live only); Patrol (vs `integration_test` or Maestro); 
 scaffold); root `just` + GitHub Actions (vs local only or Melos).
 
 Revision 3 options for the emulator suite after plan T17 showed it did not fit, without tuning (see A6), GitHub's
-standard hosted runner for private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner (already failed twice: disk, then
-memory), pay for a larger hosted runner (per-minute cost, KVM support unverified), run the suite locally until a
-self-hosted runner exists (simplest; loses the automatic pull-request gate), or build that runner now (delays M1).
+standard hosted runner for private repositories (2 cores, about 7 GB RAM): keep tuning the hosted runner (already
+failed twice: disk, then memory), pay for a larger hosted runner (per-minute cost, KVM support unverified), run the
+suite locally until a self-hosted runner exists (simplest; loses the automatic pull-request gate), or build that
+runner now (delays M1).
 The engineer chose to run it locally and to build an on-demand AWS runner as a separate feature (ci-aws-runner).
 
 Revision 2 options for the T1 findings: keep the design and treat the field mapping as an adapter detail, or revise
