@@ -385,7 +385,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     screen shows `banner`.
   - Done when: the tests pass and the tile and thermostat screen share the helper.
 
-- [ ] **T23: One HTTP client per account, closed on sign-out**
+- [x] **T23: One HTTP client per account, closed on sign-out** — 912056c
   - Traces: feature review (Minor 9, 12); design.md §5.2 Ports and domain types (client per account), §6
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/main.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/widget/app_test.dart`
   - Test first: `app_test.dart` asserts that verify and the channel list use the same client for one account and that

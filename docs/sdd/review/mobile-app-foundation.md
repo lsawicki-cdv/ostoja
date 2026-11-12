@@ -272,6 +272,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T22 code review 1 · Minor 1 — the tile probes `offers` with sample actions (`Stop()`, `TurnOn()`, `SetTemperature(0)`) instead of a direct function check; `isControllable` unused, so feature review Minor 4 is only partly addressed (channel_tile.dart) — noted, not fixed: the task allows `offers`; 960/970 stay read-only
 - T22 code review 1 · Minor 2 — the error `MaterialBanner` is duplicated between thermostat_screen.dart and channel_list_screen.dart — noted, not fixed: optional; candidate for the feature review
 - T22 code review 1 · Minor 3 — humidity "unknown" and the tile's temperature strings stay inline in channel_tile.dart — noted, not fixed: outside the stated scope
+- T23 code review 1 · Minor 1 — pending-client paths untested: failed sign-in then a different token, leaving sign-in with an unused client, stored-account start then sign-out (app_test.dart) — noted, not fixed: traced correct by the reviewer; candidate for the feature review
+- T23 code review 1 · Minor 2 — no adapter-level test of `close()` (supla_cloud_rest_client.dart:29) — noted, not fixed: a closed client's `ClientException` already maps to `NotReachable`
+- T23 code review 1 · Minor 3 — `_pendingAccount` and `_pending` could be one nullable record; reset duplicated in `_dropPending` (app.dart:59) — noted, not fixed: style
 
 ## Summary
 
