@@ -45,17 +45,20 @@ class SignInController extends ChangeNotifier {
 
   /// Decodes the host locally; sends no request.
   void decode() {
+    if (_token.isEmpty) {
+      pending = null;
+      error = 'Paste your access token first.';
+      notifyListeners();
+      return;
+    }
     final url = _manualUrl.isEmpty ? null : _manualUrl;
     try {
-      final account = decodeCloudAccount(_token, manualUrl: url);
-      if (account.baseUrl.userInfo.isNotEmpty) {
-        // user@host URLs hide the real host behind a familiar name (T2).
-        pending = null;
-        error = "This token's address looks suspicious";
-      } else {
-        pending = account;
-        error = null;
-      }
+      pending = decodeCloudAccount(_token, manualUrl: url);
+      error = null;
+    } on SuspiciousAddress {
+      // user@host URLs hide the real host behind a familiar name (T2).
+      pending = null;
+      error = "This token's address looks suspicious";
     } on UrlNeeded {
       pending = null;
       needsUrl = true;
@@ -86,8 +89,6 @@ class SignInController extends ChangeNotifier {
       error =
           'The token lacks required scopes: '
           '${(e.missing.toList()..sort()).join(', ')}';
-    } on Unauthorized catch (e) {
-      error = 'The cloud refused the token: ${e.message}';
     } on DomainError catch (e) {
       error = e.message;
     } catch (_) {

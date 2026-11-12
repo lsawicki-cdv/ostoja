@@ -18,6 +18,14 @@ class CleartextRejected implements Exception {
   String toString() => 'CleartextRejected: only https:// is accepted';
 }
 
+/// The address carries user info (`user@host`), which can disguise the host.
+class SuspiciousAddress implements Exception {
+  const SuspiciousAddress();
+
+  @override
+  String toString() => 'SuspiciousAddress: the address carries user info';
+}
+
 /// Builds the account from a pasted token so the UI can show the host
 /// before any request is sent (threats T2).
 class DecodeCloudAccount {
@@ -29,6 +37,7 @@ class DecodeCloudAccount {
   /// `.`-separated segment (base64 of the cloud address).
   CloudAccount call(String token, {String? manualUrl}) {
     final url = _parse(manualUrl ?? _decodeSuffix(token));
+    if (url.userInfo.isNotEmpty) throw const SuspiciousAddress();
     if (url.scheme == 'http' && !allowCleartext) {
       throw const CleartextRejected();
     }

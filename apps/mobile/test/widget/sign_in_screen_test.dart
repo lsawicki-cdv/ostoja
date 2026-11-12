@@ -188,7 +188,7 @@ void main() {
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('token revoked'), findsOneWidget);
+    expect(find.text('token revoked'), findsOneWidget);
     expect(signedIn, isEmpty);
   });
 
@@ -282,6 +282,19 @@ void main() {
 
     expect(find.text('Confirm and sign in'), findsNothing);
     expect(find.textContaining('looks suspicious'), findsOneWidget);
+    expect(save.saved, isEmpty);
+  });
+
+  testWidgets('Continue with an empty token shows an error and no request', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Paste'), findsWidgets);
+    expect(field('Cloud URL'), findsNothing);
+    expect(find.text('Confirm and sign in'), findsNothing);
     expect(save.saved, isEmpty);
   });
 }

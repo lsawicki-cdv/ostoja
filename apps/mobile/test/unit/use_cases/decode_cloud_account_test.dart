@@ -55,4 +55,15 @@ void main() {
     final account = const DecodeCloudAccount(allowCleartext: true)(token);
     expect(account.baseUrl, Uri.parse('http://10.0.2.2:8080'));
   });
+
+  test('rejects an address that carries user info', () {
+    expect(
+      () => const DecodeCloudAccount()(_token('https://cloud@evil.example')),
+      throwsA(isA<SuspiciousAddress>()),
+    );
+    expect(
+      () => const DecodeCloudAccount()('t', manualUrl: 'https://a:b@x.example'),
+      throwsA(isA<SuspiciousAddress>()),
+    );
+  });
 }
