@@ -320,8 +320,8 @@ against revision 4:
   plan T3; consequence: a failing test run still reports secrets and vulnerable dependencies.
 - Format scope (revision 5): `just check` checks the format of the Dart files tracked in git instead of every Dart
   file in the tree (plan T29), so the generated, ignored Patrol bundle is never rewritten while `just ux` runs.
-  Relied on by plan T2 (the `check` recipe); consequence: an untracked Dart file is format-checked once it is added;
-  CI and commits see only tracked files, so they are unaffected.
+  Relied on by plan T2 (the `check` recipe); consequence: a new Dart file is format-checked once it is staged with
+  `git add`; CI and commits see only tracked files, so they are unaffected.
 
 ## 11. Effect on existing specs
 
