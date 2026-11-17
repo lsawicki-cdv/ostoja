@@ -39,6 +39,7 @@ class ChannelTile extends StatelessWidget {
         children: [
           Opacity(opacity: enabled ? 1 : 0.5, child: Text(lines.first)),
           for (final l in lines.skip(1)) Text(l),
+          if (c.state.batteryLevel case final level?) _battery(level),
           if (actionError != null)
             Text(
               actionError!,
@@ -56,9 +57,12 @@ class ChannelTile extends StatelessWidget {
 
   String _value() => switch (channel.state) {
     ClimateState(:final temperature, :final humidity) =>
-      channel.function == ChannelFunction.humidityAndTemperature
-          ? '${formatTemperature(temperature)}, ${humidity == null ? 'unknown' : '${humidity.toStringAsFixed(0)} %'}'
-          : formatTemperature(temperature),
+      switch (channel.function) {
+        ChannelFunction.humidity => formatHumidity(humidity),
+        ChannelFunction.humidityAndTemperature =>
+          '${formatTemperature(temperature)}, ${formatHumidity(humidity)}',
+        _ => formatTemperature(temperature),
+      },
     SwitchState(:final on) => switch (on) {
       true => 'on',
       false => 'off',
@@ -70,14 +74,22 @@ class ChannelTile extends StatelessWidget {
       targetTemperature == null
           ? '${formatTemperature(temperature)}, no target set'
           : '${formatTemperature(temperature)}, target ${formatTemperature(targetTemperature)}',
-    // New kinds: until T10
-    ScalarState() ||
-    BinaryState() ||
-    TankState() ||
-    ElectricityMeterState() ||
-    ImpulseCounterState() ||
+    ScalarState(:final value) => formatScalar(channel.function, value),
+    BinaryState(:final hi) => formatBinary(channel.function, hi),
+    final TankState s => formatTank(s),
+    final ElectricityMeterState s => formatElectricityMeter(s),
+    final ImpulseCounterState s => formatImpulseCounter(s),
     UnsupportedState() => 'unsupported in this version',
   };
+
+  Widget _battery(int level) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Icon(Icons.battery_full, size: 16),
+      const SizedBox(width: 4),
+      Text('$level %'),
+    ],
+  );
 
   Widget? _trailing() {
     final c = channel;

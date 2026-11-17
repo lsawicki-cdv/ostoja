@@ -160,6 +160,13 @@ final class ElectricityMeterState extends ChannelState {
   final double? pricePerUnit;
   final String? currency;
 
+  /// Sum over the kept phases in kWh; null when no phase reports it.
+  double? get totalForwardActiveEnergy =>
+      _sum(phases.map((p) => p.totalForwardActiveEnergy));
+
+  /// Sum over the kept phases in W; null when no phase reports it.
+  double? get totalPowerActive => _sum(phases.map((p) => p.powerActive));
+
   @override
   List<Object?> get _fields => [
     phases.length,
@@ -169,6 +176,11 @@ final class ElectricityMeterState extends ChannelState {
     currency,
     batteryLevel,
   ];
+}
+
+double? _sum(Iterable<double?> values) {
+  final reported = values.whereType<double>();
+  return reported.isEmpty ? null : reported.reduce((a, b) => a + b);
 }
 
 final class ImpulseCounterState extends ChannelState {

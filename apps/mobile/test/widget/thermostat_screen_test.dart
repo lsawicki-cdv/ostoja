@@ -56,6 +56,7 @@ class SpySetTemperature extends SetThermostatTemperature {
 
 Channel thermostat({
   double? target = 21.0,
+  double? temperature = 19.5,
   bool online = true,
   ({double min, double max})? range = (min: 10.0, max: 25.0),
 }) => Channel(
@@ -63,7 +64,7 @@ Channel thermostat({
   caption: 'Bedroom',
   location: const Location(id: 1, caption: 'Home'),
   function: ChannelFunction.thermostat,
-  state: ThermostatState(temperature: 19.5, targetTemperature: target),
+  state: ThermostatState(temperature: temperature, targetTemperature: target),
   online: online,
   temperatureRange: range,
 );
@@ -125,6 +126,11 @@ void main() {
     expect(find.text('Bedroom'), findsOneWidget);
     expect(find.text('Current 19.5 °C'), findsOneWidget);
     expect(find.text('Target 21.0 °C'), findsOneWidget);
+  });
+
+  screenTest('shows a dash for a null current temperature', (tester) async {
+    await pump(tester, thermostat(temperature: null));
+    expect(find.text('Current —'), findsOneWidget);
   });
 
   screenTest('stepper moves by 0.5 within the range', (tester) async {

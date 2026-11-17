@@ -188,7 +188,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     3. Add `UserIconRepository` to the `CloudClient` record and wire `LoadUserIcons` in `app.dart`.
   - Done when: `just check` passes.
 
-- [ ] **T10: Tile values, labels, units and battery per kind**
+- [x] **T10: Tile values, labels, units and battery per kind**
   - Traces: design §5.2 Display; §2 G1, G2, G3; §10 Newly supported functions, Battery, "No reading" temperatures and
     humidity; threats S5
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`,

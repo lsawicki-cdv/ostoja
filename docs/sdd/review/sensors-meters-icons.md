@@ -57,6 +57,15 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped file list.
   - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`, `apps/mobile/test/unit/use_cases/load_user_icons_test.dart`
 
+- T10
+  - Planned: `Files:` lists the tile, `channel_texts.dart`, the thermostat screen and two widget tests; the tile's meter
+    totals are computed in the tile or texts.
+  - Done: `ElectricityMeterState` gains the getters `totalForwardActiveEnergy` and `totalPowerActive` (sums over the
+    kept phases, null when none reports it); `channel_texts.dart` formats them. The thermostat screen needed no change:
+    `formatTemperature(null)` now returns "—", so it shows "Current —".
+  - Why: the totals are state values that `MeterScreen` (T12) also needs; a getter beside the phases keeps one rule.
+  - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -88,6 +97,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T9 code review 1 · Minor 2 — no comment that the icon retry waits for the next successful poll — fixed in T9
 - T9 code review 1 · Minor 3 — _notify() inside the try could burn the retry on a listener error — fixed in T9
 - T9 code review 2 · Minor 1 — user_icon imports not in alphabetical order in three widget tests — noted, not fixed: cosmetic, the format check passes
+- T10 code review 1 · Minor 1 — formatScalar and formatBinary end in wildcards, so a new function silently gets the default unit or label (channel_texts.dart) — noted, not fixed: the defaults cover the listed groups; revisit in the feature review
+- T10 code review 1 · Minor 2 — no tests for the 2000 g boundary, a null humidity-only value, a tank with both invalidSensor and alarm, or the other opening functions — noted, not fixed: the shared branches are tested once each
+- T10 code review 1 · Minor 3 — no new assertion for the kept "unknown" texts of switch and shutter — noted, not fixed: the M1 widget tests cover them
 
 ## Summary
 

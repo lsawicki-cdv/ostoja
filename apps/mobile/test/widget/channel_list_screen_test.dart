@@ -91,6 +91,10 @@ void main() {
 
   Future<void> pump(WidgetTester tester, List<Channel> channels) async {
     repo.channels = channels;
+    // Tall enough that the lazy list builds every tile.
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
@@ -171,6 +175,227 @@ void main() {
     expect(find.text('on'), findsOneWidget);
     expect(find.text('unknown'), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
+  });
+
+  screenTest('scalar tiles show value, unit and decimals', (tester) async {
+    ScalarState v(double x) => ScalarState(value: x);
+    await pump(tester, [
+      ch(1, 'Wind', ChannelFunction.windSensor, state: v(3.46)),
+      ch(2, 'Press', ChannelFunction.pressureSensor, state: v(1012.4)),
+      ch(3, 'Rain', ChannelFunction.rainSensor, state: v(1.234)),
+      ch(4, 'Light', ChannelFunction.weightSensor, state: v(1999)),
+      ch(5, 'Heavy', ChannelFunction.weightSensor, state: v(2500)),
+      ch(6, 'Depth', ChannelFunction.depthSensor, state: v(1.5)),
+      ch(7, 'Dist', ChannelFunction.distanceSensor, state: v(0.256)),
+      ch(8, 'Empty', ChannelFunction.windSensor, state: const ScalarState()),
+    ]);
+    for (final t in [
+      '3.5 m/s',
+      '1012 hPa',
+      '1.23 mm',
+      '1999 g',
+      '2.50 kg',
+      '1.50 m',
+      '0.26 m',
+      '—',
+    ]) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+  });
+
+  screenTest('humidity-only shows only humidity', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Hum',
+        ChannelFunction.humidity,
+        state: const ClimateState(temperature: 20, humidity: 55),
+      ),
+    ]);
+    expect(find.text('55 %'), findsOneWidget);
+    expect(find.textContaining('°C'), findsNothing);
+  });
+
+  screenTest('binary labels per function for hi true and false', (
+    tester,
+  ) async {
+    const cases = {
+      ChannelFunction.doorSensor: ('Closed', 'Open'),
+      ChannelFunction.floodSensor: ('Alarm', 'OK'),
+      ChannelFunction.noLiquidSensor: ('Alarm', 'OK'),
+      ChannelFunction.containerLevelSensor: ('Alarm', 'OK'),
+      ChannelFunction.motionSensor: ('Motion', 'No motion'),
+      ChannelFunction.mailSensor: ('Mail', 'Empty'),
+      ChannelFunction.hotelCardSensor: ('Card in', 'No card'),
+      ChannelFunction.alarmArmamentSensor: ('Armed', 'Disarmed'),
+      ChannelFunction.binarySensor: ('On', 'Off'),
+    };
+    for (final hi in [true, false]) {
+      var id = 1;
+      await pump(tester, [
+        for (final e in cases.entries)
+          ch(id++, e.key.name, e.key, state: BinaryState(hi: hi)),
+      ]);
+      for (final e in cases.entries) {
+        final label = hi ? e.value.$1 : e.value.$2;
+        final tile = find.ancestor(
+          of: find.text(e.key.name),
+          matching: find.byType(ListTile),
+        );
+        expect(
+          find.descendant(of: tile, matching: find.text(label)),
+          findsOneWidget,
+          reason: '${e.key.name} $hi',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+    }
+    await pump(tester, [
+      ch(1, 'Door', ChannelFunction.doorSensor, state: const BinaryState()),
+    ]);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  screenTest('tank shows level, warning, alarm and sensor error', (t) async {
+    await pump(t, [
+      ch(
+        1,
+        'Ok',
+        ChannelFunction.waterTank,
+        state: const TankState(fillLevel: 60),
+      ),
+      ch(
+        2,
+        'Warn',
+        ChannelFunction.container,
+        state: const TankState(fillLevel: 20, warning: true),
+      ),
+      ch(
+        3,
+        'Alarm',
+        ChannelFunction.septicTank,
+        state: const TankState(fillLevel: 5, warning: true, alarm: true),
+      ),
+      ch(
+        4,
+        'Bad',
+        ChannelFunction.waterTank,
+        state: const TankState(fillLevel: 5, invalidSensor: true),
+      ),
+      ch(5, 'None', ChannelFunction.waterTank, state: const TankState()),
+    ]);
+    expect(find.text('60 %'), findsOneWidget);
+    expect(find.text('20 %, Warning'), findsOneWidget);
+    expect(find.text('5 %, Alarm'), findsOneWidget);
+    expect(find.text('Sensor error'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  screenTest('meter tiles show totals, counter value and unit', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Mains',
+        ChannelFunction.electricityMeter,
+        state: const ElectricityMeterState(
+          phases: [
+            ElectricityMeterPhase(
+              number: 1,
+              powerActive: 100,
+              totalForwardActiveEnergy: 1.5,
+            ),
+            ElectricityMeterPhase(
+              number: 2,
+              powerActive: 50.4,
+              totalForwardActiveEnergy: 2.25,
+            ),
+          ],
+        ),
+      ),
+      ch(
+        2,
+        'Gas',
+        ChannelFunction.icGasMeter,
+        state: const ImpulseCounterState(calculatedValue: 12.3456, unit: 'm³'),
+      ),
+      ch(
+        3,
+        'Water',
+        ChannelFunction.icWaterMeter,
+        state: const ImpulseCounterState(calculatedValue: 7),
+      ),
+      ch(
+        4,
+        'Heat',
+        ChannelFunction.icHeatMeter,
+        state: const ImpulseCounterState(),
+      ),
+      ch(
+        5,
+        'Bare',
+        ChannelFunction.electricityMeter,
+        state: const ElectricityMeterState(),
+      ),
+    ]);
+    expect(find.text('3.75 kWh, 150 W'), findsOneWidget);
+    expect(find.text('12.346 m³'), findsOneWidget);
+    expect(find.text('7.000'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('—, —'), findsOneWidget);
+  });
+
+  screenTest('battery is shown only when reported', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Door',
+        ChannelFunction.doorSensor,
+        state: const BinaryState(hi: true, batteryLevel: 83),
+      ),
+      ch(
+        2,
+        'Window',
+        ChannelFunction.windowSensor,
+        state: const BinaryState(hi: true),
+      ),
+    ]);
+    expect(find.text('83 %'), findsOneWidget);
+    expect(find.byIcon(Icons.battery_full), findsOneWidget);
+  });
+
+  screenTest('offline new-kind tile is greyed and labelled', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Door',
+        ChannelFunction.doorSensor,
+        state: const BinaryState(hi: true),
+        online: false,
+      ),
+    ]);
+    expect(find.text('offline'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(of: find.text('Closed'), matching: find.byType(Opacity)),
+    );
+    expect(opacity.opacity, 0.5);
+  });
+
+  screenTest('a null temperature or humidity shows a dash', (tester) async {
+    await pump(tester, [
+      ch(1, 'Temp', ChannelFunction.thermometer),
+      ch(
+        2,
+        'Both',
+        ChannelFunction.humidityAndTemperature,
+        state: const ClimateState(temperature: 20),
+      ),
+      ch(3, 'Stat', ChannelFunction.thermostat),
+    ]);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('20.0 °C, —'), findsOneWidget);
+    expect(find.text('—, no target set'), findsOneWidget);
+    expect(find.text('unknown'), findsNothing);
   });
 
   screenTest('switch toggle executes the action and refreshes', (tester) async {
