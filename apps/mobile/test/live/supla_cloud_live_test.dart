@@ -37,7 +37,9 @@ void main() {
   test('channel list and states parse with the adapter', () async {
     final channels = await client.listChannels();
     expect(channels.isNotEmpty, isTrue);
-    final states = await client.channelStates();
+    final states = await client.channelStates({
+      for (final c in channels) c.id: c.function,
+    });
     expect(states.isNotEmpty, isTrue);
   });
 

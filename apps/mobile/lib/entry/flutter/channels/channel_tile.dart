@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/channel_function.dart';
+import '../../../domain/entities/channel_state.dart';
 import '../channel_texts.dart';
 import '../pending_tracker.dart';
 
@@ -53,29 +54,30 @@ class ChannelTile extends StatelessWidget {
     );
   }
 
-  String _value() {
-    final s = channel.state;
-    return switch (channel.function) {
-      ChannelFunction.thermometer => formatTemperature(s.temperature),
-      ChannelFunction.humidityAndTemperature =>
-        '${formatTemperature(s.temperature)}, ${s.humidity == null ? 'unknown' : '${s.humidity!.toStringAsFixed(0)} %'}',
-      ChannelFunction.powerSwitch ||
-      ChannelFunction.lightSwitch ||
-      ChannelFunction.pumpSwitch ||
-      ChannelFunction.heatOrColdSourceSwitch => switch (s.on) {
-        true => 'on',
-        false => 'off',
-        null => 'unknown',
-      },
-      ChannelFunction.rollerShutter =>
-        s.shutPercent == null ? 'unknown' : 'Shut ${s.shutPercent} %',
-      ChannelFunction.thermostat =>
-        s.targetTemperature == null
-            ? '${formatTemperature(s.temperature)}, no target set'
-            : '${formatTemperature(s.temperature)}, target ${formatTemperature(s.targetTemperature)}',
-      _ => 'unsupported in this version', // new functions: until T10
-    };
-  }
+  String _value() => switch (channel.state) {
+    ClimateState(:final temperature, :final humidity) =>
+      channel.function == ChannelFunction.humidityAndTemperature
+          ? '${formatTemperature(temperature)}, ${humidity == null ? 'unknown' : '${humidity.toStringAsFixed(0)} %'}'
+          : formatTemperature(temperature),
+    SwitchState(:final on) => switch (on) {
+      true => 'on',
+      false => 'off',
+      null => 'unknown',
+    },
+    ShutterState(:final shutPercent) =>
+      shutPercent == null ? 'unknown' : 'Shut $shutPercent %',
+    ThermostatState(:final temperature, :final targetTemperature) =>
+      targetTemperature == null
+          ? '${formatTemperature(temperature)}, no target set'
+          : '${formatTemperature(temperature)}, target ${formatTemperature(targetTemperature)}',
+    // New kinds: until T10
+    ScalarState() ||
+    BinaryState() ||
+    TankState() ||
+    ElectricityMeterState() ||
+    ImpulseCounterState() ||
+    UnsupportedState() => 'unsupported in this version',
+  };
 
   Widget? _trailing() {
     final c = channel;
@@ -88,7 +90,10 @@ class ChannelTile extends StatelessWidget {
           : null;
     }
     return Switch(
-      value: c.state.on ?? false,
+      value: switch (c.state) {
+        SwitchState(:final on) => on ?? false,
+        _ => false,
+      },
       onChanged: c.online
           ? (v) => onAction(v ? const TurnOn() : const TurnOff())
           : null,

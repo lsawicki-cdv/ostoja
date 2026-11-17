@@ -83,8 +83,10 @@ void main() {
           .where((c) => c.function == ChannelFunction.thermostat)
           .toList();
       expect(t, isNotEmpty);
-      final withTarget = t.firstWhere((c) => c.state.targetTemperature != null);
-      expect(withTarget.state.temperature, isNotNull);
+      final withTarget = t.firstWhere(
+        (c) => (c.state as ThermostatState).targetTemperature != null,
+      );
+      expect((withTarget.state as ThermostatState).temperature, isNotNull);
       expect(withTarget.temperatureRange, (min: 0.0, max: 40.0));
     });
 
@@ -92,16 +94,22 @@ void main() {
       final t = (await client.listChannels()).where(
         (c) => c.function == ChannelFunction.thermostat,
       );
-      expect(t.any((c) => c.state.targetTemperature == null), isTrue);
+      expect(
+        t.any((c) => (c.state as ThermostatState).targetTemperature == null),
+        isTrue,
+      );
     });
 
     test('maps shutter percent and thermometer temperature', () async {
       expect(
-        (await byFunction(ChannelFunction.rollerShutter)).state.shutPercent,
+        ((await byFunction(ChannelFunction.rollerShutter)).state
+                as ShutterState)
+            .shutPercent,
         isNotNull,
       );
       expect(
-        (await byFunction(ChannelFunction.thermometer)).state.temperature,
+        ((await byFunction(ChannelFunction.thermometer)).state as ClimateState)
+            .temperature,
         isNotNull,
       );
     });
@@ -115,7 +123,7 @@ void main() {
                   c.function == ChannelFunction.pumpSwitch ||
                   c.function == ChannelFunction.heatOrColdSourceSwitch,
             )
-            .map((c) => c.state.on);
+            .map((c) => (c.state as SwitchState).on);
         expect(ons, contains(isNotNull));
         expect(ons, contains(isNull));
       },
@@ -132,8 +140,11 @@ void main() {
   group('channelStates', () {
     test('returns state per channel id', () async {
       final shutter = await byFunction(ChannelFunction.rollerShutter);
-      final states = await client.channelStates();
-      expect(states[shutter.id]!.state.shutPercent, shutter.state.shutPercent);
+      final states = await client.channelStates({shutter.id: shutter.function});
+      expect(
+        (states[shutter.id]!.state as ShutterState).shutPercent,
+        (shutter.state as ShutterState).shutPercent,
+      );
       expect(states[shutter.id]!.online, isTrue);
     });
 
@@ -145,35 +156,44 @@ void main() {
       );
       final device = (jsonDecode(reply.body)['devices'] as List).first;
       await control('devices/${device['id']}/offline');
-      final states = await client.channelStates();
+      final states = await client.channelStates({shutter.id: shutter.function});
       expect(states[shutter.id]!.online, isFalse);
     });
   });
 
   group('execute', () {
-    Future<ChannelState> after(ChannelFunction f, ChannelAction a) async {
+    Future<T> after<T extends ChannelState>(
+      ChannelFunction f,
+      ChannelAction a,
+    ) async {
       final c = await byFunction(f);
       await client.execute(c.id, a);
-      return (await client.channelStates())[c.id]!.state;
+      return (await client.channelStates({c.id: f}))[c.id]!.state as T;
     }
 
     test('TurnOn sends TURN_ON', () async {
       expect(
-        (await after(ChannelFunction.powerSwitch, const TurnOn())).on,
+        (await after<SwitchState>(
+          ChannelFunction.powerSwitch,
+          const TurnOn(),
+        )).on,
         isTrue,
       );
     });
 
     test('TurnOff sends TURN_OFF', () async {
       expect(
-        (await after(ChannelFunction.lightSwitch, const TurnOff())).on,
+        (await after<SwitchState>(
+          ChannelFunction.lightSwitch,
+          const TurnOff(),
+        )).on,
         isFalse,
       );
     });
 
     test('Reveal sends REVEAL', () async {
       expect(
-        (await after(
+        (await after<ShutterState>(
           ChannelFunction.rollerShutter,
           const Reveal(),
         )).shutPercent,
@@ -183,7 +203,10 @@ void main() {
 
     test('Shut sends SHUT', () async {
       expect(
-        (await after(ChannelFunction.rollerShutter, const Shut())).shutPercent,
+        (await after<ShutterState>(
+          ChannelFunction.rollerShutter,
+          const Shut(),
+        )).shutPercent,
         100,
       );
     });
@@ -197,7 +220,7 @@ void main() {
       'SetTemperature sends HVAC_SET_TEMPERATURE with temperature',
       () async {
         expect(
-          (await after(
+          (await after<ThermostatState>(
             ChannelFunction.thermostat,
             const SetTemperature(21.5),
           )).targetTemperature,
@@ -224,7 +247,7 @@ void main() {
 
     test('403 is Unauthorized', () async {
       await control('fail', {'status': 403});
-      expect(client.channelStates(), throwsA(isA<Unauthorized>()));
+      expect(client.channelStates(const {}), throwsA(isA<Unauthorized>()));
     });
 
     test('500 is ServerError', () async {
@@ -278,7 +301,7 @@ void main() {
 
     final calls = <String, Future<Object?> Function(SuplaCloudRestClient)>{
       'listChannels': (c) => c.listChannels(),
-      'channelStates': (c) => c.channelStates(),
+      'channelStates': (c) => c.channelStates(const {}),
       'verify': (c) => c.verify(account),
     };
 
@@ -335,9 +358,62 @@ void main() {
       await expectLater(client.execute(1, const Stop()), completes);
     });
 
+    test(
+      'channelStates parses with the given function, ignores other ids',
+      () async {
+        const body =
+            '{"states":[{"id":1,"state":{"on":true}},'
+            '{"id":2,"state":{"shut":40}},{"id":3,"state":{"on":true}}],'
+            '"devices":[]}';
+        final states = await answering(200, body).channelStates(const {
+          1: ChannelFunction.powerSwitch,
+          2: ChannelFunction.rollerShutter,
+        });
+        expect(states.keys, {1, 2});
+        expect(states[1]!.state, const SwitchState(on: true));
+        expect(states[2]!.state, const ShutterState(shutPercent: 40));
+      },
+    );
+
+    test('channelStates gives UnsupportedState to other functions', () async {
+      const body = '{"states":[{"id":1,"state":{"on":"x"}}],"devices":[]}';
+      final states = await answering(
+        200,
+        body,
+      ).channelStates(const {1: ChannelFunction.unsupported});
+      expect(states[1]!.state, const UnsupportedState());
+    });
+
+    group('userIconId', () {
+      Future<int?> iconIdOf(String json) async {
+        final body =
+            '[{"id":1,"functionId":130,"state":{},"location":{"id":1}$json}]';
+        return (await answering(200, body).listChannels()).single.userIconId;
+      }
+
+      test('is read as an int', () async {
+        expect(await iconIdOf(',"userIconId":12'), 12);
+      });
+
+      test('is null when absent or null', () async {
+        expect(await iconIdOf(''), isNull);
+        expect(await iconIdOf(',"userIconId":null'), isNull);
+      });
+
+      test('of the wrong type is ServerError', () {
+        expect(iconIdOf(',"userIconId":"a"'), throwsA(isA<ServerError>()));
+      });
+    });
+
     test('a non-finite number in a state is ServerError', () {
       const body = '{"states":[{"id":1,"state":{"shut":1e999}}],"devices":[]}';
-      expect(answering(200, body).channelStates(), throwsA(isA<ServerError>()));
+      expect(
+        answering(
+          200,
+          body,
+        ).channelStates(const {1: ChannelFunction.rollerShutter}),
+        throwsA(isA<ServerError>()),
+      );
     });
   });
 }

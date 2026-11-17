@@ -56,15 +56,16 @@ class FakeClient implements ChannelRepository, CloudAccountVerifier {
         caption: 'Lamp',
         location: Location(id: 1, caption: 'Home'),
         function: ChannelFunction.lightSwitch,
-        state: ChannelState(on: false),
+        state: SwitchState(on: false),
         online: true,
       ),
     ];
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async =>
-      {1: (state: const ChannelState(on: false), online: true)};
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async => {1: (state: const SwitchState(on: false), online: true)};
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}

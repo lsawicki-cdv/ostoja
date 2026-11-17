@@ -53,7 +53,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        version" until T10.
   - Done when: `just check` passes.
 
-- [ ] **T3: Sealed `ChannelState`, poll by function, `userIconId`; M1 behaviour unchanged**
+- [x] **T3: Sealed `ChannelState`, poll by function, `userIconId`; M1 behaviour unchanged**
   - Traces: design §5.1 State kinds; §5.3 User icons (`Channel.userIconId`); §5.4 Pending, polling and actions;
     §6 Architecture; §10 `ChannelState` is sealed, State refresh needs the functions; ADR-0007
   - Files:

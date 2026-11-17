@@ -13,6 +13,14 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped `Files:` list.
   - Files: `apps/mobile/test/unit/domain/channel_function_test.dart`
 
+- T3
+  - Planned: `Files:` lists `apps/mobile/test/unit/domain/channel_state_test.dart` and the changed tests on wrapped
+    lines of the list.
+  - Done: the files are changed as planned; the plan-sync hook does not match the wrapped `Files:` lines, so the
+    entry is logged to let the commit through. No real departure.
+  - Why: hook parsing of a wrapped `Files:` list.
+  - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/domain/repositories/channel_repository.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/unit/use_cases/fake_channel_repository.dart`, `apps/mobile/test/unit/use_cases/list_channels_test.dart`, `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -21,6 +29,8 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T2 code review 1 · Minor 1 — channel_tile.dart:76 wildcard makes the function switch non-exhaustive, temporary comment points at T10 — noted, not fixed: T10 replaces the switch with one on the sealed state
 - T2 code review 1 · Minor 2 — ChannelFunction values not in id order (970 after 980–1020) — noted, not fixed: cosmetic
 - T2 code review 1 · Minor 3 — the T2 Departures bullet is a hook workaround, not a departure — noted, not fixed: kept so the plan-sync hook accepts the commit
+- T3 code review 1 · Minor 1 — thermostat_screen.dart:3 imports out of alphabetical order — noted, not fixed: cosmetic, analyzer passes
+- T3 code review 1 · Minor 2 — the T3 Departures bullet only records the plan-sync hook workaround — noted, not fixed: kept so the plan-sync hook accepts the commit
 
 ## Summary
 

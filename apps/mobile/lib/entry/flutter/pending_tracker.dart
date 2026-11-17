@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
+import '../../domain/entities/channel_state.dart';
 
 enum PendingStatus { pending, notConfirmed }
 
@@ -56,12 +57,19 @@ class PendingTracker extends ChangeNotifier {
   }
 
   bool _confirms(ChannelAction action, Channel c) => switch (action) {
-    TurnOn() => c.state.on == true,
-    TurnOff() => c.state.on == false,
-    SetTemperature(:final celsius) =>
-      c.state.targetTemperature != null &&
-          (c.state.targetTemperature! - celsius).abs() <= _targetTolerance,
+    TurnOn() => _isOn(c, true),
+    TurnOff() => _isOn(c, false),
+    SetTemperature(:final celsius) => switch (c.state) {
+      ThermostatState(:final targetTemperature?) =>
+        (targetTemperature - celsius).abs() <= _targetTolerance,
+      _ => false,
+    },
     Reveal() || Shut() || Stop() => true,
+  };
+
+  bool _isOn(Channel c, bool expected) => switch (c.state) {
+    SwitchState(:final on) => on == expected,
+    _ => false,
   };
 
   @override

@@ -10,6 +10,7 @@ import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
 import '../../domain/entities/location.dart';
+import '../../domain/entities/state_kind.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
@@ -49,7 +50,9 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     return _read('channels/states', (json) {
       final reply = json as Map<String, dynamic>;
       final connected = {
@@ -58,10 +61,14 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
       };
       return {
         for (final s in (reply['states'] as List).cast<Map<String, dynamic>>())
-          s['id'] as int: (
-            state: _state(s['state'] as Map<String, dynamic>? ?? const {}),
-            online: connected[s['iodeviceId']] ?? false,
-          ),
+          if (functions[s['id'] as int] case final function?)
+            s['id'] as int: (
+              state: _state(
+                function,
+                s['state'] as Map<String, dynamic>? ?? const {},
+              ),
+              online: connected[s['iodeviceId']] ?? false,
+            ),
       };
     });
   }
@@ -84,6 +91,7 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
 
   Channel _channel(Map<String, dynamic> c) {
     final state = c['state'] as Map<String, dynamic>? ?? const {};
+    final function = ChannelFunction.fromId(c['functionId'] as int? ?? -1);
     final location = c['location'] as Map<String, dynamic>? ?? const {};
     return Channel(
       id: c['id'] as int,
@@ -92,10 +100,11 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
         id: location['id'] as int? ?? c['locationId'] as int? ?? 0,
         caption: location['caption'] as String? ?? '',
       ),
-      function: ChannelFunction.fromId(c['functionId'] as int? ?? -1),
-      state: _state(state),
+      function: function,
+      state: _state(function, state),
       online: state['connected'] as bool? ?? false,
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
+      userIconId: c['userIconId'] as int?,
     );
   }
 
@@ -111,14 +120,25 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     return (min: min.toDouble(), max: max.toDouble());
   }
 
-  ChannelState _state(Map<String, dynamic> s) => ChannelState(
-    on: s['on'] as bool?,
-    shutPercent: (s['shut'] as num?)?.toInt(),
-    temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
-        ?.toDouble(),
-    humidity: ((s['humidityMain'] ?? s['humidity']) as num?)?.toDouble(),
-    targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
-  );
+  ChannelState _state(ChannelFunction function, Map<String, dynamic> s) =>
+      switch (function.kind) {
+        StateKind.switchKind => SwitchState(on: s['on'] as bool?),
+        StateKind.shutter => ShutterState(
+          shutPercent: (s['shut'] as num?)?.toInt(),
+        ),
+        StateKind.thermostat => ThermostatState(
+          temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
+              ?.toDouble(),
+          targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+        ),
+        StateKind.climate => ClimateState(
+          temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
+              ?.toDouble(),
+          humidity: ((s['humidityMain'] ?? s['humidity']) as num?)?.toDouble(),
+        ),
+        // Other kinds are parsed from T6 on.
+        _ => const UnsupportedState(),
+      };
 
   /// GETs [path] and parses the JSON body; an unparseable or wrongly shaped
   /// answer becomes [ServerError].

@@ -26,7 +26,9 @@ class FakeRepo implements ChannelRepository {
   Future<List<Channel>> listChannels() async => channels;
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     stateCalls++;
     if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
@@ -55,7 +57,7 @@ Channel thermostat({
   caption: 'Bedroom',
   location: const Location(id: 1, caption: 'Home'),
   function: ChannelFunction.thermostat,
-  state: ChannelState(temperature: 19.5, targetTemperature: target),
+  state: ThermostatState(temperature: 19.5, targetTemperature: target),
   online: online,
   temperatureRange: range,
 );

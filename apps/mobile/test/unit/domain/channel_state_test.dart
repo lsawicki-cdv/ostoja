@@ -1,0 +1,82 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+
+void main() {
+  test('every subtype carries its fields and batteryLevel', () {
+    const phase = ElectricityMeterPhase(
+      number: 1,
+      voltage: 230,
+      current: 1.5,
+      powerActive: 300,
+      totalForwardActiveEnergy: 12.5,
+    );
+    final states = <ChannelState>[
+      const SwitchState(on: true, batteryLevel: 5),
+      const ShutterState(shutPercent: 40, batteryLevel: 5),
+      const ThermostatState(
+        temperature: 20,
+        targetTemperature: 21,
+        batteryLevel: 5,
+      ),
+      const ClimateState(temperature: 20, humidity: 50, batteryLevel: 5),
+      const ScalarState(value: 3.5, batteryLevel: 5),
+      const BinaryState(hi: true, batteryLevel: 5),
+      const TankState(
+        fillLevel: 80,
+        warning: false,
+        alarm: true,
+        invalidSensor: false,
+        batteryLevel: 5,
+      ),
+      const ElectricityMeterState(
+        phases: [phase],
+        totalCost: 10,
+        pricePerUnit: 0.8,
+        currency: 'PLN',
+        batteryLevel: 5,
+      ),
+      const ImpulseCounterState(
+        calculatedValue: 7,
+        unit: 'm3',
+        counter: 70,
+        totalCost: 10,
+        pricePerUnit: 0.8,
+        currency: 'PLN',
+        batteryLevel: 5,
+      ),
+      const UnsupportedState(batteryLevel: 5),
+    ];
+    expect(states.every((s) => s.batteryLevel == 5), isTrue);
+    expect((states[6] as TankState).alarm, isTrue);
+    expect((states[7] as ElectricityMeterState).phases.single, phase);
+    expect((states[8] as ImpulseCounterState).unit, 'm3');
+  });
+
+  test('equal fields mean equal states, and hash alike', () {
+    expect(const SwitchState(on: true), const SwitchState(on: true));
+    expect(
+      const SwitchState(on: true).hashCode,
+      const SwitchState(on: true).hashCode,
+    );
+    expect(const SwitchState(on: true), isNot(const SwitchState(on: false)));
+    expect(
+      const SwitchState(on: true),
+      isNot(const SwitchState(on: true, batteryLevel: 1)),
+    );
+    expect(const UnsupportedState(), const UnsupportedState());
+  });
+
+  test('different subtypes are never equal', () {
+    expect(const ScalarState(), isNot(const BinaryState()));
+    expect(const UnsupportedState(), isNot(const SwitchState()));
+  });
+
+  test('meter states compare their phases by value', () {
+    const a = ElectricityMeterState(phases: [ElectricityMeterPhase(number: 1)]);
+    const b = ElectricityMeterState(phases: [ElectricityMeterPhase(number: 1)]);
+    const c = ElectricityMeterState(phases: [ElectricityMeterPhase(number: 2)]);
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(c));
+  });
+}

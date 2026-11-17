@@ -25,16 +25,24 @@ Channel ch(
   String caption,
   ChannelFunction f, {
   Location location = home,
-  ChannelState state = const ChannelState(),
+  ChannelState? state,
   bool online = true,
 }) => Channel(
   id: id,
   caption: caption,
   location: location,
   function: f,
-  state: state,
+  state: state ?? _emptyState(f),
   online: online,
 );
+
+ChannelState _emptyState(ChannelFunction f) => switch (f) {
+  ChannelFunction.thermostat => const ThermostatState(),
+  ChannelFunction.rollerShutter => const ShutterState(),
+  ChannelFunction.thermometer => const ClimateState(),
+  ChannelFunction.unsupported => const UnsupportedState(),
+  _ => const SwitchState(),
+};
 
 class FakeRepo implements ChannelRepository {
   List<Channel> channels = [];
@@ -52,7 +60,9 @@ class FakeRepo implements ChannelRepository {
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     stateCalls++;
     if (stateGates.isNotEmpty) await stateGates.removeAt(0);
     if (statesFailure != null) throw statesFailure!;
@@ -140,13 +150,13 @@ void main() {
         1,
         'Temp',
         ChannelFunction.thermometer,
-        state: const ChannelState(temperature: 21.5),
+        state: const ClimateState(temperature: 21.5),
       ),
       ch(
         2,
         'Pump',
         ChannelFunction.pumpSwitch,
-        state: const ChannelState(on: true),
+        state: const SwitchState(on: true),
       ),
       ch(3, 'Source', ChannelFunction.heatOrColdSourceSwitch),
     ]);
@@ -162,7 +172,7 @@ void main() {
         1,
         'Lamp',
         ChannelFunction.lightSwitch,
-        state: const ChannelState(on: false),
+        state: const SwitchState(on: false),
       ),
     ]);
     final before = repo.stateCalls;
@@ -195,7 +205,7 @@ void main() {
       1,
       'Heat',
       ChannelFunction.thermostat,
-      state: const ChannelState(temperature: 20.5, targetTemperature: 22),
+      state: const ThermostatState(temperature: 20.5, targetTemperature: 22),
     );
     await pump(tester, [t]);
     expect(find.textContaining('20.5'), findsOneWidget);
@@ -210,7 +220,7 @@ void main() {
         1,
         'Heat',
         ChannelFunction.thermostat,
-        state: const ChannelState(temperature: 20.5),
+        state: const ThermostatState(temperature: 20.5),
       ),
     ]);
     expect(find.textContaining('no target set'), findsOneWidget);
@@ -225,7 +235,7 @@ void main() {
         'Lamp',
         ChannelFunction.lightSwitch,
         online: false,
-        state: const ChannelState(on: true),
+        state: const SwitchState(on: true),
       ),
       ch(2, 'Blind', ChannelFunction.rollerShutter, online: false),
     ]);

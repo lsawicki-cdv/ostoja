@@ -13,24 +13,35 @@ Channel _channel(int id, {bool on = false, bool online = true}) => Channel(
   caption: 'Ch $id',
   location: const Location(id: 1, caption: 'Hall'),
   function: ChannelFunction.thermostat,
-  state: ChannelState(on: on),
+  state: SwitchState(on: on),
   online: online,
   temperatureRange: (min: 5, max: 30),
+  userIconId: 7,
 );
 
 void main() {
   test('merges state and online by id, keeping other fields', () async {
     final repo = FakeChannelRepository()
       ..states = {
-        1: (state: const ChannelState(targetTemperature: 21), online: false),
+        1: (state: const ThermostatState(targetTemperature: 21), online: false),
       };
     final result = await RefreshChannelStates(repo)([_channel(1), _channel(2)]);
 
     expect(result[0].id, 1);
-    expect(result[0].state, const ChannelState(targetTemperature: 21));
+    expect(result[0].state, const ThermostatState(targetTemperature: 21));
     expect(result[0].online, isFalse);
     expect(result[0].caption, 'Ch 1');
     expect(result[0].temperatureRange, (min: 5.0, max: 30.0));
+    expect(result[0].userIconId, 7);
+  });
+
+  test('passes the function of every loaded channel', () async {
+    final repo = FakeChannelRepository();
+    await RefreshChannelStates(repo)([_channel(1), _channel(2)]);
+    expect(repo.lastFunctions, {
+      1: ChannelFunction.thermostat,
+      2: ChannelFunction.thermostat,
+    });
   });
 
   test('keeps a channel the cloud sent no state for', () async {
@@ -42,11 +53,11 @@ void main() {
 
   test('ignores states of unknown ids', () async {
     final repo = FakeChannelRepository()
-      ..states = {99: (state: const ChannelState(on: true), online: true)};
+      ..states = {99: (state: const SwitchState(on: true), online: true)};
     final result = await RefreshChannelStates(repo)([_channel(1)]);
     expect(result, hasLength(1));
     expect(result.single.id, 1);
-    expect(result.single.state, const ChannelState(on: false));
+    expect(result.single.state, const SwitchState(on: false));
   });
 
   test('passes errors through unchanged', () async {
