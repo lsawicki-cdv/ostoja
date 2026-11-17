@@ -267,7 +267,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Run `just ux` on the emulator and note the result for the pull request.
   - Done when: `just check` and `just ux` pass.
 
-- [ ] **T15: Project docs follow the new ports and routes**
+- [x] **T15: Project docs follow the new ports and routes**
   - Traces: housekeeping: CLAUDE.md and the fake-cloud README describe the ports and routes that design §6
     Architecture and §5.5 change; no design behaviour
   - Files: `CLAUDE.md`, `packages/supla_fake_cloud/README.md`

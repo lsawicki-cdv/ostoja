@@ -49,8 +49,9 @@ library beyond `ChangeNotifier`:
   before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
   unless cleartext is allowed, `http://`.
 - `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements
-  `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain error. Any 2xx body that cannot be
-  decoded or parsed becomes `ServerError`. `SecureAccessTokenStore` wraps `flutter_secure_storage`.
+  `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain
+  error. Any 2xx body that cannot be decoded or parsed becomes `ServerError`.
+  `SecureAccessTokenStore` wraps `flutter_secure_storage`.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list
@@ -85,8 +86,9 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
-- Meter values arrive already scaled: W, or kW when support bit `0x100000` is set. The battery level is only in
-  `extendedState.batteryLevel`. A temperature of -273 or a humidity of -1 means no reading.
+- Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
+  adapter converts it to W. The battery level is only in `extendedState.batteryLevel`. A temperature of -273 or a
+  humidity of -1 means no reading.
 - The sanitiser replaces meter numbers with fixed values and clears `userIconId`.
 - Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP`. `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by

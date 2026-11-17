@@ -129,6 +129,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T14 code review 1 · Important 2 — the user-icon case found its tile by the placeholder caption "Channel 64", not stable across re-recording — fixed in T14
 - T14 code review 1 · Minor 1 — flood "OK|Alarm" and tank "N %" text checks are loose and could match other tiles — noted, not fixed: smoke checks; exact values are covered by the widget tests
 - T14 code review 1 · Minor 2 — the Image check would pass if built-in icons used Image — fixed in T14 (confirmed built-in icons are Icon widgets)
+- T15 code review 1 · Minor 1 — a CLAUDE.md line in the entry/adapters bullet is over 120 characters — fixed in T15
+- T15 code review 1 · Minor 2 — CLAUDE.md said meter values arrive in W or kW; only a phase's powerActive is in kW and the adapter converts it — fixed in T15
+- T15 code review 1 · Minor 3 — the README /user-icons table row is longer than the line width — noted, not fixed: tables are exempt and the neighbouring rows match
 
 ## Summary
 
