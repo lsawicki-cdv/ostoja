@@ -1,7 +1,7 @@
 # Design — mobile-app-foundation
 
-Status: draft
-Approved-by: —
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-17
 Revision: 5 (revision 4 approved 2026-11-12; revision 5 records the `just check` format scope from plan T29)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md

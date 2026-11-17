@@ -66,6 +66,8 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
        `test/widget`, `test/integration` (the recipe builds the list with a shell `for` loop over `[ -d ]` checks);
        `cd packages/supla_fake_cloud && dart test --reporter expanded`. The package smoke test (library imports)
        keeps `dart test` from failing with "no tests".
+       > Superseded by mobile-app-foundation design §11 · 2026-11-17: `just check` format-checks the Dart files
+       > tracked in git, not `.` (design §5.5 and §10, revision 5).
     4. Commit `pubspec.lock`.
   - Done when: `just check` passes in under a minute; the architecture test fails on a forbidden import.
 

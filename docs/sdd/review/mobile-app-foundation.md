@@ -316,7 +316,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 3 · Minor 1 — the ServerError banner says "had a server error" though ServerError now also covers 4xx reads and unparseable 2xx (channel_list_controller.dart:103) — noted, not fixed: close enough; candidate for a later wording pass
 - feature review 3 · Minor 2 — `_send` treats a 3xx on a PATCH action as accepted (supla_cloud_rest_client.dart:169-178) — noted, not fixed: the cloud does not redirect today
 - feature review 3 · Minor 3 — `analysis_options.yaml` still has the `flutter create` template comments (analysis_options.yaml:1-33) — noted, not fixed: harmless leftover
-- branch check 1 · Critical 1 — design change: `just check` now format-checks tracked Dart files only (T29), with no §10 entry; an untracked, not-ignored Dart file is checked only once added (justfile:3) — design change pending
+- branch check 1 · Critical 1 — design change: `just check` now format-checks tracked Dart files only (T29), with no §10 entry; an untracked, not-ignored Dart file is checked only once added (justfile:3) — accepted, design revision 5 (approved 2026-11-17)
 - branch check 1 · Minor 1 — pipeline-review.md predates T24 and T29; its ci.yml line citations drifted (gitleaks 32-36, Trivy 37-43) — noted: refresh the pipeline review
 - branch check 1 · Minor 2 — ADR-0005 says "`main.dart` is the composition root"; `OstojaApp` in entry/config/app.dart builds the use cases and controllers (design §6 table agrees with the code) — noted, not fixed: wording only; the decision (hand wiring, no DI library) holds; ADR not annotated
 
