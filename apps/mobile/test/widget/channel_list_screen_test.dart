@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,8 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
+import 'package:ostoja_mobile/entry/flutter/icons/channel_icon.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -20,6 +24,10 @@ import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
 const home = Location(id: 1, caption: 'Home');
 const garage = Location(id: 2, caption: 'Garage');
 
@@ -30,6 +38,7 @@ Channel ch(
   Location location = home,
   ChannelState? state,
   bool online = true,
+  int? userIconId,
 }) => Channel(
   id: id,
   caption: caption,
@@ -37,6 +46,7 @@ Channel ch(
   function: f,
   state: state ?? _emptyState(f),
   online: online,
+  userIconId: userIconId,
 );
 
 ChannelState _emptyState(ChannelFunction f) => switch (f) {
@@ -49,7 +59,9 @@ ChannelState _emptyState(ChannelFunction f) => switch (f) {
 
 class FakeRepo implements ChannelRepository, UserIconRepository {
   @override
-  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => icons;
+
+  Map<int, UserIcon> icons = {};
 
   List<Channel> channels = [];
   Object? listFailure;
@@ -134,6 +146,107 @@ void main() {
       tracker.dispose();
     });
   }
+
+  screenTest('every tile has the built-in icon of its function', (
+    tester,
+  ) async {
+    final functions = [
+      ChannelFunction.powerSwitch,
+      ChannelFunction.rollerShutter,
+      ChannelFunction.thermostat,
+      ChannelFunction.thermometer,
+      ChannelFunction.humidity,
+      ChannelFunction.windSensor,
+      ChannelFunction.pressureSensor,
+      ChannelFunction.rainSensor,
+      ChannelFunction.weightSensor,
+      ChannelFunction.depthSensor,
+      ChannelFunction.doorSensor,
+      ChannelFunction.waterTank,
+      ChannelFunction.electricityMeter,
+      ChannelFunction.icGasMeter,
+      ChannelFunction.icHeatMeter,
+      ChannelFunction.icWaterMeter,
+      ChannelFunction.unsupported,
+    ];
+    await pump(tester, [
+      for (final (i, f) in functions.indexed) ch(i + 1, 'c$i', f),
+    ]);
+    final expected = {
+      ChannelFunction.powerSwitch: Icons.power_settings_new,
+      ChannelFunction.rollerShutter: Icons.blinds,
+      ChannelFunction.thermostat: Icons.thermostat,
+      ChannelFunction.thermometer: Icons.thermostat,
+      ChannelFunction.humidity: Icons.water_drop,
+      ChannelFunction.windSensor: Icons.air,
+      ChannelFunction.pressureSensor: Icons.speed,
+      ChannelFunction.rainSensor: Icons.umbrella,
+      ChannelFunction.weightSensor: Icons.scale,
+      ChannelFunction.depthSensor: Icons.straighten,
+      ChannelFunction.doorSensor: Icons.sensors,
+      ChannelFunction.waterTank: Icons.propane_tank,
+      ChannelFunction.electricityMeter: Icons.bolt,
+      ChannelFunction.icGasMeter: Icons.local_fire_department,
+      ChannelFunction.icHeatMeter: Icons.local_fire_department,
+      ChannelFunction.icWaterMeter: Icons.water,
+      ChannelFunction.unsupported: Icons.help_outline,
+    };
+    for (final (i, f) in functions.indexed) {
+      final leading = find.descendant(
+        of: find.widgetWithText(ListTile, 'c$i'),
+        matching: find.byIcon(expected[f]!),
+      );
+      expect(leading, findsWidgets, reason: '$f');
+      expect(builtInIcon(f), expected[f]);
+    }
+    expect(find.byType(ChannelIcon), findsNWidgets(functions.length));
+  });
+
+  screenTest('shows a loaded user icon, decoded at tile size', (tester) async {
+    repo.icons = {
+      7: UserIcon(id: 7, images: [_png]),
+    };
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.lightSwitch, userIconId: 7),
+    ]);
+    await tester.pump();
+    final image = tester.widget<Image>(
+      find.descendant(
+        of: find.byType(ChannelIcon),
+        matching: find.byType(Image),
+      ),
+    );
+    expect(image.image, isA<ResizeImage>());
+    final resized = image.image as ResizeImage;
+    expect(resized.width, ChannelIcon.size);
+    expect(resized.height, ChannelIcon.size);
+    expect(find.byIcon(Icons.power_settings_new), findsNothing);
+  });
+
+  testWidgets('an undecodable user image falls back to the built-in icon', (
+    tester,
+  ) async {
+    repo.icons = {
+      7: UserIcon(
+        id: 7,
+        images: [
+          Uint8List.fromList([1, 2, 3]),
+        ],
+      ),
+    };
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.lightSwitch, userIconId: 7),
+    ]);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(Icons.power_settings_new), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    tracker.dispose();
+  });
 
   screenTest('groups channels by location', (tester) async {
     await pump(tester, [

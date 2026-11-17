@@ -4,7 +4,9 @@ import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/channel_function.dart';
 import '../../../domain/entities/channel_state.dart';
+import '../../../domain/entities/user_icon.dart';
 import '../channel_texts.dart';
+import '../icons/channel_icon.dart';
 import '../pending_tracker.dart';
 
 class ChannelTile extends StatelessWidget {
@@ -13,11 +15,13 @@ class ChannelTile extends StatelessWidget {
     required this.channel,
     required this.onAction,
     required this.onOpenThermostat,
+    this.userIcon,
     this.pending,
     this.actionError,
   });
 
   final Channel channel;
+  final UserIcon? userIcon;
   final PendingStatus? pending;
   final String? actionError;
   final void Function(ChannelAction action) onAction;
@@ -33,6 +37,7 @@ class ChannelTile extends StatelessWidget {
       ?pendingText(pending),
     ];
     return ListTile(
+      leading: ChannelIcon(channel: c, userIcon: userIcon),
       title: Text(c.caption),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

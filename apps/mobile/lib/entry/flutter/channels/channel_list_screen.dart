@@ -103,6 +103,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
             ChannelTile(
               key: ValueKey(ch.id),
               channel: ch,
+              userIcon: _c.icons[ch.userIconId],
               pending: _c.tracker.statusOf(ch.id),
               actionError: _c.actionError(ch.id),
               onAction: (a) => _c.act(ch, a),

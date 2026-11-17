@@ -210,7 +210,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Render each kind in `ChannelTile`.
   - Done when: `just check` passes.
 
-- [ ] **T11: Leading icons: built-in per kind and user icons**
+- [x] **T11: Leading icons: built-in per kind and user icons**
   - Traces: design §5.2 Display (leading icon); §5.3 User icons (`ChannelIcon`, index rule); §2 G4; §10 Leading icon
     on every tile; threats S1
   - Files: `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`,

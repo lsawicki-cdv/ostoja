@@ -1,5 +1,8 @@
+import 'package:flutter/material.dart';
+
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
+import '../../domain/entities/state_kind.dart';
 import 'pending_tracker.dart';
 
 /// Shown for a value the cloud reported no reading for.
@@ -76,4 +79,26 @@ String? pendingText(PendingStatus? status) => switch (status) {
   PendingStatus.pending => 'pending',
   PendingStatus.notConfirmed => 'Not confirmed by the device',
   null => null,
+};
+
+/// The built-in leading icon of a function.
+IconData builtInIcon(ChannelFunction function) => switch (function) {
+  ChannelFunction.humidity => Icons.water_drop,
+  ChannelFunction.windSensor => Icons.air,
+  ChannelFunction.pressureSensor => Icons.speed,
+  ChannelFunction.rainSensor => Icons.umbrella,
+  ChannelFunction.weightSensor => Icons.scale,
+  ChannelFunction.icGasMeter ||
+  ChannelFunction.icHeatMeter => Icons.local_fire_department,
+  ChannelFunction.icWaterMeter => Icons.water,
+  _ => switch (function.kind) {
+    StateKind.switchKind => Icons.power_settings_new,
+    StateKind.shutter => Icons.blinds,
+    StateKind.thermostat || StateKind.climate => Icons.thermostat,
+    StateKind.scalar => Icons.straighten,
+    StateKind.binary => Icons.sensors,
+    StateKind.tank => Icons.propane_tank,
+    StateKind.electricityMeter || StateKind.impulseCounter => Icons.bolt,
+    StateKind.unsupported => Icons.help_outline,
+  },
 };

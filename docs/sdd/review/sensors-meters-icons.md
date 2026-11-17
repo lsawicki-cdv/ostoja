@@ -66,6 +66,14 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: the totals are state values that `MeterScreen` (T12) also needs; a getter beside the phases keeps one rule.
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
 
+- T11
+  - Planned: `Files:` lists `channel_list_screen.dart` and `channel_icon_test.dart` on wrapped lines of the task's file
+    list.
+  - Done: both files are changed as planned; the plan-sync hook does not match the wrapped lines, so the entry is
+    logged to let the commit through. No real departure.
+  - Why: hook parsing of a wrapped file list.
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/test/unit/entry/channel_icon_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -100,6 +108,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T10 code review 1 · Minor 1 — formatScalar and formatBinary end in wildcards, so a new function silently gets the default unit or label (channel_texts.dart) — noted, not fixed: the defaults cover the listed groups; revisit in the feature review
 - T10 code review 1 · Minor 2 — no tests for the 2000 g boundary, a null humidity-only value, a tank with both invalidSensor and alarm, or the other opening functions — noted, not fixed: the shared branches are tested once each
 - T10 code review 1 · Minor 3 — no new assertion for the kept "unknown" texts of switch and shutter — noted, not fixed: the M1 widget tests cover them
+- T11 code review 1 · Minor 1 — channel_icon.dart:44 ResizeImage with width and height and the exact policy stretches a non-square user image — noted, not fixed: the cloud normalises icons to 210×156 (design A4); revisit in the feature review
+- T11 code review 1 · Minor 2 — imports in channel_list_screen_test.dart:11-12 not in alphabetical order — noted, not fixed: cosmetic
+- T11 code review 1 · Minor 3 — built-in icon test does not cover distanceSensor or humidityAndTemperature — noted, not fixed: same branches covered by depthSensor and the climate kind
 
 ## Summary
 
