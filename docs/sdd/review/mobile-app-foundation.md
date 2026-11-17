@@ -156,6 +156,13 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
     the call; the Done-when goal (no non-domain exception for any 2xx headers) holds.
   - Files: none beyond the plan's list.
 
+- T28 — ff70286
+  - Planned: "`app_test.dart` asserts ... that leaving sign-in closes the pending client".
+  - Done: the test tears down the app while sign-in holds a pending client and asserts it is closed.
+  - Why: no user action leaves the sign-in screen with a pending client (`_showSignIn` returns only via `_leave`
+    from the list; success hands the client to the list), so app teardown is the one path that disposes it.
+  - Files: none beyond the plan's list.
+
 ## Findings
 
 - T1 code review 1 · Important 1 — design change: thermostat target is `state.temperatureHeat` (measured `state.temperatureMain`), design §5.2/§5.3 say `targetTemperature`; null on 2 of 20 thermostats (live-api-check.md:54-58) — accepted, design revision 2
@@ -304,6 +311,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T26 code review 2 · Minor 3 — no departure entry for the changed Content-Type test — fixed: Departures bullet added
 - T27 code review 1 · Minor 1 — imports in thermostat_screen.dart are not alphabetical (thermostat_screen.dart:6-7) — noted, not fixed: the analyzer accepts it
 - T27 code review 1 · Minor 2 — the `isControllable` guard in `_trailing` is redundant with `offers` (channel_tile.dart:82-84) — noted, not fixed: the task asked for it; it keeps `isControllable` in use
+- T28 code review 1 — PASS, no findings (the teardown substitute checked against app.dart)
 
 ## Summary
 

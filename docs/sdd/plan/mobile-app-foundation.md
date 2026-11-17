@@ -436,7 +436,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
     both screens.
   - Done when: `just check` passes; no production code is unused; the banner exists once.
 
-- [ ] **T28: Close test gaps in sign-in and the client lifecycle**
+- [x] **T28: Close test gaps in sign-in and the client lifecycle** — ff70286
   - Traces: feature review (round 2, Minor 3, 4); design.md §5.2 Ports and domain types (client per account),
     §5.3 Flows (Sign in)
   - Files: `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`
