@@ -1,0 +1,233 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:supla_fake_cloud/supla_fake_cloud.dart';
+import 'package:test/test.dart';
+
+const _token = 'fake-test-token.aHR0cDovL2xvY2FsaG9zdA';
+
+void main() {
+  late FakeSuplaCloud cloud;
+  late HttpClient http;
+
+  setUp(() async {
+    cloud = await FakeSuplaCloud.start(token: _token, scopes: ['channels_r']);
+    http = HttpClient();
+  });
+
+  tearDown(() async {
+    http.close(force: true);
+    await cloud.close();
+  });
+
+  Future<(int, Object?)> call(
+    String method,
+    String path, {
+    Object? body,
+    String? token = _token,
+  }) async {
+    final req = await http.openUrl(method, Uri.parse('${cloud.url}$path'));
+    if (token != null) req.headers.set('authorization', 'Bearer $token');
+    if (body != null) {
+      req.headers.contentType = ContentType.json;
+      req.write(jsonEncode(body));
+    }
+    final res = await req.close();
+    final text = await res.transform(utf8.decoder).join();
+    return (res.statusCode, text.isEmpty ? null : jsonDecode(text));
+  }
+
+  Future<Map<String, dynamic>> channelByFunction(
+    String function, {
+    bool handmade = false,
+  }) async {
+    final (_, body) = await call('GET', '/api/3/channels?include=state');
+    return (body as List).cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == function &&
+          (c['_handmade'] == true) == handmade,
+    );
+  }
+
+  Future<Map<String, dynamic>> stateOf(int id) async {
+    final (_, body) = await call('GET', '/api/3/channels/states');
+    return ((body as Map)['states'] as List)
+        .cast<Map<String, dynamic>>()
+        .firstWhere((s) => s['id'] == id)['state'];
+  }
+
+  test('binds to 127.0.0.1 only', () {
+    expect(cloud.address, InternetAddress.loopbackIPv4);
+  });
+
+  test('401 without or with a wrong bearer token', () async {
+    expect((await call('GET', '/api/3/token-info', token: null)).$1, 401);
+    expect((await call('GET', '/api/3/token-info', token: 'nope')).$1, 401);
+  });
+
+  test('token-info returns the configured scopes', () async {
+    final (status, body) = await call('GET', '/api/3/token-info');
+    expect(status, 200);
+    expect((body as Map)['scope'], 'channels_r');
+  });
+
+  test('action not in possibleActions is 400', () async {
+    final meter = await channelByFunction('THERMOMETER');
+    final (status, _) = await call(
+      'PATCH',
+      '/api/3/channels/${meter['id']}',
+      body: {'action': 'TURN_ON'},
+    );
+    expect(status, 400);
+  });
+
+  test('TURN_ON shows in the next /channels/states and /channels', () async {
+    final sw = await channelByFunction('POWERSWITCH', handmade: true);
+    final id = sw['id'] as int;
+    final (status, _) = await call(
+      'PATCH',
+      '/api/3/channels/$id',
+      body: {'action': 'TURN_ON'},
+    );
+    expect(status, 202);
+    expect((await stateOf(id))['on'], true);
+    expect(
+      (await channelByFunction('POWERSWITCH', handmade: true))['state']['on'],
+      true,
+    );
+  });
+
+  test('HVAC_SET_TEMPERATURE is range checked and applied', () async {
+    final t = await channelByFunction('HVAC_THERMOSTAT');
+    final id = t['id'] as int;
+    final bad = await call(
+      'PATCH',
+      '/api/3/channels/$id',
+      body: {'action': 'HVAC_SET_TEMPERATURE', 'temperature': 99},
+    );
+    expect(bad.$1, 400);
+    final ok = await call(
+      'PATCH',
+      '/api/3/channels/$id',
+      body: {'action': 'HVAC_SET_TEMPERATURE', 'temperature': 21.5},
+    );
+    expect(ok.$1, 202);
+    expect((await stateOf(id))['temperatureHeat'], 21.5);
+  });
+
+  test('shutter REVEAL and SHUT set the percent', () async {
+    final s = await channelByFunction('CONTROLLINGTHEROLLERSHUTTER');
+    final id = s['id'] as int;
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'SHUT'});
+    expect((await stateOf(id))['shut'], 100);
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'REVEAL'});
+    expect((await stateOf(id))['shut'], 0);
+  });
+
+  test('actions lists accepted actions until reset', () async {
+    final s = await channelByFunction('CONTROLLINGTHEROLLERSHUTTER');
+    final id = s['id'] as int;
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'STOP'});
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'BOGUS'});
+    final (status, body) = await call('GET', '/_control/actions');
+    expect(status, 200);
+    expect(body, [
+      {'channelId': id, 'action': 'STOP'},
+    ]);
+    await call('POST', '/_control/reset');
+    expect((await call('GET', '/_control/actions')).$2, isEmpty);
+  });
+
+  test('device offline sets connected false', () async {
+    final t = await channelByFunction('HVAC_THERMOSTAT');
+    final dev = t['iodeviceId'];
+    final (status, _) = await call('POST', '/_control/devices/$dev/offline');
+    expect(status, 204);
+    final (_, body) = await call('GET', '/api/3/channels/states');
+    final devices = ((body as Map)['devices'] as List).cast<Map>();
+    expect(devices.firstWhere((d) => d['id'] == dev)['connected'], false);
+  });
+
+  test('revoke-token makes the next request 401', () async {
+    expect((await call('GET', '/api/3/token-info')).$1, 200);
+    await call('POST', '/_control/revoke-token');
+    expect((await call('GET', '/api/3/token-info')).$1, 401);
+  });
+
+  test('fail with status affects only the next request', () async {
+    await call('POST', '/_control/fail', body: {'status': 500});
+    expect((await call('GET', '/api/3/token-info')).$1, 500);
+    expect((await call('GET', '/api/3/token-info')).$1, 200);
+  });
+
+  test('fail with delayMs delays the next request', () async {
+    await call('POST', '/_control/fail', body: {'delayMs': 300});
+    final watch = Stopwatch()..start();
+    expect((await call('GET', '/api/3/token-info')).$1, 200);
+    expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(280));
+  });
+
+  test(
+    'malformed control and PATCH bodies are 400 and the server lives',
+    () async {
+      final sw = await channelByFunction('POWERSWITCH', handmade: true);
+      for (final body in <Object>[
+        [1],
+        {'status': '500'},
+        {'delayMs': 'x'},
+      ]) {
+        expect((await call('POST', '/_control/fail', body: body)).$1, 400);
+      }
+      for (final body in <Object>[
+        [1],
+        {'action': 5},
+        {'action': 'HVAC_SET_TEMPERATURE', 'temperature': 'hot'},
+      ]) {
+        expect(
+          (await call('PATCH', '/api/3/channels/${sw['id']}', body: body)).$1,
+          400,
+        );
+      }
+      expect((await call('GET', '/api/3/token-info')).$1, 200);
+    },
+  );
+
+  test(
+    'default fixtures resolve independent of the working directory',
+    () async {
+      final saved = Directory.current;
+      Directory.current = Directory.systemTemp;
+      try {
+        final other = await FakeSuplaCloud.start(token: _token);
+        final req = await http.getUrl(Uri.parse('${other.url}/api/3/channels'));
+        req.headers.set('authorization', 'Bearer $_token');
+        final res = await req.close();
+        await res.drain<void>();
+        expect(res.statusCode, 200);
+        await other.close();
+      } finally {
+        Directory.current = saved;
+      }
+    },
+  );
+
+  test('an explicit fixtures dir is used', () async {
+    final dir = await FakeSuplaCloud.defaultFixturesDir();
+    final other = await FakeSuplaCloud.start(token: _token, fixturesDir: dir);
+    final req = await http.getUrl(Uri.parse('${other.url}/api/3/token-info'));
+    req.headers.set('authorization', 'Bearer $_token');
+    final res = await req.close();
+    await res.drain<void>();
+    expect(res.statusCode, 200);
+    await other.close();
+  });
+
+  test('reset restores the fixtures', () async {
+    final sw = await channelByFunction('POWERSWITCH', handmade: true);
+    final id = sw['id'] as int;
+    await call('PATCH', '/api/3/channels/$id', body: {'action': 'TURN_ON'});
+    await call('POST', '/_control/revoke-token');
+    await call('POST', '/_control/reset');
+    expect((await stateOf(id))['on'], isNot(true));
+  });
+}

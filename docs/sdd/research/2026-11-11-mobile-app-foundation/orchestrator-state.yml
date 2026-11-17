@@ -1,0 +1,46 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-11-11T18:00:00+01:00
+  updated: 2026-11-11T19:40:00+01:00
+  task_path: docs/sdd/research/2026-11-11-mobile-app-foundation
+task:
+  title: Research for mobile-app-foundation (Flutter Supla client, roadmap, test strategy)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: mobile-app-foundation
+  research_type: mixed
+  research_question: >-
+    What do the official Supla apps do and how do they talk to the backend; what does a self-hosted Supla Cloud
+    need; how do Auraton and Mill devices integrate; which Flutter test strategy gives a fast, precise feedback loop?
+  scope:
+    included:
+      - /home/lsawicki/Projects/CDV/supla/{supla-android,supla-ios,supla-cloud,supla-core}
+      - public Supla, Auraton, Mill documentation and open-source integrations
+      - Flutter/Dart testing tools
+    excluded:
+      - architecture or tool decisions (design phase)
+      - Rust device firmware internals
+    constraints:
+      - every finding cites a file:line or URL
+  methodology: [codebase analysis, documentation review, external web research, cross-source verification]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [android-app, ios-app, cloud-rest, core-protocol, supla-external, mill, flutter-testing, auraton-supla]
+    count: 8
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for mobile-app-foundation, six questions (app feature inventory, REST vs SRPC, self-hosted
+      cloud, Auraton, Mill, Flutter testing). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 8 gathering categories (4 local repos, 4 web); 8 gatherers
+      launched in parallel.
+    gather: >-
+      All 8 gatherers completed; 14 findings files. android-findings.md was returned in the agent's report and
+      persisted verbatim by the orchestrator. Web gaps: forum.supla.org returned 403 (forum claims Low confidence).
+    merge: >-
+      00-summary, 98-rejected (34 items), 99-verification (16 findings, 11 contradictions, 12 declarative
+      conclusions) written; no actor map (no actors). research.md written with 18 key findings and 6 open questions.

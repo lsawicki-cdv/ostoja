@@ -1,0 +1,9 @@
+import '../entities/channel.dart';
+import '../entities/channel_action.dart';
+import '../entities/channel_state.dart';
+
+abstract interface class ChannelRepository {
+  Future<List<Channel>> listChannels();
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates();
+  Future<void> execute(int channelId, ChannelAction action);
+}

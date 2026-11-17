@@ -1,0 +1,68 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
+import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
+import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+
+class _Verifier implements CloudAccountVerifier {
+  _Verifier(this.result);
+  final Object result;
+
+  @override
+  Future<Set<String>> verify(CloudAccount account) async {
+    final r = result;
+    if (r is Exception) throw r;
+    return r as Set<String>;
+  }
+}
+
+class _Store implements AccessTokenStore {
+  CloudAccount? saved;
+
+  @override
+  Future<CloudAccount?> load() async => saved;
+  @override
+  Future<void> save(CloudAccount account) async => saved = account;
+  @override
+  Future<void> clear() async => saved = null;
+}
+
+final _account = CloudAccount(
+  baseUrl: Uri.parse('https://cloud.example'),
+  token: 'test-token',
+);
+
+void main() {
+  test('names the missing scopes and saves nothing', () async {
+    final store = _Store();
+    final useCase = SaveAccessToken(_Verifier({'channels_r'}), store);
+    await expectLater(
+      useCase(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'channels_ea',
+          'locations_r',
+        }),
+      ),
+    );
+    expect(store.saved, isNull);
+  });
+
+  test('passes Unauthorized through and saves nothing', () async {
+    final store = _Store();
+    final useCase = SaveAccessToken(_Verifier(const Unauthorized('no')), store);
+    await expectLater(useCase(_account), throwsA(isA<Unauthorized>()));
+    expect(store.saved, isNull);
+  });
+
+  test('saves the account when all scopes are present', () async {
+    final store = _Store();
+    final useCase = SaveAccessToken(
+      _Verifier({'channels_r', 'channels_ea', 'locations_r', 'extra'}),
+      store,
+    );
+    await useCase(_account);
+    expect(store.saved, _account);
+  });
+}

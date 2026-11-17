@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+title Ostoja M1 — containers (runtime and test)
+Person(owner, "Home owner")
+System_Boundary(repo, "Ostoja monorepo") {
+  Container(app, "apps/mobile", "Flutter / Dart", "Android app: sign-in, channel list, controls, polling")
+  ContainerDb(store, "Secure storage", "Android Keystore", "Holds the PAT")
+  Container(fake, "packages/supla_fake_cloud", "Dart HttpServer", "Fake Supla Cloud for integration and UX tests")
+  Container(just, "justfile + GitHub Actions", "just, CI", "check / ux / live / record-fixtures")
+}
+System_Ext(cloud, "Supla Cloud", "REST API v3")
+Rel(owner, app, "Uses")
+Rel(app, store, "Reads / writes token")
+Rel(app, cloud, "HTTPS, Bearer PAT")
+Rel(app, fake, "HTTP to host loopback via the emulator alias (debug/test builds only)")
+Rel(just, fake, "Starts for tests")
+Rel(just, cloud, "Live suite and fixture recording (on demand)")
+@enduml

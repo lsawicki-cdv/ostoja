@@ -1,0 +1,22 @@
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+.idea/
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.*
+**/android/captures/
+*.jks
+*.keystore
+
+# Tooling
+.wizzdev-sdd/
+.DS_Store
+**/patrol_test/test_bundle.dart

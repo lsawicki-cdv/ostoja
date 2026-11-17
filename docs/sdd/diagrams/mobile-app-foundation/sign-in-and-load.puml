@@ -1,0 +1,38 @@
+@startuml
+title Sign in and load channels
+actor "Home owner" as user
+participant "SignInScreen" as ui
+participant "DecodeCloudAccount" as decode
+participant "SaveAccessToken" as save
+participant "CloudAccountVerifier\n(SuplaCloudRestClient)" as ver
+participant "AccessTokenStore\n(SecureAccessTokenStore)" as store
+participant "ListChannels" as list
+participant "ChannelRepository\n(SuplaCloudRestClient)" as repo
+participant "Supla Cloud" as cloud
+user -> ui : paste PAT (clipboard cleared)
+ui -> decode : call(token)
+alt empty token, no URL, user info in the address, or http in a release build
+  decode --> ui : error (no request sent)
+else address decoded
+  decode --> ui : CloudAccount
+  ui -> user : "Sign in to <host>?"
+  user -> ui : confirm
+  ui -> save : call(account)
+  save -> ver : verify(account)
+  ver -> cloud : GET /api/3/token-info
+  cloud --> ver : 200 {scope}
+  ver --> save : granted scopes
+  alt channels_r, channels_ea, locations_r granted
+    save -> store : save(account)
+    save --> ui : signed in
+    ui -> list : execute()
+    list -> repo : listChannels()
+    repo -> cloud : GET /api/3/channels?include=location,state
+    cloud --> repo : channels
+    repo --> list : Channel[]
+    list --> ui : channels grouped by location
+  else scope missing, 401/403, or an unparseable answer
+    save --> ui : MissingScopes / Unauthorized / ServerError
+  end
+end
+@enduml

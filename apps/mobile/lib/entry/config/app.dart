@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/entities/cloud_account.dart';
+import '../../domain/repositories/access_token_store.dart';
+import '../../domain/repositories/channel_repository.dart';
+import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../use_cases/decode_cloud_account.dart';
+import '../../use_cases/execute_channel_action.dart';
+import '../../use_cases/list_channels.dart';
+import '../../use_cases/refresh_channel_states.dart';
+import '../../use_cases/save_access_token.dart';
+import '../../use_cases/set_thermostat_temperature.dart';
+import '../../use_cases/sign_out.dart';
+import '../adapters/supla_cloud_rest_client.dart';
+import '../flutter/channels/channel_list_controller.dart';
+import '../flutter/channels/channel_list_screen.dart';
+import '../flutter/pending_tracker.dart';
+import '../flutter/sign_in/sign_in_controller.dart';
+import '../flutter/sign_in/sign_in_screen.dart';
+import '../flutter/thermostat/thermostat_screen.dart';
+
+/// What the app needs from the cloud for one account.
+typedef CloudClient = ({
+  ChannelRepository repository,
+  CloudAccountVerifier verifier,
+  void Function() close,
+});
+
+/// Builds the client for an account; one per signed-in account.
+typedef ClientFactory = CloudClient Function(CloudAccount account);
+
+/// The production factory: one [SuplaCloudRestClient] per account.
+CloudClient restClientFactory(CloudAccount account) {
+  final client = SuplaCloudRestClient(account);
+  return (repository: client, verifier: client, close: client.close);
+}
+
+/// The composition root: wires adapters, use cases and controllers by hand.
+class OstojaApp extends StatefulWidget {
+  const OstojaApp({
+    super.key,
+    required this.store,
+    required this.clientFactory,
+    this.allowCleartext = false,
+  });
+
+  final AccessTokenStore store;
+  final ClientFactory clientFactory;
+  final bool allowCleartext;
+
+  @override
+  State<OstojaApp> createState() => _OstojaAppState();
+}
+
+class _OstojaAppState extends State<OstojaApp> {
+  final _navigator = GlobalKey<NavigatorState>();
+  final _observer = RouteObserver<ModalRoute<void>>();
+  bool _inList = false;
+  // Client built while signing in; the list reuses it for the same account.
+  CloudAccount? _pendingAccount;
+  CloudClient? _pending;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    CloudAccount? account;
+    String? reason;
+    try {
+      account = await widget.store.load();
+    } on Object {
+      // Unreadable saved sign-in: drop it, never echo the error.
+      reason = 'Could not read the saved sign-in. Sign in again.';
+      try {
+        await widget.store.clear();
+      } on Object {
+        // Best effort.
+      }
+    }
+    // The navigator exists only after the first frame.
+    if (_navigator.currentState == null) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted) return;
+    account == null ? _showSignIn(reason: reason) : _showList(account);
+  }
+
+  /// Replaces the whole stack so no old route can resume with a dead token.
+  void _replaceStack(Widget screen) {
+    _navigator.currentState!.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => screen),
+      (_) => false,
+    );
+  }
+
+  void _showSignIn({String? reason}) {
+    _inList = false;
+    final verifier = _PerAccountVerifier((a) => _pendingClient(a).verifier);
+    final controller = SignInController(
+      decodeCloudAccount: DecodeCloudAccount(
+        allowCleartext: widget.allowCleartext,
+      ),
+      saveAccessToken: SaveAccessToken(verifier, widget.store),
+      onSignedIn: _showList,
+    )..error = reason;
+    _replaceStack(
+      _Owner(
+        dispose: () {
+          controller.dispose();
+          _dropPending();
+        },
+        child: SignInScreen(controller: controller),
+      ),
+    );
+  }
+
+  CloudClient _pendingClient(CloudAccount account) {
+    if (_pending == null || _pendingAccount != account) {
+      _dropPending();
+      _pendingAccount = account;
+      _pending = widget.clientFactory(account);
+    }
+    return _pending!;
+  }
+
+  void _dropPending() {
+    _pending?.close();
+    _pending = null;
+    _pendingAccount = null;
+  }
+
+  void _showList(CloudAccount account) {
+    _inList = true;
+    final client = _pendingClient(account);
+    // Ownership passes to the signed-in part, which closes it.
+    _pending = null;
+    _pendingAccount = null;
+    _replaceStack(
+      _SignedIn(
+        client: client,
+        observer: _observer,
+        onUnauthorized: (reason) => _leave(reason: reason),
+        onSignOut: () => _leave(),
+      ),
+    );
+  }
+
+  /// Idempotent: the cloud can report a revoked token more than once.
+  Future<void> _leave({String? reason}) async {
+    if (!_inList) return;
+    _inList = false;
+    try {
+      await SignOut(widget.store)();
+    } on Object {
+      // Leave the list anyway; the token must not stay usable on screen.
+    }
+    if (mounted) _showSignIn(reason: reason);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Ostoja',
+      navigatorKey: _navigator,
+      navigatorObservers: [_observer],
+      home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+    );
+  }
+}
+
+/// Builds a verifier for the account being signed in.
+class _PerAccountVerifier implements CloudAccountVerifier {
+  const _PerAccountVerifier(this._forAccount);
+
+  final CloudAccountVerifier Function(CloudAccount account) _forAccount;
+
+  @override
+  Future<Set<String>> verify(CloudAccount account) =>
+      _forAccount(account).verify(account);
+}
+
+/// Runs [dispose] when its route leaves the tree.
+class _Owner extends StatefulWidget {
+  const _Owner({required this.dispose, required this.child});
+
+  final VoidCallback dispose;
+  final Widget child;
+
+  @override
+  State<_Owner> createState() => _OwnerState();
+}
+
+class _OwnerState extends State<_Owner> {
+  @override
+  void dispose() {
+    widget.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Owns the signed-in controller and tracker; disposes both when the route
+/// is removed (sign-out or revoked token).
+class _SignedIn extends StatefulWidget {
+  const _SignedIn({
+    required this.client,
+    required this.observer,
+    required this.onUnauthorized,
+    required this.onSignOut,
+  });
+
+  final CloudClient client;
+  final RouteObserver<ModalRoute<void>> observer;
+  final void Function(String reason) onUnauthorized;
+  final VoidCallback onSignOut;
+
+  @override
+  State<_SignedIn> createState() => _SignedInState();
+}
+
+class _SignedInState extends State<_SignedIn> {
+  late final PendingTracker _tracker = PendingTracker();
+  late final ChannelListController _controller = ChannelListController(
+    listChannels: ListChannels(widget.client.repository),
+    refreshStates: RefreshChannelStates(widget.client.repository),
+    executeAction: ExecuteChannelAction(widget.client.repository),
+    setTemperature: SetThermostatTemperature(widget.client.repository),
+    tracker: _tracker,
+    onUnauthorized: widget.onUnauthorized,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _tracker.dispose();
+    widget.client.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChannelListScreen(
+      controller: _controller,
+      routeObserver: widget.observer,
+      onSignOut: widget.onSignOut,
+      onOpenThermostat: (channel) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ThermostatScreen(controller: _controller, channelId: channel.id),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+@startuml
+!include <C4/C4_Component>
+title apps/mobile — components by Clean Architecture layer
+Container_Boundary(app, "apps/mobile") {
+  Component(ui, "Screens, controllers, PollController", "Entry/Framework (Flutter)", "Sign-in, channel list, thermostat detail")
+  Component(cfg, "main.dart", "Entry/Config", "Composition root")
+  Component(uc, "DecodeCloudAccount, SaveAccessToken, SignOut, ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature", "UseCases")
+  Component(ent, "CloudAccount, Channel, Location, ChannelState, ChannelFunction, ChannelAction", "Domain/Entities")
+  Component(err, "Unauthorized, NotReachable, ActionRejected, ServerError", "Domain/Errors")
+  Component(repo, "ChannelRepository", "Domain/Repositories (port)")
+  Component(ver, "CloudAccountVerifier", "Domain/Repositories (port)")
+  Component(tok, "AccessTokenStore", "Domain/Repositories (port)")
+  Component(rest, "SuplaCloudRestClient", "Entry/Adapters", "package:http")
+  Component(sec, "SecureAccessTokenStore", "Entry/Adapters", "secure storage")
+}
+System_Ext(cloud, "Supla Cloud")
+Rel(cfg, ui, "Wires")
+Rel(cfg, rest, "Creates per CloudAccount")
+Rel(ui, uc, "Calls")
+Rel(uc, ent, "Uses")
+Rel(uc, err, "Passes through")
+Rel(uc, repo, "Uses")
+Rel(uc, ver, "Uses")
+Rel(uc, tok, "Uses")
+Rel(rest, repo, "Implements")
+Rel(rest, ver, "Implements")
+Rel(sec, tok, "Implements")
+Rel(rest, cloud, "HTTPS /api/3")
+@enduml

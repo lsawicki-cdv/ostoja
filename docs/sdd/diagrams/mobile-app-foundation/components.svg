@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="977px" preserveAspectRatio="none" style="width:1243px;height:977px;" version="1.1" viewBox="0 0 1243 977" width="1243px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="475" x="387.5" y="19.2419">apps/mobile — components by Clean Architecture layer</text><!--MD5=[d5ac3844f66b12d9e08170e47495e096]
+cluster app--><rect fill="#FFFFFF" height="918" style="stroke: #444444; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="1073" x="22" y="48.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="75" x="521" y="65.4818">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="100" x="508.5" y="86.6878">apps/mobile</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="67" x="525" y="104.2039">[Container]</text><!--MD5=[bf1b4add2ee2e1b53e65912b20fb7ef4]
+entity ui--><rect fill="#85BBF0" height="153.4761" style="stroke: #78A8D8; stroke-width: 1.5;" width="186" x="575" y="316.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="631.5" y="339.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="162" x="585" y="359.964">Screens, controllers,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="111" x="612.5" y="381.756">PollController</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="144" x="596" y="399.2721">[Entry/Framework (Flutter)]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="670" y="417.7541"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="138" x="597" y="436.822">Sign-in, channel list,</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="116" x="610" y="455.8899">thermostat detail</text><!--MD5=[6a88aea038141ee488e61f39bf1ca119]
+entity cfg--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="135" x="756.5" y="124.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="787.5" y="147.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="81" x="783.5" y="167.964">main.dart</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="787.5" y="185.4801">[Entry/Config]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="826" y="203.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="115" x="766.5" y="223.03">Composition root</text><!--MD5=[3a45786a43c258a5cec52944ed422cce]
+entity uc--><rect fill="#85BBF0" height="183.4405" style="stroke: #78A8D8; stroke-width: 1.5;" width="243" x="493.5" y="548.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="578.5" y="571.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="175" x="525.5" y="591.964">DecodeCloudAccount,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="143" x="541.5" y="613.756">SaveAccessToken,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="184" x="521" y="635.5481">SignOut, ListChannels,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="183" x="521.5" y="657.3401">RefreshChannelStates,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="186" x="520" y="679.1322">ExecuteChannelAction,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="223" x="503.5" y="700.9242">SetThermostatTemperature</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="55" x="587.5" y="718.4403">[UseCases]</text><!--MD5=[f508bc0ecf067bf6e38d0b513b42cc85]
+entity ent--><rect fill="#85BBF0" height="139.8564" style="stroke: #78A8D8; stroke-width: 1.5;" width="217" x="243.5" y="810.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="315.5" y="833.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="193" x="253.5" y="853.964">CloudAccount, Channel,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="193" x="253.5" y="875.756">Location, ChannelState,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="144" x="278" y="897.5481">ChannelFunction,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="119" x="292.5" y="919.3401">ChannelAction</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="91" x="306.5" y="936.8562">[Domain/Entities]</text><!--MD5=[92f5fbe86901331f4c0af9e1133daa86]
+entity err--><rect fill="#85BBF0" height="139.8564" style="stroke: #78A8D8; stroke-width: 1.5;" width="149" x="495.5" y="810.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="533.5" y="833.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="116" x="510" y="853.964">Unauthorized,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="118" x="509" y="875.756">NotReachable,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="125" x="505.5" y="897.5481">ActionRejected,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="90" x="525" y="919.3401">ServerError</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="527" y="936.8562">[Domain/Errors]</text><!--MD5=[ae38f3df50bbf8acf027574e6a8bac37]
+entity repo--><rect fill="#85BBF0" height="74.4803" style="stroke: #78A8D8; stroke-width: 1.5;" width="173" x="905.5" y="843.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="955.5" y="866.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="153" x="915.5" y="886.964">ChannelRepository</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="150" x="917" y="904.4801">[Domain/Repositories (port)]</text><!--MD5=[51ab21c9c2631be4568b644655e80c83]
+entity ver--><rect fill="#85BBF0" height="74.4803" style="stroke: #78A8D8; stroke-width: 1.5;" width="190" x="680" y="843.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="738.5" y="866.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="170" x="690" y="886.964">CloudAccountVerifier</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="150" x="700" y="904.4801">[Domain/Repositories (port)]</text><!--MD5=[6524a5801b82db7906ceb1f2857f972a]
+entity tok--><rect fill="#85BBF0" height="74.4803" style="stroke: #78A8D8; stroke-width: 1.5;" width="170" x="38" y="843.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="86.5" y="866.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="143" x="51.5" y="886.964">AccessTokenStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="150" x="48" y="904.4801">[Domain/Repositories (port)]</text><!--MD5=[ac40dd4c03671801018102ca7be9c337]
+entity rest--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="193" x="821.5" y="583.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="881.5" y="606.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="173" x="831.5" y="626.964">SuplaCloudRestClient</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="875" y="644.4801">[Entry/Adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="920" y="662.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="88" x="874" y="682.03">package:http</text><!--MD5=[25fdbc256ceb9e3bdcb330150c9533c0]
+entity sec--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="216" x="38" y="583.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="109.5" y="606.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="196" x="48" y="626.964">SecureAccessTokenStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="103" y="644.4801">[Entry/Adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="148" y="662.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="100" x="96" y="682.03">secure storage</text><!--MD5=[3a4d72efb1b53e1acbdd1189cccbc328]
+entity cloud--><rect fill="#999999" height="58.1362" style="stroke: #8A8A8A; stroke-width: 1.5;" width="118" x="1114" y="851.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="1124" y="874.3439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="95" x="1125.5" y="894.964">Supla Cloud</text><!--MD5=[a626fc6f9085f95256831963672126ca]
+link cfg to ui--><path d="M782.6,237.7358 C765.71,260.4858 745.85,287.2158 727.45,311.9858 " fill="none" id="cfg-&gt;ui" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="724.28,316.2558,732.8496,311.4018,727.2548,312.237,726.4195,306.6422,724.28,316.2558" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="37" x="761" y="282.4129">Wires</text><!--MD5=[1c2353a27a81cd141cc9f2b016648dd6]
+link cfg to rest--><path d="M835.43,237.5958 C853.18,323.8558 887.21,489.3058 905.55,578.4858 " fill="none" id="cfg-&gt;rest" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="906.57,583.4658,908.6896,573.8478,905.5702,578.5668,900.8511,575.4474,906.57,583.4658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="75" x="889" y="389.4129">Creates per</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="92" x="882" y="407.1189">CloudAccount</text><!--MD5=[f77b4a40c217a1da66e4e08ea1eb030f]
+link ui to uc--><path d="M651.67,469.5258 C646.64,492.7558 641.04,518.6458 635.76,543.0658 " fill="none" id="ui-&gt;uc" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="634.64,548.2458,640.4529,540.2953,635.6974,543.3589,632.6338,538.6035,634.64,548.2458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="646" y="514.4129">Calls</text><!--MD5=[b510e44102a43c8bcadd4ae38d329343]
+link uc to ent--><path d="M515.2,731.5258 C487.77,756.3958 458.39,783.0358 432.23,806.7658 " fill="none" id="uc-&gt;ent" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="428.39,810.2458,437.7431,807.1605,432.0929,806.886,432.3674,801.2359,428.39,810.2458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="477" y="776.4129">Uses</text><!--MD5=[2067fc91f3a7c6ad0886b7f3afd34546]
+link uc to err--><path d="M575.55,731.7458 C572.47,741.6458 569.85,751.6958 568,761.5158 C565.37,775.5058 564.31,790.5858 564.17,805.1458 " fill="none" id="uc-&gt;err" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="564.16,810.4858,568.1857,801.4973,564.1743,805.4859,560.1857,801.4745,564.16,810.4858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="100" x="569" y="776.4129">Passes through</text><!--MD5=[5efbd89662ce4f29b10ff5555c67941a]
+link uc to repo--><path d="M721.83,731.6858 C745.91,749.4458 772.04,766.7858 798,780.5158 C835.27,800.2258 850.1,792.0358 888,810.5158 C905.27,818.9358 923.05,829.8058 938.92,840.4058 " fill="none" id="uc-&gt;repo" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="943.34,843.3858,938.1034,835.0445,939.1908,840.5959,933.6394,841.6832,943.34,843.3858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="799" y="776.4129">Uses</text><!--MD5=[8de0cd422f3b4876305d658f1a4783c7]
+link uc to ver--><path d="M675.72,731.5258 C700.57,768.5758 728.07,809.5658 747.81,838.9858 " fill="none" id="uc-&gt;ver" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="750.67,843.2458,748.9828,833.5426,747.8866,839.0922,742.337,837.996,750.67,843.2458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="706" y="776.4129">Uses</text><!--MD5=[c2f98e00618003e92bd24c6b6caf94d0]
+link uc to tok--><path d="M493.17,687.5358 C415.12,718.9158 312.6,763.1358 226,810.5158 C209.69,819.4358 192.66,830.1958 177.25,840.5358 " fill="none" id="uc-&gt;tok" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="172.95,843.4358,182.6506,841.7332,177.0992,840.6459,178.1866,835.0945,172.95,843.4358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="321" y="776.4129">Uses</text><!--MD5=[a882fb120eb869c272e55739bd1d818a]
+link rest to repo--><path d="M935.26,696.6358 C948.7,739.9758 967.07,799.1658 979.22,838.3358 " fill="none" id="rest-&gt;repo" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="980.82,843.4858,981.9635,833.7036,979.3335,838.7119,974.3252,836.082,980.82,843.4858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="960" y="776.4129">Implements</text><!--MD5=[e949f3b25535aa3a47f30f3d99224ccb]
+link rest to ver--><path d="M884.65,696.6358 C858.56,740.1458 822.88,799.6558 799.41,838.8058 " fill="none" id="rest-&gt;ver" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="796.6,843.4858,804.6604,837.8264,799.1725,839.1984,797.8005,833.7104,796.6,843.4858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="844" y="776.4129">Implements</text><!--MD5=[56070196a230ece354bb22e8b24e568d]
+link sec to tok--><path d="M140.64,696.6358 C136.46,739.9758 130.75,799.1658 126.97,838.3358 " fill="none" id="sec-&gt;tok" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="126.47,843.4858,131.3238,834.9161,126.9548,838.5094,123.3615,834.1404,126.47,843.4858" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="135" y="776.4129">Implements</text><!--MD5=[163fc2d923bf5864b21071f96ee609a8]
+link rest to cloud--><path d="M978.85,696.5958 C1001.01,716.9358 1026.21,740.1958 1049,761.5158 C1079.9,790.4258 1114.78,823.6758 1139.66,847.4958 " fill="none" id="rest-&gt;cloud" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="1143.57,851.2458,1139.8311,842.1343,1139.9568,847.7897,1134.3013,847.9154,1143.57,851.2458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="81" x="1066" y="776.4129">HTTPS /api/3</text><!--MD5=[f536926910e3d8f77ef1574b3bd0083b]
+@startuml
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam Arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 0
+    FontColor #444444
+    BorderColor #444444
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+skinparam database<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+skinparam database<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+
+
+
+
+title apps/mobile — components by Clean Architecture layer
+rectangle "==apps/mobile\n<size:12>[Container]</size>" <<boundary>> as app {
+  rectangle "==Screens, controllers, PollController\n//<size:12>[Entry/Framework (Flutter)]</size>//\n\n Sign-in, channel list, thermostat detail" <<component>> as ui
+  rectangle "==main.dart\n//<size:12>[Entry/Config]</size>//\n\n Composition root" <<component>> as cfg
+  rectangle "==DecodeCloudAccount, SaveAccessToken, SignOut, ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature\n//<size:12>[UseCases]</size>//" <<component>> as uc
+  rectangle "==CloudAccount, Channel, Location, ChannelState, ChannelFunction, ChannelAction\n//<size:12>[Domain/Entities]</size>//" <<component>> as ent
+  rectangle "==Unauthorized, NotReachable, ActionRejected, ServerError\n//<size:12>[Domain/Errors]</size>//" <<component>> as err
+  rectangle "==ChannelRepository\n//<size:12>[Domain/Repositories (port)]</size>//" <<component>> as repo
+  rectangle "==CloudAccountVerifier\n//<size:12>[Domain/Repositories (port)]</size>//" <<component>> as ver
+  rectangle "==AccessTokenStore\n//<size:12>[Domain/Repositories (port)]</size>//" <<component>> as tok
+  rectangle "==SuplaCloudRestClient\n//<size:12>[Entry/Adapters]</size>//\n\n package:http" <<component>> as rest
+  rectangle "==SecureAccessTokenStore\n//<size:12>[Entry/Adapters]</size>//\n\n secure storage" <<component>> as sec
+}
+rectangle "==Supla Cloud" <<external_system>> as cloud
+cfg - -> ui : "===Wires"
+cfg - -> rest : "===Creates per CloudAccount"
+ui - -> uc : "===Calls"
+uc - -> ent : "===Uses"
+uc - -> err : "===Passes through"
+uc - -> repo : "===Uses"
+uc - -> ver : "===Uses"
+uc - -> tok : "===Uses"
+rest - -> repo : "===Implements"
+rest - -> ver : "===Implements"
+sec - -> tok : "===Implements"
+rest - -> cloud : "===HTTPS /api/3"
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.0.3+1-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

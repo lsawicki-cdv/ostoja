@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../domain/entities/channel.dart';
+import '../../domain/entities/channel_action.dart';
+
+enum PendingStatus { pending, notConfirmed }
+
+/// Tracks actions the cloud accepted (202) until a refresh confirms them.
+/// One app-wide instance, shared by the channel list and the thermostat screen.
+class PendingTracker extends ChangeNotifier {
+  static const timeout = Duration(seconds: 30);
+  static const _targetTolerance = 0.05;
+
+  final _entries = <int, _Entry>{};
+
+  PendingStatus? statusOf(int channelId) => _entries[channelId]?.status;
+
+  /// Marks [action] on [channelId] as pending, replacing any earlier entry.
+  /// Only refreshes that started after [afterGeneration] can confirm it.
+  void start(
+    int channelId,
+    ChannelAction action, {
+    required int afterGeneration,
+  }) {
+    _entries[channelId]?.timer.cancel();
+    late final _Entry entry;
+    entry = _Entry(
+      action,
+      afterGeneration,
+      Timer(timeout, () {
+        entry.status = PendingStatus.notConfirmed;
+        notifyListeners();
+      }),
+    );
+    _entries[channelId] = entry;
+    notifyListeners();
+  }
+
+  /// Clears the entries that [channels], a state fetched by the refresh
+  /// numbered [startedAt], confirms.
+  void onRefresh(List<Channel> channels, {required int startedAt}) {
+    var changed = false;
+    for (final c in channels) {
+      final entry = _entries[c.id];
+      if (entry != null &&
+          startedAt > entry.afterGeneration &&
+          _confirms(entry.action, c)) {
+        entry.timer.cancel();
+        _entries.remove(c.id);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  bool _confirms(ChannelAction action, Channel c) => switch (action) {
+    TurnOn() => c.state.on == true,
+    TurnOff() => c.state.on == false,
+    SetTemperature(:final celsius) =>
+      c.state.targetTemperature != null &&
+          (c.state.targetTemperature! - celsius).abs() <= _targetTolerance,
+    Reveal() || Shut() || Stop() => true,
+  };
+
+  @override
+  void dispose() {
+    for (final e in _entries.values) {
+      e.timer.cancel();
+    }
+    super.dispose();
+  }
+}
+
+class _Entry {
+  _Entry(this.action, this.afterGeneration, this.timer);
+
+  final ChannelAction action;
+  final int afterGeneration;
+  final Timer timer;
+  PendingStatus status = PendingStatus.pending;
+}

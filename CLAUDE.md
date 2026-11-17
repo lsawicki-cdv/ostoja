@@ -1,0 +1,104 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Ostoja is an own implementation of SUPLA, built as one monorepo. M1 (done) is a Flutter Android app that talks to
+Supla Cloud over REST API v3 with a personal access token. Later milestones add a Rust cloud, Rust devices and a Mill
+integration (`docs/roadmap.md`). Environment setup is in `docs/development-setup.md`.
+
+## Commands
+
+All entry points are in the root `justfile` (ADR-0001). Flutter's version is pinned in `.flutter-version`; the root
+`pubspec.yaml` is a Dart workspace over `apps/mobile` and `packages/supla_fake_cloud`, with a single root
+`pubspec.lock` (committed).
+
+- `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget
+  and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via `just ci`.
+- `just ux`: Patrol suite on a running emulator against a freshly started fake cloud. Needs `just setup-patrol` once.
+  CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR.
+- `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`
+  (sourced from `~/.config/ostoja.env`). Tests tagged `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
+- `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud.
+- `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
+- `just setup-hooks`: installs the gitleaks pre-commit hook.
+
+A single test file or test:
+
+```bash
+cd apps/mobile && flutter test test/widget/app_test.dart
+cd apps/mobile && flutter test test/unit/use_cases/decode_cloud_account_test.dart \
+  --plain-name 'decodes the https URL from the last token segment'
+cd packages/supla_fake_cloud && dart test test/server_test.dart
+```
+
+Emulator (AVD `ostoja_api34`, API 34): it must start with `-gpu swiftshader` on this machine (`-gpu host` segfaults,
+`swiftshader_indirect` is invalid in emulator 37):
+`~/Android/Sdk/emulator/emulator -avd ostoja_api34 -gpu swiftshader -no-snapshot-save`.
+From the emulator, the host's loopback is `10.0.2.2`.
+
+## Architecture
+
+The app (`apps/mobile/lib`) follows Clean Architecture (approach B, ADR-0005), with no DI library and no state
+library beyond `ChangeNotifier`:
+
+- `domain/`: immutable entities, the sealed `ChannelAction`, the four domain errors (`Unauthorized`, `NotReachable`,
+  `ServerError`, `ActionRejected`) and the ports (`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`).
+- `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token into a `CloudAccount`
+  before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
+  unless cleartext is allowed, `http://`.
+- `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements both
+  `ChannelRepository` and `CloudAccountVerifier` and maps every failure to a domain error. Any 2xx body that cannot be
+  decoded or parsed becomes `ServerError`. `SecureAccessTokenStore` wraps `flutter_secure_storage`.
+- `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
+  route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
+  and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list
+  and thermostat screens.
+- `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
+  verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
+  `restClientFactory` and `allowCleartext: kDebugMode`.
+
+`test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
+`package:http` or `entry/`, and `domain/` may not import `use_cases/`.
+
+`packages/supla_fake_cloud` is a Dart `HttpServer` bound to 127.0.0.1. It serves `/api/3/*` from sanitised recorded
+fixtures plus hand-made entries (`"_handmade": true`), and has test controls under `/_control/` (`reset`,
+`revoke-token`, `fail` with `{status}` or `{delayMs}`, `devices/<id>/offline`, `GET actions`). Tests find channels by
+function, never by recorded id. `bin/serve.dart --port <p> --advertise-url <url>` prints the only token it accepts.
+
+Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
+cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
+
+## Test conventions
+
+- Tests that open real sockets (fake cloud, integration) use `test()`, never `testWidgets()`: the widget binding
+  answers every HTTP request with 400. Widget tests use in-memory fakes, not HTTP.
+- Adapter edge cases (bad bodies, status codes) are tested with `package:http/testing.dart` `MockClient`.
+- `apps/mobile/patrol_test/test_bundle.dart` is generated by Patrol and gitignored; `just ux` deletes it on exit.
+
+## Supla Cloud facts
+
+- Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`, and
+  `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
+- Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
+- Shutters use `REVEAL`/`SHUT`/`STOP`. `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
+  `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
+  (nullable) target.
+- Functions 960/970 (pump, heat-or-cold-source switch) are read-only: `possibleActions` is empty and `state.on` may be
+  absent.
+
+## Safety rules
+
+- The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
+- Never print or commit the token, the cloud host, channel captions or ids. Fixtures go through the sanitiser, and
+  the token lives only in `~/.config/ostoja.env` (mode 600).
+
+## Process and commits
+
+- Work follows the WizzDev SDD process (tier L1, `docs/sdd/psp.md`). Each feature's design, threats, plan and review
+  are under `docs/sdd/<kind>/<feature>.md`, and ADRs are in `docs/adr/`. Approved artifacts and accepted ADRs are not
+  rewritten; changes go through a new design revision, superseded notes or a new ADR.
+- Commits: author `lsawicki-cdv <lukasz.sawicki@cdv.pl>` (repo-local config), unsigned. The subject starts with
+  `NO_TICKET` and is at most 72 characters, with no AI attribution trailers (the commit hook rejects them). Run
+  `git commit` in its own shell call, not chained with other commands.
+- CI (`.github/workflows/ci.yml`, on push) runs `just ci`, then gitleaks and Trivy (HIGH/CRITICAL), which run even when
+  tests fail. Every action is pinned by SHA.

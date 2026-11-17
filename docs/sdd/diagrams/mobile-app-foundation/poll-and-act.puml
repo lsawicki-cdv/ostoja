@@ -1,0 +1,29 @@
+@startuml
+title Poll states and execute an action
+participant "PollController" as ctl
+participant "RefreshChannelStates" as refresh
+participant "ExecuteChannelAction" as act
+participant "ChannelRepository\n(SuplaCloudRestClient)" as rest
+participant "Supla Cloud" as cloud
+loop every 10 s while resumed and top route
+  ctl -> refresh : execute()
+  refresh -> rest : channelStates()
+  rest -> cloud : GET /api/3/channels/states
+  cloud --> rest : states
+  rest --> refresh : states
+  refresh --> ctl : merged channels
+end
+ctl -> act : execute(channelId, TurnOn)
+act -> rest : execute(channelId, TurnOn)
+rest -> cloud : PATCH /api/3/channels/{id} {"action":"TURN_ON"}
+alt accepted
+  cloud --> rest : 202
+  rest --> act : ok
+  act --> ctl : pending
+  ctl -> refresh : execute() (immediately)
+else rejected / unreachable / unauthorized
+  cloud --> rest : 4xx / 5xx / timeout
+  rest --> act : ActionRejected | ServerError | NotReachable | Unauthorized
+  act --> ctl : error shown on control or back to sign-in
+end
+@enduml
