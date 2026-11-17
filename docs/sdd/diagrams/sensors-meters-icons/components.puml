@@ -2,8 +2,8 @@
 !include <C4/C4_Component>
 title apps/mobile — components after sensors-meters-icons (new or changed marked *)
 Container_Boundary(app, "apps/mobile") {
-  Component(ui, "Screens, controllers, PollController, ChannelIcon*, MeterScreen*", "Entry/Framework (Flutter)", "Sign-in, channel list, thermostat detail, meter detail*")
-  Component(cfg, "main.dart / app.dart", "Entry/Config", "Composition root; icon cache per account*")
+  Component(ui, "Screens, controllers (list controller holds the icon cache*), PollController, ChannelIcon*, MeterScreen*", "Entry/Framework (Flutter)", "Sign-in, channel list, thermostat detail, meter detail*")
+  Component(cfg, "main.dart / app.dart", "Entry/Config", "Composition root; per-account client also serves user icons*")
   Component(uc, "ListChannels, RefreshChannelStates, ExecuteChannelAction, SetThermostatTemperature, LoadUserIcons*, ...", "UseCases")
   Component(ent, "Channel (userIconId*), sealed ChannelState* and its kinds, ChannelFunction*, UserIcon*", "Domain/Entities")
   Component(err, "Unauthorized, NotReachable, ActionRejected, ServerError", "Domain/Errors")

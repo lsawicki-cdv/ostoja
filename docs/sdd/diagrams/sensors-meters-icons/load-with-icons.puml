@@ -1,28 +1,44 @@
 @startuml
-title Channel list load with user icons
+title Channel list load and poll with user icons
 participant "ChannelListController" as ctl
 participant "ListChannels" as list
+participant "RefreshChannelStates" as refresh
 participant "LoadUserIcons" as load
 participant "SuplaCloudRestClient" as rest
 participant "Supla Cloud" as cloud
+== first load ==
 ctl -> list : call()
 list -> rest : listChannels()
 rest -> cloud : GET /api/3/channels?include=location,state
-cloud --> rest : channels (state per kind, userIconId)
-rest --> list : List<Channel> (ChannelState per kind)
+cloud --> rest : channels (function, state, userIconId)
+rest --> list : List<Channel> (ChannelState subtype by function)
 list --> ctl : channels
 ctl -> ctl : show list (built-in icons)
-ctl -> load : call(channels, known icon ids)
-alt some userIconId not in the session cache
-  load -> rest : userIcons(missing ids, up to 50 per request)
+ctl -> load : call(channels)
+alt no channel has a userIconId
+  load --> ctl : no icons (no request)
+else some channels have a userIconId
+  load -> rest : userIcons(distinct ids, up to 50 per request)
   rest -> cloud : GET /api/3/user-icons?ids=...&include=images
-  cloud --> rest : icons with base64 PNG images
-  rest --> load : Map<id, UserIcon> (invalid images dropped)
-  load --> ctl : new icons
-  ctl -> ctl : add to cache, repaint tiles
-else any failure
-  load --> ctl : error
-  ctl -> ctl : ignore; tiles keep built-in icons
+  alt success
+    cloud --> rest : icons with base64 PNG images
+    rest --> load : Map<id, UserIcon> (invalid images dropped)
+    load --> ctl : icons
+    ctl -> ctl : keep for the session, repaint tiles
+  else failure
+    rest --> load : domain error
+    load --> ctl : error
+    ctl -> ctl : ignore; mark icons for retry
+  end
 end
-note over ctl : polling (/channels/states) is unchanged and\nnever requests icons
+== each poll (10 s) ==
+ctl -> refresh : call(channels)
+refresh -> rest : channelStates(function per channel id)
+rest -> cloud : GET /api/3/channels/states
+cloud --> rest : states (no function ids)
+rest --> refresh : states parsed by the given functions
+refresh --> ctl : channels with new state, userIconId kept
+opt icons marked for retry
+  ctl -> load : call(channels)
+end
 @enduml

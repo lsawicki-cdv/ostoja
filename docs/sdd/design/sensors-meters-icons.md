@@ -10,7 +10,7 @@ docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutt
 After M1 the app shows thermometers, humidity-and-temperature sensors, switches, roller shutters and thermostats.
 Every other channel on the account is listed as "unsupported in this version": humidity, wind, pressure and rain
 sensors, door/window/flood/motion and other binary sensors, tanks, the electricity meters and impulse counters.
-Channels the user gave their own icon in the Supla web app show only a generic icon. Milestone M2 of
+Tiles have no icon at all, so channels the user gave their own icon in the Supla web app look like any other. Milestone M2 of
 `docs/roadmap.md` closes this gap. By the engineer's choice (2026-11-17) M2 is split: this feature covers the current
 values of sensors and meters, battery level and user icons; history charts become a separate feature,
 `sensor-history` (GitHub #9).
@@ -28,7 +28,7 @@ Goals:
   the impulse counters (315, 320, 330, 340) show their calculated value and unit. Tapping a meter opens a detail
   screen with per-phase values (electricity) or counter details, and the price and total cost.
 - G3 Show the battery level on any tile whose channel reports one.
-- G4 Show the user's own icon for any channel that has one, falling back to the built-in icon.
+- G4 Give every tile an icon: the user's own icon for any channel that has one, otherwise a built-in icon per kind.
 - G5 Fixtures, fake cloud, live suite and Patrol cover each new state kind, the meter screen and icons.
 
 Non-goals:
@@ -82,10 +82,17 @@ once and never refresh it (research K17); (a) refreshes on every app start.
 
 ## 5. Chosen design
 
-Diagrams in [docs/sdd/diagrams/sensors-meters-icons/][diagrams]: components ![components][d-components] and channel
-list load with icons ![load][d-load]. Polling and actions are unchanged from M1 (its `poll-and-act` diagram).
+Diagrams in [docs/sdd/diagrams/sensors-meters-icons/][diagrams] (`.puml` source beside each SVG):
 
-ADRs: none. The sealed state and the icon cache are internal to the app and follow ADR-0005.
+- Components: ![components][d-components] ([source][s-components])
+- Channel list load and poll with icons: ![load][d-load] ([source][s-load])
+
+Actions are unchanged from M1 (its `poll-and-act` diagram).
+
+ADRs:
+
+- [ADR-0007][adr7] Channel state as a sealed type per state kind (proposed). Later milestones (M3 controls, M5
+  live values) build on this shape, so the decision is recorded beyond this feature.
 
 ### 5.1 State kinds
 
@@ -102,25 +109,41 @@ still gets its kind with null values. Every subtype carries `batteryLevel` (int 
 | `ScalarState` | 210, 220, 250, 260, 270, 280 | `value` (`value`; `depth` for 210, `distance` for 220) |
 | `BinaryState` | the 15 binary sensors in G1 | `hi` (`hi`) |
 | `TankState` | 980, 981, 982 | `fillLevel` (`fillLevel`, 0–100), `warning` (`warningLevel`), `alarm` (`alarmLevel`), `invalidSensor` (`invalidSensorState`) |
-| `ElectricityMeterState` | 310 | `phases` (1–3 of `number`, `voltage`, `current`, `powerActive`, `totalForwardActiveEnergy`), `totalCost`, `pricePerUnit`, `currency` |
+| `ElectricityMeterState` | 310 | `phases` (of `number`, `voltage`, `current`, `powerActive`, `totalForwardActiveEnergy`), `totalCost`, `pricePerUnit`, `currency` |
 | `ImpulseCounterState` | 315, 320, 330, 340 | `calculatedValue`, `unit`, `counter`, `totalCost`, `pricePerUnit`, `currency` |
 | `UnsupportedState` | every other function | none |
 
 Parsing rules:
 
-- Any missing or wrongly typed key gives null for that field; a wrongly shaped `state` (not an object, `phases` not a
-  list) is a `ServerError`, as in M1 for unparseable 2xx answers.
+- A missing key gives null for that field. A key that is present with the wrong type, or a wrongly shaped `state`
+  (not an object, `phases` not a list), makes the reply a `ServerError`, as M1 does today for unparseable 2xx answers
+  (M1 design §5.3 Errors); polling backs off on it as before.
+- As in M1, the measured temperature is read from `temperatureMain` or else `temperature`, and humidity from
+  `humidityMain` or else `humidity`, for `ClimateState` and `ThermostatState` alike.
 - Temperature ≤ −273 and humidity < 0 are the devices' "no reading" values, which the cloud passes through (research
-  K3, X7); they become null.
+  K3, X7); they become null. This applies to M1's thermometers, humidity-and-temperature sensors and thermostats too
+  (§10). For wind, pressure, weight, depth and distance the cloud already turns the devices' −1 into null (research
+  `cloudstate-functions-and-states.md` §3).
 - `batteryLevel` comes from `state.extendedState.batteryLevel` when it is an integer 0–100; otherwise null.
-- `ElectricityMeterState.phases` keeps a phase only when it has at least one of the four fields. The tile's totals
-  are the sums over the kept phases of `totalForwardActiveEnergy` (kWh) and `powerActive` (W); a total is null when no
-  phase reports it. Values arrive already scaled by the cloud (research K5); the app applies no divisor.
+- `BinaryState.hi` is used as reported: the server applies the sensor's `invertedLogic` setting before the cloud
+  reads the value (research `core-values.md` §2, binary sensors).
+- Electricity meter: the cloud always sends three phases and fills unsupported measures of a phase with 0 (research
+  `cloudstate-meters-and-config.md` §1). `phases` keeps a phase only when at least one of its four values is non-zero,
+  so the unused phases of a one-phase meter are not shown. When the `support` bit `POWER_ACTIVE_KW` (`0x100000`) is
+  set, `powerActive` is in kW and is multiplied by 1000; otherwise it is in W. Energy is in kWh. The tile's totals are
+  the sums over the kept phases of `totalForwardActiveEnergy` and `powerActive`; a total is null when no kept phase
+  reports it.
 - An empty `currency` string and a null one both mean "no price set"; cost and price are then not shown.
 
 ### 5.2 Display
 
-- Tiles keep M1's layout: icon, caption, value, offline greying. Values and units by kind:
+- **Leading icon.** M1 tiles have no icon. Every tile gains a leading icon: the user icon (§5.3), or else a built-in
+  Material icon per kind, defined once in `channel_texts.dart`: switch `power_settings_new`, shutter `blinds`,
+  thermostat `thermostat`, climate `thermostat`/`water_drop` (humidity-only), scalar `air` (wind), `speed`
+  (pressure), `umbrella` (rain), `scale` (weight), `straighten` (depth, distance), binary `sensors`, tank
+  `propane_tank`, meters `bolt` (electricity), `local_fire_department` (gas, heat), `water` (water), unsupported
+  `help_outline`.
+- Tiles otherwise keep M1's layout: caption, value, offline greying. Values and units by kind:
   - `ClimateState`: as in M1; humidity-only sensors show only humidity, `%`.
   - `ScalarState`: wind `m/s` (1 decimal), pressure `hPa` (0), rain `mm` (2, see A2), weight `g` (0; `kg` with 2
     decimals from 2000 g), depth and distance `m` (2).
@@ -130,12 +153,13 @@ Parsing rules:
   - `TankState`: `fillLevel` %, plus "Warning" or "Alarm" when set, or "Sensor error" when `invalidSensor` is set.
   - Electricity meter: total forward active energy in kWh (2 decimals) and total active power in W (0); impulse
     counter: calculated value (3 decimals) and its unit (no unit shown when null).
-  - Any null value shows "—"; a tile with a `batteryLevel` adds the percentage with a battery glyph.
-- Tapping an electricity meter or impulse counter tile opens `MeterScreen`, which shows the same channel from the
-  list controller (so polling keeps it current, as the thermostat screen does): per phase voltage (V), current (A),
-  active power (W) and forward active energy (kWh); or the counter's calculated value, unit and raw counter; and, when
-  a price is set, price per unit and total cost with the currency. `MeterScreen` counts as a channel screen for
-  `PollController` and shows the shared `ErrorBanner`.
+  - A null value of a new kind shows "—"; M1's texts stay ("unknown" for a switch without `on`, "no target set" for
+    a thermostat without a target). A tile with a `batteryLevel` adds the percentage with a battery glyph.
+- Tapping an electricity meter or impulse counter tile opens `MeterScreen` (an `onOpenMeter` callback beside M1's
+  `onOpenThermostat`), which shows the same channel from the list controller, so polling keeps it current as for the
+  thermostat screen: per kept phase voltage (V), current (A), active power (W) and forward active energy (kWh); or the
+  counter's calculated value, unit and raw counter; and, when a price is set, price per unit and total cost with the
+  currency. `MeterScreen` counts as a channel screen for `PollController` and shows the shared `ErrorBanner`.
 
 ### 5.3 User icons
 
@@ -144,31 +168,40 @@ Parsing rules:
   `{id, images: List<Uint8List>}` (light images only, in the cloud's order). `SuplaCloudRestClient` implements it with
   `GET /api/3/user-icons?ids=<ids>&include=images`, at most 50 ids per request.
 - Validation in the adapter: an icon is kept only if `images` is a list of 1–4 base64 strings, each decoding to at
-  most 256 KiB that start with the PNG signature. An invalid icon is dropped, not an error; a wrongly shaped body is a
-  `ServerError`.
-- New use case `LoadUserIcons(channels, knownIds)` asks the repository for the `userIconId`s not in `knownIds` and
-  returns the new icons. The channel list controller calls it after each successful full load, keeps the icons in a
-  map for the signed-in account and drops the map on sign-out. Any error from it is ignored: tiles keep built-in
-  icons and no banner is shown (the next poll reports a real problem through M1's error handling).
+  most 256 KiB that start with the PNG signature and whose PNG header (IHDR) declares at most 1024 × 1024 pixels. An
+  invalid icon is dropped, not an error; a wrongly shaped body is a `ServerError`. `ChannelIcon` also decodes the image
+  at the tile's display size (`ResizeImage`), so a large image is never decoded at full size.
+- New use case `LoadUserIcons(channels)` asks the repository for every distinct non-null `userIconId` of the channels
+  and returns the icons (nothing, without a request, when no channel has one). The channel list controller calls it
+  once after the first successful load and keeps the result for the signed-in session; a new session (sign-in or app
+  start) loads again. If the call fails, the controller calls it again after the next successful poll, until one call
+  succeeds. Errors from it are never shown: tiles keep built-in icons (the polls report a real problem through M1's
+  error handling).
 - `ChannelIcon` (Flutter widget) shows image `index` of the user icon, else the built-in icon. The index follows the
   cloud's visual-state order (research `cloudhist-user-icons.md` F2a): 1 when a `SwitchState` is on, a `BinaryState`
   is hi, or a `ShutterState` is fully shut; for tanks 0 when empty or unknown, 2 when full, 1 otherwise; for
-  humidity-and-temperature 1 (temperature); 0 otherwise. An index beyond the icon's images uses image 0. If Flutter
-  cannot decode an image, the built-in icon is shown.
+  humidity-and-temperature 1 (temperature); 0 for every other kind, thermostats included (their off/on images are
+  not chosen by state in this feature). An index beyond the icon's images uses image 0. If Flutter cannot decode an
+  image, the built-in icon is shown.
 
 ### 5.4 Pending, polling and actions
 
-`PendingTracker` matches on the state kind (`SwitchState.on`, `ThermostatState.targetTemperature`); its rules and
-timings are M1's. `RefreshChannelStates` merges the new subtypes by channel id as before; polling never requests
-icons. No action is added.
+- `/channels/states` items carry no function id, so the state kind cannot come from the poll reply. The port changes
+  to `ChannelRepository.channelStates(Map<int, ChannelFunction> functions)`: `RefreshChannelStates` passes the
+  function of every loaded channel, the adapter parses each state with its channel's function, and states of ids not
+  in the map are ignored (as M1 already ignores unknown ids).
+- `RefreshChannelStates` rebuilds each channel with the new state and online flag and keeps every other field,
+  `userIconId` included.
+- `PendingTracker` matches on the state kind (`SwitchState.on`, `ThermostatState.targetTemperature`); its rules and
+  timings are M1's. Polling never requests icons except for the retry in §5.3. No action is added.
 
 ### 5.5 Fixtures, fake cloud and live checks
 
 - **Live check first (plan task 1, read-only).** One `GET /channels?include=state` and one `GET /channels/states`
   against the engineer's account, written up as evidence with counts per function, state key names per function,
-  whether `extendedState.batteryLevel` appears in each reply, how many channels have a `userIconId`, and the order of
-  magnitude of any rain value. No values with ids or captions. It confirms or corrects A1–A3 before the parsers are
-  written.
+  whether `extendedState.batteryLevel` appears in each reply, the electricity meters' `support` bits and number of
+  non-zero phases, how many channels have a `userIconId`, and the order of magnitude of any rain value. No values with
+  ids or captions. It confirms or corrects A1–A3 before the parsers are written.
 - **Sanitiser.** The state allow-list adds `hi`, `value`, `depth`, `distance`, `fillLevel`, `warningLevel`,
   `alarmLevel`, `invalidSensorState`, `soundAlarmOn`, `support`, `phases` (each phase limited to the keys of §5.1 plus
   `frequency`), `totalCost`, `pricePerUnit`, `currency`, `counter`, `calculatedValue`, `impulsesPerUnit`, `unit`, and
@@ -187,11 +220,11 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 | Layer | Directory | Elements |
 | --- | --- | --- |
 | Domain / Entities | `lib/domain/entities/` | `ChannelState` becomes sealed with the subtypes of §5.1 and `ElectricityMeterPhase`; `ChannelFunction` new ids and `kind`; `Channel.userIconId`; new `UserIcon` |
-| Domain / Repositories (ports) | `lib/domain/repositories/` | new `UserIconRepository` |
-| UseCases | `lib/use_cases/` | new `LoadUserIcons`; `ListChannels`, `RefreshChannelStates` unchanged in shape |
+| Domain / Repositories (ports) | `lib/domain/repositories/` | new `UserIconRepository`; `ChannelRepository.channelStates` takes the channel functions (§5.4) |
+| UseCases | `lib/use_cases/` | new `LoadUserIcons`; `RefreshChannelStates` passes the functions and keeps `userIconId` |
 | Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient`: state parsing per kind, `userIconId`, implements `UserIconRepository` |
-| Entry / Framework | `lib/entry/flutter/` | `channels/channel_tile.dart` per kind; `channel_texts.dart` units and labels; new `icons/channel_icon.dart`; new `meters/meter_screen.dart`; `channels/channel_list_controller.dart` icon cache; `pending_tracker.dart` matches by kind |
-| Entry / Config | `lib/entry/config/app.dart` | wires `LoadUserIcons` per account |
+| Entry / Framework | `lib/entry/flutter/` | `channels/channel_tile.dart` per kind, leading icon, `onOpenMeter`; `channels/channel_list_screen.dart` passes `onOpenMeter`; `channel_texts.dart` units, labels and built-in icons; new `icons/channel_icon.dart`; new `meters/meter_screen.dart`; `channels/channel_list_controller.dart` icon cache and retry; `pending_tracker.dart` matches by kind; `thermostat/thermostat_screen.dart` reads `ThermostatState` |
+| Entry / Config | `lib/entry/config/app.dart` | the per-account client also provides `UserIconRepository`; wires `LoadUserIcons`; `MeterScreen` route |
 | Test support | `packages/supla_fake_cloud/` | sanitiser allow-lists, hand-made entries, `user_icons.json`, `/user-icons` route |
 
 `test/unit/architecture_test.dart` keeps enforcing the import rules; `UserIcon` uses `dart:typed_data`, not Flutter.
@@ -213,9 +246,9 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `ChannelFunction.fromId` and `kind` for every id in G1/G2 and an unknown id; `LoadUserIcons` asks only for unknown ids, returns nothing when no channel has an icon; icon index rule per kind | `test/unit/` |
-| Widget | A tile per kind with values and units, null values as "—", binary labels, tank warning/alarm/sensor error, battery shown only when present, offline greying; meter screen (phases, counter, cost hidden without price); user icon shown, fallback when absent or undecodable; pending still clears for switches and thermostats | `test/widget/` |
-| Integration | Adapter against the fake cloud: every kind parsed from the fixtures, `userIconId`, `/user-icons`; with `MockClient`: wrong key types → null fields, `state` not an object → `ServerError`, −273 / −1 → null, empty currency, `phases` partial; icon validation (too many images, oversize, not PNG, bad base64 → icon dropped; body not a list → `ServerError`) | `test/integration/` |
+| Unit | `ChannelFunction.fromId` and `kind` for every id in G1/G2 and an unknown id; `LoadUserIcons` asks for distinct ids, makes no request when no channel has an icon; `RefreshChannelStates` passes functions and keeps `userIconId`; icon index rule per kind; `PollController` keeps polling while `MeterScreen` is on top | `test/unit/` |
+| Widget | A tile per kind with values and units, null values as "—", binary labels, tank warning/alarm/sensor error, battery shown only when present, offline greying, built-in icon per kind on every tile; meter screen (phases, counter, cost hidden without price); user icon shown, fallback when absent or undecodable; pending still clears for switches and thermostats | `test/widget/` |
+| Integration | Adapter against the fake cloud: every kind parsed from the fixtures, `userIconId`, `/user-icons`, `/channels/states` parsed by the given functions; with `MockClient`: missing keys → null fields, a wrongly typed key or `state` not an object → `ServerError`, the `temperatureMain`/`humidityMain` fallbacks, −273 / −1 → null, empty currency, `phases` with zero phases dropped, `POWER_ACTIVE_KW` scaling; icon validation (too many images, oversize, not PNG, IHDR over 1024 × 1024, bad base64 → icon dropped; body not a list → `ServerError`); more than 50 icon ids split into several requests | `test/integration/` |
 | Live | Read-only: every channel's state parses into its kind with no `ServerError`; `/user-icons` for the account's icon ids returns icons that pass validation. GET only; the safe-channel `STOP` test is unchanged | `test/live/` |
 | UX | Patrol: list shows a binary sensor, a tank and a meter value; tapping the meter opens its screen; the hand-made user icon is shown | `patrol_test/` |
 | Sanitiser | Allow-lists keep the new keys, drop `flooded`, clear `userIconId`, limit `extendedState` | `packages/supla_fake_cloud/test/` |
@@ -238,6 +271,10 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 - **User icons on all channels.** Every channel with a `userIconId`, M1 functions included, shows the user's image
   instead of the built-in one; consequence: one extra request after each full channel load when uncached icons exist.
 - **Battery.** Tiles of channels that report a battery level show it; no M1 tile changes otherwise.
+- **"No reading" temperatures and humidity.** M1 showed a thermometer, humidity-and-temperature sensor or thermostat
+  reporting −273 °C or −1 % as that number; it now shows "—" (thermostat screen: no current temperature). Relied on
+  by no M1 test or spec (M1's tests use real readings); consequence: the M1 tile and thermostat widget tests gain a
+  case for the null reading.
 - **`ChannelState` is sealed.** M1 code that read `channel.state.on`, `.temperature` or `.targetTemperature`
   (tiles, thermostat screen, `PendingTracker`, adapter) switches to the subtypes; behaviour for M1 functions is
   unchanged. Relied on by M1's unit, widget and integration tests; consequence: those tests are updated to build
@@ -245,13 +282,20 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 - **Sanitiser output.** Fixtures gain state keys and hand-made entries; `flooded` is no longer kept, `userIconId` is
   cleared. Relied on by every fake-cloud test and the Patrol suite (they find channels by function); consequence:
   fixtures are re-recorded and reviewed once.
+- **Leading icon on every tile.** M1 tiles had no icon; every tile now has a leading user or built-in icon. Relied on
+  by M1's widget tests that find tiles by text (unaffected) and the Patrol suite (finds by text); consequence: a
+  narrower text column on each tile.
+- **State refresh needs the functions.** `ChannelRepository.channelStates()` took no argument; it now takes the
+  loaded channels' functions. Relied on by `RefreshChannelStates`, its unit tests and the adapter's integration
+  tests; consequence: those tests pass the functions.
 
 ## 11. Effect on existing specs
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "ChannelState { on?, shutPercent?, temperature?, humidity?, targetTemperature? }" | stale | `ChannelState` is sealed with one subtype per kind and a `batteryLevel` (sensors-meters-icons design §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "ChannelState { on?, shutPercent?, temperature?, humidity?, targetTemperature? }" (code block, alignment spaces collapsed) | stale | `ChannelState` is sealed with one subtype per kind and a `batteryLevel` (sensors-meters-icons design §5.1) |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Supported functions | "Every other function shows its caption and an "unsupported in this version" label" | stale | The functions in sensors-meters-icons §2 G1/G2 are also supported, read-only; every remaining function shows the label (sensors-meters-icons design §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "channelStates() -> Map<channelId, (ChannelState, online)>" (code block, alignment spaces collapsed) | stale | `channelStates(functions)` takes the function of each loaded channel (sensors-meters-icons design §5.4) |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves `GET /user-icons` from hand-made icons (sensors-meters-icons design §5.5) |
 
 ## 12. Assumptions
@@ -268,3 +312,6 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 [diagrams]: ../diagrams/sensors-meters-icons/
 [d-components]: ../diagrams/sensors-meters-icons/components.svg
 [d-load]: ../diagrams/sensors-meters-icons/load-with-icons.svg
+[s-components]: ../diagrams/sensors-meters-icons/components.puml
+[s-load]: ../diagrams/sensors-meters-icons/load-with-icons.puml
+[adr7]: ../../adr/0007-channel-state-sealed-per-kind.md
