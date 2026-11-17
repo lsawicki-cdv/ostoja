@@ -312,6 +312,7 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T27 code review 1 · Minor 1 — imports in thermostat_screen.dart are not alphabetical (thermostat_screen.dart:6-7) — noted, not fixed: the analyzer accepts it
 - T27 code review 1 · Minor 2 — the `isControllable` guard in `_trailing` is redundant with `offers` (channel_tile.dart:82-84) — noted, not fixed: the task asked for it; it keeps `isControllable` in use
 - T28 code review 1 — PASS, no findings (the teardown substitute checked against app.dart)
+- T29 code review 1 · Minor 1 — an untracked, not-ignored Dart file escapes the format check until `git add` (justfile:3) — noted, not fixed: CI and commits see tracked files
 
 ## Summary
 

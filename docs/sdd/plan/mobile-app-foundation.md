@@ -446,7 +446,7 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: change only tests; if a new test exposes a bug, stop and report it.
   - Done when: the tests pass.
 
-- [ ] **T29: Setup guide wording and format scope**
+- [x] **T29: Setup guide wording and format scope** — b67850a
   - Traces: feature review (round 2, Minor 5, 6); design.md §5.5 Feedback loop
   - Files: `docs/development-setup.md`, `justfile`
   - Test first: none (docs and tooling); `just check` passes while the generated
