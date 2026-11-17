@@ -49,6 +49,14 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped `Files:` list.
   - Files: `apps/mobile/lib/domain/repositories/user_icon_repository.dart`
 
+- T9
+  - Planned: `Files:` lists the controller, `app.dart` and the two new tests on wrapped lines of the task's file list.
+  - Done: the files are changed as planned; the plan-sync hook does not match the wrapped lines, so the entry is
+    logged to let the commit through. No real departure. The controller takes `loadUserIcons` as a constructor
+    argument, and the widget tests' fake repositories also implement `UserIconRepository`.
+  - Why: hook parsing of a wrapped file list.
+  - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`, `apps/mobile/test/unit/use_cases/load_user_icons_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it

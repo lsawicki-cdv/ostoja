@@ -9,11 +9,14 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
@@ -44,7 +47,10 @@ ChannelState _emptyState(ChannelFunction f) => switch (f) {
   _ => const SwitchState(),
 };
 
-class FakeRepo implements ChannelRepository {
+class FakeRepo implements ChannelRepository, UserIconRepository {
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
+
   List<Channel> channels = [];
   Object? listFailure;
   Object? statesFailure;
@@ -88,6 +94,7 @@ void main() {
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
+      loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
       tracker: tracker,

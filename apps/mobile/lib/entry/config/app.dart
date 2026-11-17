@@ -4,9 +4,11 @@ import '../../domain/entities/cloud_account.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
 import '../../use_cases/list_channels.dart';
+import '../../use_cases/load_user_icons.dart';
 import '../../use_cases/refresh_channel_states.dart';
 import '../../use_cases/save_access_token.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
@@ -23,6 +25,7 @@ import '../flutter/thermostat/thermostat_screen.dart';
 typedef CloudClient = ({
   ChannelRepository repository,
   CloudAccountVerifier verifier,
+  UserIconRepository icons,
   void Function() close,
 });
 
@@ -32,7 +35,12 @@ typedef ClientFactory = CloudClient Function(CloudAccount account);
 /// The production factory: one [SuplaCloudRestClient] per account.
 CloudClient restClientFactory(CloudAccount account) {
   final client = SuplaCloudRestClient(account);
-  return (repository: client, verifier: client, close: client.close);
+  return (
+    repository: client,
+    verifier: client,
+    icons: client,
+    close: client.close,
+  );
 }
 
 /// The composition root: wires adapters, use cases and controllers by hand.
@@ -228,6 +236,7 @@ class _SignedInState extends State<_SignedIn> {
   late final ChannelListController _controller = ChannelListController(
     listChannels: ListChannels(widget.client.repository),
     refreshStates: RefreshChannelStates(widget.client.repository),
+    loadUserIcons: LoadUserIcons(widget.client.icons),
     executeAction: ExecuteChannelAction(widget.client.repository),
     setTemperature: SetThermostatTemperature(widget.client.repository),
     tracker: _tracker,
