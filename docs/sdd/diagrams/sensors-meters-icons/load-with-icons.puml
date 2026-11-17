@@ -40,5 +40,12 @@ rest --> refresh : states parsed by the given functions
 refresh --> ctl : channels with new state, userIconId kept
 opt previous icon call failed (retry once per session)
   ctl -> load : call(channels)
+  alt success
+    load --> ctl : icons
+    ctl -> ctl : keep for the session, repaint tiles
+  else failure
+    load --> ctl : error
+    ctl -> ctl : keep built-in icons, no further retry
+  end
 end
 @enduml
