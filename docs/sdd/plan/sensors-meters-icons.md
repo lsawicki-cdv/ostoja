@@ -104,7 +104,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     3. Clear `userIconId` on recorded channels; apply the `unit` and `currency` patterns.
   - Done when: `just check` passes.
 
-- [ ] **T5: Hand-made entries for every kind and fixtures re-recorded**
+- [x] **T5: Hand-made entries for every kind and fixtures re-recorded**
   - Traces: design §5.5 (hand-made entries, re-recorded fixtures); §10 Sanitiser output
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`addHandmade`),
     `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/fixtures/channels.json`,

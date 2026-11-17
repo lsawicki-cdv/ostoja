@@ -13,7 +13,11 @@
         "temperatureHeat": 19.5,
         "temperatureCool": null,
         "temperatureMain": 20.2,
-        "humidityMain": null
+        "humidityMain": null,
+        "extendedState": {
+          "batteryLevel": 25,
+          "batteryPowered": true
+        }
       },
       "checksum": "checksum-1"
     },
@@ -23,7 +27,11 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "temperature": 20.2
+        "temperature": 20.2,
+        "extendedState": {
+          "batteryLevel": 25,
+          "batteryPowered": true
+        }
       },
       "checksum": "checksum-2"
     },
@@ -169,7 +177,7 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "temperature": 36
+        "temperature": 29.6
       },
       "checksum": "checksum-11"
     },
@@ -205,8 +213,11 @@
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
-        "humidityMain": null
+        "temperatureMain": 19.1,
+        "humidityMain": null,
+        "extendedState": {
+          "batteryLevel": 68
+        }
       },
       "checksum": "checksum-14"
     },
@@ -216,7 +227,10 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "temperature": 18.9
+        "temperature": 19.1,
+        "extendedState": {
+          "batteryLevel": 68
+        }
       },
       "checksum": "checksum-15"
     },
@@ -228,11 +242,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-16"
@@ -245,11 +259,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-17"
@@ -262,11 +276,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-18"
@@ -279,11 +293,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-19"
@@ -296,11 +310,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-20"
@@ -313,11 +327,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-21"
@@ -330,11 +344,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-22"
@@ -347,11 +361,11 @@
         "connectedCode": "CONNECTED",
         "mode": "HEAT",
         "manual": true,
-        "heating": true,
+        "heating": false,
         "cooling": false,
         "temperatureHeat": 19,
         "temperatureCool": null,
-        "temperatureMain": 18.89,
+        "temperatureMain": 19.1,
         "humidityMain": null
       },
       "checksum": "checksum-23"
@@ -362,7 +376,7 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "temperature": 38.8
+        "temperature": 30.7
       },
       "checksum": "checksum-24"
     },
@@ -372,7 +386,7 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "on": true
+        "on": false
       },
       "checksum": "checksum-25"
     },
@@ -382,7 +396,7 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "on": true
+        "on": false
       },
       "checksum": "checksum-26"
     },
@@ -428,7 +442,34 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "support": 270,
+        "phases": [
+          {
+            "number": 1,
+            "voltage": 230.0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 1000.0
+          },
+          {
+            "number": 2,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          },
+          {
+            "number": 3,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          }
+        ],
+        "totalCost": 0,
+        "pricePerUnit": 0,
+        "currency": ""
       },
       "checksum": "checksum-31"
     },
@@ -447,7 +488,34 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "support": 270,
+        "phases": [
+          {
+            "number": 1,
+            "voltage": 230.0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 1000.0
+          },
+          {
+            "number": 2,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          },
+          {
+            "number": 3,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          }
+        ],
+        "totalCost": 0,
+        "pricePerUnit": 0,
+        "currency": ""
       },
       "checksum": "checksum-33"
     },
@@ -466,7 +534,34 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "support": 270,
+        "phases": [
+          {
+            "number": 1,
+            "voltage": 230.0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 1000.0
+          },
+          {
+            "number": 2,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          },
+          {
+            "number": 3,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          }
+        ],
+        "totalCost": 0,
+        "pricePerUnit": 0,
+        "currency": ""
       },
       "checksum": "checksum-35"
     },
@@ -485,7 +580,34 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "support": 270,
+        "phases": [
+          {
+            "number": 1,
+            "voltage": 230.0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 1000.0
+          },
+          {
+            "number": 2,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          },
+          {
+            "number": 3,
+            "voltage": 0,
+            "current": 0,
+            "powerActive": 0,
+            "totalForwardActiveEnergy": 0
+          }
+        ],
+        "totalCost": 0,
+        "pricePerUnit": 0,
+        "currency": ""
       },
       "checksum": "checksum-37"
     },
@@ -513,7 +635,10 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "closed": false
+        "closed": false,
+        "extendedState": {
+          "batteryLevel": 100
+        }
       },
       "checksum": "checksum-40"
     },
@@ -522,7 +647,11 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "hi": false,
+        "extendedState": {
+          "batteryLevel": 100
+        }
       },
       "checksum": "checksum-41"
     },
@@ -531,7 +660,11 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "hi": false,
+        "extendedState": {
+          "batteryLevel": 100
+        }
       },
       "checksum": "checksum-42"
     },
@@ -540,7 +673,11 @@
       "iodeviceId": 1,
       "state": {
         "connected": true,
-        "connectedCode": "CONNECTED"
+        "connectedCode": "CONNECTED",
+        "hi": false,
+        "extendedState": {
+          "batteryLevel": 100
+        }
       },
       "checksum": "checksum-43"
     },
@@ -565,6 +702,228 @@
         "on": false
       },
       "checksum": "checksum-45"
+    },
+    {
+      "_handmade": true,
+      "id": 46,
+      "iodeviceId": 4,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "humidity": 42
+      },
+      "checksum": "checksum-46"
+    },
+    {
+      "_handmade": true,
+      "id": 47,
+      "iodeviceId": 5,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "temperature": 21.5,
+        "humidity": 42
+      },
+      "checksum": "checksum-47"
+    },
+    {
+      "_handmade": true,
+      "id": 48,
+      "iodeviceId": 6,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "depth": 1.5
+      },
+      "checksum": "checksum-48"
+    },
+    {
+      "_handmade": true,
+      "id": 49,
+      "iodeviceId": 7,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "value": 3.5
+      },
+      "checksum": "checksum-49"
+    },
+    {
+      "_handmade": true,
+      "id": 50,
+      "iodeviceId": 8,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "value": 1013
+      },
+      "checksum": "checksum-50"
+    },
+    {
+      "_handmade": true,
+      "id": 51,
+      "iodeviceId": 9,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "value": 2.5
+      },
+      "checksum": "checksum-51"
+    },
+    {
+      "_handmade": true,
+      "id": 52,
+      "iodeviceId": 10,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "value": 2500
+      },
+      "checksum": "checksum-52"
+    },
+    {
+      "_handmade": true,
+      "id": 53,
+      "iodeviceId": 11,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": false,
+        "extendedState": {
+          "batteryLevel": 80,
+          "batteryPowered": true
+        }
+      },
+      "checksum": "checksum-53"
+    },
+    {
+      "_handmade": true,
+      "id": 54,
+      "iodeviceId": 12,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-54"
+    },
+    {
+      "_handmade": true,
+      "id": 55,
+      "iodeviceId": 13,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-55"
+    },
+    {
+      "_handmade": true,
+      "id": 56,
+      "iodeviceId": 14,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-56"
+    },
+    {
+      "_handmade": true,
+      "id": 57,
+      "iodeviceId": 15,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-57"
+    },
+    {
+      "_handmade": true,
+      "id": 58,
+      "iodeviceId": 16,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-58"
+    },
+    {
+      "_handmade": true,
+      "id": 59,
+      "iodeviceId": 17,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-59"
+    },
+    {
+      "_handmade": true,
+      "id": 60,
+      "iodeviceId": 18,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "hi": true
+      },
+      "checksum": "checksum-60"
+    },
+    {
+      "_handmade": true,
+      "id": 61,
+      "iodeviceId": 19,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "fillLevel": 15,
+        "warningLevel": true,
+        "alarmLevel": false,
+        "invalidSensorState": false
+      },
+      "checksum": "checksum-61"
+    },
+    {
+      "_handmade": true,
+      "id": 62,
+      "iodeviceId": 20,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "calculatedValue": 10.0,
+        "unit": "m³",
+        "counter": 1000,
+        "impulsesPerUnit": 1000,
+        "totalCost": 5.0,
+        "pricePerUnit": 0.5,
+        "currency": "PLN"
+      },
+      "checksum": "checksum-62"
+    },
+    {
+      "_handmade": true,
+      "id": 63,
+      "iodeviceId": 21,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED"
+      },
+      "checksum": "checksum-63"
+    },
+    {
+      "_handmade": true,
+      "id": 64,
+      "iodeviceId": 22,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": false
+      },
+      "checksum": "checksum-64"
     }
   ],
   "devices": [
@@ -584,6 +943,120 @@
       "id": 3,
       "connected": true,
       "checksum": "checksum-3"
+    },
+    {
+      "_handmade": true,
+      "id": 4,
+      "connected": true,
+      "checksum": "checksum-4"
+    },
+    {
+      "_handmade": true,
+      "id": 5,
+      "connected": true,
+      "checksum": "checksum-5"
+    },
+    {
+      "_handmade": true,
+      "id": 6,
+      "connected": true,
+      "checksum": "checksum-6"
+    },
+    {
+      "_handmade": true,
+      "id": 7,
+      "connected": true,
+      "checksum": "checksum-7"
+    },
+    {
+      "_handmade": true,
+      "id": 8,
+      "connected": true,
+      "checksum": "checksum-8"
+    },
+    {
+      "_handmade": true,
+      "id": 9,
+      "connected": true,
+      "checksum": "checksum-9"
+    },
+    {
+      "_handmade": true,
+      "id": 10,
+      "connected": true,
+      "checksum": "checksum-10"
+    },
+    {
+      "_handmade": true,
+      "id": 11,
+      "connected": true,
+      "checksum": "checksum-11"
+    },
+    {
+      "_handmade": true,
+      "id": 12,
+      "connected": true,
+      "checksum": "checksum-12"
+    },
+    {
+      "_handmade": true,
+      "id": 13,
+      "connected": true,
+      "checksum": "checksum-13"
+    },
+    {
+      "_handmade": true,
+      "id": 14,
+      "connected": true,
+      "checksum": "checksum-14"
+    },
+    {
+      "_handmade": true,
+      "id": 15,
+      "connected": true,
+      "checksum": "checksum-15"
+    },
+    {
+      "_handmade": true,
+      "id": 16,
+      "connected": true,
+      "checksum": "checksum-16"
+    },
+    {
+      "_handmade": true,
+      "id": 17,
+      "connected": true,
+      "checksum": "checksum-17"
+    },
+    {
+      "_handmade": true,
+      "id": 18,
+      "connected": true,
+      "checksum": "checksum-18"
+    },
+    {
+      "_handmade": true,
+      "id": 19,
+      "connected": true,
+      "checksum": "checksum-19"
+    },
+    {
+      "_handmade": true,
+      "id": 20,
+      "connected": true,
+      "checksum": "checksum-20"
+    },
+    {
+      "_handmade": true,
+      "id": 21,
+      "connected": true,
+      "checksum": "checksum-21"
+    },
+    {
+      "_handmade": true,
+      "id": 22,
+      "connected": true,
+      "checksum": "checksum-22"
     }
   ]
 }

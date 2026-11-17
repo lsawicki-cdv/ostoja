@@ -27,6 +27,13 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Done: `impulsesPerUnit` is replaced by 1000 as well.
   - Why: threat S3, the number identifies the meter.
 
+- T5
+  - Planned: the two fixture files are listed on wrapped lines of the task's file list.
+  - Done: both fixtures are re-recorded as planned; the plan-sync hook does not match the wrapped lines, so the entry is
+    logged to let the commit through. No real departure. `addHandmade` also skips a function the recording already has, and adds a second hand-made switch carrying `userIconId` 1.
+  - Why: hook parsing of a wrapped file list; the skip keeps one channel per function.
+  - Files: `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -43,6 +50,8 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T4 code review 1 · Minor 3 — repeated null-or-num check in _phase and _state — noted, not fixed: optional, two short lines
 - T4 code review 1 · Minor 4 — no negative check for recorded pricePerUnit and totalCost — fixed in T4
 - T4 code review 2 · Minor 1 — nested if in _phase could be one condition — noted, not fixed: cosmetic
+- T5 code review 1 · Minor 1 — recorded electricity meters have no price, so the fixtures hold no electricity meter with price or currency; only the impulse counter (320) carries one — noted, not fixed: later tasks test the price display on 320, or with in-memory fakes for 310
+- T5 code review 1 · Minor 2 — the hand-made flood (1000) entry is always skipped by the skip rule, and the test covers the skip only for 310 — noted, not fixed: by design, no defect
 
 ## Summary
 

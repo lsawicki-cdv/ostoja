@@ -66,6 +66,16 @@ final _enumValue = RegExp(r'^[A-Z_]{1,40}$');
 final _constraintKey = RegExp(r'^[a-zA-Z]{1,24}(Min|Max)$');
 final _constraintName = RegExp(r'^[a-z]{1,16}$');
 
+class _Handmade {
+  const _Handmade(this.id, this.name, this.type, this.actions, this.state);
+
+  final int id;
+  final String name;
+  final Map<String, Object?> type;
+  final List<Map<String, Object?>> actions;
+  final Map<String, Object?> Function() state;
+}
+
 class Sanitiser {
   final _ids = <String, Map<int, int>>{};
 
@@ -89,23 +99,17 @@ class Sanitiser {
     ],
   };
 
-  /// Appends one POWERSWITCH and one LIGHTSWITCH, which the account lacks.
+  /// Appends one channel per function the recording lacks, and one switch
+  /// with a user icon. Meter values equal the sanitiser's fixed values.
   void addHandmade(
     List<Map<String, Object?>> channels,
     Map<String, Object?> states,
   ) {
     final location = _fresh('location');
-    for (final (functionId, name) in [
-      (130, 'POWERSWITCH'),
-      (140, 'LIGHTSWITCH'),
-    ]) {
+    final recorded = {for (final c in channels) c['functionId']};
+    void add(_Handmade h, {int? userIconId}) {
       final id = _fresh('channel');
       final device = _fresh('iodevice');
-      Map<String, Object?> state() => {
-        'connected': true,
-        'connectedCode': 'CONNECTED',
-        'on': false,
-      };
       channels.add({
         '_handmade': true,
         'id': id,
@@ -113,20 +117,18 @@ class Sanitiser {
         'iodeviceId': device,
         'locationId': location,
         'location': {'id': location, 'caption': 'Location $location'},
-        'functionId': functionId,
-        'function': {'id': functionId, 'name': name},
-        'type': {'id': 2900, 'name': 'RELAY'},
-        'possibleActions': [
-          {'id': 60, 'name': 'TURN_ON'},
-          {'id': 70, 'name': 'TURN_OFF'},
-        ],
-        'state': state(),
+        'functionId': h.id,
+        'function': {'id': h.id, 'name': h.name},
+        'type': h.type,
+        'possibleActions': h.actions,
+        if (userIconId != null) 'userIconId': userIconId,
+        'state': h.state(),
       });
       (states['states']! as List).add({
         '_handmade': true,
         'id': id,
         'iodeviceId': device,
-        'state': state(),
+        'state': h.state(),
         'checksum': 'checksum-$id',
       });
       (states['devices']! as List).add({
@@ -136,6 +138,98 @@ class Sanitiser {
         'checksum': 'checksum-$device',
       });
     }
+
+    final handmade = _handmade();
+    for (final h in handmade) {
+      if (!recorded.contains(h.id)) add(h);
+    }
+    add(handmade.first, userIconId: 1);
+  }
+
+  List<_Handmade> _handmade() {
+    const relay = {'id': 2900, 'name': 'RELAY'};
+    const sensor = {'id': 1000, 'name': 'SENSORNO'};
+    const none = <Map<String, Object?>>[];
+    const switchActions = [
+      {'id': 60, 'name': 'TURN_ON'},
+      {'id': 70, 'name': 'TURN_OFF'},
+    ];
+    Map<String, Object?> Function() on(Map<String, Object?> extra) =>
+        () => {'connected': true, 'connectedCode': 'CONNECTED', ...extra};
+    _Handmade binary(int id, String name, {bool hi = true, Map? extra}) =>
+        _Handmade(id, name, sensor, none, on({'hi': hi, ...?extra}));
+    _Handmade scalar(int id, String name, Map<String, Object?> state) =>
+        _Handmade(id, name, sensor, none, on(state));
+    return [
+      _Handmade(130, 'POWERSWITCH', relay, switchActions, on({'on': false})),
+      _Handmade(140, 'LIGHTSWITCH', relay, switchActions, on({'on': false})),
+      scalar(42, 'HUMIDITY', {'humidity': 42}),
+      scalar(45, 'HUMIDITYANDTEMPERATURE', {
+        'temperature': 21.5,
+        'humidity': 42,
+      }),
+      scalar(210, 'DEPTHSENSOR', {'depth': 1.5}),
+      scalar(250, 'WINDSENSOR', {'value': 3.5}),
+      scalar(260, 'PRESSURESENSOR', {'value': 1013}),
+      scalar(270, 'RAINSENSOR', {'value': 2.5}),
+      scalar(280, 'WEIGHTSENSOR', {'value': 2500}),
+      binary(
+        100,
+        'OPENINGSENSOR_DOOR',
+        hi: false,
+        extra: {
+          'extendedState': {'batteryLevel': 80, 'batteryPowered': true},
+        },
+      ),
+      binary(80, 'NOLIQUIDSENSOR'),
+      binary(235, 'HOTELCARDSENSOR'),
+      binary(236, 'ALARMARMAMENTSENSOR'),
+      binary(240, 'MAILSENSOR'),
+      binary(990, 'CONTAINER_LEVEL_SENSOR'),
+      binary(1000, 'FLOODSENSOR', hi: false),
+      binary(1010, 'MOTIONSENSOR'),
+      binary(1020, 'BINARYSENSOR'),
+      scalar(980, 'CONTAINER', {
+        'fillLevel': 15,
+        'warningLevel': true,
+        'alarmLevel': false,
+        'invalidSensorState': false,
+      }),
+      scalar(310, 'ELECTRICITYMETER', {
+        'support': 0x10e,
+        'totalCost': 5.0,
+        'pricePerUnit': 0.5,
+        'currency': 'PLN',
+        'phases': [
+          {
+            'number': 1,
+            'voltage': 230.0,
+            'current': 1.0,
+            'powerActive': 100.0,
+            'totalForwardActiveEnergy': 1000.0,
+            'frequency': 50.0,
+          },
+          for (final n in [2, 3])
+            {
+              'number': n,
+              'voltage': 0,
+              'current': 0,
+              'powerActive': 0,
+              'totalForwardActiveEnergy': 0,
+            },
+        ],
+      }),
+      scalar(320, 'IC_GASMETER', {
+        'calculatedValue': 10.0,
+        'unit': 'm³',
+        'counter': 1000,
+        'impulsesPerUnit': 1000,
+        'totalCost': 5.0,
+        'pricePerUnit': 0.5,
+        'currency': 'PLN',
+      }),
+      scalar(290, 'DIGIGLASS_HORIZONTAL', {}),
+    ];
   }
 
   Map<String, Object?> _channel(Map raw) {

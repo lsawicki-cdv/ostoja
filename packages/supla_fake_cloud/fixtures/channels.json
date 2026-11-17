@@ -28,11 +28,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -52,6 +52,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -62,7 +63,11 @@
       "temperatureHeat": 19.5,
       "temperatureCool": null,
       "temperatureMain": 20.2,
-      "humidityMain": null
+      "humidityMain": null,
+      "extendedState": {
+        "batteryLevel": 25,
+        "batteryPowered": true
+      }
     }
   },
   {
@@ -84,10 +89,15 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "temperature": 20.2
+      "temperature": 20.2,
+      "extendedState": {
+        "batteryLevel": 25,
+        "batteryPowered": true
+      }
     }
   },
   {
@@ -119,11 +129,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -143,6 +153,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -185,11 +196,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -209,6 +220,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -251,11 +263,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -275,6 +287,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -317,11 +330,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -341,6 +354,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -383,11 +397,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -407,6 +421,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -449,11 +464,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -473,6 +488,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -515,11 +531,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -539,6 +555,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -581,11 +598,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -605,6 +622,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -637,10 +655,11 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "temperature": 36
+      "temperature": 29.6
     }
   },
   {
@@ -662,6 +681,7 @@
       "name": "RELAY"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -687,6 +707,7 @@
       "name": "RELAY"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -722,11 +743,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -746,6 +767,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -755,8 +777,11 @@
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
-      "humidityMain": null
+      "temperatureMain": 19.1,
+      "humidityMain": null,
+      "extendedState": {
+        "batteryLevel": 68
+      }
     }
   },
   {
@@ -778,10 +803,14 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "temperature": 18.9
+      "temperature": 19.1,
+      "extendedState": {
+        "batteryLevel": 68
+      }
     }
   },
   {
@@ -813,11 +842,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -837,16 +866,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -879,11 +909,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -903,16 +933,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -945,11 +976,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -969,16 +1000,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1011,11 +1043,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1035,16 +1067,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1077,11 +1110,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1101,16 +1134,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1143,11 +1177,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1167,16 +1201,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1209,11 +1244,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1233,16 +1268,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1275,11 +1311,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1299,16 +1335,17 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
       "mode": "HEAT",
       "manual": true,
-      "heating": true,
+      "heating": false,
       "cooling": false,
       "temperatureHeat": 19,
       "temperatureCool": null,
-      "temperatureMain": 18.89,
+      "temperatureMain": 19.1,
       "humidityMain": null
     }
   },
@@ -1331,10 +1368,11 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "temperature": 38.8
+      "temperature": 30.7
     }
   },
   {
@@ -1356,10 +1394,11 @@
       "name": "RELAY"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "on": true
+      "on": false
     }
   },
   {
@@ -1381,10 +1420,11 @@
       "name": "RELAY"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "on": true
+      "on": false
     }
   },
   {
@@ -1416,11 +1456,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1440,6 +1480,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": false,
       "connectedCode": "NOT_CONNECTED"
@@ -1464,6 +1505,7 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": false,
       "connectedCode": "NOT_CONNECTED"
@@ -1488,6 +1530,7 @@
       "name": "RELAY"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": false,
       "connectedCode": "NOT_CONNECTED"
@@ -1537,6 +1580,7 @@
         "name": "COPY"
       }
     ],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -1562,9 +1606,37 @@
       "name": "ELECTRICITYMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "support": 270,
+      "phases": [
+        {
+          "number": 1,
+          "voltage": 230.0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 1000.0
+        },
+        {
+          "number": 2,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        },
+        {
+          "number": 3,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        }
+      ],
+      "totalCost": 0,
+      "pricePerUnit": 0,
+      "currency": ""
     }
   },
   {
@@ -1611,6 +1683,7 @@
         "name": "COPY"
       }
     ],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -1636,9 +1709,37 @@
       "name": "ELECTRICITYMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "support": 270,
+      "phases": [
+        {
+          "number": 1,
+          "voltage": 230.0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 1000.0
+        },
+        {
+          "number": 2,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        },
+        {
+          "number": 3,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        }
+      ],
+      "totalCost": 0,
+      "pricePerUnit": 0,
+      "currency": ""
     }
   },
   {
@@ -1685,6 +1786,7 @@
         "name": "COPY"
       }
     ],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -1710,9 +1812,37 @@
       "name": "ELECTRICITYMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "support": 270,
+      "phases": [
+        {
+          "number": 1,
+          "voltage": 230.0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 1000.0
+        },
+        {
+          "number": 2,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        },
+        {
+          "number": 3,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        }
+      ],
+      "totalCost": 0,
+      "pricePerUnit": 0,
+      "currency": ""
     }
   },
   {
@@ -1759,6 +1889,7 @@
         "name": "COPY"
       }
     ],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
@@ -1784,9 +1915,37 @@
       "name": "ELECTRICITYMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "support": 270,
+      "phases": [
+        {
+          "number": 1,
+          "voltage": 230.0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 1000.0
+        },
+        {
+          "number": 2,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        },
+        {
+          "number": 3,
+          "voltage": 0,
+          "current": 0,
+          "powerActive": 0,
+          "totalForwardActiveEnergy": 0
+        }
+      ],
+      "totalCost": 0,
+      "pricePerUnit": 0,
+      "currency": ""
     }
   },
   {
@@ -1818,11 +1977,11 @@
       },
       {
         "id": 231,
-        "name": "HVAC_SWITCH_TO_PROGRAM_MODE"
+        "name": "SWITCH_TO_PROGRAM_MODE"
       },
       {
         "id": 232,
-        "name": "HVAC_SWITCH_TO_MANUAL_MODE"
+        "name": "SWITCH_TO_MANUAL_MODE"
       },
       {
         "id": 234,
@@ -1842,6 +2001,7 @@
       },
       "defaultTemperatureConstraintName": "room"
     },
+    "userIconId": null,
     "state": {
       "connected": false,
       "connectedCode": "NOT_CONNECTED"
@@ -1866,6 +2026,7 @@
       "name": "THERMOMETER"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": false,
       "connectedCode": "NOT_CONNECTED"
@@ -1899,10 +2060,14 @@
         "name": "CLOSE"
       }
     ],
+    "userIconId": null,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "closed": false
+      "closed": false,
+      "extendedState": {
+        "batteryLevel": 100
+      }
     }
   },
   {
@@ -1924,9 +2089,14 @@
       "name": "SENSORNO"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "hi": false,
+      "extendedState": {
+        "batteryLevel": 100
+      }
     }
   },
   {
@@ -1948,9 +2118,14 @@
       "name": "SENSORNO"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "hi": false,
+      "extendedState": {
+        "batteryLevel": 100
+      }
     }
   },
   {
@@ -1972,9 +2147,14 @@
       "name": "SENSORNO"
     },
     "possibleActions": [],
+    "userIconId": null,
     "state": {
       "connected": true,
-      "connectedCode": "CONNECTED"
+      "connectedCode": "CONNECTED",
+      "hi": false,
+      "extendedState": {
+        "batteryLevel": 100
+      }
     }
   },
   {
@@ -2041,6 +2221,523 @@
         "name": "TURN_OFF"
       }
     ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 46,
+    "caption": "Channel 46",
+    "iodeviceId": 4,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 42,
+    "function": {
+      "id": 42,
+      "name": "HUMIDITY"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "humidity": 42
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 47,
+    "caption": "Channel 47",
+    "iodeviceId": 5,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 45,
+    "function": {
+      "id": 45,
+      "name": "HUMIDITYANDTEMPERATURE"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "temperature": 21.5,
+      "humidity": 42
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 48,
+    "caption": "Channel 48",
+    "iodeviceId": 6,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 210,
+    "function": {
+      "id": 210,
+      "name": "DEPTHSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "depth": 1.5
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 49,
+    "caption": "Channel 49",
+    "iodeviceId": 7,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 250,
+    "function": {
+      "id": 250,
+      "name": "WINDSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "value": 3.5
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 50,
+    "caption": "Channel 50",
+    "iodeviceId": 8,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 260,
+    "function": {
+      "id": 260,
+      "name": "PRESSURESENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "value": 1013
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 51,
+    "caption": "Channel 51",
+    "iodeviceId": 9,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 270,
+    "function": {
+      "id": 270,
+      "name": "RAINSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "value": 2.5
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 52,
+    "caption": "Channel 52",
+    "iodeviceId": 10,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 280,
+    "function": {
+      "id": 280,
+      "name": "WEIGHTSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "value": 2500
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 53,
+    "caption": "Channel 53",
+    "iodeviceId": 11,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 100,
+    "function": {
+      "id": 100,
+      "name": "OPENINGSENSOR_DOOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": false,
+      "extendedState": {
+        "batteryLevel": 80,
+        "batteryPowered": true
+      }
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 54,
+    "caption": "Channel 54",
+    "iodeviceId": 12,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 80,
+    "function": {
+      "id": 80,
+      "name": "NOLIQUIDSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 55,
+    "caption": "Channel 55",
+    "iodeviceId": 13,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 235,
+    "function": {
+      "id": 235,
+      "name": "HOTELCARDSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 56,
+    "caption": "Channel 56",
+    "iodeviceId": 14,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 236,
+    "function": {
+      "id": 236,
+      "name": "ALARMARMAMENTSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 57,
+    "caption": "Channel 57",
+    "iodeviceId": 15,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 240,
+    "function": {
+      "id": 240,
+      "name": "MAILSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 58,
+    "caption": "Channel 58",
+    "iodeviceId": 16,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 990,
+    "function": {
+      "id": 990,
+      "name": "CONTAINER_LEVEL_SENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 59,
+    "caption": "Channel 59",
+    "iodeviceId": 17,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 1010,
+    "function": {
+      "id": 1010,
+      "name": "MOTIONSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 60,
+    "caption": "Channel 60",
+    "iodeviceId": 18,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 1020,
+    "function": {
+      "id": 1020,
+      "name": "BINARYSENSOR"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 61,
+    "caption": "Channel 61",
+    "iodeviceId": 19,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 980,
+    "function": {
+      "id": 980,
+      "name": "CONTAINER"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "fillLevel": 15,
+      "warningLevel": true,
+      "alarmLevel": false,
+      "invalidSensorState": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 62,
+    "caption": "Channel 62",
+    "iodeviceId": 20,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 320,
+    "function": {
+      "id": 320,
+      "name": "IC_GASMETER"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "calculatedValue": 10.0,
+      "unit": "m³",
+      "counter": 1000,
+      "impulsesPerUnit": 1000,
+      "totalCost": 5.0,
+      "pricePerUnit": 0.5,
+      "currency": "PLN"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 63,
+    "caption": "Channel 63",
+    "iodeviceId": 21,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 290,
+    "function": {
+      "id": 290,
+      "name": "DIGIGLASS_HORIZONTAL"
+    },
+    "type": {
+      "id": 1000,
+      "name": "SENSORNO"
+    },
+    "possibleActions": [],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 64,
+    "caption": "Channel 64",
+    "iodeviceId": 22,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "userIconId": 1,
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
