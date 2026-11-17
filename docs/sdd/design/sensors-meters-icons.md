@@ -73,10 +73,10 @@ library decision in its own design.
 Option A is the simplest. The engineer chose B: the number of state shapes grows from three to nine, and with A each
 tile would have to know which of fifteen nullable fields apply to its function.
 
-**Icons.** (a) `GET /user-icons?ids=…&include=images` once after the first channel load of a session, decoded images kept in memory
-for the session (chosen); (b) one `GET /user-icons/{id}/{index}` per image with a disk HTTP cache (more requests, a
-cache package); (c) as (a) plus a disk copy (storage and invalidation work). Both official apps download each icon
-once and never refresh it (research K17); (a) refreshes on every app start.
+**Icons.** (a) `GET /user-icons?ids=…&include=images` once after the first channel load of a session, decoded images
+kept in memory for the session (chosen); (b) one `GET /user-icons/{id}/{index}` per image with a disk HTTP cache (more
+requests, a cache package); (c) as (a) plus a disk copy (storage and invalidation work). Both official apps download
+each icon once and never refresh it (research K17); (a) refreshes on every app start.
 
 **Battery.** Show it when present (chosen) or leave it to SRPC (M5). It costs one optional field.
 
