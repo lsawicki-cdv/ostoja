@@ -280,8 +280,8 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 - **User icons on all channels.** Every channel with a `userIconId`, M1 functions included, shows the user's image
   instead of the built-in one; consequence: per session one request per 50 icon ids after the first load, plus at
   most one retry round. M1 design §5.3's 360 polling requests an hour still holds; icons add at most 2 × ⌈ids/50⌉
-  requests per session. Errors of the icon call are never shown and never send the user to sign-in, unlike M1's rule for other calls
-  (M1 design §5.3 Errors); the next poll reports the same problem through that rule.
+  requests per session. Errors of the icon call are never shown and never send the user to sign-in, unlike M1's rule
+  for other calls (M1 design §5.3 Errors); the next poll reports the same problem through that rule.
 - **Wrongly typed keys of other kinds.** M1 parsed `on`, `shut`, `temperature*`, `humidity*` and `temperatureHeat` on
   every channel, so a wrongly typed one of these keys on any channel, even an unsupported one, failed the whole reply.
   Now only the keys of the channel's own kind are checked, and `UnsupportedState` checks none. Relied on by no spec or
