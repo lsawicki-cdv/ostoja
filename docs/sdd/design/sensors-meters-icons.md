@@ -73,7 +73,7 @@ library decision in its own design.
 Option A is the simplest. The engineer chose B: the number of state shapes grows from three to nine, and with A each
 tile would have to know which of fifteen nullable fields apply to its function.
 
-**Icons.** (a) one `GET /user-icons?ids=…&include=images` after each full channel load, decoded images kept in memory
+**Icons.** (a) `GET /user-icons?ids=…&include=images` once after the first channel load of a session, decoded images kept in memory
 for the session (chosen); (b) one `GET /user-icons/{id}/{index}` per image with a disk HTTP cache (more requests, a
 cache package); (c) as (a) plus a disk copy (storage and invalidation work). Both official apps download each icon
 once and never refresh it (research K17); (a) refreshes on every app start.
@@ -279,8 +279,8 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
   top route"; consequence: the meter screen registers as one, like the thermostat screen.
 - **User icons on all channels.** Every channel with a `userIconId`, M1 functions included, shows the user's image
   instead of the built-in one; consequence: per session one request per 50 icon ids after the first load, plus at
-  most one retry round, so the hourly polling budget of M1 design §5.3 (360 requests) is unchanged in practice.
-  Errors of the icon call are never shown and never send the user to sign-in, unlike M1's rule for other calls
+  most one retry round. M1 design §5.3's 360 polling requests an hour still holds; icons add at most 2 × ⌈ids/50⌉
+  requests per session. Errors of the icon call are never shown and never send the user to sign-in, unlike M1's rule for other calls
   (M1 design §5.3 Errors); the next poll reports the same problem through that rule.
 - **Wrongly typed keys of other kinds.** M1 parsed `on`, `shut`, `temperature*`, `humidity*` and `temperatureHeat` on
   every channel, so a wrongly typed one of these keys on any channel, even an unsupported one, failed the whole reply.
@@ -312,6 +312,7 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "ChannelState { on?, shutPercent?, temperature?, humidity?, targetTemperature? }" (code block, alignment spaces collapsed) | stale | `ChannelState` is sealed with one subtype per kind and a `batteryLevel` (sensors-meters-icons design §5.1) |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Supported functions | "Every other function shows its caption and an "unsupported in this version" label" | stale | The functions in sensors-meters-icons §2 G1/G2 are also supported, read-only; every remaining function shows the label (sensors-meters-icons design §5.1) |
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "channelStates() -> Map<channelId, (ChannelState, online)>" (code block, alignment spaces collapsed) | stale | `channelStates(functions)` takes the function of each loaded channel (sensors-meters-icons design §5.4) |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Errors | "`Unauthorized` (401/403 → back to sign-in with the reason)" | stale | Errors of the user-icon call are never shown and never send the user to sign-in; the next poll reports the problem by M1's rule (sensors-meters-icons design §5.3) |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves `GET /user-icons` from hand-made icons (sensors-meters-icons design §5.5) |
 
 ## 12. Assumptions
