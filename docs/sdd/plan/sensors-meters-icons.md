@@ -279,7 +279,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Fake cloud README: the `/user-icons` route and `user_icons.json`.
   - Done when: `just check` passes and both files match the code.
 
-- [ ] **T16: Hide price and cost when no currency is set**
+- [x] **T16: Hide price and cost when no currency is set**
   - Traces: feature review; design §5.1 State kinds (empty or null `currency` means no price); §5.2 Display
     (`MeterScreen` price and cost only when a price is set)
   - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/meter_screen_test.dart`

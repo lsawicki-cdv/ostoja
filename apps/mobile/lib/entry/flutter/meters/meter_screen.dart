@@ -93,11 +93,14 @@ class _MeterScreenState extends State<MeterScreen> {
   };
 
   List<Widget> _price(double? price, double? cost, String? currency) {
-    if (price == null) return const [];
-    final c = currency == null || currency.isEmpty ? '' : ' $currency';
+    // No currency means no price is set; the cloud then sends 0 for both.
+    if (price == null || currency == null) return const [];
     return [
-      Text('Price per unit ${price.toStringAsFixed(4)}$c'),
-      Text('Total cost ${cost == null ? noValue : cost.toStringAsFixed(2)}$c'),
+      Text('Price per unit ${price.toStringAsFixed(4)} $currency'),
+      Text(
+        'Total cost ${cost == null ? noValue : cost.toStringAsFixed(2)} '
+        '$currency',
+      ),
     ];
   }
 }

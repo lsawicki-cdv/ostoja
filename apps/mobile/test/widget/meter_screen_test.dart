@@ -187,6 +187,45 @@ void main() {
     expect(find.text('Voltage —'), findsOneWidget);
   });
 
+  screenTest('hides price and cost of an unpriced electricity meter', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      meter(
+        ChannelFunction.electricityMeter,
+        const ElectricityMeterState(
+          phases: [ElectricityMeterPhase(number: 1)],
+          pricePerUnit: 0,
+          totalCost: 0,
+        ),
+      ),
+    );
+    expect(find.text('Phase 1'), findsOneWidget);
+    expect(find.textContaining('Price'), findsNothing);
+    expect(find.textContaining('Total cost'), findsNothing);
+  });
+
+  screenTest('hides price and cost of an unpriced impulse counter', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      meter(
+        ChannelFunction.icWaterMeter,
+        const ImpulseCounterState(
+          calculatedValue: 1,
+          counter: 1,
+          pricePerUnit: 0,
+          totalCost: 0,
+        ),
+      ),
+    );
+    expect(find.text('Counter 1'), findsOneWidget);
+    expect(find.textContaining('Price'), findsNothing);
+    expect(find.textContaining('Total cost'), findsNothing);
+  });
+
   screenTest('shows the error banner when a refresh fails', (tester) async {
     await pumpScreen(
       tester,
