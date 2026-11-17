@@ -197,16 +197,20 @@ class Sanitiser {
       if (!raw.containsKey(key)) continue;
       final v = raw[key];
       if (key == 'phases') {
-        if (v is List)
+        if (v is List) {
           out[key] = [
             for (final p in v)
               if (p is Map) _phase(p),
           ];
+        }
       } else if (key == 'extendedState') {
         final e = v is Map ? _extendedState(v) : const <String, Object?>{};
         if (e.isNotEmpty) out[key] = e;
       } else if (key == 'currency') {
-        out[key] = v is String && _currency.hasMatch(v) ? v : 'currency';
+        // Null and '' mean "no price set"; anything else must be a code.
+        if (v == null || v == '' || (v is String && _currency.hasMatch(v))) {
+          out[key] = v;
+        }
       } else if (key == 'unit') {
         final ok =
             v is String && (_defaultUnits.contains(v) || _unit.hasMatch(v));

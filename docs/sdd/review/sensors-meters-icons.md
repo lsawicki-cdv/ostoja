@@ -21,6 +21,12 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped `Files:` list.
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/domain/repositories/channel_repository.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/unit/use_cases/fake_channel_repository.dart`, `apps/mobile/test/unit/use_cases/list_channels_test.dart`, `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`
 
+- T4
+  - Planned: "every number in an electricity meter or impulse counter state (energy, power, voltage, current,
+    frequency, counter, calculated value, price, cost) is replaced by a fixed synthetic value".
+  - Done: `impulsesPerUnit` is replaced by 1000 as well.
+  - Why: threat S3, the number identifies the meter.
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -31,6 +37,12 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T2 code review 1 · Minor 3 — the T2 Departures bullet is a hook workaround, not a departure — noted, not fixed: kept so the plan-sync hook accepts the commit
 - T3 code review 1 · Minor 1 — thermostat_screen.dart:3 imports out of alphabetical order — noted, not fixed: cosmetic, analyzer passes
 - T3 code review 1 · Minor 2 — the T3 Departures bullet only records the plan-sync hook workaround — noted, not fixed: kept so the plan-sync hook accepts the commit
+- T4 code review 1 · Important 1 — sanitiser.dart currency branch replaced null and '' with a placeholder, inventing a price — fixed in T4
+- T4 code review 1 · Minor 1 — impulsesPerUnit replaced though not named by the task — fixed in T4
+- T4 code review 1 · Minor 2 — multi-line if without braces in the phases branch — fixed in T4
+- T4 code review 1 · Minor 3 — repeated null-or-num check in _phase and _state — noted, not fixed: optional, two short lines
+- T4 code review 1 · Minor 4 — no negative check for recorded pricePerUnit and totalCost — fixed in T4
+- T4 code review 2 · Minor 1 — nested if in _phase could be one condition — noted, not fixed: cosmetic
 
 ## Summary
 

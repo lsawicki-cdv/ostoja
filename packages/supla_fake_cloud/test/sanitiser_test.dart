@@ -324,7 +324,15 @@ void main() {
         },
       ]);
       final all = jsonEncode(state);
-      for (final recorded in ['231.7', '3.456', '789.1', '4321', '49.97']) {
+      for (final recorded in [
+        '231.7',
+        '3.456',
+        '789.1',
+        '4321',
+        '49.97',
+        '0.8123',
+        '1234.56',
+      ]) {
         expect(all, isNot(contains(recorded)));
       }
     });
@@ -355,9 +363,12 @@ void main() {
     test('applies the currency and unit patterns', () {
       Map state(Object? currency, Object? unit) =>
           sanitised({'currency': currency, 'unit': unit})['state']! as Map;
-      expect(state('pln', 'm³')['currency'], 'currency');
-      expect(state('PLNX', 'GJ')['currency'], 'currency');
-      expect(state('', 'm³')['currency'], 'currency');
+      expect(state(null, 'm³'), containsPair('currency', null));
+      expect(state('', 'm³')['currency'], '');
+      expect(state('EUR', 'm³')['currency'], 'EUR');
+      expect(state('pln', 'm³').containsKey('currency'), isFalse);
+      expect(state('PLNX', 'GJ').containsKey('currency'), isFalse);
+      expect(state('Jan Kowalski', 'GJ').containsKey('currency'), isFalse);
       expect(state('PLN', 'm³')['unit'], 'm³');
       expect(state('PLN', 'GJ')['unit'], 'GJ');
       expect(state('PLN', 'kg/m²')['unit'], 'kg/m²');

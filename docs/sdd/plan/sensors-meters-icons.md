@@ -87,7 +87,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        subtypes show "unsupported in this version" on the tile until T10.
   - Done when: `just check` passes with no M1 test expectation changed.
 
-- [ ] **T4: Sanitiser keeps the new state keys and hides meter numbers**
+- [x] **T4: Sanitiser keeps the new state keys and hides meter numbers**
   - Traces: design §5.5 Fixtures, fake cloud and live checks (Sanitiser); threats S3 (meter numbers replaced)
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`
   - Test first: `sanitiser_test.dart`: the new keys of §5.5 are kept; `flooded` is dropped; `phases` keeps only the
