@@ -15,6 +15,7 @@ class ChannelTile extends StatelessWidget {
     required this.channel,
     required this.onAction,
     required this.onOpenThermostat,
+    required this.onOpenMeter,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -26,6 +27,7 @@ class ChannelTile extends StatelessWidget {
   final String? actionError;
   final void Function(ChannelAction action) onAction;
   final VoidCallback onOpenThermostat;
+  final VoidCallback onOpenMeter;
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +56,11 @@ class ChannelTile extends StatelessWidget {
         ],
       ),
       trailing: _trailing(),
-      onTap: c.function.offers(const SetTemperature(0))
-          ? onOpenThermostat
-          : null,
+      onTap: switch (c.state) {
+        ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
+        _ =>
+          c.function.offers(const SetTemperature(0)) ? onOpenThermostat : null,
+      },
     );
   }
 

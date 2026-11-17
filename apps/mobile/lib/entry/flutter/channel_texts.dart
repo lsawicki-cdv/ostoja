@@ -59,6 +59,10 @@ String formatTank(TankState s) {
   return flag == null ? level : '$level, $flag';
 }
 
+/// A number with its unit and decimals; [noValue] when null.
+String formatMeasure(double? value, String unit, int decimals) =>
+    value == null ? noValue : '${value.toStringAsFixed(decimals)} $unit';
+
 String formatElectricityMeter(ElectricityMeterState s) {
   final energy = s.totalForwardActiveEnergy;
   final power = s.totalPowerActive;

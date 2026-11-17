@@ -304,6 +304,7 @@ void main() {
           builder: (context) => ChannelListScreen(
             controller: controller,
             routeObserver: observer,
+            onOpenMeter: (_) {},
             onOpenThermostat: (c) => Navigator.push(
               context,
               MaterialPageRoute<void>(

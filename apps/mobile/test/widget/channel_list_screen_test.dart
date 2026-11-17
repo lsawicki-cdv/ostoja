@@ -100,6 +100,7 @@ void main() {
   late ChannelListController controller;
   late List<String> unauthorized;
   late List<Channel> opened;
+  late List<Channel> openedMeters;
 
   Future<void> pump(WidgetTester tester, List<Channel> channels) async {
     repo.channels = channels;
@@ -121,6 +122,7 @@ void main() {
         home: ChannelListScreen(
           controller: controller,
           onOpenThermostat: opened.add,
+          onOpenMeter: openedMeters.add,
         ),
       ),
     );
@@ -132,6 +134,7 @@ void main() {
     tracker = PendingTracker();
     unauthorized = [];
     opened = [];
+    openedMeters = [];
   });
 
   // Disposes before the test ends: pending poll timers fail the test otherwise.

@@ -74,6 +74,15 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped file list.
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/test/unit/entry/channel_icon_test.dart`
 
+- T12
+  - Planned: `Files:` lists the meter screen, tile, list screen, `app.dart` and the new test on wrapped lines of the
+    task's file list.
+  - Done: the files are changed as planned; `onOpenMeter` is required, so the two existing widget tests that build
+    `ChannelListScreen` pass it; `channel_texts.dart` gains `formatMeasure` (value, unit, decimals) for the phase lines.
+  - Why: a required callback keeps a meter tap from silently doing nothing; the helper avoids four copies of the
+    null-or-number text.
+  - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -111,6 +120,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T11 code review 1 · Minor 1 — channel_icon.dart:44 ResizeImage with width and height and the exact policy stretches a non-square user image — noted, not fixed: the cloud normalises icons to 210×156 (design A4); revisit in the feature review
 - T11 code review 1 · Minor 2 — imports in channel_list_screen_test.dart:11-12 not in alphabetical order — noted, not fixed: cosmetic
 - T11 code review 1 · Minor 3 — built-in icon test does not cover distanceSensor or humidityAndTemperature — noted, not fixed: same branches covered by depthSensor and the climate kind
+- T12 code review 1 · Minor 1 — formatElectricityMeter duplicates the new formatMeasure (channel_texts.dart:66-71) — noted, not fixed: revisit in the feature review
+- T12 code review 1 · Minor 2 — meter_screen import out of alphabetical order in app.dart:22 — noted, not fixed: cosmetic
+- T12 code review 1 · Minor 3 — per-phase decimals for V (1) and A (3) are not stated in design §5.2 — noted, not fixed: chosen to match the cloud's precision; pinned by tests
 
 ## Summary
 

@@ -228,7 +228,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     3. Pass the controller's icon map to the tiles.
   - Done when: `just check` passes.
 
-- [ ] **T12: Meter detail screen**
+- [x] **T12: Meter detail screen**
   - Traces: design §5.2 Display (`MeterScreen`); §2 G2; §10 Meter tiles open a screen
   - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`,

@@ -19,6 +19,7 @@ import '../flutter/channels/channel_list_screen.dart';
 import '../flutter/pending_tracker.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
+import '../flutter/meters/meter_screen.dart';
 import '../flutter/thermostat/thermostat_screen.dart';
 
 /// What the app needs from the cloud for one account.
@@ -261,6 +262,12 @@ class _SignedInState extends State<_SignedIn> {
         MaterialPageRoute<void>(
           builder: (_) =>
               ThermostatScreen(controller: _controller, channelId: channel.id),
+        ),
+      ),
+      onOpenMeter: (channel) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              MeterScreen(controller: _controller, channelId: channel.id),
         ),
       ),
     );
