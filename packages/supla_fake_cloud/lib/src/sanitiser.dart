@@ -22,10 +22,46 @@ const _stateKeys = {
   'temperature',
   'humidity',
   'shut',
-  'flooded',
   'closed',
+  'hi',
+  'value',
+  'depth',
+  'distance',
+  'fillLevel',
+  'warningLevel',
+  'alarmLevel',
+  'invalidSensorState',
+  'soundAlarmOn',
+  'support',
+  'phases',
+  'totalCost',
+  'pricePerUnit',
+  'currency',
+  'counter',
+  'calculatedValue',
+  'impulsesPerUnit',
+  'unit',
+  'extendedState',
 };
 
+// Meter readings are replaced by these values; zero stays zero.
+const _meterValues = <String, num>{
+  'voltage': 230.0,
+  'current': 1.0,
+  'powerActive': 100.0,
+  'totalForwardActiveEnergy': 1000.0,
+  'frequency': 50.0,
+  'totalCost': 5.0,
+  'pricePerUnit': 0.5,
+  'calculatedValue': 10.0,
+  'counter': 1000,
+  'impulsesPerUnit': 1000,
+};
+
+const _defaultUnits = {'kWh', 'm³', 'GJ'};
+
+final _currency = RegExp(r'^[A-Z]{3}$');
+final _unit = RegExp(r'^[A-Za-z0-9³²/ ]{1,8}$');
 final _enumValue = RegExp(r'^[A-Z_]{1,40}$');
 final _constraintKey = RegExp(r'^[a-zA-Z]{1,24}(Min|Max)$');
 final _constraintName = RegExp(r'^[a-z]{1,16}$');
@@ -131,6 +167,7 @@ class Sanitiser {
     ];
     final config = _config(raw['config']);
     if (config != null) out['config'] = config;
+    if (raw.containsKey('userIconId')) out['userIconId'] = null;
     if (raw['state'] is Map) out['state'] = _state(raw['state']! as Map);
     return out;
   }
@@ -159,7 +196,24 @@ class Sanitiser {
     for (final key in _stateKeys) {
       if (!raw.containsKey(key)) continue;
       final v = raw[key];
-      if (v == null || v is bool || v is num) {
+      if (key == 'phases') {
+        if (v is List)
+          out[key] = [
+            for (final p in v)
+              if (p is Map) _phase(p),
+          ];
+      } else if (key == 'extendedState') {
+        final e = v is Map ? _extendedState(v) : const <String, Object?>{};
+        if (e.isNotEmpty) out[key] = e;
+      } else if (key == 'currency') {
+        out[key] = v is String && _currency.hasMatch(v) ? v : 'currency';
+      } else if (key == 'unit') {
+        final ok =
+            v is String && (_defaultUnits.contains(v) || _unit.hasMatch(v));
+        out[key] = ok ? v : 'unit';
+      } else if (_meterValues.containsKey(key)) {
+        if (v == null || v is num) out[key] = _meter(key, v as num?);
+      } else if (v == null || v is bool || v is num) {
         out[key] = v;
       } else if (v is String && _enumValue.hasMatch(v)) {
         out[key] = v;
@@ -167,6 +221,37 @@ class Sanitiser {
     }
     return out;
   }
+
+  Map<String, Object?> _phase(Map raw) {
+    final out = <String, Object?>{};
+    final number = raw['number'];
+    if (number is int) out['number'] = number;
+    for (final key in const [
+      'voltage',
+      'current',
+      'powerActive',
+      'totalForwardActiveEnergy',
+      'frequency',
+    ]) {
+      final v = raw[key];
+      if (v == null || v is num) {
+        if (raw.containsKey(key)) out[key] = _meter(key, v as num?);
+      }
+    }
+    return out;
+  }
+
+  Map<String, Object?> _extendedState(Map raw) {
+    final out = <String, Object?>{};
+    if (raw['batteryLevel'] is int) out['batteryLevel'] = raw['batteryLevel'];
+    if (raw['batteryPowered'] is bool) {
+      out['batteryPowered'] = raw['batteryPowered'];
+    }
+    return out;
+  }
+
+  num? _meter(String key, num? v) =>
+      v == null || v == 0 ? v : _meterValues[key];
 
   Map<String, Object?>? _config(Object? raw) {
     if (raw is! Map) return null;
