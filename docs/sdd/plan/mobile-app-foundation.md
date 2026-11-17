@@ -454,3 +454,5 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Steps: drop "Once T2 has run" and "(from T3)" from the guide; make the `just check` format step skip the generated
     Patrol bundle (format tracked Dart files only, or exclude the file).
   - Done when: `just check` passes with an unformatted bundle present and leaves it untouched.
+
+Feature review: PASS — 4593ea6

@@ -313,6 +313,9 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - T27 code review 1 · Minor 2 — the `isControllable` guard in `_trailing` is redundant with `offers` (channel_tile.dart:82-84) — noted, not fixed: the task asked for it; it keeps `isControllable` in use
 - T28 code review 1 — PASS, no findings (the teardown substitute checked against app.dart)
 - T29 code review 1 · Minor 1 — an untracked, not-ignored Dart file escapes the format check until `git add` (justfile:3) — noted, not fixed: CI and commits see tracked files
+- feature review 3 · Minor 1 — the ServerError banner says "had a server error" though ServerError now also covers 4xx reads and unparseable 2xx (channel_list_controller.dart:103) — noted, not fixed: close enough; candidate for a later wording pass
+- feature review 3 · Minor 2 — `_send` treats a 3xx on a PATCH action as accepted (supla_cloud_rest_client.dart:169-178) — noted, not fixed: the cloud does not redirect today
+- feature review 3 · Minor 3 — `analysis_options.yaml` still has the `flutter create` template comments (analysis_options.yaml:1-33) — noted, not fixed: harmless leftover
 
 ## Summary
 
