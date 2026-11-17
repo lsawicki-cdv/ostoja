@@ -458,3 +458,4 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
   - Done when: `just check` passes with an unformatted bundle present and leaves it untouched.
 
 Feature review: PASS — 4593ea6
+Consistency review: PASS — a907289

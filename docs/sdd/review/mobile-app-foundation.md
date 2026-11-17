@@ -1,6 +1,6 @@
 # Review — mobile-app-foundation
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/mobile-app-foundation.md
 
 ## Departures
@@ -317,9 +317,27 @@ Reads: docs/sdd/plan/mobile-app-foundation.md
 - feature review 3 · Minor 2 — `_send` treats a 3xx on a PATCH action as accepted (supla_cloud_rest_client.dart:169-178) — noted, not fixed: the cloud does not redirect today
 - feature review 3 · Minor 3 — `analysis_options.yaml` still has the `flutter create` template comments (analysis_options.yaml:1-33) — noted, not fixed: harmless leftover
 - branch check 1 · Critical 1 — design change: `just check` now format-checks tracked Dart files only (T29), with no §10 entry; an untracked, not-ignored Dart file is checked only once added (justfile:3) — accepted, design revision 5 (approved 2026-11-17)
-- branch check 1 · Minor 1 — pipeline-review.md predates T24 and T29; its ci.yml line citations drifted (gitleaks 32-36, Trivy 37-43) — noted: refresh the pipeline review
+- branch check 1 · Minor 1 — pipeline-review.md predates T24 and T29; its ci.yml line citations drifted (gitleaks 32-36, Trivy 37-43) — fixed: pipeline review refreshed (Reviewed-at 332afae)
 - branch check 1 · Minor 2 — ADR-0005 says "`main.dart` is the composition root"; `OstojaApp` in entry/config/app.dart builds the use cases and controllers (design §6 table agrees with the code) — noted, not fixed: wording only; the decision (hand wiring, no DI library) holds; ADR not annotated
+- branch check 2 · Minor 1 — same as branch check 1 Minor 2 (ADR-0005 "`main.dart` is the composition root" wording) — noted, not fixed: wording only; ADR not annotated
 
 ## Summary
 
-—
+Built M1 of Ostoja: a Flutter Android app that signs in to Supla Cloud with a personal access token (host shown for
+confirmation before any request), lists channels by location, polls states every 10 s while visible (60 s backoff
+after 3 errors), switches on/off, drives roller shutters (reveal/shut/stop) and sets thermostat targets, with
+pending/"Not confirmed by the device" feedback. Clean Architecture approach B (`lib/domain`, `lib/use_cases`,
+`lib/entry`), enforced by `architecture_test.dart`. Tests: unit, widget, integration against an in-process fake cloud
+(`packages/supla_fake_cloud`, sanitised recorded fixtures), a manual live suite (`just live`, sends only STOP to the
+safe shutter) and a Patrol emulator suite (`just ux`, local only per ADR-0006). CI on push: `just ci`, gitleaks,
+Trivy, all actions SHA-pinned. Design went through five revisions; three feature-review rounds and two branch checks.
+
+A pull request reviewer should look first at:
+- `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart` — error mapping (every 2xx parse failure becomes
+  `ServerError`, transport errors `NotReachable`, 401/403 `Unauthorized`); token never logged.
+- `apps/mobile/lib/use_cases/decode_cloud_account.dart` and the sign-in screen — host confirmation, user-info and
+  cleartext refusal (threats T2), clipboard clearing (T1).
+- `apps/mobile/lib/entry/config/app.dart` — composition, one HTTP client per account and its closing.
+- Android config: `allowBackup="false"`, backup/extraction exclusions, cleartext only to 10.0.2.2 in debug, INTERNET
+  permission.
+- Departures above (STOP-only live test, fake-cloud `/_control/actions`, local-only `just ux`).
