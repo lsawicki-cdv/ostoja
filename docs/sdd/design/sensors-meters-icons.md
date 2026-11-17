@@ -132,8 +132,8 @@ Parsing rules:
   reads the value (research `core-values.md` §2, binary sensors).
 - Electricity meter: the cloud always sends three phases; keys of unsupported measures are absent, and supported
   measures of a phase the meter does not use read as 0 (research `cloudstate-meters-and-config.md` §1.2). `phases`
-  keeps a phase only when at least one of its four values is non-zero, so the unused phases of a one-phase meter are not shown. When the `support` bit `POWER_ACTIVE_KW` (`0x100000`) is
-  set, `powerActive` is in kW and is multiplied by 1000; otherwise it is in W. Energy is in kWh. The tile's totals are
+  keeps a phase only when at least one of its four values is non-zero, so the unused phases of a one-phase meter are
+  not shown. When the `support` bit `POWER_ACTIVE_KW` (`0x100000`) is set, `powerActive` is in kW and is multiplied by 1000; otherwise it is in W. Energy is in kWh. The tile's totals are
   the sums over the kept phases of `totalForwardActiveEnergy` and `powerActive`; a total is null when no kept phase
   reports it.
 - An empty `currency` string and a null one both mean "no price set"; cost and price are then not shown.
