@@ -151,6 +151,10 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - feature review 1 · Minor 8 — thermostat_screen.dart:77,98 matches ThermostatState twice — noted, not fixed: cosmetic
 - T16 code review 1 · Minor 1 — the new tests leave currency null rather than passing an empty string — noted, not fixed: the adapter maps "" to null and is tested there
 - T17 code review 1 · Minor 1 — the test reuses a square PNG and checks the policy, not a non-square image end to end — noted, not fixed: logged as a T17 departure
+- feature review 2 · Minor 1 — sanitiser.dart `unit` branch turns a recorded null unit into the placeholder "unit" — noted, not fixed: test data only; the recorded account has no impulse counter
+- feature review 2 · Minor 2 — sanitiser.dart `_handmade` helper named `scalar` also builds tank, meters and the unsupported entry — noted, not fixed: naming only
+- feature review 2 · Minor 3 — channel_list_controller.dart:89-90 doc comment wrapped at 120 while the file wraps at 80 — noted, not fixed: cosmetic
+- feature review 2 · Minor 4 — meter tiles open a screen but show no trailing chevron as thermostat tiles do — noted, not fixed: not asked for by the design
 
 ## Summary
 
