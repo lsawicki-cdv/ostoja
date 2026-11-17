@@ -1,0 +1,50 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-11-17T12:00:00+01:00
+  updated: 2026-11-17T19:45:00+01:00
+  task_path: docs/sdd/research/2026-11-17-sensors-and-history
+task:
+  title: Research for sensors-and-history (M2 sensors, meters, measurement-logs, user icons, charts)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: sensors-and-history
+  research_type: mixed
+  research_question: >-
+    What are the API v3 contracts and app behaviour for the remaining read-only sensors, meters, measurement-logs
+    history and user icons, which of them the recorded fixtures cover, and which Flutter charting library fits?
+  scope:
+    included:
+      - /home/lsawicki/Projects/CDV/supla/{supla-cloud,supla-android,supla-ios,supla-core}
+      - apps/mobile, packages/supla_fake_cloud (fixtures)
+      - docs/sdd/research/2026-11-11-mobile-app-foundation
+      - public Supla API docs, pub.dev and charting library repositories
+    excluded:
+      - design decisions (functions, library, chart UX)
+      - SRPC (M5), control functions (M3), scenes and groups (M4)
+    constraints:
+      - every finding cites a file:line or URL
+      - no token, cloud host, captions or ids; no live requests
+  methodology: [codebase analysis, documentation review, external web research, cross-source verification]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [cloud-state, cloud-history-icons, android-app, ios-app, core-values, ostoja-fixtures, flutter-charts]
+    count: 7
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for sensors-and-history, five questions (sensor functions, meters, measurement-logs, user
+      icons, charting libraries). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 7 gathering categories (6 local, 1 web); 7 gatherers
+      launched in parallel.
+    gather: >-
+      All 7 gatherers completed (cloud-state, cloud-history-icons, android-app, ios-app, core-values,
+      ostoja-fixtures, flutter-charts); 13 findings files. Three gatherers returned text only; the orchestrator saved
+      their reports unchanged as android-app.md, core-values.md and ostoja-fixtures.md.
+    merge: >-
+      00-summary, 98-rejected (100 rows into 24 groups), 99-verification (12 agreements, 10 contradictions) written.
+    report: >-
+      research.md written with 20 key findings and 8 open questions for the design.
