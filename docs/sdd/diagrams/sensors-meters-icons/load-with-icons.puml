@@ -18,15 +18,15 @@ ctl -> load : call(channels)
 alt no channel has a userIconId
   load --> ctl : no icons (no request)
 else some channels have a userIconId
-  load -> rest : userIcons(distinct ids, up to 50 per request)
-  rest -> cloud : GET /api/3/user-icons?ids=...&include=images
+  load -> rest : userIcons(distinct ids)
+  rest -> cloud : GET /api/3/user-icons?ids=...&include=images (one request per 50 ids)
   alt success
     cloud --> rest : icons with base64 PNG images
     rest --> load : Map<id, UserIcon> (invalid images dropped)
     load --> ctl : icons
     ctl -> ctl : keep for the session, repaint tiles
   else failure
-    rest --> load : domain error
+    rest --> load : domain error (any request failed)
     load --> ctl : error
     ctl -> ctl : ignore; mark icons for retry
   end
@@ -38,7 +38,7 @@ rest -> cloud : GET /api/3/channels/states
 cloud --> rest : states (no function ids)
 rest --> refresh : states parsed by the given functions
 refresh --> ctl : channels with new state, userIconId kept
-opt icons marked for retry (once per session)
+opt previous icon call failed (retry once per session)
   ctl -> load : call(channels)
 end
 @enduml

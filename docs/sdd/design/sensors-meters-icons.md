@@ -7,14 +7,13 @@ docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutt
 
 ## 1. Problem
 
-After M1 the app shows thermometers, humidity-and-temperature sensors, switches, roller shutters and thermostats.
-Every other channel on the account is listed as "unsupported in this version": humidity, wind, pressure and rain
-sensors, door/window/flood/motion and other binary sensors, tanks, the electricity meters and impulse counters.
-Tiles have no icon at all, so channels the user gave their own icon in the Supla web app look like
-any other. Milestone M2 of
+After M1 the app shows thermometers, humidity-and-temperature sensors, switches, roller shutters and thermostats. Every
+other channel on the account is listed as "unsupported in this version": humidity, wind, pressure and rain sensors,
+door/window/flood/motion and other binary sensors, tanks, the electricity meters and impulse counters. Tiles have no
+icon at all, so channels the user gave their own icon in the Supla web app look like any other. Milestone M2 of
 `docs/roadmap.md` closes this gap. By the engineer's choice (2026-11-17) M2 is split: this feature covers the current
-values of sensors and meters, battery level and user icons; history charts become a separate feature,
-`sensor-history` (GitHub #9).
+values of sensors and meters, battery level and user icons; history charts become a separate feature, `sensor-history`
+(GitHub #9).
 
 ## 2. Goals and non-goals
 
@@ -175,19 +174,20 @@ Parsing rules:
   invalid icon is dropped, not an error; a wrongly shaped body is a `ServerError`. `ChannelIcon` also decodes the image
   at the tile's display size (`ResizeImage`), so a large image is never decoded at full size.
 - New use case `LoadUserIcons(channels)` asks the repository for every distinct non-null `userIconId` of the channels
-  and returns the icons (nothing, without a request, when no channel has one). The ids go out in requests of up to
-  50; the icons of requests that succeed are kept even when another request fails. The channel list controller calls
-  it once after the first successful load and keeps the result for the signed-in session; a new session (sign-in or
-  app start) loads again. If any request failed, the controller retries the missing ids once, after the next
-  successful poll; after that the session keeps what it has. So one session sends at most two rounds of icon requests.
-  Errors from it are never shown, `Unauthorized` included: tiles keep built-in icons, and the polls report a real
-  problem through M1's error handling (banner, or back to sign-in).
+  and returns the icons (nothing, without a request, when no channel has one). Splitting the ids into requests of up to
+  50 is the adapter's job; if any of those requests fails, `userIcons` fails as a whole with the domain error, and an
+  icon the adapter dropped as invalid is simply absent from the result, not a failure. The channel list controller calls
+  `LoadUserIcons` once after the first successful load and keeps the result for the signed-in session; a new session
+  (sign-in or app start) loads again. If the call failed, the controller calls it once more, for all channels, after the
+  next successful poll; after that the session keeps what it has. So one session sends at most two rounds of icon
+  requests. Errors from it are never shown, `Unauthorized` included: tiles keep built-in icons, and the polls report a
+  real problem through M1's error handling (banner, or back to sign-in).
 - `ChannelIcon` (Flutter widget) shows image `index` of the user icon, else the built-in icon. The index follows the
-  cloud's visual-state order (research `cloudhist-user-icons.md` F2a): 1 when a `SwitchState` is on, a `BinaryState`
-  is hi, or a `ShutterState` is fully shut; for tanks 0 when `fillLevel` is 0 or null, 2 when it is 100, 1 otherwise; for
-  humidity-and-temperature 1 (temperature); 0 for every other kind, thermostats included (their off/on images are
-  not chosen by state in this feature). An index beyond the icon's images uses image 0. If Flutter cannot decode an
-  image, the built-in icon is shown.
+  cloud's visual-state order (research `cloudhist-user-icons.md` F2a): 1 when a `SwitchState` is on, a `BinaryState` is
+  hi, or a `ShutterState` is fully shut; for tanks 0 when `fillLevel` is 0 or null, 2 when it is 100, 1 otherwise; for
+  humidity-and-temperature 1 (temperature); 0 for every other kind, thermostats included (their off/on images are not
+  chosen by state in this feature). An index beyond the icon's images uses image 0. If Flutter cannot decode an image,
+  the built-in icon is shown.
 
 ### 5.4 Pending, polling and actions
 
@@ -254,7 +254,7 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `ChannelFunction.fromId` and `kind` for every id in G1/G2 and an unknown id; `LoadUserIcons` asks for distinct ids, makes no request when no channel has an icon, keeps the icons of successful requests when another fails; the list controller retries the missing ids once after the next successful poll and never again in that session, and shows no banner or sign-in for icon errors; `RefreshChannelStates` passes functions and keeps `userIconId`; icon index rule per kind; `PollController` keeps polling while `MeterScreen` is on top | `test/unit/` |
+| Unit | `ChannelFunction.fromId` and `kind` for every id in G1/G2 and an unknown id; `LoadUserIcons` asks for distinct ids, makes no request when no channel has an icon, propagates a failure; the list controller retries the whole call once after the next successful poll and never again in that session, and shows no banner or sign-in for icon errors; `RefreshChannelStates` passes functions and keeps `userIconId`; icon index rule per kind; `PollController` keeps polling while `MeterScreen` is on top | `test/unit/` |
 | Widget | A tile per kind with values and units, null values as "—", binary labels, tank warning/alarm/sensor error, battery shown only when present, offline greying, built-in icon per kind on every tile; meter screen (phases, counter, cost hidden without price); user icon shown, fallback when absent or undecodable; pending still clears for switches and thermostats | `test/widget/` |
 | Integration | Adapter against the fake cloud: every kind parsed from the fixtures, `userIconId`, `/user-icons`, `/channels/states` parsed by the given functions; with `MockClient`: missing keys → null fields, a wrongly typed key or `state` not an object → `ServerError`, the `temperatureMain`/`humidityMain` fallbacks, −273 / −1 → null, empty currency, `phases` with zero phases dropped, `POWER_ACTIVE_KW` scaling; icon validation (too many images, oversize, not PNG, IHDR over 1024 × 1024, bad base64 → icon dropped; body not a list → `ServerError`); more than 50 icon ids split into several requests | `test/integration/` |
 | Live | Read-only: every channel's state parses into its kind with no `ServerError`; `/user-icons` for the account's icon ids returns icons that pass validation. GET only; the safe-channel `STOP` test is unchanged | `test/live/` |
