@@ -278,3 +278,27 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        battery.
     2. Fake cloud README: the `/user-icons` route and `user_icons.json`.
   - Done when: `just check` passes and both files match the code.
+
+- [ ] **T16: Hide price and cost when no currency is set**
+  - Traces: feature review; design §5.1 State kinds (empty or null `currency` means no price); §5.2 Display
+    (`MeterScreen` price and cost only when a price is set)
+  - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
+  - Test first: widget: an electricity meter and an impulse counter whose state has `pricePerUnit` 0, `totalCost` 0 and
+    `currency` null (the shape the cloud sends for an unpriced meter) show no price and no cost line; with a currency
+    set, both show as before.
+  - Steps:
+    1. In `MeterScreen`, show price and cost only when `currency` is non-null; drop the then-dead `currency.isEmpty`
+       check.
+  - Done when: `just check` passes.
+
+- [ ] **T17: Keep the aspect ratio of user icons**
+  - Traces: feature review; design §5.3 User icons (`ResizeImage` at tile size); §12 A4 (icons are 210 × 156)
+  - Files: `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`,
+    `apps/mobile/test/widget/channel_list_screen_test.dart`
+  - Test first: widget: a non-square user icon (21 × 16) is decoded through `ResizeImage` with
+    `ResizeImagePolicy.fit` inside the 40 × 40 box, so its aspect ratio is kept; the test no longer pins a square
+    decode size.
+  - Steps:
+    1. Use `ResizeImagePolicy.fit` and `BoxFit.contain` in `ChannelIcon`; update the test.
+  - Done when: `just check` passes.
+

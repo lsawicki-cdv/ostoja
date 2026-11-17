@@ -132,6 +132,16 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T15 code review 1 · Minor 1 — a CLAUDE.md line in the entry/adapters bullet is over 120 characters — fixed in T15
 - T15 code review 1 · Minor 2 — CLAUDE.md said meter values arrive in W or kW; only a phase's powerActive is in kW and the adapter converts it — fixed in T15
 - T15 code review 1 · Minor 3 — the README /user-icons table row is longer than the line width — noted, not fixed: tables are exempt and the neighbouring rows match
+- feature review 1 · Critical 1 — meter_screen.dart:95-96 shows "Price per unit 0.0000" and "Total cost 0.00" for unpriced meters (cloud sends price 0, currency ""); tests used a null price — added as T16
+- feature review 1 · Important 1 — channel_icon.dart:46 ResizeImage with exact policy decodes every 210×156 user icon to a square; the test pins the square — added as T17
+- feature review 1 · Minor 1 — supla_cloud_rest_client.dart:284 a phase without `number` is a ServerError against "a missing key gives null" — noted, not fixed: the cloud always sends it (T1 evidence)
+- feature review 1 · Minor 2 — channel_texts.dart:30,46 formatScalar and formatBinary wildcards give later functions metres or opening labels — noted, not fixed: every current function is covered; a new function is added with its own design
+- feature review 1 · Minor 3 — channel_texts.dart:66-71 formatElectricityMeter repeats formatMeasure inline — noted, not fixed: small duplication, behaviour correct
+- feature review 1 · Minor 4 — channel_list_controller.dart:63 `icons` copies the map on every call — noted, not fixed: at most a few icons per account
+- feature review 1 · Minor 5 — supla_cloud_live_test.dart kind check cannot fail and _isPng repeats the adapter check — noted, not fixed: the test's real value is that every live state parses without ServerError
+- feature review 1 · Minor 6 — CLAUDE.md:57-58 says ErrorBanner is shared by list and thermostat screens only; MeterScreen uses it too — noted, not fixed: wording only
+- feature review 1 · Minor 7 — live-state-check.md A2 names rain as function 260 (pressure); rain is 270 — noted, not fixed: the conclusion (no rain sensor) holds
+- feature review 1 · Minor 8 — thermostat_screen.dart:77,98 matches ThermostatState twice — noted, not fixed: cosmetic
 
 ## Summary
 
