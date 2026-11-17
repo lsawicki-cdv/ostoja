@@ -120,25 +120,122 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     return (min: min.toDouble(), max: max.toDouble());
   }
 
-  ChannelState _state(ChannelFunction function, Map<String, dynamic> s) =>
-      switch (function.kind) {
-        StateKind.switchKind => SwitchState(on: s['on'] as bool?),
-        StateKind.shutter => ShutterState(
-          shutPercent: (s['shut'] as num?)?.toInt(),
-        ),
-        StateKind.thermostat => ThermostatState(
-          temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
-              ?.toDouble(),
-          targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
-        ),
-        StateKind.climate => ClimateState(
-          temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
-              ?.toDouble(),
-          humidity: ((s['humidityMain'] ?? s['humidity']) as num?)?.toDouble(),
-        ),
-        // Other kinds are parsed from T6 on.
-        _ => const UnsupportedState(),
-      };
+  ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
+    final battery = _battery(s['extendedState']);
+    return switch (function.kind) {
+      StateKind.switchKind => SwitchState(
+        on: s['on'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.shutter => ShutterState(
+        shutPercent: (s['shut'] as num?)?.toInt(),
+        batteryLevel: battery,
+      ),
+      StateKind.thermostat => ThermostatState(
+        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+        targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+        batteryLevel: battery,
+      ),
+      StateKind.climate => ClimateState(
+        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+        humidity: _humidity(s['humidityMain'] ?? s['humidity']),
+        batteryLevel: battery,
+      ),
+      StateKind.scalar => ScalarState(
+        value:
+            (s[switch (function) {
+                      ChannelFunction.depthSensor => 'depth',
+                      ChannelFunction.distanceSensor => 'distance',
+                      _ => 'value',
+                    }]
+                    as num?)
+                ?.toDouble(),
+        batteryLevel: battery,
+      ),
+      StateKind.binary => BinaryState(
+        hi: s['hi'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.tank => TankState(
+        fillLevel: (s['fillLevel'] as num?)?.toInt(),
+        warning: s['warningLevel'] as bool?,
+        alarm: s['alarmLevel'] as bool?,
+        invalidSensor: s['invalidSensorState'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.electricityMeter => ElectricityMeterState(
+        phases: _phases(s['phases'], kilowatts: _inKilowatts(s['support'])),
+        totalCost: (s['totalCost'] as num?)?.toDouble(),
+        pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
+        currency: _currency(s['currency']),
+        batteryLevel: battery,
+      ),
+      StateKind.impulseCounter => ImpulseCounterState(
+        calculatedValue: (s['calculatedValue'] as num?)?.toDouble(),
+        unit: s['unit'] as String?,
+        counter: (s['counter'] as num?)?.toInt(),
+        totalCost: (s['totalCost'] as num?)?.toDouble(),
+        pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
+        currency: _currency(s['currency']),
+        batteryLevel: battery,
+      ),
+      StateKind.unsupported => UnsupportedState(batteryLevel: battery),
+    };
+  }
+
+  /// The devices' "no reading" values come through as −273 °C or lower.
+  double? _temperature(Object? v) {
+    final t = (v as num?)?.toDouble();
+    return t == null || t <= -273 ? null : t;
+  }
+
+  double? _humidity(Object? v) {
+    final h = (v as num?)?.toDouble();
+    return h == null || h < 0 ? null : h;
+  }
+
+  /// Free-form device data: anything but an int 0-100 is null, never an error.
+  int? _battery(Object? extendedState) {
+    if (extendedState is! Map) return null;
+    final level = extendedState['batteryLevel'];
+    return level is int && level >= 0 && level <= 100 ? level : null;
+  }
+
+  static const _powerActiveKw = 0x100000;
+
+  bool _inKilowatts(Object? support) =>
+      ((support as int?) ?? 0) & _powerActiveKw != 0;
+
+  /// Keeps the phases with at least one non-zero value.
+  List<ElectricityMeterPhase> _phases(Object? list, {required bool kilowatts}) {
+    if (list == null) return const [];
+    final phases = <ElectricityMeterPhase>[];
+    for (final p in (list as List).cast<Map<String, dynamic>>()) {
+      final power = (p['powerActive'] as num?)?.toDouble();
+      final phase = ElectricityMeterPhase(
+        number: p['number'] as int,
+        voltage: (p['voltage'] as num?)?.toDouble(),
+        current: (p['current'] as num?)?.toDouble(),
+        powerActive: kilowatts && power != null ? power * 1000 : power,
+        totalForwardActiveEnergy: (p['totalForwardActiveEnergy'] as num?)
+            ?.toDouble(),
+      );
+      final values = [
+        phase.voltage,
+        phase.current,
+        phase.powerActive,
+        phase.totalForwardActiveEnergy,
+      ];
+      if (values.any((v) => v != null && v != 0)) phases.add(phase);
+    }
+    return phases;
+  }
+
+  /// An empty currency means no price is set.
+  String? _currency(Object? v) {
+    final currency = v as String?;
+    return currency == null || currency.isEmpty ? null : currency;
+  }
 
   /// GETs [path] and parses the JSON body; an unparseable or wrongly shaped
   /// answer becomes [ServerError].

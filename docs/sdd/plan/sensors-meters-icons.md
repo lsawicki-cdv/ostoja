@@ -124,7 +124,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        fixture channel whose function is now supported, move it to a function that stays unsupported (290 or 500).
   - Done when: `just check` passes and the reviewed fixtures cover every kind.
 
-- [ ] **T6: Parse the new state kinds**
+- [x] **T6: Parse the new state kinds**
   - Traces: design §5.1 State kinds (parsing rules); §10 "No reading" temperatures and humidity, Wrongly typed keys
     of other kinds, Battery
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`,

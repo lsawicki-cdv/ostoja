@@ -52,6 +52,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T4 code review 2 · Minor 1 — nested if in _phase could be one condition — noted, not fixed: cosmetic
 - T5 code review 1 · Minor 1 — recorded electricity meters have no price, so the fixtures hold no electricity meter with price or currency; only the impulse counter (320) carries one — noted, not fixed: later tasks test the price display on 320, or with in-memory fakes for 310
 - T5 code review 1 · Minor 2 — the hand-made flood (1000) entry is always skipped by the skip rule, and the test covers the skip only for 310 — noted, not fixed: by design, no defect
+- T6 code review 1 · Minor 1 — nested switch inside the state index for ScalarState is hard to read (supla_cloud_rest_client.dart ~144-153) — noted, not fixed: readability only
+- T6 code review 1 · Minor 2 — a phase without `number` is a ServerError (number as int), untested — noted, not fixed: the cloud always sends number (T1 evidence); revisit in the feature review
+- T6 code review 1 · Minor 3 — no test for a wrongly typed temperatureHeat or support — noted, not fixed: the same cast path is tested for other keys
 
 ## Summary
 

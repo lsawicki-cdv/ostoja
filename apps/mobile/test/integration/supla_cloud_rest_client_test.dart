@@ -405,6 +405,267 @@ void main() {
       });
     });
 
+    group('state kinds', () {
+      Future<ChannelState> parsed(ChannelFunction f, String state) async =>
+          (await answering(
+            200,
+            '{"states":[{"id":1,"state":$state}],"devices":[]}',
+          ).channelStates({1: f}))[1]!.state;
+
+      Future<ChannelState> listed(
+        ChannelFunction f,
+        String state,
+      ) async => (await answering(
+        200,
+        '[{"id":1,"functionId":${f.id},"state":$state,"location":{"id":1}}]',
+      ).listChannels()).single.state;
+
+      test('missing keys give null fields', () async {
+        expect(
+          await parsed(ChannelFunction.depthSensor, '{}'),
+          const ScalarState(),
+        );
+        expect(
+          await parsed(ChannelFunction.doorSensor, '{}'),
+          const BinaryState(),
+        );
+        expect(
+          await parsed(ChannelFunction.waterTank, '{}'),
+          const TankState(),
+        );
+        expect(
+          await parsed(ChannelFunction.electricityMeter, '{}'),
+          const ElectricityMeterState(),
+        );
+        expect(
+          await parsed(ChannelFunction.icGasMeter, '{}'),
+          const ImpulseCounterState(),
+        );
+      });
+
+      test('wrong type of the own kind is ServerError', () {
+        expect(
+          parsed(ChannelFunction.doorSensor, '{"hi":1}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.waterTank, '{"fillLevel":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.windSensor, '{"value":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.icGasMeter, '{"currency":1}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.electricityMeter, '{"phases":{}}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          listed(ChannelFunction.powerSwitch, '[]'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          listed(ChannelFunction.powerSwitch, '"on"'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
+      test('wrong type of another kind is ignored', () async {
+        expect(
+          await parsed(ChannelFunction.doorSensor, '{"hi":true,"on":3}'),
+          const BinaryState(hi: true),
+        );
+        expect(
+          await parsed(ChannelFunction.unsupported, '{"on":"x","shut":"y"}'),
+          const UnsupportedState(),
+        );
+      });
+
+      test('measured values fall back to the plain keys', () async {
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperatureMain":20.5,"humidityMain":40}',
+          ),
+          const ClimateState(temperature: 20.5, humidity: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperature":21,"humidity":41}',
+          ),
+          const ClimateState(temperature: 21, humidity: 41),
+        );
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"temperature":19}'),
+          const ThermostatState(temperature: 19),
+        );
+      });
+
+      test('no-reading temperature and humidity are null', () async {
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperature":-273,"humidity":-1}',
+          ),
+          const ClimateState(),
+        );
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"temperatureMain":-275}'),
+          const ThermostatState(),
+        );
+        expect(
+          await parsed(ChannelFunction.humidity, '{"humidity":0}'),
+          const ClimateState(humidity: 0),
+        );
+      });
+
+      test('battery is an int 0-100, anything else is null', () async {
+        Future<int?> battery(String extended) async => (await parsed(
+          ChannelFunction.powerSwitch,
+          '{"extendedState":$extended}',
+        )).batteryLevel;
+        expect(await battery('{"batteryLevel":55}'), 55);
+        expect(await battery('{"batteryLevel":0}'), 0);
+        expect(await battery('{"batteryLevel":100}'), 100);
+        expect(await battery('{"batteryLevel":101}'), isNull);
+        expect(await battery('{"batteryLevel":-1}'), isNull);
+        expect(await battery('{"batteryLevel":50.5}'), isNull);
+        expect(await battery('{"batteryLevel":"5"}'), isNull);
+        expect(await battery('"x"'), isNull);
+        expect(await battery('null'), isNull);
+      });
+
+      test('scalar reads depth for 210 and distance for 220', () async {
+        expect(
+          await parsed(
+            ChannelFunction.depthSensor,
+            '{"depth":1.5,"distance":9,"value":8}',
+          ),
+          const ScalarState(value: 1.5),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.distanceSensor,
+            '{"depth":1.5,"distance":9,"value":8}',
+          ),
+          const ScalarState(value: 9),
+        );
+        expect(
+          await parsed(ChannelFunction.windSensor, '{"value":8}'),
+          const ScalarState(value: 8),
+        );
+      });
+
+      test('tank and binary values are read', () async {
+        expect(
+          await parsed(
+            ChannelFunction.container,
+            '{"fillLevel":15,"warningLevel":true,"alarmLevel":false,'
+            '"invalidSensorState":false}',
+          ),
+          const TankState(
+            fillLevel: 15,
+            warning: true,
+            alarm: false,
+            invalidSensor: false,
+          ),
+        );
+        expect(
+          await listed(ChannelFunction.floodSensor, '{"hi":false}'),
+          const BinaryState(hi: false),
+        );
+      });
+
+      test('meter phases drop all-zero ones', () async {
+        const phases =
+            '[{"number":1,"voltage":230,"current":0,"powerActive":0,'
+            '"totalForwardActiveEnergy":12.5},'
+            '{"number":2,"voltage":0,"current":0,"powerActive":0,'
+            '"totalForwardActiveEnergy":0},'
+            '{"number":3,"voltage":0,"current":0,"powerActive":5,'
+            '"totalForwardActiveEnergy":0}]';
+        final state = await parsed(
+          ChannelFunction.electricityMeter,
+          '{"support":0,"phases":$phases}',
+        ) as ElectricityMeterState;
+        expect(state.phases.map((p) => p.number), [1, 3]);
+        expect(state.phases.last.powerActive, 5);
+      });
+
+      test('POWER_ACTIVE_KW multiplies powerActive by 1000', () async {
+        const phases =
+            '[{"number":1,"voltage":230,"current":1,"powerActive":1.5,'
+            '"totalForwardActiveEnergy":2}]';
+        final state = await parsed(
+          ChannelFunction.electricityMeter,
+          '{"support":${0x100000 | 0x10},"phases":$phases}',
+        ) as ElectricityMeterState;
+        expect(state.phases.single.powerActive, 1500);
+        expect(state.phases.single.totalForwardActiveEnergy, 2);
+      });
+
+      test('empty or null currency means no price', () async {
+        for (final c in ['""', 'null']) {
+          final state = await parsed(
+            ChannelFunction.electricityMeter,
+            '{"currency":$c,"totalCost":0,"pricePerUnit":0}',
+          ) as ElectricityMeterState;
+          expect(state.currency, isNull);
+        }
+        final counter = await parsed(
+          ChannelFunction.icWaterMeter,
+          '{"currency":"PLN","pricePerUnit":0.5,"totalCost":5}',
+        ) as ImpulseCounterState;
+        expect(counter.currency, 'PLN');
+        expect(counter.pricePerUnit, 0.5);
+      });
+
+      test('impulse counter unit null stays null', () async {
+        final state = await parsed(
+          ChannelFunction.icGasMeter,
+          '{"unit":null,"calculatedValue":3,"counter":7}',
+        ) as ImpulseCounterState;
+        expect(state.unit, isNull);
+        expect(state.calculatedValue, 3);
+        expect(state.counter, 7);
+      });
+    });
+
+    group('state kinds from the fixtures', () {
+      test('every kind is parsed, found by function', () async {
+        final channels = await client.listChannels();
+        T of<T extends ChannelState>(ChannelFunction f) =>
+            channels.firstWhere((c) => c.function == f).state as T;
+        expect(of<ScalarState>(ChannelFunction.depthSensor).value, 1.5);
+        expect(of<ScalarState>(ChannelFunction.windSensor).value, 3.5);
+        expect(of<BinaryState>(ChannelFunction.binarySensor).hi, isTrue);
+        final tank = of<TankState>(ChannelFunction.container);
+        expect((tank.fillLevel, tank.warning), (15, true));
+        final meter = of<ElectricityMeterState>(
+          ChannelFunction.electricityMeter,
+        );
+        expect(meter.phases.map((p) => p.number), [1]);
+        expect(meter.currency, isNull);
+        final gas = of<ImpulseCounterState>(ChannelFunction.icGasMeter);
+        expect((gas.unit, gas.currency, gas.counter), ('m\u00b3', 'PLN', 1000));
+      });
+
+      test('channelStates parses the same kinds', () async {
+        final channels = await client.listChannels();
+        final states = await client.channelStates({
+          for (final c in channels) c.id: c.function,
+        });
+        for (final c in channels) {
+          expect(states[c.id]!.state.runtimeType, c.state.runtimeType);
+        }
+      });
+    });
+
     test('a non-finite number in a state is ServerError', () {
       const body = '{"states":[{"id":1,"state":{"shut":1e999}}],"devices":[]}';
       expect(
