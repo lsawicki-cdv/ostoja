@@ -83,6 +83,13 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
     null-or-number text.
   - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
 
+- T17
+  - Planned: "a non-square user icon (21 × 16) is decoded through `ResizeImage` with `ResizeImagePolicy.fit`"
+  - Done: the widget test reuses the existing square test PNG and asserts `ResizeImagePolicy.fit`, `BoxFit.contain`
+    and the 40 × 40 box; it fails with the old exact policy.
+  - Why: the fit policy with contain is Flutter's mechanism for keeping the ratio; the reviewer accepted the
+    configuration check (T17 code review 1, Minor 1).
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -133,7 +140,7 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T15 code review 1 · Minor 2 — CLAUDE.md said meter values arrive in W or kW; only a phase's powerActive is in kW and the adapter converts it — fixed in T15
 - T15 code review 1 · Minor 3 — the README /user-icons table row is longer than the line width — noted, not fixed: tables are exempt and the neighbouring rows match
 - feature review 1 · Critical 1 — meter_screen.dart:95-96 shows "Price per unit 0.0000" and "Total cost 0.00" for unpriced meters (cloud sends price 0, currency ""); tests used a null price — fixed in T16
-- feature review 1 · Important 1 — channel_icon.dart:46 ResizeImage with exact policy decodes every 210×156 user icon to a square; the test pins the square — added as T17
+- feature review 1 · Important 1 — channel_icon.dart:46 ResizeImage with exact policy decodes every 210×156 user icon to a square; the test pins the square — fixed in T17
 - feature review 1 · Minor 1 — supla_cloud_rest_client.dart:284 a phase without `number` is a ServerError against "a missing key gives null" — noted, not fixed: the cloud always sends it (T1 evidence)
 - feature review 1 · Minor 2 — channel_texts.dart:30,46 formatScalar and formatBinary wildcards give later functions metres or opening labels — noted, not fixed: every current function is covered; a new function is added with its own design
 - feature review 1 · Minor 3 — channel_texts.dart:66-71 formatElectricityMeter repeats formatMeasure inline — noted, not fixed: small duplication, behaviour correct
@@ -143,6 +150,7 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - feature review 1 · Minor 7 — live-state-check.md A2 names rain as function 260 (pressure); rain is 270 — noted, not fixed: the conclusion (no rain sensor) holds
 - feature review 1 · Minor 8 — thermostat_screen.dart:77,98 matches ThermostatState twice — noted, not fixed: cosmetic
 - T16 code review 1 · Minor 1 — the new tests leave currency null rather than passing an empty string — noted, not fixed: the adapter maps "" to null and is tested there
+- T17 code review 1 · Minor 1 — the test reuses a square PNG and checks the policy, not a non-square image end to end — noted, not fixed: logged as a T17 departure
 
 ## Summary
 

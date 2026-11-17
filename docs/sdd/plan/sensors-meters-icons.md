@@ -291,7 +291,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        check.
   - Done when: `just check` passes.
 
-- [ ] **T17: Keep the aspect ratio of user icons**
+- [x] **T17: Keep the aspect ratio of user icons**
   - Traces: feature review; design §5.3 User icons (`ResizeImage` at tile size); §12 A4 (icons are 210 × 156)
   - Files: `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`,
     `apps/mobile/test/widget/channel_list_screen_test.dart`

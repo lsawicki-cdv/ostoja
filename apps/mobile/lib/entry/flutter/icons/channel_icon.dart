@@ -43,9 +43,15 @@ class ChannelIcon extends StatelessWidget {
     final bytes = icon.images[userIconImageIndex(channel, icon.images.length)];
     final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
     return Image(
-      image: ResizeImage(MemoryImage(bytes), width: px, height: px),
+      image: ResizeImage(
+        MemoryImage(bytes),
+        width: px,
+        height: px,
+        policy: ResizeImagePolicy.fit,
+      ),
       width: size,
       height: size,
+      fit: BoxFit.contain,
       errorBuilder: (_, _, _) => builtIn,
     );
   }

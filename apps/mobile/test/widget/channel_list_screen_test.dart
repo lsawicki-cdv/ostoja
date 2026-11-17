@@ -205,7 +205,9 @@ void main() {
     expect(find.byType(ChannelIcon), findsNWidgets(functions.length));
   });
 
-  screenTest('shows a loaded user icon, decoded at tile size', (tester) async {
+  screenTest('shows a loaded user icon, decoded to fit the tile box', (
+    tester,
+  ) async {
     repo.icons = {
       7: UserIcon(id: 7, images: [_png]),
     };
@@ -221,8 +223,10 @@ void main() {
     );
     expect(image.image, isA<ResizeImage>());
     final resized = image.image as ResizeImage;
+    expect(resized.policy, ResizeImagePolicy.fit);
     expect(resized.width, ChannelIcon.size);
     expect(resized.height, ChannelIcon.size);
+    expect(image.fit, BoxFit.contain);
     expect(find.byIcon(Icons.power_settings_new), findsNothing);
   });
 
