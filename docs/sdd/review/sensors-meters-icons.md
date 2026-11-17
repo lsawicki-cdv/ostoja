@@ -123,6 +123,8 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T12 code review 1 · Minor 1 — formatElectricityMeter duplicates the new formatMeasure (channel_texts.dart:66-71) — noted, not fixed: revisit in the feature review
 - T12 code review 1 · Minor 2 — meter_screen import out of alphabetical order in app.dart:22 — noted, not fixed: cosmetic
 - T12 code review 1 · Minor 3 — per-phase decimals for V (1) and A (3) are not stated in design §5.2 — noted, not fixed: chosen to match the cloud's precision; pinned by tests
+- T13 code review 1 · Minor 1 — the PNG signature list in _isPng is spread over many lines; a named constant would read better — noted, not fixed: cosmetic
+- T13 code review 1 · Minor 2 — the live icon test does not flag icons the adapter dropped — noted, not fixed: matches the design wording; the account has no icons
 
 ## Summary
 

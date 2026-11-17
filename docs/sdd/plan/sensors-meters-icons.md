@@ -246,7 +246,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     3. Push it from `app.dart`.
   - Done when: `just check` passes.
 
-- [ ] **T13: Live contract for the new kinds and icons (read-only)**
+- [x] **T13: Live contract for the new kinds and icons (read-only)**
   - Traces: design §8 Testing approach (Live); threats S6
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`
   - Test first: tagged `live`: every channel's state parses into the kind of its function with no `ServerError`,
