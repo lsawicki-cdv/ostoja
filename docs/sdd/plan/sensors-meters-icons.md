@@ -141,7 +141,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Apply the sentinel, battery, phase and kW rules.
   - Done when: `just check` passes.
 
-- [ ] **T7: Fake cloud serves user icons**
+- [x] **T7: Fake cloud serves user icons**
   - Traces: design §5.5 (user_icons.json, `/user-icons`); §5.3 User icons; ADR-0005 (fixture and contract test per
     endpoint)
   - Files: `packages/supla_fake_cloud/fixtures/user_icons.json`, `packages/supla_fake_cloud/lib/src/server.dart`,

@@ -162,6 +162,15 @@ class FakeSuplaCloud {
         _send(req, 200, list);
       case ('GET', ['channels', 'states']):
         _send(req, 200, _state.statesReply());
+      case ('GET', ['user-icons']):
+        final q = req.uri.queryParameters;
+        final ids = (q['ids'] ?? '')
+            .split(',')
+            .map(int.tryParse)
+            .whereType<int>()
+            .toSet();
+        final images = (q['include'] ?? '').split(',').contains('images');
+        _send(req, 200, _state.iconsFor(ids, images: images));
       case ('PATCH', ['channels', final id]):
         _state.apply(int.parse(id), await _json(req));
         req.response.statusCode = 202;
