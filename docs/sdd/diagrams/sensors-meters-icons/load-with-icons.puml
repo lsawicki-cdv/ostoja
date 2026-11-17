@@ -38,7 +38,7 @@ rest -> cloud : GET /api/3/channels/states
 cloud --> rest : states (no function ids)
 rest --> refresh : states parsed by the given functions
 refresh --> ctl : channels with new state, userIconId kept
-opt icons marked for retry
+opt icons marked for retry (once per session)
   ctl -> load : call(channels)
 end
 @enduml
