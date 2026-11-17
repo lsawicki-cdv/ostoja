@@ -39,13 +39,13 @@ class MemoryStore implements AccessTokenStore {
 
 class FakeClient implements ChannelRepository, CloudAccountVerifier {
   Object? listFailure;
+  Object? verifyFailure;
 
   @override
-  Future<Set<String>> verify(CloudAccount account) async => {
-    'channels_r',
-    'channels_ea',
-    'locations_r',
-  };
+  Future<Set<String>> verify(CloudAccount account) async {
+    if (verifyFailure != null) throw verifyFailure!;
+    return {'channels_r', 'channels_ea', 'locations_r'};
+  }
 
   @override
   Future<List<Channel>> listChannels() async {
@@ -114,11 +114,12 @@ void main() {
     });
   }
 
-  Future<void> signIn(WidgetTester tester) async {
+  Future<void> signIn(WidgetTester tester, [CloudAccount? who]) async {
     await tester.enterText(
       find.widgetWithText(TextField, 'Access token'),
-      account.token,
+      (who ?? account).token,
     );
+    await tester.pump();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm and sign in'));
@@ -214,6 +215,39 @@ void main() {
     expect(find.textContaining('token revoked'), findsOneWidget);
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
     expect(nav.canPop(), isFalse);
+  });
+
+  appTest('a failed sign-in then a different token closes the first client', (
+    tester,
+  ) async {
+    client.verifyFailure = const Unauthorized('token revoked');
+    await pump(tester);
+    await signIn(tester);
+    expect(find.text('token revoked'), findsOneWidget);
+    expect(created, [account]);
+    expect(closed, isEmpty);
+
+    final otherCloud = base64.encode(utf8.encode('https://other.example.test'));
+    final other = CloudAccount(
+      baseUrl: Uri.parse('https://other.example.test'),
+      token: 'FAKE-OTHER-TOKEN.$otherCloud',
+    );
+    await signIn(tester, other);
+
+    expect(created, [account, other]);
+    expect(closed, [account]);
+  });
+
+  appTest('closing the app closes a client left pending by sign-in', (
+    tester,
+  ) async {
+    client.verifyFailure = const Unauthorized('token revoked');
+    await pump(tester);
+    await signIn(tester);
+    expect(closed, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(closed, [account]);
   });
 
   appTest('registers the RouteObserver', (tester) async {

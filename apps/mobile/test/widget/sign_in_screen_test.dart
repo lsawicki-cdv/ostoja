@@ -292,7 +292,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Paste'), findsWidgets);
+    expect(find.text('Paste your access token first.'), findsOneWidget);
     expect(field('Cloud URL'), findsNothing);
     expect(find.text('Confirm and sign in'), findsNothing);
     expect(save.saved, isEmpty);
