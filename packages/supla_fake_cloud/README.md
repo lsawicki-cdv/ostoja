@@ -31,6 +31,7 @@ Android emulator.
 | `GET /api/3/token-info` | The configured scopes |
 | `GET /api/3/channels?include=location,state` | The fixture channels with their current state |
 | `GET /api/3/channels/states` | Current states and device `connected` flags |
+| `GET /api/3/user-icons?ids=1,2&include=images` | The icons with those ids from `user_icons.json`; the images only with `include=images` |
 | `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
 
 Test controls (no token needed):
@@ -50,3 +51,6 @@ Test controls (no token needed):
 tokens become placeholders, and ids are renumbered consistently across the files. Entries marked
 `"_handmade": true` add functions the recorded account lacks. Review the diff before committing a new recording.
 Tests should find channels by function, never by id.
+
+`user_icons.json` is hand-made, not recorded: it holds the icons that `/user-icons` serves, for the channels that
+carry a `userIconId`.
