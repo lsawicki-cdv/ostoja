@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,16 +31,20 @@ Channel channel(int id, int? iconId) => Channel(
 class FakeLoadIcons implements LoadUserIcons {
   int calls = 0;
   final failures = <Object>[];
+  Completer<void>? hang;
 
   @override
   Future<Map<int, UserIcon>> call(List<Channel> channels) async {
     calls++;
+    if (hang != null) await hang!.future;
     if (failures.isNotEmpty) throw failures.removeAt(0);
     return {
       5: UserIcon(id: 5, images: [Uint8List(1)]),
     };
   }
 }
+
+Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   late FakeChannelRepository repo;
@@ -63,24 +68,29 @@ void main() {
     controller.poll.onCovered();
   });
 
+  Future<void> refresh() async {
+    await controller.poll.refreshNow();
+    await settle();
+  }
+
   tearDown(() => controller.dispose());
 
   test('icons load after the first successful load, once', () async {
     var notified = 0;
     controller.addListener(() => notified++);
     expect(controller.icons, isEmpty);
-    await controller.poll.refreshNow();
+    await refresh();
     expect(controller.icons.keys, {5});
     expect(icons.calls, 1);
-    await controller.poll.refreshNow();
-    await controller.poll.refreshNow();
+    await refresh();
+    await refresh();
     expect(icons.calls, 1);
     expect(notified, greaterThan(0));
   });
 
   test('no icon load while the first load fails', () async {
     repo.error = const NotReachable('x');
-    await controller.poll.refreshNow();
+    await refresh();
     expect(icons.calls, 0);
   });
 
@@ -88,13 +98,13 @@ void main() {
     'after a failure, one more load after the next poll, then none',
     () async {
       icons.failures.addAll([const NotReachable('x'), const ServerError('x')]);
-      await controller.poll.refreshNow();
+      await refresh();
       expect(icons.calls, 1);
       expect(controller.icons, isEmpty);
-      await controller.poll.refreshNow();
+      await refresh();
       expect(icons.calls, 2);
-      await controller.poll.refreshNow();
-      await controller.poll.refreshNow();
+      await refresh();
+      await refresh();
       expect(icons.calls, 2);
       expect(controller.icons, isEmpty);
     },
@@ -102,22 +112,24 @@ void main() {
 
   test('a retry that succeeds keeps the icons and stops', () async {
     icons.failures.add(const NotReachable('x'));
-    await controller.poll.refreshNow();
-    await controller.poll.refreshNow();
+    await refresh();
+    await refresh();
     expect(controller.icons.keys, {5});
-    await controller.poll.refreshNow();
+    await refresh();
     expect(icons.calls, 2);
   });
 
   test('an icon error shows no banner and never signs out', () async {
     icons.failures.addAll([const Unauthorized('x'), const Unauthorized('x')]);
-    await controller.poll.refreshNow();
-    await controller.poll.refreshNow();
+    await refresh();
+    await refresh();
     expect(controller.banner, isNull);
     expect(unauthorized, isEmpty);
   });
 
-  test('the icons are dropped with the controller', () async {
+  test('a new controller starts with no icons and loads again', () async {
+    await refresh();
+    expect(controller.icons.keys, {5});
     final other = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
@@ -128,8 +140,24 @@ void main() {
       onUnauthorized: (_) {},
     );
     other.poll.onCovered();
-    await controller.poll.refreshNow();
     expect(other.icons, isEmpty);
+    await other.poll.refreshNow();
+    await settle();
+    expect(other.icons.keys, {5});
+    expect(icons.calls, 2);
     other.dispose();
+  });
+
+  test('a hanging icon request does not hold up polling', () async {
+    icons.hang = Completer<void>();
+    await controller.poll.refreshNow();
+    await settle();
+    await controller.poll.refreshNow();
+    await controller.poll.refreshNow();
+    expect(icons.calls, 1);
+    expect(controller.channels, isNotNull);
+    icons.hang!.complete();
+    await settle();
+    expect(controller.icons.keys, {5});
   });
 }

@@ -169,7 +169,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Implement it in `SuplaCloudRestClient` with the M1 error mapping and the validation of §5.3.
   - Done when: `just check` passes, including `architecture_test.dart`.
 
-- [ ] **T9: Load user icons once per session with one retry**
+- [x] **T9: Load user icons once per session with one retry**
   - Traces: design §5.3 User icons; §3 Constraints (request budget); §10 User icons on all channels; threats S4, S8
   - Files: `apps/mobile/lib/use_cases/load_user_icons.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/config/app.dart`,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/entities/channel.dart';
@@ -48,6 +50,7 @@ class ChannelListController extends ChangeNotifier {
   bool _disposed = false;
   Map<int, UserIcon> _icons = const {};
   // Icon rounds still allowed this session: the first load and one retry.
+  // The retry waits for the next successful poll.
   int _iconRounds = 2;
   bool _loadingIcons = false;
   int _generation = 0;
@@ -80,10 +83,10 @@ class ChannelListController extends ChangeNotifier {
     } finally {
       _notify();
     }
-    await _loadIconsOnce();
+    unawaited(_loadIconsOnce());
   }
 
-  /// Runs after a successful poll. Errors are swallowed: tiles keep their
+  /// Started, not awaited, after a successful poll so it never delays polling. Errors are swallowed: tiles keep their
   /// built-in icons and the polls report a real problem.
   Future<void> _loadIconsOnce() async {
     if (_iconRounds == 0 || _loadingIcons || _disposed) return;
@@ -92,12 +95,12 @@ class ChannelListController extends ChangeNotifier {
     try {
       _icons = await _loadIcons(_channels!);
       _iconRounds = 0;
-      _notify();
     } on Object {
       // Left for the one retry, if any.
     } finally {
       _loadingIcons = false;
     }
+    _notify();
   }
 
   Future<void> act(Channel channel, ChannelAction action) async {

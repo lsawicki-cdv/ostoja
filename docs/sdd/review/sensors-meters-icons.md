@@ -83,6 +83,11 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T8 code review 1 · Minor 1 — _pngImage does not check the IHDR chunk type and accepts a 0 width or height — noted, not fixed: Flutter's codec rejects such images and the built-in icon is shown
 - T8 code review 1 · Minor 2 — the 256 KiB boundary test uses a payload without real PNG content — noted, not fixed: enough for the size check
 - T8 code review 1 · Minor 3 — userIcons sends batches one after another — noted, not fixed: at most 2 × ⌈ids/50⌉ requests per session
+- T9 code review 1 · Important 1 — channel_list_controller.dart:83 awaited the icon load inside the poll, so a slow icon call delayed polling and refreshNow — fixed in T9
+- T9 code review 1 · Minor 1 — the "icons are dropped with the controller" test held trivially — fixed in T9
+- T9 code review 1 · Minor 2 — no comment that the icon retry waits for the next successful poll — fixed in T9
+- T9 code review 1 · Minor 3 — _notify() inside the try could burn the retry on a listener error — fixed in T9
+- T9 code review 2 · Minor 1 — user_icon imports not in alphabetical order in three widget tests — noted, not fixed: cosmetic, the format check passes
 
 ## Summary
 
