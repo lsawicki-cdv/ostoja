@@ -1,0 +1,52 @@
+# supla_fake_cloud
+
+A small fake of the Supla Cloud REST API v3, used by Ostoja's integration and emulator tests (ADR-0003). It listens
+only on `127.0.0.1` and serves channel data from recorded fixtures, with extra endpoints that let a test change what
+it answers.
+
+## Use in Dart tests
+
+```dart
+final cloud = await FakeSuplaCloud.start(token: 'x.${base64Url.encode(utf8.encode(url))}');
+// cloud.url is the base address; requests need `Authorization: Bearer <token>`.
+await cloud.close();
+```
+
+`start` also takes `scopes` (what `/token-info` reports), `port` (0 picks a free one) and `fixturesDir`.
+
+## Standalone server
+
+```bash
+dart run bin/serve.dart --port 8080 --advertise-url http://10.0.2.2:8080
+```
+
+It prints `token: <token>`, the only token it accepts, whose last segment encodes the advertise URL, and then
+`listening: <url>`. `just ux` starts it this way for the Patrol tests; `10.0.2.2` is the host as seen from the
+Android emulator.
+
+## API
+
+| Request | Answer |
+| --- | --- |
+| `GET /api/3/token-info` | The configured scopes |
+| `GET /api/3/channels?include=location,state` | The fixture channels with their current state |
+| `GET /api/3/channels/states` | Current states and device `connected` flags |
+| `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
+
+Test controls (no token needed):
+
+| Request | Effect |
+| --- | --- |
+| `POST /_control/reset` | Restores the fixtures and clears every setting below |
+| `POST /_control/revoke-token` | Every later API request gets 401 |
+| `POST /_control/fail` with `{"status": 500}` or `{"delayMs": 500}` | The next API request fails or is delayed |
+| `POST /_control/devices/{id}/offline` | Marks that device as not connected |
+| `GET /_control/actions` | The actions accepted since the last reset |
+
+## Fixtures
+
+`fixtures/` holds `token_info.json`, `channels.json` and `states.json`, recorded from a real account with
+`just record-fixtures` (it reads `OSTOJA_LIVE_TOKEN`). The recorder sanitises them: captions, e-mails, GUIDs and
+tokens become placeholders, and ids are renumbered consistently across the files. Entries marked
+`"_handmade": true` add functions the recorded account lacks. Review the diff before committing a new recording.
+Tests should find channels by function, never by id.
