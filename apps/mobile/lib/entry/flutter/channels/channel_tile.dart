@@ -73,7 +73,7 @@ class ChannelTile extends StatelessWidget {
         s.targetTemperature == null
             ? '${formatTemperature(s.temperature)}, no target set'
             : '${formatTemperature(s.temperature)}, target ${formatTemperature(s.targetTemperature)}',
-      ChannelFunction.unsupported => 'unsupported in this version',
+      _ => 'unsupported in this version', // new functions: until T10
     };
   }
 

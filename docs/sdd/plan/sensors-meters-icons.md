@@ -37,7 +37,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
        design change may be needed). A2 without a rain sensor stays an assumption.
   - Done when: the evidence file answers A1–A3 and §9's questions and holds no token, host, caption or id.
 
-- [ ] **T2: Channel functions and state kinds**
+- [x] **T2: Channel functions and state kinds**
   - Traces: design §5.1 State kinds; §2 G1, G2; §10 Newly supported functions
   - Files: `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/lib/domain/entities/state_kind.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`,
