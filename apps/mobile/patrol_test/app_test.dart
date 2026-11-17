@@ -174,4 +174,40 @@ void main() {
     await $.pump(const Duration(seconds: 1));
     expect($('Channels'), findsNothing);
   });
+
+  patrolTest('list shows sensor, tank and meter; meter opens its screen', (
+    $,
+  ) async {
+    await _launch($);
+    await _signIn($);
+
+    // A flood sensor reads "OK" or "Alarm"; a tank shows its fill level.
+    await $(find.textContaining(RegExp(r'^(OK|Alarm)$')))
+        .scrollTo(step: 300, maxScrolls: 60);
+    await $(find.textContaining(RegExp(r'^\d+ %'), findRichText: true))
+        .scrollTo(step: 300, maxScrolls: 60);
+
+    final meter = await $(find.textContaining(' kWh, '))
+        .scrollTo(step: 300, maxScrolls: 60);
+    expect(meter, findsWidgets);
+    await meter.first.tap();
+    await $(find.byType(AppBar)).waitUntilVisible();
+    expect(find.byType(ListView), findsWidgets);
+    expect($('Channels'), findsNothing);
+  });
+
+  patrolTest('hand-made user icon shows as an image on its channel', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final tile = find.widgetWithText(ListTile, 'Channel 64');
+    await $(tile).scrollTo(step: 300, maxScrolls: 60);
+    await _until(
+      $,
+      () => find
+          .descendant(of: tile, matching: find.byType(Image))
+          .evaluate()
+          .isNotEmpty,
+    );
+  });
 }
