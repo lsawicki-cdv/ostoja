@@ -125,6 +125,10 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T12 code review 1 · Minor 3 — per-phase decimals for V (1) and A (3) are not stated in design §5.2 — noted, not fixed: chosen to match the cloud's precision; pinned by tests
 - T13 code review 1 · Minor 1 — the PNG signature list in _isPng is spread over many lines; a named constant would read better — noted, not fixed: cosmetic
 - T13 code review 1 · Minor 2 — the live icon test does not flag icons the adapter dropped — noted, not fixed: matches the design wording; the account has no icons
+- T14 code review 1 · Important 1 — the meter-screen check passed for any pushed route (AppBar present, "Channels" gone) — fixed in T14
+- T14 code review 1 · Important 2 — the user-icon case found its tile by the placeholder caption "Channel 64", not stable across re-recording — fixed in T14
+- T14 code review 1 · Minor 1 — flood "OK|Alarm" and tank "N %" text checks are loose and could match other tiles — noted, not fixed: smoke checks; exact values are covered by the widget tests
+- T14 code review 1 · Minor 2 — the Image check would pass if built-in icons used Image — fixed in T14 (confirmed built-in icons are Icon widgets)
 
 ## Summary
 

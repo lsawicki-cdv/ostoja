@@ -257,7 +257,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Run `just live`.
   - Done when: `just check` and `just live` pass.
 
-- [ ] **T14: Patrol coverage of sensors, meter screen and icons**
+- [x] **T14: Patrol coverage of sensors, meter screen and icons**
   - Traces: design §8 Testing approach (UX); §2 G5
   - Files: `apps/mobile/patrol_test/app_test.dart`
   - Test first: Patrol against the fake cloud: the list shows a binary sensor label, a tank fill level and a meter

@@ -191,8 +191,8 @@ void main() {
         .scrollTo(step: 300, maxScrolls: 60);
     expect(meter, findsWidgets);
     await meter.first.tap();
-    await $(find.byType(AppBar)).waitUntilVisible();
-    expect(find.byType(ListView), findsWidgets);
+    await $(find.textContaining('Phase 1')).waitUntilVisible();
+    expect(find.textContaining('Voltage '), findsWidgets);
     expect($('Channels'), findsNothing);
   });
 
@@ -200,14 +200,12 @@ void main() {
     await _launch($);
     await _signIn($);
 
-    final tile = find.widgetWithText(ListTile, 'Channel 64');
-    await $(tile).scrollTo(step: 300, maxScrolls: 60);
-    await _until(
-      $,
-      () => find
-          .descendant(of: tile, matching: find.byType(Image))
-          .evaluate()
-          .isNotEmpty,
+    // Built-in icons are Icon widgets, so an Image in a tile is a user icon.
+    final userIcon = find.descendant(
+      of: find.byType(ListTile),
+      matching: find.byType(Image),
     );
+    await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
+    await _until($, () => userIcon.evaluate().isNotEmpty);
   });
 }
