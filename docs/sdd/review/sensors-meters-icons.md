@@ -41,6 +41,14 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
   - Why: hook parsing of a wrapped file list.
   - Files: `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
+- T8
+  - Planned: `Files:` lists `apps/mobile/lib/domain/repositories/user_icon_repository.dart` and the adapter and its test
+    on wrapped lines of the list.
+  - Done: the files are changed as planned; the plan-sync hook does not match the wrapped `Files:` lines, so the
+    entry is logged to let the commit through. No real departure.
+  - Why: hook parsing of a wrapped `Files:` list.
+  - Files: `apps/mobile/lib/domain/repositories/user_icon_repository.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-state-check.md "Same set as the M1 check" cites a comparison the file does not show — noted, not fixed: the M1 evidence file holds the M1 set; nothing in T2 depends on it
@@ -64,6 +72,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - T6 code review 1 · Minor 3 — no test for a wrongly typed temperatureHeat or support — noted, not fixed: the same cast path is tested for other keys
 - T7 code review 1 · Minor 1 — ids and include parsing inlined in the route (server.dart:165-172), unparsable ids ignored — noted, not fixed: acceptable for a fake
 - T7 code review 1 · Minor 2 — the 401 and fail tests use the request without include=images — noted, not fixed: the shared dispatch is what they prove
+- T8 code review 1 · Minor 1 — _pngImage does not check the IHDR chunk type and accepts a 0 width or height — noted, not fixed: Flutter's codec rejects such images and the built-in icon is shown
+- T8 code review 1 · Minor 2 — the 256 KiB boundary test uses a payload without real PNG content — noted, not fixed: enough for the size check
+- T8 code review 1 · Minor 3 — userIcons sends batches one after another — noted, not fixed: at most 2 × ⌈ids/50⌉ requests per session
 
 ## Summary
 

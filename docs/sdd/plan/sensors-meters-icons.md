@@ -154,7 +154,7 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     2. Load it on reset and serve the route.
   - Done when: `just check` passes.
 
-- [ ] **T8: User icon port and adapter with validation**
+- [x] **T8: User icon port and adapter with validation**
   - Traces: design §5.3 User icons; §7 Security-relevant surface; threats S1
   - Files: `apps/mobile/lib/domain/entities/user_icon.dart`,
     `apps/mobile/lib/domain/repositories/user_icon_repository.dart`,

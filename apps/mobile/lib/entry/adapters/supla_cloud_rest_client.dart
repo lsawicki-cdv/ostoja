@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -11,12 +12,15 @@ import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
 import '../../domain/entities/location.dart';
 import '../../domain/entities/state_kind.dart';
+import '../../domain/entities/user_icon.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/user_icon_repository.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
-class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
+class SuplaCloudRestClient
+    implements ChannelRepository, CloudAccountVerifier, UserIconRepository {
   SuplaCloudRestClient(
     this._account, {
     this.timeout = const Duration(seconds: 10),
@@ -87,6 +91,70 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
       if (action is SetTemperature) 'temperature': action.celsius,
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
+  }
+
+  static const _iconIdsPerRequest = 50;
+  static const _maxIconImages = 4;
+  static const _maxIconBytes = 256 * 1024;
+  static const _maxIconPixels = 1024;
+  static const _pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async {
+    final sorted = ids.toList()..sort();
+    final icons = <int, UserIcon>{};
+    for (var i = 0; i < sorted.length; i += _iconIdsPerRequest) {
+      final batch = sorted.skip(i).take(_iconIdsPerRequest).join(',');
+      icons.addAll(
+        await _read('user-icons?ids=$batch&include=images', (list) {
+          final found = <int, UserIcon>{};
+          for (final raw in (list as List)) {
+            final icon = _userIcon(raw);
+            if (icon != null) found[icon.id] = icon;
+          }
+          return found;
+        }),
+      );
+    }
+    return icons;
+  }
+
+  /// Null for an icon that is invalid or oversized; it is dropped.
+  UserIcon? _userIcon(Object? raw) {
+    if (raw is! Map || raw['id'] is! int) return null;
+    final images = raw['images'];
+    if (images is! List || images.isEmpty || images.length > _maxIconImages) {
+      return null;
+    }
+    final decoded = <Uint8List>[];
+    for (final image in images) {
+      final png = _pngImage(image);
+      if (png == null) return null;
+      decoded.add(png);
+    }
+    return UserIcon(id: raw['id'] as int, images: decoded);
+  }
+
+  Uint8List? _pngImage(Object? image) {
+    // Checked before decoding so a huge string is never decoded.
+    if (image is! String || image.length > _maxIconBytes * 4 ~/ 3 + 4) {
+      return null;
+    }
+    final Uint8List bytes;
+    try {
+      bytes = base64Decode(image);
+    } on FormatException {
+      return null;
+    }
+    if (bytes.length > _maxIconBytes || bytes.length < 24) return null;
+    for (var i = 0; i < _pngSignature.length; i++) {
+      if (bytes[i] != _pngSignature[i]) return null;
+    }
+    final header = ByteData.sublistView(bytes);
+    final width = header.getUint32(16);
+    final height = header.getUint32(20);
+    if (width > _maxIconPixels || height > _maxIconPixels) return null;
+    return bytes;
   }
 
   Channel _channel(Map<String, dynamic> c) {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
@@ -285,6 +287,141 @@ void main() {
       } on ServerError catch (e) {
         expect(e.toString(), isNot(contains(_token)));
       }
+    });
+  });
+
+  group('userIcons', () {
+    final account = CloudAccount(
+      baseUrl: Uri.parse('https://cloud.example'),
+      token: _token,
+    );
+
+    Uint8List png({int width = 21, int height = 16, int extra = 0}) {
+      final b = ByteData(24 + extra);
+      const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+      for (var i = 0; i < 8; i++) {
+        b.setUint8(i, sig[i]);
+      }
+      b.setUint32(8, 13);
+      for (var i = 0; i < 4; i++) {
+        b.setUint8(12 + i, 'IHDR'.codeUnitAt(i));
+      }
+      b.setUint32(16, width);
+      b.setUint32(20, height);
+      return b.buffer.asUint8List();
+    }
+
+    String b64(Uint8List b) => base64Encode(b);
+
+    Map<String, Object?> icon(int id, List<Object?> images) => {
+      'id': id,
+      'functionId': 130,
+      'images': images,
+    };
+
+    SuplaCloudRestClient answering(Object? body, {List<Uri>? seen}) =>
+        SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((r) async {
+            seen?.add(r.url);
+            return http.Response(jsonEncode(body), 200);
+          }),
+        );
+
+    Future<Map<int, UserIcon>> load(List<Object?> images) async =>
+        await answering([icon(1, images)]).userIcons({1});
+
+    test('returns icon 1 of the fake cloud with its images', () async {
+      final icons = await client.userIcons({1});
+      expect(icons.keys, [1]);
+      expect(icons[1]!.images, hasLength(2));
+      expect(icons[1]!.images.first.sublist(1, 4), 'PNG'.codeUnits);
+    });
+
+    test('an empty id set sends no request', () async {
+      final seen = <Uri>[];
+      expect(await answering([], seen: seen).userIcons({}), isEmpty);
+      expect(seen, isEmpty);
+    });
+
+    test('more than 50 ids are split into several requests', () async {
+      final seen = <Uri>[];
+      await answering(
+        [],
+        seen: seen,
+      ).userIcons({for (var i = 1; i <= 120; i++) i});
+      expect(seen, hasLength(3));
+      final sizes = [
+        for (final u in seen) u.queryParameters['ids']!.split(',').length,
+      ];
+      expect(sizes, [50, 50, 20]);
+      expect(seen.first.queryParameters['include'], 'images');
+    });
+
+    test('one failed request fails the call, with no partial result', () {
+      var n = 0;
+      final failing = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((_) async {
+          n++;
+          if (n == 2) return http.Response('', 503);
+          return http.Response(
+            jsonEncode([
+              icon(1, [b64(png())]),
+            ]),
+            200,
+          );
+        }),
+      );
+      expect(
+        failing.userIcons({for (var i = 1; i <= 60; i++) i}),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
+    test('a body that is not a list is ServerError', () {
+      expect(answering({'id': 1}).userIcons({1}), throwsA(isA<ServerError>()));
+    });
+
+    test('an icon with 4 images is kept, with 5 dropped', () async {
+      final one = b64(png());
+      expect(await load([one, one, one, one]), hasLength(1));
+      expect(await load([one, one, one, one, one]), isEmpty);
+    });
+
+    test('an icon without images is dropped', () async {
+      expect(await load([]), isEmpty);
+    });
+
+    test('an image over 256 KiB is dropped', () async {
+      expect(await load([b64(png(extra: 256 * 1024 - 23))]), isEmpty);
+      expect(await load([b64(png(extra: 256 * 1024 - 24))]), hasLength(1));
+    });
+
+    test('a non-PNG is dropped', () async {
+      expect(
+        await load([b64(Uint8List.fromList(List.filled(30, 7)))]),
+        isEmpty,
+      );
+    });
+
+    test('an IHDR over 1024 x 1024 is dropped', () async {
+      expect(await load([b64(png(width: 1025))]), isEmpty);
+      expect(await load([b64(png(height: 1025))]), isEmpty);
+      expect(await load([b64(png(width: 1024, height: 1024))]), hasLength(1));
+    });
+
+    test('bad base64 or a non-string image is dropped', () async {
+      expect(await load(['not base64!!']), isEmpty);
+      expect(await load([42]), isEmpty);
+    });
+
+    test('an invalid icon does not drop the valid ones', () async {
+      final icons = await answering([
+        icon(1, ['!']),
+        icon(2, [b64(png())]),
+      ]).userIcons({1, 2});
+      expect(icons.keys, [2]);
     });
   });
 
