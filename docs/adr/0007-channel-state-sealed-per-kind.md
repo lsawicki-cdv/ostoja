@@ -1,7 +1,7 @@
 # 0007. Channel state as a sealed type per state kind
 
 Date: 2026-11-17
-Status: proposed
+Status: accepted
 Feature: sensors-meters-icons
 
 ## Context

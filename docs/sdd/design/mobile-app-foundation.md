@@ -130,6 +130,12 @@ ChannelRepository   listChannels() -> List<Channel>
                     execute(channelId, ChannelAction)
 ```
 
+> Superseded by sensors-meters-icons design §11 · 2026-11-17: `ChannelState` is sealed with one subtype per kind and
+> a `batteryLevel` (sensors-meters-icons design §5.1).
+>
+> Superseded by sensors-meters-icons design §11 · 2026-11-17: `channelStates(functions)` takes the function of each
+> loaded channel (sensors-meters-icons design §5.4).
+
 `SuplaCloudRestClient` implements `CloudAccountVerifier` and `ChannelRepository`. The composition root creates one
 `SuplaCloudRestClient` per signed-in `CloudAccount` (at start-up from `AccessTokenStore.load()`, and after sign-in);
 sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseUrl>/api/3/...`.
@@ -181,6 +187,12 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   a failed first load shows the banner, never an endless spinner, and the thermostat screen shows the same banner as
   the list.
 
+> Superseded by sensors-meters-icons design §11 · 2026-11-17: the functions in sensors-meters-icons §2 G1/G2 are
+> also supported, read-only; every remaining function shows the label (sensors-meters-icons design §5.1).
+>
+> Superseded by sensors-meters-icons design §11 · 2026-11-17: errors of the user-icon call are never shown and never
+> send the user to sign-in; the next poll reports the problem by M1's rule (sensors-meters-icons design §5.3).
+
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
 A Dart `HttpServer` bound to `127.0.0.1` only (never `0.0.0.0`). It serves `/token-info`, `/channels`,
@@ -192,6 +204,9 @@ in-process for integration tests and as a standalone process (`dart run`) for Pa
 loopback through the emulator's `10.0.2.2` alias. Fixtures are recorded from the engineer's account by
 `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token
 with placeholders; the engineer reviews the diff before committing.
+
+> Superseded by sensors-meters-icons design §11 · 2026-11-17: it also serves `GET /user-icons` from hand-made icons
+> (sensors-meters-icons design §5.5).
 
 ### 5.5 Feedback loop
 

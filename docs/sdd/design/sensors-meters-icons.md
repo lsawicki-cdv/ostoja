@@ -1,6 +1,7 @@
 # Design — sensors-meters-icons
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-17
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-17-sensors-and-history/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md,
 docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md
@@ -91,7 +92,7 @@ Actions are unchanged from M1 (its `poll-and-act` diagram).
 
 ADRs:
 
-- [ADR-0007][adr7] Channel state as a sealed type per state kind (proposed). Later milestones (M3 controls, M5
+- [ADR-0007][adr7] Channel state as a sealed type per state kind. Later milestones (M3 controls, M5
   live values) build on this shape, so the decision is recorded beyond this feature.
 
 ### 5.1 State kinds
