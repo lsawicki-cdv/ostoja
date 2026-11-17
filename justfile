@@ -1,6 +1,6 @@
 # Format, analyze and run the fast test suites; test_args go to flutter test and dart test.
 check *test_args="": lint-ci
-    dart format --set-exit-if-changed .
+    git ls-files -z '*.dart' | xargs -0 -r dart format --set-exit-if-changed
     flutter analyze
     cd apps/mobile && dirs=""; for d in test/unit test/widget test/integration; do [ -d "$d" ] && dirs="$dirs $d"; done; flutter test --reporter expanded {{test_args}} $dirs
     cd packages/supla_fake_cloud && dart test --reporter expanded {{test_args}}

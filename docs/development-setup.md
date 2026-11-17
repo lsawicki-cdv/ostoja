@@ -42,7 +42,7 @@ in the current terminal).
 
 ## 4. Flutter SDK
 
-Use a git clone of the stable channel. Once T2 has run, `.flutter-version` in the repository pins the version CI
+Use a git clone of the stable channel. `.flutter-version` in the repository pins the version CI
 uses; check out that tag if your clone differs.
 
 ```bash
@@ -118,7 +118,7 @@ sed -i 's/^hw.gpu.enabled=.*/hw.gpu.enabled=yes/; s/^hw.gpu.mode=.*/hw.gpu.mode=
 | `just` | release binary from <https://github.com/casey/just/releases> (`x86_64-unknown-linux-musl`), checked against `SHA256SUMS`, into `~/.local/bin` | every check (`just check`, `just ux`, `just live`) |
 | gitleaks | release binary from <https://github.com/gitleaks/gitleaks/releases> (`linux_x64`), checked against the release `checksums.txt`, into `~/.local/bin` | pre-commit hook, CI |
 | Trivy | release binary from <https://github.com/aquasecurity/trivy/releases> (`Linux-64bit`), checked against the release `checksums.txt`, into `~/.local/bin` | CI dependency scan |
-| pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`, from T3) |
+| pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`) |
 | patrol_cli | `just setup-patrol` (pinned version) | `just ux` |
 
 Ubuntu's `apt` packages of gitleaks and `just` are older; the release binaries avoid that. Example for gitleaks,
@@ -133,7 +133,7 @@ grep " gitleaks_${V}_linux_x64.tar.gz" "gitleaks_${V}_checksums.txt" | sha256sum
 tar -xzf "gitleaks_${V}_linux_x64.tar.gz" gitleaks && install -m755 gitleaks ~/.local/bin/
 ```
 
-After cloning the repository, run `just setup-hooks` once (from T3). gitleaks blocks commits containing secrets only
+After cloning the repository, run `just setup-hooks` once. gitleaks blocks commits containing secrets only
 after that.
 
 ## 8. Supla Cloud token for live tests and fixture recording
