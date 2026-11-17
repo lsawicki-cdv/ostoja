@@ -1,8 +1,8 @@
 # Design — mobile-app-foundation
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-11-12
-Revision: 4 (revision 3 approved 2026-11-12; revision 4 records feature-review behaviours and corrects A6)
+Status: draft
+Approved-by: —
+Revision: 5 (revision 4 approved 2026-11-12; revision 5 records the `just check` format scope from plan T29)
 Reads: docs/sdd/psp.md, docs/sdd/pipeline-review.md, docs/sdd/research/2026-11-11-mobile-app-foundation/research.md,
 docs/sdd/evidence/mobile-app-foundation/live-api-check.md, docs/sdd/review/mobile-app-foundation.md
 
@@ -197,7 +197,7 @@ with placeholders; the engineer reviews the diff before committing.
 
 | Command | Runs | Target time |
 | --- | --- | --- |
-| `just check` | `dart format --set-exit-if-changed`, `flutter analyze`, unit + widget + fake-cloud integration tests | < 1 min |
+| `just check` | `dart format --set-exit-if-changed` on tracked Dart files, `flutter analyze`, unit + widget + fake-cloud integration tests | < 1 min |
 | `just ux` | Patrol suite on a running emulator against the fake cloud | a few minutes |
 | `just live` | Contract tests tagged `live` against the real cloud (`OSTOJA_LIVE_TOKEN`, `OSTOJA_LIVE_SAFE_CHANNEL_ID`, a roller shutter that only ever receives `STOP`) | < 1 min |
 | `just record-fixtures` | Refresh fake-cloud fixtures from the real cloud | on demand |
@@ -273,7 +273,8 @@ tracked in [docs/roadmap.md][roadmap].
 ## 10. Behaviour changes and consequences
 
 No code existed before this feature. The revision 2 entries are against revision 1, which plan T2–T18 were written
-from; the revision 3 entry is against revision 2; the revision 4 entries are against revision 3:
+from; the revision 3 entry is against revision 2; the revision 4 entries are against revision 3; the revision 5 entry is
+against revision 4:
 
 - Pump and heat-or-cold-source switch channels: revision 1 listed them as "unsupported in this version"; revision 2
   shows their on/off state read-only ("unknown" when `state.on` is absent). Relied on by plan T4 (function mapping),
@@ -317,6 +318,10 @@ from; the revision 3 entry is against revision 2; the revision 4 entries are aga
   its test); consequence: release builds work.
 - CI scans after failing tests (revision 4): gitleaks and Trivy run even when `just ci` fails (plan T24). Relied on by
   plan T3; consequence: a failing test run still reports secrets and vulnerable dependencies.
+- Format scope (revision 5): `just check` checks the format of the Dart files tracked in git instead of every Dart
+  file in the tree (plan T29), so the generated, ignored Patrol bundle is never rewritten while `just ux` runs.
+  Relied on by plan T2 (the `check` recipe); consequence: an untracked Dart file is format-checked once it is added;
+  CI and commits see only tracked files, so they are unaffected.
 
 ## 11. Effect on existing specs
 
@@ -335,6 +340,7 @@ from; the revision 3 entry is against revision 2; the revision 4 entries are aga
 | docs/sdd/plan/mobile-app-foundation.md | T17 Done when | "the `ux` workflow passes on a pull request" | contradiction | `just ux` passes locally; the `ux` workflow is not run on pull requests (design §5.5, revision 3) |
 | docs/adr/0006-github-actions-ci-emulator-suite-local.md | Context | "Plan task T17 showed that GitHub's standard hosted runner for private repositories (2 cores, about 7 GB RAM) cannot run it" | stale | With the disk and Gradle memory settings the hosted runner ran it (run 43164468009); the local-only decision stands by the engineer's choice (design §12 A6, revision 4; ADR, not annotated) |
 | docs/sdd/threats/mobile-app-foundation.md | Threat discussion, T5 | "limited to one designated safe channel whose state is restored and never run in CI" | stale | One designated safe channel (a roller shutter) that only receives `STOP`, never run in CI; nothing is restored (design §8 Live, revision 2) |
+| docs/sdd/plan/mobile-app-foundation.md | T2 Steps 3 | "`justfile` recipe `check`: `dart format --set-exit-if-changed .`" | stale | `just check` format-checks the Dart files tracked in git (design §5.5 and §10, revision 5) |
 
 ## 12. Assumptions
 
