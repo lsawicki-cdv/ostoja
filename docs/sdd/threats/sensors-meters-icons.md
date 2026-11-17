@@ -1,6 +1,8 @@
 # Threats — sensors-meters-icons
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-17
+Risk-accepted-by: Łukasz Sawicki · 2026-11-17
 Reads: docs/sdd/design/sensors-meters-icons.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md
 
 Tier L1 threat discussion, 2026-11-17, between the engineer (Łukasz Sawicki, Tech Lead and author of the design) and
