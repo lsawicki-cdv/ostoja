@@ -19,7 +19,7 @@ not HTTP; tests find channels by function, never by recorded id; never print or 
 captions or ids; live tests send only `STOP` to the safe roller shutter. Commits follow CLAUDE.md (subject starts with
 `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
 
-- [ ] **T1: Check the live state facts behind A1–A3**
+- [x] **T1: Check the live state facts behind A1–A3**
   - Traces: design §5.5 Fixtures, fake cloud and live checks (live check first); §12 Assumptions (A1, A2, A3);
     §9 Open questions
   - Files: `docs/sdd/evidence/sensors-meters-icons/live-state-check.md`
