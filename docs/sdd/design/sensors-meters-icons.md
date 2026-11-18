@@ -290,10 +290,10 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
   test; consequence: fewer failed replies.
 - **Battery.** Tiles of channels that report a battery level show it; no M1 tile changes otherwise.
 - **"No reading" temperatures and humidity.** M1 showed a thermometer, humidity-and-temperature sensor or thermostat
-  reporting −273 °C or −1 % as that number, and a temperature or humidity the cloud did not send as "unknown"
-  ("Current unknown" on the thermostat screen). Both are now null and show "—" (thermostat screen: "Current —")
-  (revision 2; engineer's choice 2026-11-17 in plan T10, confirmed 2026-11-18). "unknown" stays for a switch without `on` and a shutter without a
-  position. Relied on by no M1 spec (M1 states "unknown" only for 960/970 `state.on`); consequence:
+  reporting −273 °C or −1 % as that number, and a temperature or humidity the cloud did not send as "unknown" ("Current
+  unknown" on the thermostat screen). Both are now null and show "—" (thermostat screen: "Current —") (revision 2;
+  engineer's choice 2026-11-17 in plan T10, confirmed 2026-11-18). "unknown" stays for a switch without `on` and a
+  shutter without a position. Relied on by no M1 spec (M1 states "unknown" only for 960/970 `state.on`); consequence:
   `channel_list_screen_test.dart` and `thermostat_screen_test.dart` cover the "—" text.
 - **`ChannelState` is sealed.** M1 code that read `channel.state.on`, `.temperature` or `.targetTemperature`
   (tiles, thermostat screen, `PendingTracker`, adapter) switches to the subtypes; behaviour for M1 functions is
