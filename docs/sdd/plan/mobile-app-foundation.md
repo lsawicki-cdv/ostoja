@@ -105,6 +105,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
 
     > Superseded by mobile-app-foundation design §11 · 2026-11-11: ids 960 and 970 also map to their functions,
     > read-only (design §5.3 Supported functions, revision 2).
+    >
+    > Superseded by sensors-meters-icons design §11 · 2026-11-18: the ids of sensors-meters-icons design §2 G1 and G2
+    > also map to their functions, read-only; the "any other id" case includes 290 now that 100 is supported.
   - Steps:
     1. Immutable entities exactly as §5.2 lists them; `ChannelAction` as a sealed class with `TurnOn`, `TurnOff`,
        `Reveal`, `Shut`, `Stop`, `SetTemperature(celsius)`.
@@ -163,6 +166,10 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
 
        > Superseded by mobile-app-foundation design §11 · 2026-11-11: the account lacks power and light switches;
        > the hand-made entries are `POWERSWITCH` and `LIGHTSWITCH`.
+       >
+       > Superseded by sensors-meters-icons design §11 · 2026-11-18: `addHandmade` adds one entry per state kind and
+       > function group the recording lacks, one unsupported function (290), and a hand-made `POWERSWITCH` with
+       > `userIconId` 1.
   - Done when: the sanitiser test passes; the committed fixtures contain no real caption, id, e-mail or token
     (checked by the engineer and gitleaks).
 

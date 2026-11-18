@@ -155,9 +155,9 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - feature review 2 · Minor 2 — sanitiser.dart `_handmade` helper named `scalar` also builds tank, meters and the unsupported entry — noted, not fixed: naming only
 - feature review 2 · Minor 3 — channel_list_controller.dart:89-90 doc comment wrapped at 120 while the file wraps at 80 — noted, not fixed: cosmetic
 - feature review 2 · Minor 4 — meter tiles open a screen but show no trailing chevron as thermostat tiles do — noted, not fixed: not asked for by the design
-- branch check 1 · Critical 1 — design change: an absent temperature or humidity on thermometer, humidity-and-temperature and thermostat now shows "—" instead of M1's "unknown" (channel_texts.dart:9-15, thermostat_screen.dart:98); design §10 covers only the −273 / −1 values — design change pending
-- branch check 1 · Important 1 — docs/sdd/plan/mobile-app-foundation.md T4 Test first "any other id maps to `unsupported`" not annotated for the G1/G2 ids and the move from 100 to 290 — design change pending
-- branch check 1 · Important 2 — docs/sdd/plan/mobile-app-foundation.md T7 Steps 3 hand-made entries statement not annotated for the per-kind entries and the user-icon switch — design change pending
+- branch check 1 · Critical 1 — design change: an absent temperature or humidity on thermometer, humidity-and-temperature and thermostat now shows "—" instead of M1's "unknown" (channel_texts.dart:9-15, thermostat_screen.dart:98); design §10 covers only the −273 / −1 values — accepted, design revision 2
+- branch check 1 · Important 1 — docs/sdd/plan/mobile-app-foundation.md T4 Test first "any other id maps to `unsupported`" not annotated for the G1/G2 ids and the move from 100 to 290 — fixed in 77c344e
+- branch check 1 · Important 2 — docs/sdd/plan/mobile-app-foundation.md T7 Steps 3 hand-made entries statement not annotated for the per-kind entries and the user-icon switch — fixed in 77c344e
 - branch check 1 · Minor 1 — M1 design §5.2 and §6 lists of ports, adapters and screens are incomplete (UserIconRepository, LoadUserIcons, MeterScreen) — noted, not fixed: extended, not made untrue
 - branch check 1 · Minor 2 — M1 plan T7 Test first says state field names are kept; `flooded` is dropped and `extendedState`/`phases` are allow-listed — noted, not fixed: the cloud never sends `flooded`; recorded in design §10
 

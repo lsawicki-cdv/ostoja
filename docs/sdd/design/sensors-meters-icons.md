@@ -1,6 +1,7 @@
 # Design — sensors-meters-icons
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-18
 Revision: 2 (revision 1 approved 2026-11-17; revision 2 widens the no-reading text from the branch check)
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-17-sensors-and-history/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md,
