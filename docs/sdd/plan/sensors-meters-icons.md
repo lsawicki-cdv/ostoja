@@ -302,4 +302,4 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
     1. Use `ResizeImagePolicy.fit` and `BoxFit.contain` in `ChannelIcon`; update the test.
   - Done when: `just check` passes.
 
-Feature review: PASS — 4e624e9
+Feature review: PASS — ccb481d

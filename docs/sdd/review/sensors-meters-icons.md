@@ -160,6 +160,7 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - branch check 1 · Important 2 — docs/sdd/plan/mobile-app-foundation.md T7 Steps 3 hand-made entries statement not annotated for the per-kind entries and the user-icon switch — fixed in 77c344e
 - branch check 1 · Minor 1 — M1 design §5.2 and §6 lists of ports, adapters and screens are incomplete (UserIconRepository, LoadUserIcons, MeterScreen) — noted, not fixed: extended, not made untrue
 - branch check 1 · Minor 2 — M1 plan T7 Test first says state field names are kept; `flooded` is dropped and `extendedState`/`phases` are allow-listed — noted, not fixed: the cloud never sends `flooded`; recorded in design §10
+- feature review 3 · Minor 1 — the null-reading widget test does not include a humidity-only sensor (42) without humidity — noted, not fixed: same formatHumidity path as the covered humidity-and-temperature case
 
 ## Summary
 
