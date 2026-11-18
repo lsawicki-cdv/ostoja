@@ -1,6 +1,6 @@
 # Review — sensors-meters-icons
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/sensors-meters-icons.md
 
 ## Departures
@@ -161,7 +161,16 @@ Reads: docs/sdd/plan/sensors-meters-icons.md
 - branch check 1 · Minor 1 — M1 design §5.2 and §6 lists of ports, adapters and screens are incomplete (UserIconRepository, LoadUserIcons, MeterScreen) — noted, not fixed: extended, not made untrue
 - branch check 1 · Minor 2 — M1 plan T7 Test first says state field names are kept; `flooded` is dropped and `extendedState`/`phases` are allow-listed — noted, not fixed: the cloud never sends `flooded`; recorded in design §10
 - feature review 3 · Minor 1 — the null-reading widget test does not include a humidity-only sensor (42) without humidity — noted, not fixed: same formatHumidity path as the covered humidity-and-temperature case
+- branch check 2 · Minor 1 — sanitiser.dart:231 names hand-made function 290 `DIGIGLASS_HORIZONTAL`, while the design treats 290 as the weather station — noted, not fixed: the app reads only the function id
 
 ## Summary
 
-—
+M2 without history charts: the app shows every read-only sensor with a cloud state (humidity, wind, pressure, rain,
+weight, depth, distance, 15 binary sensors, tanks), battery level, electricity meters and impulse counters with a
+detail screen, and a leading icon on every tile (the user's icon or a built-in one). `ChannelState` is sealed per kind
+(ADR-0007) and the state poll takes the channels' functions. The sanitiser keeps the new keys and replaces meter
+numbers with fixed values; fixtures were re-recorded with hand-made entries per kind. `just check` (228 app, 39
+fake-cloud tests), `just live` (4 passed, 1 skipped: no user icons on the account) and `just ux` (7/7) pass.
+Review first: `supla_cloud_rest_client.dart` (per-kind parsing, icon validation), `channel_list_controller.dart` (icon
+load and retry outside the poll), `sanitiser.dart` (allow-lists, meter numbers) and the T16/T17 fixes from the feature
+review (unpriced meters, icon aspect ratio).

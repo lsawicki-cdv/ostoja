@@ -303,3 +303,4 @@ captions or ids; live tests send only `STOP` to the safe roller shutter. Commits
   - Done when: `just check` passes.
 
 Feature review: PASS — ccb481d
+Consistency review: PASS — 342bca1
