@@ -147,8 +147,8 @@ Parsing rules:
   `propane_tank`, meters `bolt` (electricity), `local_fire_department` (gas, heat), `water` (water), unsupported
   `help_outline`.
 - Tiles otherwise keep M1's layout: caption, value, offline greying. Values and units by kind:
-  - `ClimateState`: as in M1, except that a missing temperature or humidity shows "—" (§10); humidity-only sensors
-    show only humidity, `%`.
+  - `ClimateState` and `ThermostatState`: as in M1, except that a missing temperature or humidity shows "—" (tile)
+    and "Current —" (thermostat screen) (§10); humidity-only sensors show only humidity, `%`.
   - `ScalarState`: wind `m/s` (1 decimal), pressure `hPa` (0), rain `mm` (2, see A2), weight `g` (0; `kg` with 2
     decimals from 2000 g), depth and distance `m` (2).
   - `BinaryState`: a label per function for `hi` true / false, defined once in `channel_texts.dart`: opening
@@ -292,9 +292,9 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 - **"No reading" temperatures and humidity.** M1 showed a thermometer, humidity-and-temperature sensor or thermostat
   reporting −273 °C or −1 % as that number, and a temperature or humidity the cloud did not send as "unknown"
   ("Current unknown" on the thermostat screen). Both are now null and show "—" (thermostat screen: "Current —")
-  (revision 2, engineer's choice 2026-11-18). "unknown" stays for a switch without `on` and a shutter without a
-  position. Relied on by no M1 spec (M1 states "unknown" only for 960/970 `state.on`) and by M1's widget tests only
-  through `formatTemperature(null)`; consequence: the tile and thermostat widget tests cover the "—" text.
+  (revision 2; engineer's choice 2026-11-17 in plan T10, confirmed 2026-11-18). "unknown" stays for a switch without `on` and a shutter without a
+  position. Relied on by no M1 spec (M1 states "unknown" only for 960/970 `state.on`); consequence:
+  `channel_list_screen_test.dart` and `thermostat_screen_test.dart` cover the "—" text.
 - **`ChannelState` is sealed.** M1 code that read `channel.state.on`, `.temperature` or `.targetTemperature`
   (tiles, thermostat screen, `PendingTracker`, adapter) switches to the subtypes; behaviour for M1 functions is
   unchanged. Relied on by M1's unit, widget and integration tests; consequence: those tests are updated to build
@@ -318,8 +318,8 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "channelStates() -> Map<channelId, (ChannelState, online)>" (code block, alignment spaces collapsed) | stale | `channelStates(functions)` takes the function of each loaded channel (sensors-meters-icons design §5.4) |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Errors | "`Unauthorized` (401/403 → back to sign-in with the reason)" | stale | Errors of the user-icon call are never shown and never send the user to sign-in; the next poll reports the problem by M1's rule (sensors-meters-icons design §5.3) |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves `GET /user-icons` from hand-made icons (sensors-meters-icons design §5.5) |
-| docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | stale | The ids of sensors-meters-icons design §2 G1 and G2 also map to their functions, read-only; the "any other id" case uses 290 (sensors-meters-icons design §5.1, §10 Newly supported functions) |
-| docs/sdd/plan/mobile-app-foundation.md | T7 Steps 3 | "Append hand-made entries, marked `"_handmade": true`, only for supported functions the account lacks (for example a roller shutter) and one unsupported function" | stale | `addHandmade` adds one entry per state kind and function group the recording lacks, plus a hand-made `POWERSWITCH` with `userIconId` 1 (sensors-meters-icons design §5.5, §10 Sanitiser output) |
+| docs/sdd/plan/mobile-app-foundation.md | T4 Test first | "ids 40, 45, 110, 130, 140, 420 map to their functions, any other id maps to `unsupported`" | stale | The ids of sensors-meters-icons design §2 G1 and G2 also map to their functions, read-only; the "any other id" case includes 290 now that 100 is supported (sensors-meters-icons design §10 Newly supported functions) |
+| docs/sdd/plan/mobile-app-foundation.md | T7 Steps 3 | "Append hand-made entries, marked `"_handmade": true`, only for supported functions the account lacks (for example a roller shutter) and one unsupported function" | stale | `addHandmade` adds one entry per state kind and function group the recording lacks, one unsupported function (290), and a hand-made `POWERSWITCH` with `userIconId` 1 (sensors-meters-icons design §5.5, §10 Sanitiser output) |
 
 ## 12. Assumptions
 
