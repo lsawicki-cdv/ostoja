@@ -60,6 +60,10 @@ Reads: docs/sdd/plan/sensor-history.md
     the thermostat and history screen tests that build these widgets stay unchanged.
   - Why: plan-sync does not match the wrapped line to T11; the optional parameters avoid edits to files outside `Files:`.
   - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/meter_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
+- T15
+  - Planned: `measurement-logs` for a function 315 channel, found or added the way the existing tests do.
+  - Done: the test calls `historyRows(315, ...)` directly.
+  - Why: the fixtures hold no 315 channel and the plan allows no fixture file; the generator is what the task changes.
 
 
 ## Findings
@@ -95,7 +99,7 @@ Reads: docs/sdd/plan/sensor-history.md
 - T14 code review 1 · Important 1 — CLAUDE.md fake cloud paragraph said the `measurement-logs` route honours `order`; it reads only `afterTimestamp` and `limit` — fixed in T14
 - T14 code review 1 · Minor 1 — docs/roadmap.md:13 is longer than 120 characters — noted, not fixed: table row, like its neighbours
 - T14 code review 1 · Minor 2 — the other new CLAUDE.md statements match the code; PruneHistory and the electricity sum were not rechecked — noted, not fixed: covered by T4 and T6 reviews
-- feature review 1 · Important 1 — supla_fake_cloud/lib/src/history.dart:23: function 315 gets electricity-meter rows (`phase1_fae`) while the app reads 315 as a counter (`calculated_value`), so a 315 channel's history parses empty — added as T15
+- feature review 1 · Important 1 — supla_fake_cloud/lib/src/history.dart:23: function 315 gets electricity-meter rows (`phase1_fae`) while the app reads 315 as a counter (`calculated_value`), so a 315 channel's history parses empty — fixed in T15
 - feature review 1 · Minor 1 — server.dart:175: the route ignores `order` while design §5.5 says it honours `order=ASC` — noted, not fixed: rows are always ascending, which is what ASC asks; CLAUDE.md states it
 - feature review 1 · Minor 2 — prune_history.dart:20-27: the unawaited prune can race a sync between its read and its write and write back trimmed older samples — noted, not fixed: rare, only when trimming is needed, and the next visit downloads the rows again
 - feature review 1 · Minor 3 — prune_history.dart:21: an unreadable file (other function, version or corrupt) is skipped and kept beyond the 30-day rule of design §5.3 — added as T16
@@ -104,6 +108,8 @@ Reads: docs/sdd/plan/sensor-history.md
 - feature review 1 · Minor 6 — history_screen.dart:43 copies `_channel()` and the post-frame `onTopRoute` block from MeterScreen and ThermostatScreen; "Total" formatting exists twice — noted, not fixed: left for the planned ux-refresh feature, which reworks these screens
 - feature review 1 · Minor 7 — history_controller.dart:73,109: two `historyKind == null` guards for a case app.dart rules out — noted, not fixed: harmless defensive code
 - feature review 1 · Minor 8 — the T13 commit body does not mention the first `just ux` run's Gradle exit code 1 — noted, not fixed: to be stated in the PR description
+- T15 code review 1 · Minor 1 — server_test.dart new test calls `historyRows` directly instead of over HTTP, so the route's 315 handling is not covered — noted, not fixed: no 315 fixture channel; recorded under Departures
+- T15 code review 1 · Minor 2 — the `315 || 320 || 330 || 340` case spans four lines — noted, not fixed: dart format output
 
 ## Summary
 

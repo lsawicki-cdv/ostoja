@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:supla_fake_cloud/src/history.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
 import 'package:test/test.dart';
 
@@ -351,6 +352,16 @@ void main() {
       final rows = (body as List).cast<Map<String, dynamic>>();
       expect(rows[0]['phase1_fae'], lessThan(rows[2]['phase1_fae'] as num));
       expect(rows.first['phase2_fae'], isNull);
+    });
+
+    // The fixtures hold no 315 channel, so the row generator is called directly.
+    test('function 315 rows are counter rows, not meter rows', () {
+      final rows = historyRows(315, after: 0, limit: 3, now: DateTime.now())!;
+      expect(
+        rows[0]['calculated_value'],
+        lessThan(rows[2]['calculated_value'] as num),
+      );
+      expect(rows.first.keys.where((k) => k.contains('_fae')), isEmpty);
     });
   });
 }

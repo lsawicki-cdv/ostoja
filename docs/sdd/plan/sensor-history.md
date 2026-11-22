@@ -285,7 +285,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        as the M2 row names its design.
   - Done when: `just check` passes.
 
-- [ ] **T15: Fake cloud serves counter rows for function 315**
+- [x] **T15: Fake cloud serves counter rows for function 315**
   - Traces: feature review; design §5.5 Fake cloud
   - Files: `packages/supla_fake_cloud/lib/src/history.dart`, `packages/supla_fake_cloud/test/server_test.dart`
   - Test first: `server_test.dart`: `measurement-logs` for a `IC_ELECTRICITYMETER` (315) channel returns rows with a

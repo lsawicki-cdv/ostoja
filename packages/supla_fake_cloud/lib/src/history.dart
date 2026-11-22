@@ -20,12 +20,15 @@ List<Map<String, Object?>>? historyRows(
       'temperature': _wave(t, 21, 3),
       'humidity': _wave(t, 50, 10),
     },
-    310 || 315 => (int t) => {
+    310 => (int t) => {
       'phase1_fae': t ~/ _step * 50,
       'phase2_fae': null,
       'phase3_fae': null,
     },
-    320 || 330 || 340 => (int t) => {'calculated_value': t / _step / 100},
+    315 ||
+    320 ||
+    330 ||
+    340 => (int t) => {'calculated_value': t / _step / 100},
     _ => null,
   };
   if (row == null) return null;
