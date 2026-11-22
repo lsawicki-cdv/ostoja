@@ -343,4 +343,4 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        revision 2, and that `just check` and `just goldens` run the app tests with `TZ=Europe/Warsaw` (plan T1).
   - Done when: `just check` passes.
 
-Feature review: PASS — b4cefd0
+Feature review: PASS — deed7f2
