@@ -13,8 +13,13 @@ import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
+import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+
+import '../unit/use_cases/fake_history.dart';
 
 class MemoryStore implements AccessTokenStore {
   CloudAccount? account;
@@ -40,7 +45,18 @@ class MemoryStore implements AccessTokenStore {
 }
 
 class FakeClient
-    implements ChannelRepository, CloudAccountVerifier, UserIconRepository {
+    implements
+        ChannelRepository,
+        CloudAccountVerifier,
+        UserIconRepository,
+        MeasurementLogRepository {
+  @override
+  Future<List<HistorySample>> measurementLogs(
+    int channelId,
+    ChannelFunction function, {
+    required int afterTimestamp,
+  }) async => [];
+
   @override
   Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
 
@@ -57,6 +73,14 @@ class FakeClient
   Future<List<Channel>> listChannels() async {
     if (listFailure != null) throw listFailure!;
     return const [
+      Channel(
+        id: 2,
+        caption: 'Garden thermometer',
+        location: Location(id: 1, caption: 'Home'),
+        function: ChannelFunction.thermometer,
+        state: ClimateState(temperature: 20),
+        online: true,
+      ),
       Channel(
         id: 1,
         caption: 'Lamp',
@@ -88,24 +112,32 @@ void main() {
   late FakeClient client;
   late List<CloudAccount> created;
   late List<CloudAccount> closed;
+  late List<FakeHistoryStore> histories;
 
   setUp(() {
     store = MemoryStore();
     client = FakeClient();
     created = [];
     closed = [];
+    histories = [];
   });
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
+        historyStoreFactory: () {
+          final h = FakeHistoryStore();
+          histories.add(h);
+          return h;
+        },
         clientFactory: (a) {
           created.add(a);
           return (
             repository: client,
             verifier: client,
             icons: client,
+            logs: client,
             close: () => closed.add(a),
           );
         },
@@ -157,6 +189,23 @@ void main() {
     expect(closed, isEmpty);
   });
 
+  appTest('tapping a thermometer tile opens its history screen', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    await tester.tap(find.text('Garden thermometer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Garden thermometer'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   appTest('sign-out returns to sign-in and clears the store', (tester) async {
     store.account = account;
     await pump(tester);
@@ -166,6 +215,27 @@ void main() {
     expect(find.text('Lamp'), findsNothing);
     expect(store.account, isNull);
     expect(closed, [account]);
+  });
+
+  appTest('sign-out clears the session history; a new sign-in gets a new one', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    expect(histories, hasLength(1));
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(histories.single.cleared, isTrue);
+    await signIn(tester);
+    expect(histories, hasLength(2));
+    expect(histories.last.cleared, isFalse);
+  });
+
+  appTest('unauthorized clears the session history', (tester) async {
+    store.account = account;
+    client.listFailure = const Unauthorized('token revoked');
+    await pump(tester);
+    expect(histories.single.cleared, isTrue);
   });
 
   appTest('unauthorized replaces the stack with sign-in', (tester) async {

@@ -1,0 +1,43 @@
+@startuml
+title Open a channel's history and sync it
+actor User
+participant "ChannelListScreen / MeterScreen" as list
+participant "HistoryScreen\nHistoryController" as hs
+participant "ReadStoredHistory" as read
+participant "SyncChannelHistory" as sync
+participant "FileHistoryStore\n(HistoryStore)" as store
+participant "SuplaCloudRestClient\n(MeasurementLogRepository)" as rest
+participant "Supla Cloud" as cloud
+participant "BuildHistoryChart" as build
+
+User -> list : tap thermometer tile / History button
+list -> hs : push(channel)
+hs -> read : call(channel)
+read -> store : read(id, function)
+store --> read : samples or null
+read --> hs : stored (older than 30 d dropped)
+hs -> build : show stored at once
+hs -> sync : call(channel, stored)
+alt newest stored sample < 10 min old
+  sync --> hs : stored
+else
+  sync -> rest : measurementLogs(id, function, after = max(newest, now - 30 d))
+  rest -> cloud : GET channels/{id}/measurement-logs?afterTimestamp&order=ASC&limit=10000
+  cloud --> rest : rows
+  alt success
+    rest --> sync : samples
+    sync -> sync : append, drop < now - 30 d
+    sync -> store : write(id, function, samples)
+    note right of store : ignored if the store was cleared (sign-out)
+    sync --> hs : samples
+  else Unauthorized / NotReachable / ServerError
+    rest --> sync : domain error
+    sync --> hs : error (screen keeps stored samples)
+    note right of hs : NotReachable / ServerError: banner\nUnauthorized: SignOut (token + history), sign-in
+  end
+end
+hs -> build : (samples, kind, range, series, now)
+build --> hs : HistoryLine or HistoryBars
+User -> hs : change range / toggle
+hs -> build : rebuild from samples in memory (no request)
+@enduml

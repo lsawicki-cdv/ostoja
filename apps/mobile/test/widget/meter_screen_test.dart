@@ -91,6 +91,8 @@ void main() {
     tracker = PendingTracker();
   });
 
+  var historyOpened = 0;
+
   Future<void> pumpScreen(WidgetTester tester, Channel channel) async {
     repo.channels = [channel];
     controller = newController();
@@ -98,7 +100,11 @@ void main() {
     controller.poll.onCovered();
     await tester.pumpWidget(
       MaterialApp(
-        home: MeterScreen(controller: controller, channelId: channel.id),
+        home: MeterScreen(
+          controller: controller,
+          channelId: channel.id,
+          onOpenHistory: () => historyOpened++,
+        ),
       ),
     );
     await tester.pump();
@@ -254,6 +260,16 @@ void main() {
     await tester.pump();
     expect(find.text('Voltage 240.0 V'), findsOneWidget);
     expect(find.text('Phase 3'), findsNothing);
+  });
+
+  screenTest('the History button calls its callback', (tester) async {
+    historyOpened = 0;
+    await pumpScreen(
+      tester,
+      meter(ChannelFunction.electricityMeter, electricity),
+    );
+    await tester.tap(find.text('History'));
+    expect(historyOpened, 1);
   });
 
   testWidgets('tapping a meter tile opens the screen; polling stays at 10 s', (

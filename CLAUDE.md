@@ -58,17 +58,25 @@ library beyond `ChangeNotifier`:
   and thermostat screens. `MeterScreen` (`entry/flutter/meters/`) is opened from meter tiles. Tiles show a leading
   icon (`entry/flutter/icons/`): a built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session
   after the first channel load, retries once after the next successful poll, and never shows its errors.
+- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate tiles and from
+  the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support
+  dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
+  `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
   verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
-  `restClientFactory` and `allowCleartext: kDebugMode`.
+  `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
+  `historyStoreFactory`.
 
 `test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
 `package:http` or `entry/`, and `domain/` may not import `use_cases/`.
 
 `packages/supla_fake_cloud` is a Dart `HttpServer` bound to 127.0.0.1. It serves `/api/3/*` from sanitised recorded
-fixtures plus hand-made entries (`"_handmade": true`), and has test controls under `/_control/` (`reset`,
-`revoke-token`, `fail` with `{status}` or `{delayMs}`, `devices/<id>/offline`, `GET actions`). Tests find channels by
-function, never by recorded id. `bin/serve.dart --port <p> --advertise-url <url>` prints the only token it accepts.
+fixtures plus hand-made entries (`"_handmade": true`). Its `measurement-logs` route returns synthetic rows (every
+10 minutes, 31 days), generated on request and never recorded; it reads only `afterTimestamp` and `limit`
+(ignores `order`, rows are always ascending, a `limit` above 10000 gets 400).
+It also has test controls under `/_control/` (`reset`, `revoke-token`, `fail` with `{status}` or `{delayMs}`,
+`devices/<id>/offline`, `GET actions`). Tests find channels by function, never by recorded id.
+`bin/serve.dart --port <p> --advertise-url <url>` prints the only token it accepts.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
@@ -82,8 +90,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 
 ## Supla Cloud facts
 
-- Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`, and
-  `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
+- Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`,
+  `GET /channels/{id}/measurement-logs`, and `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -94,6 +102,9 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - Shutters use `REVEAL`/`SHUT`/`STOP`. `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
   (nullable) target.
+- `GET /channels/{id}/measurement-logs?afterTimestamp=&order=ASC&limit=10000` returns rows with `date_timestamp`.
+  Temperature and humidity rows carry `temperature`/`humidity`; electricity meters give `phase1_fae`..`phase3_fae` in
+  kWh x 100000 (the adapter sums the non-null ones and divides); impulse counters give `calculated_value`.
 - Functions 960/970 (pump, heat-or-cold-source switch) are read-only: `possibleActions` is empty and `state.on` may be
   absent.
 

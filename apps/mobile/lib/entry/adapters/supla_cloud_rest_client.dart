@@ -10,17 +10,23 @@ import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
 class SuplaCloudRestClient
-    implements ChannelRepository, CloudAccountVerifier, UserIconRepository {
+    implements
+        ChannelRepository,
+        CloudAccountVerifier,
+        UserIconRepository,
+        MeasurementLogRepository {
   SuplaCloudRestClient(
     this._account, {
     this.timeout = const Duration(seconds: 10),
@@ -91,6 +97,64 @@ class SuplaCloudRestClient
       if (action is SetTemperature) 'temperature': action.celsius,
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
+  }
+
+  @override
+  Future<List<HistorySample>> measurementLogs(
+    int channelId,
+    ChannelFunction function, {
+    required int afterTimestamp,
+  }) async {
+    final kind = function.historyKind;
+    if (kind == null) {
+      throw ArgumentError.value(function, 'function', 'has no history');
+    }
+    return _read(
+      'channels/$channelId/measurement-logs'
+      '?afterTimestamp=$afterTimestamp&order=ASC&limit=10000',
+      (list) => [
+        for (final row in (list as List))
+          ?_sample(kind, row as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  /// Null for a row without any value. A wrongly typed field throws; `_read`
+  /// turns that into a [ServerError] without any body content.
+  HistorySample? _sample(HistoryKind kind, Map<String, dynamic> row) {
+    final at = row['date_timestamp'] as int;
+    final temperature = switch (kind) {
+      HistoryKind.temperature ||
+      HistoryKind.climate => _temperature(row['temperature'] as num?),
+      _ => null,
+    };
+    final humidity = switch (kind) {
+      HistoryKind.humidity ||
+      HistoryKind.climate => _humidity(row['humidity'] as num?),
+      _ => null,
+    };
+    final total = switch (kind) {
+      HistoryKind.energy => _energyTotal(row),
+      HistoryKind.counter => (row['calculated_value'] as num?)?.toDouble(),
+      _ => null,
+    };
+    if (temperature == null && humidity == null && total == null) return null;
+    return HistorySample(
+      at: at,
+      temperature: temperature,
+      humidity: humidity,
+      total: total,
+    );
+  }
+
+  /// Sum of the non-null forward active energy of the phases, in kWh.
+  double? _energyTotal(Map<String, dynamic> row) {
+    num? sum;
+    for (final key in const ['phase1_fae', 'phase2_fae', 'phase3_fae']) {
+      final v = row[key] as num?;
+      if (v != null) sum = (sum ?? 0) + v;
+    }
+    return sum == null ? null : sum / 100000;
   }
 
   static const _iconIdsPerRequest = 50;

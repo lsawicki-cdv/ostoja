@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/history_store.dart';
+import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
 import '../../use_cases/list_channels.dart';
+import '../../use_cases/build_history_chart.dart';
 import '../../use_cases/load_user_icons.dart';
+import '../../use_cases/prune_history.dart';
+import '../../use_cases/read_stored_history.dart';
+import '../../use_cases/sync_channel_history.dart';
 import '../../use_cases/refresh_channel_states.dart';
 import '../../use_cases/save_access_token.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
@@ -16,6 +23,8 @@ import '../../use_cases/sign_out.dart';
 import '../adapters/supla_cloud_rest_client.dart';
 import '../flutter/channels/channel_list_controller.dart';
 import '../flutter/channels/channel_list_screen.dart';
+import '../flutter/history/history_controller.dart';
+import '../flutter/history/history_screen.dart';
 import '../flutter/pending_tracker.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
@@ -27,6 +36,7 @@ typedef CloudClient = ({
   ChannelRepository repository,
   CloudAccountVerifier verifier,
   UserIconRepository icons,
+  MeasurementLogRepository logs,
   void Function() close,
 });
 
@@ -40,6 +50,7 @@ CloudClient restClientFactory(CloudAccount account) {
     repository: client,
     verifier: client,
     icons: client,
+    logs: client,
     close: client.close,
   );
 }
@@ -50,11 +61,15 @@ class OstojaApp extends StatefulWidget {
     super.key,
     required this.store,
     required this.clientFactory,
+    required this.historyStoreFactory,
     this.allowCleartext = false,
   });
 
   final AccessTokenStore store;
   final ClientFactory clientFactory;
+
+  /// Builds the history store; one per signed-in session.
+  final HistoryStore Function() historyStoreFactory;
   final bool allowCleartext;
 
   @override
@@ -68,6 +83,8 @@ class _OstojaAppState extends State<OstojaApp> {
   // Client built while signing in; the list reuses it for the same account.
   CloudAccount? _pendingAccount;
   CloudClient? _pending;
+  // The signed-in session's history store; cleared by SignOut in _leave.
+  HistoryStore? _history;
 
   @override
   void initState() {
@@ -147,9 +164,11 @@ class _OstojaAppState extends State<OstojaApp> {
     // Ownership passes to the signed-in part, which closes it.
     _pending = null;
     _pendingAccount = null;
+    _history = widget.historyStoreFactory();
     _replaceStack(
       _SignedIn(
         client: client,
+        history: _history!,
         observer: _observer,
         onUnauthorized: (reason) => _leave(reason: reason),
         onSignOut: () => _leave(),
@@ -161,8 +180,10 @@ class _OstojaAppState extends State<OstojaApp> {
   Future<void> _leave({String? reason}) async {
     if (!_inList) return;
     _inList = false;
+    final history = _history!;
+    _history = null;
     try {
-      await SignOut(widget.store)();
+      await SignOut(widget.store, history)();
     } on Object {
       // Leave the list anyway; the token must not stay usable on screen.
     }
@@ -218,12 +239,14 @@ class _OwnerState extends State<_Owner> {
 class _SignedIn extends StatefulWidget {
   const _SignedIn({
     required this.client,
+    required this.history,
     required this.observer,
     required this.onUnauthorized,
     required this.onSignOut,
   });
 
   final CloudClient client;
+  final HistoryStore history;
   final RouteObserver<ModalRoute<void>> observer;
   final void Function(String reason) onUnauthorized;
   final VoidCallback onSignOut;
@@ -238,6 +261,7 @@ class _SignedInState extends State<_SignedIn> {
     listChannels: ListChannels(widget.client.repository),
     refreshStates: RefreshChannelStates(widget.client.repository),
     loadUserIcons: LoadUserIcons(widget.client.icons),
+    pruneHistory: PruneHistory(widget.history),
     executeAction: ExecuteChannelAction(widget.client.repository),
     setTemperature: SetThermostatTemperature(widget.client.repository),
     tracker: _tracker,
@@ -266,8 +290,42 @@ class _SignedInState extends State<_SignedIn> {
       ),
       onOpenMeter: (channel) => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              MeterScreen(controller: _controller, channelId: channel.id),
+          builder: (_) => MeterScreen(
+            controller: _controller,
+            channelId: channel.id,
+            onOpenHistory: () => _openHistory(channel),
+          ),
+        ),
+      ),
+      onOpenHistory: _openHistory,
+    );
+  }
+
+  /// A new controller per visit, disposed when the route leaves the tree.
+  void _openHistory(Channel channel) {
+    final history = HistoryController(
+      channelId: channel.id,
+      function: channel.function,
+      read: ReadStoredHistory(widget.history, DateTime.now),
+      sync: SyncChannelHistory(
+        widget.client.logs,
+        widget.history,
+        DateTime.now,
+      ),
+      build: const BuildHistoryChart(),
+      now: DateTime.now,
+      onCovered: _controller.poll.onCovered,
+      onUnauthorized: widget.onUnauthorized,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _Owner(
+          dispose: history.dispose,
+          child: HistoryScreen(
+            history: history,
+            list: _controller,
+            channelId: channel.id,
+          ),
         ),
       ),
     );

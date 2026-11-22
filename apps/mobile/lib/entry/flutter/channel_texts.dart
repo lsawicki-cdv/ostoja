@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
+import '../../domain/entities/history.dart';
 import '../../domain/entities/state_kind.dart';
 import 'pending_tracker.dart';
+
+/// Banners for a failed refresh or history sync.
+const cannotReachBanner =
+    'Cannot reach the Supla Cloud. Showing the last known state.';
+const serverErrorBanner = 'The Supla Cloud had a server error. Will retry.';
 
 /// Shown for a value the cloud reported no reading for.
 const noValue = '—';
@@ -105,4 +111,41 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
     StateKind.electricityMeter || StateKind.impulseCounter => Icons.bolt,
     StateKind.unsupported => Icons.help_outline,
   },
+};
+
+/// Shown under the chart when the range holds no samples.
+const noHistory = 'No history for this period';
+
+String historyRangeLabel(HistoryRange range) => switch (range) {
+  HistoryRange.day => '24 h',
+  HistoryRange.week => '7 d',
+  HistoryRange.month => '30 d',
+};
+
+String historySeriesLabel(HistorySeries series) => switch (series) {
+  HistorySeries.temperature => 'Temperature',
+  HistorySeries.humidity => 'Humidity',
+};
+
+/// A line's value with its unit; temperature unless [humidity].
+String formatHistoryValue(double? value, {required bool humidity}) =>
+    humidity ? formatHumidity(value) : formatTemperature(value);
+
+/// The text under the chart. [unit] is an impulse counter's current unit.
+String historySummary(
+  HistoryChart chart, {
+  required HistoryKind kind,
+  required bool humidity,
+  String? unit,
+}) => switch (chart) {
+  HistoryLine(:final min, :final max, :final latest) =>
+    'Min ${formatHistoryValue(min, humidity: humidity)} · '
+        'Max ${formatHistoryValue(max, humidity: humidity)} · '
+        'Latest ${formatHistoryValue(latest, humidity: humidity)}',
+  HistoryBars(:final total) =>
+    kind == HistoryKind.energy
+        ? 'Total ${formatMeasure(total, 'kWh', 2)}'
+        : unit == null || unit.isEmpty
+        ? 'Total ${total.toStringAsFixed(3)}'
+        : 'Total ${formatMeasure(total, unit, 3)}',
 };

@@ -13,6 +13,7 @@ import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
+import 'package:ostoja_mobile/use_cases/prune_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
@@ -44,22 +45,36 @@ class FakeLoadIcons implements LoadUserIcons {
   }
 }
 
+class FakePrune implements PruneHistory {
+  final calls = <List<Channel>>[];
+  Object? error;
+
+  @override
+  Future<void> call(List<Channel> channels, DateTime now) async {
+    calls.add(channels);
+    if (error != null) throw error!;
+  }
+}
+
 Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   late FakeChannelRepository repo;
   late FakeLoadIcons icons;
+  late FakePrune prune;
   late ChannelListController controller;
   late List<String> unauthorized;
 
   setUp(() {
     repo = FakeChannelRepository()..channels = [channel(1, 5)];
     icons = FakeLoadIcons();
+    prune = FakePrune();
     unauthorized = [];
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
       loadUserIcons: icons,
+      pruneHistory: prune,
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
       tracker: PendingTracker(),
@@ -74,6 +89,28 @@ void main() {
   }
 
   tearDown(() => controller.dispose());
+
+  test('history is pruned once, after the first successful load', () async {
+    repo.error = const NotReachable('x');
+    await refresh();
+    expect(prune.calls, isEmpty);
+    repo.error = null;
+    await refresh();
+    expect(prune.calls, hasLength(1));
+    expect(prune.calls.single.single.id, 1);
+    await refresh();
+    await refresh();
+    expect(prune.calls, hasLength(1));
+  });
+
+  test('a prune failure shows no banner and never signs out', () async {
+    prune.error = const Unauthorized('x');
+    await refresh();
+    await refresh();
+    expect(prune.calls, hasLength(1));
+    expect(controller.banner, isNull);
+    expect(unauthorized, isEmpty);
+  });
 
   test('icons load after the first successful load, once', () async {
     var notified = 0;

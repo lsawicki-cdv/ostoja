@@ -16,6 +16,7 @@ class ChannelTile extends StatelessWidget {
     required this.onAction,
     required this.onOpenThermostat,
     required this.onOpenMeter,
+    this.onOpenHistory,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -28,6 +29,9 @@ class ChannelTile extends StatelessWidget {
   final void Function(ChannelAction action) onAction;
   final VoidCallback onOpenThermostat;
   final VoidCallback onOpenMeter;
+
+  /// Opens the history of a climate tile, online or not.
+  final VoidCallback? onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class ChannelTile extends StatelessWidget {
       trailing: _trailing(),
       onTap: switch (c.state) {
         ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
+        ClimateState() => onOpenHistory,
         _ =>
           c.function.offers(const SetTemperature(0)) ? onOpenThermostat : null,
       },

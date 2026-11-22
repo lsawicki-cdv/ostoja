@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:patrol/patrol.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Passed by `just ux`: the fake cloud's token and its control URL as seen
 /// from the emulator (`http://10.0.2.2:<port>`).
@@ -63,12 +65,14 @@ Future<void> _launch(PatrolIntegrationTester $) async {
   const storage = FlutterSecureStorage();
   final store = SecureAccessTokenStore(storage);
   await store.clear();
+  final support = await getApplicationSupportDirectory();
   await $.pumpWidgetAndSettle(
     OstojaApp(
       // A fresh key so no state survives from the previous test.
       key: UniqueKey(),
       store: store,
       clientFactory: restClientFactory,
+      historyStoreFactory: () => FileHistoryStore(support),
       allowCleartext: true,
     ),
   );
@@ -207,5 +211,33 @@ void main() {
     );
     await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
     await _until($, () => userIcon.evaluate().isNotEmpty);
+  });
+
+  patrolTest('thermometer opens its history; 7 d keeps a summary', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    // A thermometer tile reads only a temperature; thermostats add a target.
+    final tile = find.textContaining(RegExp(r'^-?\d+\.\d °C$'));
+    await $(tile).scrollTo(step: 300, maxScrolls: 60);
+    await $(tile).first.tap();
+    await $(find.textContaining('Min ')).waitUntilVisible();
+    expect(find.textContaining('Latest '), findsOneWidget);
+
+    await $('7 d').tap();
+    await $(find.textContaining('Min ')).waitUntilVisible();
+    expect(find.textContaining('Max '), findsOneWidget);
+  });
+
+  patrolTest('meter opens its history with a total', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final meter = await $(find.textContaining(' kWh, '))
+        .scrollTo(step: 300, maxScrolls: 60);
+    await meter.first.tap();
+    await $('History').tap();
+    await $(find.textContaining('Total ')).waitUntilVisible();
+    expect(find.textContaining(' kWh'), findsWidgets);
   });
 }

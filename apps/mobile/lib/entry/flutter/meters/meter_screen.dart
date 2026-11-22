@@ -13,10 +13,14 @@ class MeterScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.channelId,
+    this.onOpenHistory,
   });
 
   final ChannelListController controller;
   final int channelId;
+
+  /// Shows a History button when set.
+  final VoidCallback? onOpenHistory;
 
   @override
   State<MeterScreen> createState() => _MeterScreenState();
@@ -62,6 +66,14 @@ class _MeterScreenState extends State<MeterScreen> {
                         children: [
                           if (!channel.online) const Text('offline'),
                           ..._lines(channel.state),
+                          if (widget.onOpenHistory != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton(
+                                onPressed: widget.onOpenHistory,
+                                child: const Text('History'),
+                              ),
+                            ),
                         ],
                       ),
               ),

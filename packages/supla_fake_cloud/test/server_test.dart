@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:supla_fake_cloud/src/history.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
 import 'package:test/test.dart';
 
@@ -266,5 +267,101 @@ void main() {
     await call('POST', '/_control/revoke-token');
     await call('POST', '/_control/reset');
     expect((await stateOf(id))['on'], isNot(true));
+  });
+
+  group('measurement-logs', () {
+    Future<(int, Object?)> logs(int id, [String query = '']) =>
+        call('GET', '/api/3/channels/$id/measurement-logs$query');
+
+    test('serves ascending 10-minute rows of the last 31 days', () async {
+      final id = (await channelByFunction('THERMOMETER'))['id'] as int;
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final (status, body) = await logs(id, '?order=ASC&afterTimestamp=0');
+      final rows = (body as List).cast<Map<String, dynamic>>();
+      expect(status, 200);
+      final times = [for (final r in rows) r['date_timestamp'] as int];
+      expect(times.first, greaterThanOrEqualTo(now - 31 * 86400));
+      expect(times.last, lessThanOrEqualTo(now));
+      expect(times, orderedEquals([...times]..sort()));
+      for (var i = 1; i < times.length; i++) {
+        expect(times[i] - times[i - 1], 600);
+      }
+      expect(rows.first['temperature'], isA<num>());
+    });
+
+    test('honours afterTimestamp and limit', () async {
+      final id = (await channelByFunction('THERMOMETER'))['id'] as int;
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final after = now - 3600;
+      final (_, all) = await logs(id, '?afterTimestamp=$after');
+      expect(
+        (all as List).map((r) => (r as Map)['date_timestamp'] as int),
+        everyElement(greaterThan(after)),
+      );
+      expect(all, isNotEmpty);
+      final (_, two) = await logs(id, '?afterTimestamp=$after&limit=2');
+      expect(two, hasLength(2));
+      expect((two as List).first, all.first);
+    });
+
+    test('rejects a limit above 10000', () async {
+      final id = (await channelByFunction('THERMOMETER'))['id'] as int;
+      expect((await logs(id, '?limit=10001')).$1, 400);
+      expect((await logs(id, '?limit=10000')).$1, 200);
+    });
+
+    test('rejects a function without history', () async {
+      final id =
+          (await channelByFunction('POWERSWITCH', handmade: true))['id'] as int;
+      expect((await logs(id)).$1, 400);
+    });
+
+    test('answers 404 for an unknown channel', () async {
+      expect((await logs(999999)).$1, 404);
+    });
+
+    test('answers 401 without a valid token', () async {
+      final id = (await channelByFunction('THERMOMETER'))['id'] as int;
+      expect(
+        (await call(
+          'GET',
+          '/api/3/channels/$id/measurement-logs',
+          token: null,
+        )).$1,
+        401,
+      );
+      expect(
+        (await call(
+          'GET',
+          '/api/3/channels/$id/measurement-logs',
+          token: 'wrong',
+        )).$1,
+        401,
+      );
+    });
+
+    test('applies /_control/fail', () async {
+      final id = (await channelByFunction('THERMOMETER'))['id'] as int;
+      await call('POST', '/_control/fail', body: {'status': 503});
+      expect((await logs(id)).$1, 503);
+    });
+
+    test('meter rows rise; only phase1_fae is set', () async {
+      final id = (await channelByFunction('ELECTRICITYMETER'))['id'] as int;
+      final (_, body) = await logs(id, '?limit=3');
+      final rows = (body as List).cast<Map<String, dynamic>>();
+      expect(rows[0]['phase1_fae'], lessThan(rows[2]['phase1_fae'] as num));
+      expect(rows.first['phase2_fae'], isNull);
+    });
+
+    // The fixtures hold no 315 channel, so the row generator is called directly.
+    test('function 315 rows are counter rows, not meter rows', () {
+      final rows = historyRows(315, after: 0, limit: 3, now: DateTime.now())!;
+      expect(
+        rows[0]['calculated_value'],
+        lessThan(rows[2]['calculated_value'] as num),
+      );
+      expect(rows.first.keys.where((k) => k.contains('_fae')), isEmpty);
+    });
   });
 }

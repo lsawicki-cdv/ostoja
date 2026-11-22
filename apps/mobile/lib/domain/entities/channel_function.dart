@@ -1,4 +1,5 @@
 import 'channel_action.dart';
+import 'history.dart';
 import 'state_kind.dart';
 
 /// The Supla channel functions this app knows, by cloud function id.
@@ -89,6 +90,19 @@ enum ChannelFunction {
     icWaterMeter ||
     icHeatMeter => StateKind.impulseCounter,
     unsupported => StateKind.unsupported,
+  };
+
+  /// What history the cloud logs for this function; null means no history.
+  HistoryKind? get historyKind => switch (this) {
+    thermometer => HistoryKind.temperature,
+    humidity => HistoryKind.humidity,
+    humidityAndTemperature => HistoryKind.climate,
+    electricityMeter => HistoryKind.energy,
+    icElectricityMeter ||
+    icGasMeter ||
+    icWaterMeter ||
+    icHeatMeter => HistoryKind.counter,
+    _ => null,
   };
 
   bool get isControllable => switch (this) {

@@ -84,6 +84,33 @@ void main() {
     expect(bad.length, 0, reason: 'icons without valid PNG images');
   });
 
+  test('measurement-logs of a thermometer and a meter parse', () async {
+    final channels = await client.listChannels();
+    final since =
+        DateTime.now()
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch ~/
+        1000;
+    var checked = 0;
+    for (final function in [
+      ChannelFunction.thermometer,
+      ChannelFunction.electricityMeter,
+    ]) {
+      final match = channels.where((c) => c.function == function);
+      if (match.isEmpty) continue;
+      // Only a ServerError would fail here; values are never printed.
+      await client.measurementLogs(
+        match.first.id,
+        function,
+        afterTimestamp: since,
+      );
+      checked++;
+    }
+    if (checked == 0) {
+      markTestSkipped('the account has no thermometer or electricity meter');
+    }
+  });
+
   test('STOP sent to the safe roller shutter is accepted', () async {
     if (safeId == null) {
       markTestSkipped('OSTOJA_LIVE_SAFE_CHANNEL_ID is not set');
