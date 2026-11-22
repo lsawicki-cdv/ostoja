@@ -20,8 +20,10 @@ files with a key in secure storage was also considered.
   a temporary file and renamed into place.
 - Any file that is missing, unreadable, of another version or of another function counts as no history; the app
   downloads it again.
-- The store keeps 30 days per channel and only channels the account has; it is deleted on sign-out and when the cloud
-  rejects the token.
+- Rows older than 30 days are dropped on every read, sync and once per app start, together with the files of channels
+  the account no longer has. The store is deleted on sign-out and when the cloud rejects the token.
+- One store instance belongs to one signed-in session and runs its operations one at a time; clearing it closes it,
+  so a write that arrives later (a sync still in flight at sign-out) is ignored.
 - The files are not encrypted by the app. They rely on Android's app sandbox and file-based encryption, and on the
   backup and device-transfer exclusions of the `file` domain already in the manifest's rules.
 

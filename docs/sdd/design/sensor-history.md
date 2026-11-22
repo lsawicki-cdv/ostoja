@@ -111,32 +111,34 @@ ADRs:
 - Ports:
   - `MeasurementLogRepository.measurementLogs(channelId, function, {afterTimestamp}) -> List<HistorySample>`, in
     ascending time order.
-  - `HistoryStore`: `read(channelId, function) -> List<HistorySample>?`, `write(channelId, function, samples)`,
-    `retain(Set<channelId>)`, `clear()`.
+  - `HistoryStore`: `read(channelId, function) -> List<HistorySample>?`, `write(channelId, function, samples)`
+    (an empty list deletes the channel's file), `retain(Set<channelId>)`, `clear()`. One instance belongs to one
+    signed-in session (§5.3).
 
-### 5.2 Sync (`SyncChannelHistory`)
+### 5.2 Read and sync
 
-`SyncChannelHistory(channel)` returns the channel's samples after a sync, given a clock:
+Two use cases, given a clock; `cutoff = now − 30 days`:
 
-1. `stored = store.read(id, function)`, or empty when there is none.
-2. If the newest stored sample is less than 10 minutes old, return `stored` without a request (the cloud logs every
-   10 minutes, research K10).
-3. `cutoff = now − 30 days`; `after = max(newest stored, cutoff)`; fetch `measurementLogs(id, function,
-   afterTimestamp: after)`.
-4. Merge: drop samples older than `cutoff`, keep one sample per timestamp (the fetched one wins), sort by time; write
-   to the store; return the merged list.
+- `ReadStoredHistory(channel)` returns `store.read(id, function)` without samples older than `cutoff`, or an empty
+  list when there is none or the read fails. It makes no request.
+- `SyncChannelHistory(channel, stored)` takes what `ReadStoredHistory` returned:
+  1. If the newest stored sample is less than 10 minutes old, return `stored` without a request (the cloud logs
+     every 10 minutes, research K10).
+  2. `after = max(newest stored, cutoff)`; fetch `measurementLogs(id, function, afterTimestamp: after)`. As
+     `afterTimestamp` is exclusive, every fetched sample is newer than every stored one.
+  3. Append the fetched samples to `stored`, drop those older than `cutoff`, write the result to the store and return
+     it.
 
-Errors: a failed fetch propagates its domain error, and the screen still shows `stored` (§5.4). A failed store read
-counts as no stored history; a failed write is not shown, and the next visit downloads those rows again.
+  A failed fetch propagates its domain error and writes nothing. A failed write is not shown; the next visit
+  downloads those rows again.
 
 ### 5.3 REST adapter and store adapter
 
 **`SuplaCloudRestClient`** implements `MeasurementLogRepository` with
 `GET /api/3/channels/{id}/measurement-logs?afterTimestamp=<after>&order=ASC&limit=10000`:
 
-- A page of exactly 10000 rows is followed by another request with `afterTimestamp` = the page's last timestamp; at
-  most 3 pages per sync. Rows that share the last timestamp across a page boundary can be missed (research X9); at a
-  10-minute cadence there is one row per timestamp.
+- One request per sync, no paging: 30 days are about 4320 rows (A2). If a reply ever holds the full 10000 rows, they
+  are stored and the next visit continues after the newest of them, so a long backlog is caught up over visits.
 - The body must be a list of objects with an integer `date_timestamp`; otherwise the reply is a `ServerError`, as for
   any 2xx body the app cannot parse (M1 design §5.3 Errors). A value key present with the wrong type is a
   `ServerError` too.
@@ -155,10 +157,18 @@ was written for another function. `retain(ids)` deletes the files of other chann
 `main.dart` resolves the directory with `path_provider`'s `getApplicationSupportDirectory()` (Android `files/`, which
 `backup_rules.xml` and `data_extraction_rules.xml` already exclude).
 
-**When the store is cleared or pruned.** `SignOut` clears the history store as well as the token. The app already
-runs it on sign-out and when a call answers `Unauthorized` (`OstojaApp._leave`), so both delete the history. After the
-first successful channel load of a session, `PruneHistory(channels)` keeps only the files of loaded channels with a
-history kind, so a later account never reads history of channels it does not have.
+**When the store is cleared or pruned.**
+
+- `SignOut` clears the history store as well as the token. The app already runs it on sign-out and when a call
+  answers `Unauthorized` (`OstojaApp._leave`), so both delete the history.
+- `app.dart` creates one `FileHistoryStore` per signed-in session, beside the session's HTTP client. The store runs
+  its operations one at a time, and `clear()` deletes the directory and closes the instance: a write that was queued
+  or is issued after it (a history sync still in flight when the user signs out) is ignored, so no history of the old
+  session reaches the disk. The next session gets a new instance.
+- After the first successful channel load of a session, `PruneHistory(channels, now)` keeps only the files of loaded
+  channels with a history kind (`retain`) and rewrites each remaining file without samples older than 30 days,
+  deleting it when nothing is left. So no file outlives its channel or holds rows older than 30 days for longer than
+  until the next app start.
 
 ### 5.4 Display
 
@@ -168,16 +178,19 @@ history kind, so a later account never reads history of channels it does not hav
   applies.
 - **`HistoryScreen`** (title: the channel's caption) has range chips "24 h", "7 d", "30 d" (24 h first) and, for a
   humidity-and-temperature sensor, a "Temperature" / "Humidity" toggle. A `HistoryController` (ChangeNotifier) runs
-  `SyncChannelHistory` once when the screen opens; it shows stored samples at once if there are any, a spinner
-  otherwise, and redraws when the sync returns. Changing the range or the toggle rebuilds the chart from the samples
+  `ReadStoredHistory` and then `SyncChannelHistory` once when the screen opens; it shows the stored samples as soon as
+  they are read (a spinner while there are none and the sync runs), and redraws when the sync returns. On a sync
+  error it keeps showing the stored samples. Changing the range or the toggle rebuilds the chart from the samples
   in memory, without a request.
 - **Chart building** (`BuildHistoryChart(samples, kind, range, series, now)`, pure, local time):
-  - Line (temperature °C, humidity %): 24 h uses every sample; 7 d and 30 d use the average per local hour. A gap of
-    more than 30 minutes between points breaks the line. Below the chart: "Min x · Max y · Latest z" with M2's
-    precision (temperature 1 decimal, humidity 0).
-  - Bars (meters): for each pair of consecutive samples the difference of `total` is added to the bucket of the later
-    sample (local hour for 24 h, local day for 7 d and 30 d); a negative difference (a counter reset or replaced meter)
-    counts as 0. The first stored sample has no predecessor, so its interval is not counted. Below the chart:
+  - Line (temperature °C, humidity %): 24 h uses every sample, and more than 30 minutes between two samples breaks
+    the line; 7 d and 30 d use the average per local hour, and an hour with no sample breaks the line. Below the
+    chart: "Min x · Max y · Latest z" with M2's precision (temperature 1 decimal, humidity 0).
+  - Bars (meters): all samples in memory are paired with their predecessor; a pair counts when its later sample falls
+    in the range, and its difference of `total` goes to that sample's bucket (local hour for 24 h, local day for 7 d
+    and 30 d). So the first interval of a range uses the sample just before it. A negative difference (a counter
+    reset or replaced meter) counts as 0. Only the oldest stored sample has no predecessor, so its interval is not
+    counted. Below the chart:
     "Total x kWh" (2 decimals), or the counter's unit from its current state (3 decimals, no unit when null).
   - No samples in the range: "No history for this period".
 - fl_chart draws the line or bars, x as Unix seconds with local-time labels; touching a point or bar shows its time
@@ -193,8 +206,8 @@ history kind, so a later account never reads history of channels it does not hav
   every fixture channel of a loggable function: one row every 600 s for the last 31 days before the server's clock, a
   temperature wave around 21 °C, humidity around 50 %, an electricity meter whose `phase1_fae` rises steadily (others
   null) and an impulse counter whose `calculated_value` rises steadily. It honours `afterTimestamp`,
-  `beforeTimestamp`, `order`, `limit` (400 above 10000) and `offset`, sets `X-Total-Count` and `X-Count`, and answers
-  400 for a non-loggable function. M1's `/_control/fail` applies to it.
+  `order=ASC` and `limit` (400 above 10000), the parameters the adapter sends, and answers 400 for a non-loggable
+  function. M1's `/_control/fail` applies to it.
 - **No recorded history.** `just record-fixtures` does not fetch `measurement-logs`.
 - **Live check (plan task 1, read-only).** One `GET measurement-logs?order=DESC&limit=2` for one thermometer and one
   electricity meter of the account, written up as evidence: the keys and types per row, whether the meter's
@@ -209,10 +222,10 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. New or changed elements:
 | --- | --- | --- |
 | Domain / Entities | `lib/domain/entities/` | new `HistorySample`, `HistoryKind`, `HistoryRange`, sealed `HistoryChart` (`HistoryLine`, `HistoryBars`); `ChannelFunction.historyKind` |
 | Domain / Repositories (ports) | `lib/domain/repositories/` | new `MeasurementLogRepository`, `HistoryStore` |
-| UseCases | `lib/use_cases/` | new `SyncChannelHistory`, `BuildHistoryChart`, `PruneHistory`; `SignOut` also clears the `HistoryStore` |
+| UseCases | `lib/use_cases/` | new `ReadStoredHistory`, `SyncChannelHistory`, `BuildHistoryChart`, `PruneHistory`; `SignOut` also clears the `HistoryStore` |
 | Entry / Adapters | `lib/entry/adapters/` | `SuplaCloudRestClient` implements `MeasurementLogRepository`; new `FileHistoryStore` |
 | Entry / Framework | `lib/entry/flutter/` | new `history/history_screen.dart`, `history/history_controller.dart`, `history/history_chart.dart` (fl_chart); `channels/channel_tile.dart` and `channels/channel_list_screen.dart` `onOpenHistory`; `meters/meter_screen.dart` "History" button; `channels/channel_list_controller.dart` runs `PruneHistory` after the first load |
-| Entry / Config | `lib/entry/config/app.dart`, `lib/main.dart` | per-account client also provides `MeasurementLogRepository`; one `HistoryStore`, passed to `SignOut`; `HistoryScreen` route; `main.dart` resolves the store directory |
+| Entry / Config | `lib/entry/config/app.dart`, `lib/main.dart` | per-account client also provides `MeasurementLogRepository`; one `HistoryStore` per signed-in session, passed to `SignOut`; `HistoryScreen` route; `main.dart` resolves the store directory |
 | Test support | `packages/supla_fake_cloud/` | synthetic `measurement-logs` route |
 
 New dependencies: `fl_chart` (MIT) and `path_provider` (BSD-3, flutter.dev; already in `pubspec.lock` through
@@ -220,30 +233,30 @@ another package). `test/unit/architecture_test.dart` keeps enforcing the import 
 
 ## 7. Security-relevant surface
 
-- **Inputs:** `measurement-logs` replies: at most 3 pages of 10000 rows per sync, parsed defensively (§5.3); the
+- **Inputs:** `measurement-logs` replies: one request of at most 10000 rows per sync, parsed defensively (§5.3); the
   stored files, which the app wrote itself, read tolerantly (any problem counts as no history).
 - **Trust boundaries:** unchanged from M1 (phone ↔ Supla Cloud over HTTPS; emulator ↔ fake cloud on `10.0.2.2`, debug
   only). New: data at rest in the app's private storage.
 - **Secrets and scopes:** unchanged; no new scope (research K12). The store holds no token or host.
-- **Network exposure:** one more GET endpoint called by the app, at most 3 requests per history visit and none when
+- **Network exposure:** one more GET endpoint called by the app, one request per history visit and none when
   the stored history is under 10 minutes old; the fake cloud gains one route on `127.0.0.1`.
 - **PSP §3 data:** the home's temperature and humidity and its energy and gas/water/heat use per 10 minutes over 30
   days (personal data, confidential) are now stored on the phone: app-private files, excluded from Android backup and
-  device transfer, deleted on sign-out and on `Unauthorized`, pruned to 30 days and to loaded
-  channels, not encrypted by the app. Nothing of it is committed: the fake cloud's rows are synthetic. PSP §2 context
-  unchanged.
+  device transfer, deleted on sign-out and on `Unauthorized` (also when a sync finishes later), pruned to 30 days and
+  to loaded channels, not encrypted by the app. Nothing of it is committed: the fake cloud's rows are synthetic. PSP
+  §2 context unchanged.
 - **Supply chain:** two new pub packages (§6), covered by `pubspec.lock` and Trivy as in M1.
 
 ## 8. Testing approach
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `historyKind` for every id in G1 and an id without history; `SyncChannelHistory`: first sync fetches after the 30-day cutoff, later syncs after the newest stored sample, no request when that sample is under 10 minutes old, merge keeps one sample per timestamp and drops samples older than the cutoff, a failed fetch propagates and keeps the store, a failed write still returns the merged samples; `BuildHistoryChart`: raw points for 24 h, hourly averages for 7 d/30 d, gaps over 30 min break the line, min/max/latest, bars per local hour and day, a negative difference counts as 0, the first sample is not counted, total, empty range; `SignOut` clears token and history, and still clears the token when the store fails; `PruneHistory`; `PollController` keeps polling while `HistoryScreen` is on top | `test/unit/` |
-| Widget | Tapping a 40/42/45 tile opens `HistoryScreen`, other tiles do not; `MeterScreen` "History" button; range chips and the temperature/humidity toggle change the chart without a request; summary texts; spinner, then chart; stored chart shown with the banner on a sync error; empty text; sign-out and `Unauthorized` clear the store (in-memory fakes) | `test/widget/` |
-| Integration | Adapter against the fake cloud: each loggable function's rows parsed; with `MockClient`: query parameters, a 10000-row page followed by a second request, at most 3 pages, body not a list or a row without an integer `date_timestamp` → `ServerError`, a wrongly typed value → `ServerError`, electricity sum and ÷ 100000, all-null phases → row dropped, −273 / −1 → null, 401 → `Unauthorized`; `FileHistoryStore` in a temporary directory: round trip, corrupt file / other `v` / other function → null, `retain`, `clear` | `test/integration/` |
+| Unit | `historyKind` for every id in G1 and an id without history; `ReadStoredHistory` drops samples older than 30 days and turns a failed read into an empty list; `SyncChannelHistory`: first sync fetches after the 30-day cutoff, later syncs after the newest stored sample, no request when that sample is under 10 minutes old, appends and drops samples older than the cutoff, a failed fetch propagates and writes nothing, a failed write still returns the samples; `BuildHistoryChart`: raw points for 24 h with a break after 30 min, hourly averages for 7 d/30 d with a break at an empty hour, min/max/latest, bars per local hour and day, the first interval of a range uses the sample before it, a negative difference counts as 0, the oldest sample is not counted, total, empty range; `SignOut` clears token and history, and still clears the token when the store fails; `PruneHistory` removes gone channels and samples older than 30 days | `test/unit/` |
+| Widget | `PollController` keeps polling while `HistoryScreen` is on top; tapping a 40/42/45 tile opens `HistoryScreen`, other tiles do not; stored samples shown before the sync returns; `MeterScreen` "History" button; range chips and the temperature/humidity toggle change the chart without a request; summary texts; spinner, then chart; stored chart shown with the banner on a sync error; empty text; sign-out and `Unauthorized` clear the store (in-memory fakes) | `test/widget/` |
+| Integration | Adapter against the fake cloud: each loggable function's rows parsed; with `MockClient`: query parameters, one request per sync, body not a list or a row without an integer `date_timestamp` → `ServerError`, a wrongly typed value → `ServerError`, electricity sum and ÷ 100000, all-null phases → row dropped, −273 / −1 → null, 401 → `Unauthorized`; `FileHistoryStore` in a temporary directory: round trip, an empty write deletes the file, corrupt file / other `v` / other function → null, `retain`, `clear`, a write issued during or after `clear()` leaves no file | `test/integration/` |
 | Live | Read-only: `measurement-logs` for one thermometer and one electricity meter of the account parse with no `ServerError` (`limit=2`); GET only, the safe-channel `STOP` test is unchanged | `test/live/` |
 | UX | Patrol: tapping a thermometer opens its history with a chart summary; meter → History shows a total; switching to 7 d | `patrol_test/` |
-| Fake cloud | `measurement-logs` honours the query parameters, headers, `limit` above 10000 → 400, non-loggable function → 400 | `packages/supla_fake_cloud/test/` |
+| Fake cloud | `measurement-logs` honours `afterTimestamp`, `order=ASC` and `limit`; `limit` above 10000 → 400; non-loggable function → 400 | `packages/supla_fake_cloud/test/` |
 
 `FileHistoryStore` tests open real files, so they use `test()`, not `testWidgets()` (CLAUDE.md test conventions).
 
@@ -260,8 +273,8 @@ None beyond the assumptions in §12, which plan task 1 checks.
 - **Meter screen gains a History button.** `MeterScreen` showed values only; it now has a "History" button. Relied on
   by the meter screen's widget tests, which find values by text (unaffected).
 - **The app keeps data on disk.** Besides the token in secure storage, the app stored nothing; it now stores up to 30
-  days of history per opened channel in app-private files. Relied on by M1's threat discussion, which names the stored
-  token as the only data at rest (T1); consequence: the threat model of this feature covers the stored history.
+  days of history per opened channel in app-private files. M1's threat discussion covers only the token at rest (T1);
+  consequence: the threat model of this feature covers the stored history.
 - **Sign-out and losing access delete history.** `SignOut`, which the app runs on sign-out and on `Unauthorized`,
   cleared the token only; it now also deletes the history files. Relied on by `sign_out_test.dart` and `app_test.dart`;
   consequence: `SignOut` takes the store, and the tests also check that the store is cleared.
@@ -269,6 +282,9 @@ None beyond the assumptions in §12, which plan task 1 checks.
   are gone or have no history kind. Relied on by no spec or test.
 - **Fake cloud serves history.** The fake cloud now serves `measurement-logs` from synthetic rows. Relied on by every
   fake-cloud test; consequence: none, the existing routes are unchanged.
+- **More requests.** Opening a history screen adds one GET, none when the stored history is under 10 minutes
+  old. Relied on by M1's polling budget (M1 design §5.3 Poll, 360 an hour) and threat T8 (rate limiting);
+  consequence: the total stays well under the reported 2000 limit, as with the icon requests of sensors-meters-icons.
 - **New dependencies.** The app adds `fl_chart` and a direct dependency on `path_provider`. Relied on by CI's Trivy
   scan and `pubspec.lock`; consequence: the lock file changes once.
 
@@ -277,7 +293,8 @@ None beyond the assumptions in §12, which plan task 1 checks.
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves `GET /channels/{id}/measurement-logs` from synthetic rows, never recorded (sensor-history design §5.5) |
-| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "On success the account is saved; `SignOut` clears it." | stale | `SignOut` also deletes the stored history; the app runs it on sign-out and on `Unauthorized` (sensor-history design §5.3) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "integration tests run the REST adapter against `packages/supla_fake_cloud`, a Dart HTTP server replaying sanitised fixtures recorded from the real cloud" | stale | `measurement-logs` is served from synthetic rows generated by the fake cloud, never recorded; its contract is checked by the read-only live test (sensor-history design §5.5) (ADR, not annotated) |
+| docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "each new endpoint is added with a fake-cloud fixture and a contract test" | stale | `measurement-logs` has no fixture file: the fake cloud generates its rows, and the live test is its contract test (sensor-history design §5.5) (ADR, not annotated) |
 
 ## 12. Assumptions
 
@@ -287,8 +304,9 @@ None beyond the assumptions in §12, which plan task 1 checks.
 - A2: The cloud logs these channels every 10 minutes (research K10), so 30 days fit one request and the 10-minute
   freshness rule (§5.2) skips no row. Checked by plan task 1 from the age of the newest rows.
 - A3: Summing the phases' forward active energy gives the meter's total, as the tile does with the current state
-  (sensors-meters-icons design §5.1), rather than `fae_balanced`. Checked by plan task 1 against which keys are
-  non-null.
+  (sensors-meters-icons design §5.1), rather than `fae_balanced`. If the set of non-null phases changes between two
+  rows, the total jumps: a rise counts as consumption and a drop as 0; accepted, as the live check showed one used
+  phase per meter. Checked by plan task 1 against which keys are non-null.
 - A4: The humidity sensor (42) and impulse counter rows match the cloud's code (research K10); the account has none
   of these channels (live-state-check.md), so only the fake cloud exercises them.
 
