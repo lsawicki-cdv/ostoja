@@ -101,6 +101,7 @@ void main() {
   late List<String> unauthorized;
   late List<Channel> opened;
   late List<Channel> openedMeters;
+  late List<Channel> openedHistory;
 
   Future<void> pump(WidgetTester tester, List<Channel> channels) async {
     repo.channels = channels;
@@ -123,6 +124,7 @@ void main() {
           controller: controller,
           onOpenThermostat: opened.add,
           onOpenMeter: openedMeters.add,
+          onOpenHistory: openedHistory.add,
         ),
       ),
     );
@@ -135,6 +137,7 @@ void main() {
     unauthorized = [];
     opened = [];
     openedMeters = [];
+    openedHistory = [];
   });
 
   // Disposes before the test ends: pending poll timers fail the test otherwise.
@@ -701,5 +704,45 @@ void main() {
     await tester.pump(const Duration(seconds: 70));
     expect(unauthorized, ['Revoked']);
     expect(repo.stateCalls, calls);
+  });
+
+  screenTest('tapping a climate tile opens its history, also offline', (
+    tester,
+  ) async {
+    await pump(tester, [
+      ch(1, 'Thermo', ChannelFunction.thermometer),
+      ch(
+        2,
+        'Humid',
+        ChannelFunction.humidity,
+        state: const ClimateState(humidity: 40),
+        online: false,
+      ),
+      ch(
+        3,
+        'Both',
+        ChannelFunction.humidityAndTemperature,
+        state: const ClimateState(temperature: 20, humidity: 40),
+      ),
+    ]);
+    for (final caption in ['Thermo', 'Humid', 'Both']) {
+      await tester.tap(find.text(caption));
+    }
+    expect(openedHistory.map((c) => c.caption), ['Thermo', 'Humid', 'Both']);
+  });
+
+  screenTest('other read-only tiles do not open history', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Wind',
+        ChannelFunction.windSensor,
+        state: const ScalarState(value: 3),
+      ),
+      ch(2, 'Lamp', ChannelFunction.powerSwitch),
+    ]);
+    await tester.tap(find.text('Wind'));
+    await tester.tap(find.text('Lamp'));
+    expect(openedHistory, isEmpty);
   });
 }

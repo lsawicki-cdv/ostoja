@@ -9,6 +9,7 @@ import '../../../domain/errors/errors.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/load_user_icons.dart';
+import '../../../use_cases/prune_history.dart';
 import '../../../use_cases/refresh_channel_states.dart';
 import '../../../use_cases/set_thermostat_temperature.dart';
 import '../channel_texts.dart';
@@ -23,12 +24,14 @@ class ChannelListController extends ChangeNotifier {
     required ListChannels listChannels,
     required this._refreshStates,
     required LoadUserIcons loadUserIcons,
+    PruneHistory? pruneHistory,
     required ExecuteChannelAction executeAction,
     required this._setTemperature,
     required this.tracker,
     required this.onUnauthorized,
   }) : _list = listChannels,
        _loadIcons = loadUserIcons,
+       _prune = pruneHistory,
        _execute = executeAction {
     poll = PollController(_refresh);
   }
@@ -36,6 +39,7 @@ class ChannelListController extends ChangeNotifier {
   final ListChannels _list;
   final RefreshChannelStates _refreshStates;
   final LoadUserIcons _loadIcons;
+  final PruneHistory? _prune;
   final ExecuteChannelAction _execute;
   final SetThermostatTemperature _setTemperature;
   final PendingTracker tracker;
@@ -55,6 +59,7 @@ class ChannelListController extends ChangeNotifier {
   int _iconRounds = 2;
   bool _loadingIcons = false;
   int _generation = 0;
+  bool _pruned = false;
 
   /// Null until the first load succeeds.
   List<Channel>? get channels => _channels;
@@ -85,6 +90,19 @@ class ChannelListController extends ChangeNotifier {
       _notify();
     }
     unawaited(_loadIconsOnce());
+    unawaited(_pruneOnce());
+  }
+
+  /// Runs once, after the first successful load, and is not awaited. Errors
+  /// are swallowed: the next app start prunes again.
+  Future<void> _pruneOnce() async {
+    if (_pruned || _prune == null || _disposed) return;
+    _pruned = true;
+    try {
+      await _prune(_channels!, DateTime.now());
+    } on Object {
+      // Not shown.
+    }
   }
 
   /// Started, not awaited, after a successful poll so it never delays polling. Errors are swallowed: tiles keep their

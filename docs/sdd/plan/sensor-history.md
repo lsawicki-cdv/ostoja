@@ -222,7 +222,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     4. Texts and units in `channel_texts.dart`, reusing `formatMeasure`.
   - Done when: `just check` passes.
 
-- [ ] **T11: Wire history into the app**
+- [x] **T11: Wire history into the app**
   - Traces: design §5.3 (When the store is cleared or pruned), §5.4 Entry points, §6 Architecture (Entry / Config);
     §10 Climate tiles open a screen, Meter screen gains a History button, Sign-out and losing access delete history,
     First load prunes history

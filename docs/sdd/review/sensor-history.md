@@ -54,6 +54,13 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same six files, no other.
   - Why: plan-sync does not match the wrapped line to T10; nothing departs.
   - Files: `apps/mobile/pubspec.yaml`, `pubspec.lock`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/history_screen_test.dart`
+- T11
+  - Planned: the `Files:` line of T11, which wraps over several lines; `ChannelListController` takes `PruneHistory`.
+  - Done: the same nine files, no other; `pruneHistory`, `onOpenHistory` (screen, tile, meter screen) are optional, so
+    the thermostat and history screen tests that build these widgets stay unchanged.
+  - Why: plan-sync does not match the wrapped line to T11; the optional parameters avoid edits to files outside `Files:`.
+  - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/meter_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
+
 
 ## Findings
 
@@ -80,6 +87,8 @@ Reads: docs/sdd/plan/sensor-history.md
 - T10 code review 1 · Minor 2 — history_chart.dart:125: `pad2` is a public instance method instead of a private top-level helper — noted, not fixed: style only
 - T10 code review 1 · Minor 3 — history_screen.dart:148: the counter tooltip handles a null unit with `formatMeasure(...).trim()` while `historySummary` handles it explicitly — noted, not fixed: same output; can share a helper later
 - T10 code review 1 · Minor 4 — history_chart.dart `_line`: the x range spans only the data, not [now − range, now], so sparse data shows labels that do not match the range — noted, not fixed: cosmetic, left to the planned ux-refresh feature
+- T11 code review 1 · Minor 1 — app.dart:14-20: new use-case imports are out of alphabetical order — noted, not fixed: style only, analyzer accepts it
+- T11 code review 1 · Minor 2 — optional `onOpenHistory` and `pruneHistory` are always passed by app.dart but nothing enforces it; app_test.dart partly guards it — noted, not fixed: acceptable, recorded under Departures
 
 ## Summary
 
