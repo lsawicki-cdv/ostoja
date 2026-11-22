@@ -46,6 +46,8 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T5 code review 1 · Minor 1 — thermostat_screen.dart: no blank line after the `channelId` getter, and the `ui/channel_screen.dart` import sits before `channel_texts.dart` — noted, not fixed: style only, format and analyze pass
 - T5 code review 1 · Minor 2 — channel_screen_test.dart: `FakeRepo` likely copies fakes from other widget tests — noted, not fixed: widget tests keep their own small fakes today
 - T5 code review 1 · Minor 3 — channel_screen_test.dart: the refresh count proves the call after the first frame but not that it happens exactly once — noted, not fixed: acceptable, as the reviewer judged
+- T6 code review 1 · Minor 1 — channel_icon_test.dart: the decode-error fallback is tested only in light mode — noted, not fixed: the task asks only that the fallback stay unchanged
+- T6 code review 1 · Minor 2 — channel_icon.dart: the backdrop `DecoratedBox` has no padding — noted, not fixed: checked visually in the T15 goldens
 
 ## Summary
 

@@ -5,6 +5,7 @@ import '../../../domain/entities/channel_function.dart';
 import '../../../domain/entities/channel_state.dart';
 import '../../../domain/entities/user_icon.dart';
 import '../channel_texts.dart';
+import '../ui/theme.dart';
 
 /// Which image of a user icon shows for the channel's state.
 int userIconImageIndex(Channel channel, int imageCount) {
@@ -42,7 +43,7 @@ class ChannelIcon extends StatelessWidget {
     if (icon == null || icon.images.isEmpty) return builtIn;
     final bytes = icon.images[userIconImageIndex(channel, icon.images.length)];
     final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
-    return Image(
+    final image = Image(
       image: ResizeImage(
         MemoryImage(bytes),
         width: px,
@@ -53,6 +54,14 @@ class ChannelIcon extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => builtIn,
+    );
+    if (Theme.brightnessOf(context) != Brightness.dark) return image;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: iconBackdrop(),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: image,
     );
   }
 }

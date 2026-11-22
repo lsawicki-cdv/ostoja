@@ -123,7 +123,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     2. Use it in the three screens and remove their `_channel()` and post-frame blocks.
   - Done when: `just check` passes, including the existing polling tests of thermostat and meter screens.
 
-- [ ] **T6: `ChannelIcon` backdrop in dark mode**
+- [x] **T6: `ChannelIcon` backdrop in dark mode**
   - Traces: design §5.1 Theme (icons in dark mode); §10 Theme and dark mode
   - Files: `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`, `apps/mobile/test/unit/entry/channel_icon_test.dart`
   - Test first: in a dark `ostojaTheme`, a channel with a user icon renders the `Image` inside a rounded container

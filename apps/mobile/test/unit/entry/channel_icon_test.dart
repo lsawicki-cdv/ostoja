@@ -1,9 +1,15 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/entry/flutter/icons/channel_icon.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
 Channel ch(ChannelFunction f, ChannelState s) => Channel(
   id: 1,
@@ -73,5 +79,74 @@ void main() {
       index(ChannelFunction.waterTank, const TankState(fillLevel: 100), 2),
       0,
     );
+  });
+
+  group('backdrop', () {
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/'
+      'iZk9HQAAAABJRU5ErkJggg==',
+    );
+    final channel = ch(
+      ChannelFunction.powerSwitch,
+      const SwitchState(on: true),
+    );
+
+    Future<void> pump(WidgetTester t, Brightness b, UserIcon? icon) =>
+        t.pumpWidget(
+          MaterialApp(
+            theme: ostojaTheme(b),
+            home: ChannelIcon(channel: channel, userIcon: icon),
+          ),
+        );
+
+    Finder backdrop() => find.descendant(
+      of: find.byType(ChannelIcon),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).color == iconBackdrop() &&
+            (w.decoration as BoxDecoration).borderRadius != null,
+      ),
+    );
+
+    testWidgets('dark mode puts a user icon on a rounded backdrop', (t) async {
+      await pump(t, Brightness.dark, UserIcon(id: 1, images: [png]));
+      expect(backdrop(), findsOneWidget);
+      expect(
+        find.descendant(of: backdrop(), matching: find.byType(Image)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('light mode has no backdrop', (t) async {
+      await pump(t, Brightness.light, UserIcon(id: 1, images: [png]));
+      expect(backdrop(), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
+    });
+
+    testWidgets('a built-in icon has no backdrop in dark mode', (t) async {
+      await pump(t, Brightness.dark, null);
+      expect(backdrop(), findsNothing);
+      expect(find.byType(Icon), findsOneWidget);
+    });
+
+    testWidgets('a decode error falls back to the built-in icon', (t) async {
+      await pump(
+        t,
+        Brightness.light,
+        UserIcon(
+          id: 1,
+          images: [
+            Uint8List.fromList([1, 2, 3]),
+          ],
+        ),
+      );
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await t.pump();
+      expect(find.byType(Icon), findsOneWidget);
+    });
   });
 }
