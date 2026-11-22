@@ -272,6 +272,51 @@ void main() {
     expect(historyOpened, 1);
   });
 
+  screenTest('groups phases and price into cards', (tester) async {
+    await pumpScreen(
+      tester,
+      meter(
+        ChannelFunction.electricityMeter,
+        const ElectricityMeterState(
+          phases: [
+            ElectricityMeterPhase(number: 1),
+            ElectricityMeterPhase(number: 2),
+          ],
+          pricePerUnit: 0.8,
+          totalCost: 12,
+          currency: 'EUR',
+        ),
+      ),
+    );
+    expect(find.byType(Card), findsNWidgets(3));
+    for (final text in ['Phase 1', 'Phase 2', 'Price per unit 0.8000 EUR']) {
+      expect(
+        find.ancestor(of: find.text(text), matching: find.byType(Card)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byType(Card).at(2),
+        matching: find.text('Total cost 12.00 EUR'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  screenTest('the History button is a full-width tonal button', (tester) async {
+    await pumpScreen(
+      tester,
+      meter(ChannelFunction.electricityMeter, electricity),
+    );
+    final button = find.widgetWithText(FilledButton, 'History');
+    expect(button, findsOneWidget);
+    expect(
+      tester.getSize(button).width,
+      tester.getSize(find.byType(ListView)).width - 32,
+    );
+  });
+
   testWidgets('tapping a meter tile opens the screen; polling stays at 10 s', (
     tester,
   ) async {

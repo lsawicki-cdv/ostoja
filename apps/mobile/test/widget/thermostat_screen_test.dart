@@ -13,6 +13,8 @@ import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dar
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
@@ -283,6 +285,49 @@ void main() {
     await tester.tap(minus);
     await tester.pump();
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+  });
+
+  final dial = find.byType(TemperatureDial);
+  final card = find.byKey(const Key('thermostat-card'));
+
+  screenTest('tapping the dial sets the target; confirm sends it once', (
+    tester,
+  ) async {
+    await pump(tester, thermostat());
+    // Right of the centre is 22.5 °C on a 10-25 °C range.
+    await tester.tapAt(tester.getCenter(dial) + const Offset(80, 0));
+    await tester.pump();
+    expect(find.text('Target 22.5 °C'), findsOneWidget);
+    expect(repo.executed, isEmpty);
+    await tester.tap(confirm);
+    await tester.pump();
+    expect((repo.executed.single.$2 as SetTemperature).celsius, 22.5);
+  });
+
+  screenTest('the dial gets a 5 to 30 °C range without temperatureRange', (
+    tester,
+  ) async {
+    await pump(tester, thermostat(range: null));
+    final range = tester.widget<TemperatureDial>(dial).range;
+    expect((range.min, range.max), (5.0, 30.0));
+  });
+
+  screenTest('the card is tinted by the measured temperature', (tester) async {
+    await pump(tester, thermostat(temperature: 26.0));
+    final scheme = Theme.of(tester.element(card)).colorScheme;
+    expect(tester.widget<Card>(card).color, tintedSurface(scheme, 26.0));
+  });
+
+  screenTest('an offline card uses the offline style, with the line below the '
+      'dial', (tester) async {
+    await pump(tester, thermostat(online: false));
+    final scheme = Theme.of(tester.element(card)).colorScheme;
+    expect(tester.widget<Card>(card).color, scheme.surfaceContainerLowest);
+    expect(
+      tester.getTopLeft(find.text('offline')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(dial).dy),
+    );
+    expect(tester.widget<TemperatureDial>(dial).enabled, isFalse);
   });
 
   testWidgets('polling stays at 10 s across push and pop', (tester) async {

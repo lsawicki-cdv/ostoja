@@ -103,10 +103,14 @@ void main() {
   late List<Channel> openedMeters;
   late List<Channel> openedHistory;
 
-  Future<void> pump(WidgetTester tester, List<Channel> channels) async {
+  Future<void> pump(
+    WidgetTester tester,
+    List<Channel> channels, {
+    double width = 800,
+  }) async {
     repo.channels = channels;
     // Tall enough that the lazy list builds every tile.
-    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.physicalSize = Size(width, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     controller = ChannelListController(
@@ -131,6 +135,9 @@ void main() {
     await tester.pump();
   }
 
+  Finder inCard(int id, Finder f) =>
+      find.descendant(of: find.byKey(Key('channel-card-$id')), matching: f);
+
   setUp(() {
     repo = FakeRepo();
     tracker = PendingTracker();
@@ -146,7 +153,9 @@ void main() {
     Future<void> Function(WidgetTester tester) body,
   ) {
     testWidgets(name, (tester) async {
+      final semantics = tester.ensureSemantics();
       await body(tester);
+      semantics.dispose();
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
       tracker.dispose();
@@ -199,7 +208,7 @@ void main() {
     };
     for (final (i, f) in functions.indexed) {
       final leading = find.descendant(
-        of: find.widgetWithText(ListTile, 'c$i'),
+        of: find.byKey(Key('channel-card-${i + 1}')),
         matching: find.byIcon(expected[f]!),
       );
       expect(leading, findsWidgets, reason: '$f');
@@ -267,9 +276,50 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Garage'), findsOneWidget);
     final y = tester.getTopLeft;
-    expect(y(find.text('Lamp')).dy, lessThan(y(find.text('Plug')).dy));
-    expect(y(find.text('Plug')).dy, lessThan(y(find.text('Garage')).dy));
-    expect(y(find.text('Garage')).dy, lessThan(y(find.text('Door')).dy));
+    Finder card(int id) => find.byKey(Key('channel-card-$id'));
+    // Section Home: header, then Lamp and Plug side by side; then Garage.
+    expect(y(find.text('Home')).dy, lessThan(y(card(1)).dy));
+    expect(y(card(1)).dy, y(card(3)).dy);
+    expect(y(card(1)).dx, lessThan(y(card(3)).dx));
+    expect(y(card(3)).dy, lessThan(y(find.text('Garage')).dy));
+    expect(y(find.text('Garage')).dy, lessThan(y(card(2)).dy));
+  });
+
+  for (final (width, columns) in [(360.0, 2), (600.0, 3)]) {
+    screenTest('$columns columns at $width dp', (tester) async {
+      await pump(tester, [
+        for (var i = 1; i <= 6; i++)
+          ch(i, 'Lamp$i', ChannelFunction.powerSwitch),
+      ], width: width);
+      final tops = {
+        for (var i = 1; i <= 6; i++)
+          tester.getTopLeft(find.byKey(Key('channel-card-$i'))).dy,
+      };
+      expect(tops.length, 6 ~/ columns);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('channel-card-1'))).dy,
+        tester.getTopLeft(find.byKey(Key('channel-card-$columns'))).dy,
+      );
+    });
+  }
+
+  screenTest('a shutter card takes a row of its own', (tester) async {
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.powerSwitch),
+      ch(2, 'Blind', ChannelFunction.rollerShutter),
+      ch(3, 'Plug', ChannelFunction.powerSwitch),
+    ], width: 360);
+    final y = tester.getTopLeft;
+    final blind = find.byKey(const Key('channel-card-2'));
+    expect(
+      y(find.byKey(const Key('channel-card-1'))).dy,
+      lessThan(y(blind).dy),
+    );
+    expect(
+      y(blind).dy,
+      lessThan(y(find.byKey(const Key('channel-card-3'))).dy),
+    );
+    expect(tester.getSize(blind).width, 360 - 2 * 16);
   });
 
   screenTest('unsupported function is listed with a label', (tester) async {
@@ -361,9 +411,8 @@ void main() {
       ]);
       for (final e in cases.entries) {
         final label = hi ? e.value.$1 : e.value.$2;
-        final tile = find.ancestor(
-          of: find.text(e.key.name),
-          matching: find.byType(ListTile),
+        final tile = find.byKey(
+          Key('channel-card-${cases.keys.toList().indexOf(e.key) + 1}'),
         );
         expect(
           find.descendant(of: tile, matching: find.text(label)),
@@ -377,7 +426,7 @@ void main() {
     await pump(tester, [
       ch(1, 'Door', ChannelFunction.doorSensor, state: const BinaryState()),
     ]);
-    expect(find.text('—'), findsOneWidget);
+    expect(inCard(1, find.text('—')), findsOneWidget);
   });
 
   screenTest('tank shows level, warning, alarm and sensor error', (t) async {
@@ -412,7 +461,7 @@ void main() {
     expect(find.text('20 %, Warning'), findsOneWidget);
     expect(find.text('5 %, Alarm'), findsOneWidget);
     expect(find.text('Sensor error'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
+    expect(inCard(5, find.text('—')), findsOneWidget);
   });
 
   screenTest('meter tiles show totals, counter value and unit', (tester) async {
@@ -461,11 +510,11 @@ void main() {
         state: const ElectricityMeterState(),
       ),
     ]);
-    expect(find.text('3.75 kWh, 150 W'), findsOneWidget);
+    expect(find.bySemanticsLabel('Mains, 3.75 kWh, 150 W'), findsOneWidget);
     expect(find.text('12.346 m³'), findsOneWidget);
     expect(find.text('7.000'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
-    expect(find.text('—, —'), findsOneWidget);
+    expect(inCard(4, find.text('—')), findsOneWidget);
+    expect(find.bySemanticsLabel('Bare, —, —'), findsOneWidget);
   });
 
   screenTest('battery is shown only when reported', (tester) async {
@@ -498,10 +547,9 @@ void main() {
       ),
     ]);
     expect(find.text('offline'), findsOneWidget);
-    final opacity = tester.widget<Opacity>(
-      find.ancestor(of: find.text('Closed'), matching: find.byType(Opacity)),
-    );
-    expect(opacity.opacity, 0.5);
+    final card = tester.widget<Card>(find.byKey(const Key('channel-card-1')));
+    final scheme = Theme.of(tester.element(find.byType(Scaffold))).colorScheme;
+    expect(card.color, scheme.surfaceContainerLowest);
   });
 
   screenTest('a null temperature or humidity shows a dash', (tester) async {
@@ -515,9 +563,9 @@ void main() {
       ),
       ch(3, 'Stat', ChannelFunction.thermostat),
     ]);
-    expect(find.text('—'), findsOneWidget);
-    expect(find.text('20.0 °C, —'), findsOneWidget);
-    expect(find.text('—, no target set'), findsOneWidget);
+    expect(inCard(1, find.text('—')), findsOneWidget);
+    expect(find.bySemanticsLabel('Both, 20.0 °C, —'), findsOneWidget);
+    expect(find.bySemanticsLabel('Stat, —, no target set'), findsOneWidget);
     expect(find.text('unknown'), findsNothing);
   });
 
@@ -602,7 +650,13 @@ void main() {
           .onPressed,
       isNull,
     );
-    expect(find.byType(Opacity), findsWidgets);
+    final scheme = Theme.of(tester.element(find.byType(Scaffold))).colorScheme;
+    for (final id in [1, 2]) {
+      expect(
+        tester.widget<Card>(find.byKey(Key('channel-card-$id'))).color,
+        scheme.surfaceContainerLowest,
+      );
+    }
   });
 
   screenTest('NotReachable shows a banner and keeps the last state', (

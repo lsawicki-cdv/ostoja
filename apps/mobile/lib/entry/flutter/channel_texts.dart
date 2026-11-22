@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/history.dart';
@@ -14,7 +15,7 @@ const serverErrorBanner = 'The Supla Cloud had a server error. Will retry.';
 /// Shown for a value the cloud reported no reading for.
 const noValue = '—';
 
-/// Texts the channel tile and the thermostat screen share.
+/// Texts the channel card and the thermostat screen share.
 String formatTemperature(double? celsius) =>
     celsius == null ? noValue : '${celsius.toStringAsFixed(1)} °C';
 
@@ -68,13 +69,6 @@ String formatTank(TankState s) {
 /// A number with its unit and decimals; [noValue] when null.
 String formatMeasure(double? value, String unit, int decimals) =>
     value == null ? noValue : '${value.toStringAsFixed(decimals)} $unit';
-
-String formatElectricityMeter(ElectricityMeterState s) {
-  final energy = s.totalForwardActiveEnergy;
-  final power = s.totalPowerActive;
-  return '${energy == null ? noValue : '${energy.toStringAsFixed(2)} kWh'}, '
-      '${power == null ? noValue : '${power.toStringAsFixed(0)} W'}';
-}
 
 String formatImpulseCounter(ImpulseCounterState s) {
   final value = s.calculatedValue;
@@ -131,6 +125,12 @@ String historySeriesLabel(HistorySeries series) => switch (series) {
 String formatHistoryValue(double? value, {required bool humidity}) =>
     humidity ? formatHumidity(value) : formatTemperature(value);
 
+/// An energy total or counter amount; the counter shows its unit when set.
+String formatHistoryAmount(double value, HistoryKind kind, {String? unit}) =>
+    kind == HistoryKind.energy
+    ? formatMeasure(value, 'kWh', 2)
+    : formatMeasure(value, unit ?? '', 3).trim();
+
 /// The text under the chart. [unit] is an impulse counter's current unit.
 String historySummary(
   HistoryChart chart, {
@@ -143,9 +143,63 @@ String historySummary(
         'Max ${formatHistoryValue(max, humidity: humidity)} · '
         'Latest ${formatHistoryValue(latest, humidity: humidity)}',
   HistoryBars(:final total) =>
-    kind == HistoryKind.energy
-        ? 'Total ${formatMeasure(total, 'kWh', 2)}'
-        : unit == null || unit.isEmpty
-        ? 'Total ${total.toStringAsFixed(3)}'
-        : 'Total ${formatMeasure(total, unit, 3)}',
+    'Total ${formatHistoryAmount(total, kind, unit: unit)}',
+};
+
+/// The value line of a channel card (its semantics value): primary and secondary text joined by a comma.
+String tileValueText(Channel channel) => switch (channel.state) {
+  ClimateState(:final temperature, :final humidity) =>
+    switch (channel.function) {
+      ChannelFunction.humidity => formatHumidity(humidity),
+      ChannelFunction.humidityAndTemperature =>
+        '${formatTemperature(temperature)}, ${formatHumidity(humidity)}',
+      _ => formatTemperature(temperature),
+    },
+  SwitchState(:final on) => switch (on) {
+    true => 'on',
+    false => 'off',
+    null => 'unknown',
+  },
+  ShutterState(:final shutPercent) =>
+    shutPercent == null ? 'unknown' : 'Shut $shutPercent %',
+  ThermostatState(:final temperature) =>
+    '${formatTemperature(temperature)}, ${cardSecondary(channel)}',
+  ScalarState(:final value) => formatScalar(channel.function, value),
+  BinaryState(:final hi) => formatBinary(channel.function, hi),
+  final TankState s => formatTank(s),
+  ElectricityMeterState() =>
+    '${cardPrimary(channel)}, ${cardSecondary(channel)}',
+  final ImpulseCounterState s => formatImpulseCounter(s),
+  UnsupportedState() => 'unsupported in this version',
+};
+
+/// The large value on a card.
+String cardPrimary(Channel channel) => switch (channel.state) {
+  ThermostatState(:final temperature) => formatTemperature(temperature),
+  ClimateState(:final temperature)
+      when channel.function == ChannelFunction.humidityAndTemperature =>
+    formatTemperature(temperature),
+  ElectricityMeterState(:final totalForwardActiveEnergy) => formatMeasure(
+    totalForwardActiveEnergy,
+    'kWh',
+    2,
+  ),
+  _ => tileValueText(channel),
+};
+
+/// The small line under the primary value; null when the card has none.
+String? cardSecondary(Channel channel) => switch (channel.state) {
+  ThermostatState(:final targetTemperature) =>
+    targetTemperature == null
+        ? 'no target set'
+        : 'target ${formatTemperature(targetTemperature)}',
+  ClimateState(:final humidity)
+      when channel.function == ChannelFunction.humidityAndTemperature =>
+    formatHumidity(humidity),
+  ElectricityMeterState(:final totalPowerActive) => formatMeasure(
+    totalPowerActive,
+    'W',
+    0,
+  ),
+  _ => null,
 };

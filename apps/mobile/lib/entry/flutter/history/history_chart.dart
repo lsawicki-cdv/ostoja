@@ -3,18 +3,48 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/history.dart';
 
+/// Starts, in Unix seconds, of every local hour (24 h) or day (7 d, 30 d) from
+/// the one containing `now - range` to the one containing [now]: the buckets
+/// `BuildHistoryChart` fills, including the partial first one.
+List<int> historyBarSlots(HistoryRange range, DateTime now) {
+  final from = now.subtract(range.length);
+  int secs(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
+  if (range == HistoryRange.day) {
+    final first = DateTime(from.year, from.month, from.day, from.hour);
+    final last = secs(DateTime(now.year, now.month, now.day, now.hour));
+    return [
+      for (var t = first; secs(t) <= last; t = t.add(const Duration(hours: 1)))
+        secs(t),
+    ];
+  }
+  final last = secs(DateTime(now.year, now.month, now.day));
+  return [
+    for (
+      var t = DateTime(from.year, from.month, from.day);
+      secs(t) <= last;
+      t = DateTime(t.year, t.month, t.day + 1)
+    )
+      secs(t),
+  ];
+}
+
 /// Draws a [HistoryChart]. Time is Unix seconds on the x axis, labelled in
-/// local time. [format] writes a value with its unit for the touch tooltip.
+/// local time; the axis spans the range ending at [now], which the chart never
+/// reads from the clock. [format] writes a value with its unit for the touch
+/// tooltip.
 class HistoryChartView extends StatelessWidget {
   const HistoryChartView({
     super.key,
     required this.chart,
     required this.range,
+    required this.now,
     required this.format,
   });
 
   final HistoryChart chart;
   final HistoryRange range;
+
+  final DateTime now;
   final String Function(double value) format;
 
   @override
@@ -23,18 +53,31 @@ class HistoryChartView extends StatelessWidget {
     final style = TextStyle(
       color: Theme.of(context).colorScheme.onInverseSurface,
     );
+    final label = Theme.of(context).textTheme.bodySmall;
     return switch (chart) {
-      HistoryLine() => LineChart(_line(chart as HistoryLine, color, style)),
-      HistoryBars() => BarChart(_bars(chart as HistoryBars, color, style)),
+      HistoryLine() => LineChart(
+        _line(chart as HistoryLine, color, style, label),
+      ),
+      HistoryBars() => BarChart(
+        _bars(chart as HistoryBars, color, style, label),
+      ),
     };
   }
 
-  LineChartData _line(HistoryLine line, Color color, TextStyle style) {
+  LineChartData _line(
+    HistoryLine line,
+    Color color,
+    TextStyle style,
+    TextStyle? label,
+  ) {
     final spots = [
       for (final (at, value) in line.points)
         value == null ? FlSpot.nullSpot : FlSpot(at.toDouble(), value),
     ];
+    final end = now.millisecondsSinceEpoch / 1000;
     return LineChartData(
+      minX: end - range.length.inSeconds,
+      maxX: end,
       lineBarsData: [
         LineChartBarData(
           spots: spots,
@@ -43,7 +86,7 @@ class HistoryChartView extends StatelessWidget {
           barWidth: 2,
         ),
       ],
-      titlesData: _titles((x) => x),
+      titlesData: _titles(label, (x) => x),
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
           getTooltipItems: (touched) => [
@@ -55,24 +98,38 @@ class HistoryChartView extends StatelessWidget {
     );
   }
 
-  BarChartData _bars(HistoryBars data, Color color, TextStyle style) {
-    // Bars sit at their index; the axis maps it back to the bucket start.
+  BarChartData _bars(
+    HistoryBars data,
+    Color color,
+    TextStyle style,
+    TextStyle? label,
+  ) {
+    // Bars sit at the index of their slot; the axis maps it back to its start.
+    final slots = historyBarSlots(range, now);
+    final byIndex = {
+      for (final (at, value) in data.bars)
+        if (slots.contains(at)) slots.indexOf(at): value,
+    };
     return BarChartData(
       barGroups: [
-        for (var i = 0; i < data.bars.length; i++)
+        for (var i = 0; i < slots.length; i++)
           BarChartGroupData(
             x: i,
-            barRods: [BarChartRodData(toY: data.bars[i].$2, color: color)],
+            barRods: [
+              if (byIndex.containsKey(i))
+                BarChartRodData(toY: byIndex[i]!, color: color),
+            ],
           ),
       ],
       titlesData: _titles(
-        (x) => data.bars[x.toInt()].$1.toDouble(),
-        data.bars.length,
+        label,
+        (x) => slots[x.toInt()].toDouble(),
+        slots.length,
       ),
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
           getTooltipItem: (group, i, rod, _) => BarTooltipItem(
-            '${_stamp(data.bars[group.x].$1)}\n${format(rod.toY)}',
+            '${_stamp(slots[group.x])}\n${format(rod.toY)}',
             style,
           ),
         ),
@@ -80,7 +137,11 @@ class HistoryChartView extends StatelessWidget {
     );
   }
 
-  FlTitlesData _titles(double Function(double x) seconds, [int? barCount]) {
+  FlTitlesData _titles(
+    TextStyle? label,
+    double Function(double x) seconds, [
+    int? barCount,
+  ]) {
     final interval = barCount == null
         ? range.length.inSeconds / 4
         : (barCount / 4).ceilToDouble().clamp(1, double.infinity);
@@ -98,10 +159,7 @@ class HistoryChartView extends StatelessWidget {
             }
             return SideTitleWidget(
               meta: meta,
-              child: Text(
-                _label(seconds(x).toInt()),
-                style: const TextStyle(fontSize: 10),
-              ),
+              child: Text(_label(seconds(x).toInt()), style: label),
             );
           },
         ),

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1593px" preserveAspectRatio="none" style="width:629px;height:1593px;" version="1.1" viewBox="0 0 629 1593" width="629px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="615" x="2" y="19.2419">apps/mobile — components after ux-refresh (new or changed marked *)</text><!--MD5=[d5ac3844f66b12d9e08170e47495e096]
+cluster app--><rect fill="#FFFFFF" height="1534" style="stroke: #444444; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="456" x="75.5" y="48.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="75" x="266" y="65.4818">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="100" x="253.5" y="86.6878">apps/mobile</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="67" x="270" y="104.2039">[Container]</text><!--MD5=[6a88aea038141ee488e61f39bf1ca119]
+entity cfg--><rect fill="#85BBF0" height="150.7519" style="stroke: #78A8D8; stroke-width: 1.5;" width="194" x="185.5" y="124.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="246" y="147.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="78" x="243.5" y="167.964">app.dart*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="246" y="185.4801">[Entry/Config]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="284.5" y="203.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="170" x="195.5" y="223.03">Composition root; theme,</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="172" x="196.5" y="242.0979">darkTheme, ThemeMode.</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="55" x="255" y="261.1658">system*</text><!--MD5=[84e1449511e8ad58f01f49736ef59aa9]
+entity kit--><rect fill="#85BBF0" height="235.1963" style="stroke: #78A8D8; stroke-width: 1.5;" width="219" x="118" y="611.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="191" y="634.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="119" x="166" y="654.964">UI kit*: theme,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="141" x="155" y="676.756">temperature tint,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="109" x="171" y="698.5481">ChannelCard,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="141" x="155" y="720.3401">TemperatureDial,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="162" x="146.5" y="742.1322">ChannelScreenState</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="199" x="128" y="759.6483">[Entry/Framework (lib/entry/flutter/ui</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="6" x="224.5" y="775.9924">)]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="229.5" y="794.4743"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="172" x="141.5" y="813.5423">Shared look and channel-</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="93" x="181" y="832.6102">screen helper</text><!--MD5=[97e2b52e56d8731a894c457137dea717]
+entity screens--><rect fill="#85BBF0" height="177.9922" style="stroke: #78A8D8; stroke-width: 1.5;" width="215" x="300" y="354.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="371" y="377.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="184" x="313.5" y="397.964">Channel list (sections +</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="195" x="310" y="419.756">card grid*), thermostat (</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="185" x="315" y="441.5481">dial*), meter*, history (</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="175" x="320" y="463.3401">fixed x axis*), sign-in*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="144" x="335.5" y="480.8562">[Entry/Framework (Flutter)]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="409.5" y="499.3382"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="163" x="326" y="518.4061">Screens compose the kit</text><!--MD5=[3f78ac20d5488773c2c71316126e4eaa]
+entity ctl--><rect fill="#85BBF0" height="177.9922" style="stroke: #78A8D8; stroke-width: 1.5;" width="206" x="296.5" y="961.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="363" y="984.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="182" x="306.5" y="1004.964">ChannelListController,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="116" x="339.5" y="1026.756">PollController,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="131" x="332" y="1048.5481">PendingTracker,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="139" x="330" y="1070.3401">HistoryController</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="100" x="349.5" y="1087.8562">[Entry/Framework]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="401.5" y="1106.3382"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="360.5" y="1125.4061">Unchanged</text><!--MD5=[3a45786a43c258a5cec52944ed422cce]
+entity uc--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="98" x="350.5" y="1240.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="363" y="1262.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="76" x="361.5" y="1283.464">Use cases</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="55" x="372" y="1300.9801">[UseCases]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="401.5" y="1319.4621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="360.5" y="1338.53">Unchanged</text><!--MD5=[086b1281b1127995763cd5b7e3480964]
+entity dom--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="162" x="213.5" y="1453.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="258" y="1476.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="142" x="223.5" y="1496.964">Entities and ports</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="49" x="270" y="1514.4801">[Domain]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="296.5" y="1532.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="255.5" y="1552.03">Unchanged</text><!--MD5=[a2a1127a9e0c3d5a4af797120761d109]
+entity ad--><rect fill="#85BBF0" height="156.2002" style="stroke: #78A8D8; stroke-width: 1.5;" width="216" x="99.5" y="1218.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="171" y="1241.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="178" x="116.5" y="1261.964">SuplaCloudRestClient,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="133" x="139" y="1283.756">FileHistoryStore,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="196" x="109.5" y="1305.5481">SecureAccessTokenStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="164.5" y="1323.0642">[Entry/Adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="209.5" y="1341.5461"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="78" x="168.5" y="1360.6141">Unchanged</text><!--MD5=[4d6da523fe3a66c36f33ceb1ec2bf7f1]
+link cfg to screens--><path d="M321.19,275.7758 C333.28,299.1158 346.76,325.1558 359.4,349.5858 " fill="none" id="cfg-&gt;screens" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="361.75,354.1358,361.1646,344.3044,359.4513,349.6956,354.0602,347.9823,361.75,354.1358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="137" x="345.5" y="320.4129">Wires, applies theme</text><!--MD5=[4f9a00f1f5aeb25de00e25d407614dd6]
+link screens to kit--><path d="M350.54,532.7258 C344.1,542.7558 337.65,552.8558 331.5,562.5158 C322.34,576.9058 312.77,592.0358 303.3,607.0458 " fill="none" id="screens-&gt;kit" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="300.63,611.2758,308.8053,605.7837,303.2903,607.0423,302.0316,601.5272,300.63,611.2758" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="65" x="332.5" y="577.4129">Composes</text><!--MD5=[2e7e8ffd7542313adf96571c967f0b06]
+link screens to ctl--><path d="M406.99,532.9458 C406.34,630.5258 404.99,792.2358 402.5,931.5158 C402.36,939.4858 402.19,947.7658 402.01,956.0758 " fill="none" id="screens-&gt;ctl" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="401.89,961.2458,406.0946,952.3396,402.0043,956.2472,398.0967,952.1568,401.89,961.2458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="82" x="406.5" y="734.4129">Listens, calls</text><!--MD5=[54fbd02d31cf925e20bf7cb443d7ae3c]
+link cfg to kit--><path d="M195.71,275.7158 C174.95,298.6658 155.6,325.5758 144.5,354.5158 C113.26,435.9958 135.94,532.1958 165.42,606.5658 " fill="none" id="cfg-&gt;kit" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="167.37,611.4358,167.7153,601.593,165.5008,606.7984,160.2954,604.5838,167.37,611.4358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="136" x="145.5" y="448.9129">Applies ostojaTheme</text><!--MD5=[f6ba6a3cb9ceadec358208f372b7f6c1]
+link kit to ctl--><path d="M223.94,846.7158 C227.18,875.8158 234.36,905.9758 248.5,931.5158 C259.44,951.2658 275.19,968.8458 292.43,984.0058 " fill="none" id="kit-&gt;ctl" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="296.37,987.4058,292.1757,978.4947,292.5868,984.1366,286.945,984.5478,296.37,987.4058" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="135" x="254.5" y="891.4129">ChannelScreenState</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="249.5" y="909.1189">reads the list, calls poll</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="85" x="281" y="926.8249">.onTopRoute</text><!--MD5=[ce9acc125ebadc9f6080479e9bc17772]
+link ctl to uc--><path d="M399.5,1139.6058 C399.5,1171.0858 399.5,1205.8458 399.5,1234.5358 " fill="none" id="ctl-&gt;uc" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="399.5,1239.8258,403.5,1230.8258,399.5,1234.8258,395.5,1230.8258,399.5,1239.8258" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="400.5" y="1184.4129">Calls</text><!--MD5=[06c98690faa2e187b3431c5420779b9b]
+link uc to dom--><path d="M381.31,1353.2558 C373.25,1375.5858 362.98,1401.2558 351.5,1423.5158 C347.22,1431.8158 342.31,1440.2858 337.21,1448.5258 " fill="none" id="uc-&gt;dom" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="334.36,1453.0658,342.527,1447.5613,337.0138,1448.8283,335.7468,1443.3151,334.36,1453.0658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="360.5" y="1419.4129">Uses</text><!--MD5=[4de549c14de0d7e1c13e9ecd712d21fc]
+link ad to dom--><path d="M214.18,1374.5458 C217.3,1391.1458 221.85,1408.2658 228.5,1423.5158 C232.23,1432.0758 237.01,1440.5358 242.28,1448.6158 " fill="none" id="ad-&gt;dom" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="245.26,1453.0658,243.5728,1443.3626,242.4766,1448.9122,236.927,1447.816,245.26,1453.0658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="117" x="229.5" y="1419.4129">Implements ports</text><!--MD5=[8fbe5ff17fff4fba2bb6dd8a5af6d8b2]
+@startuml
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam Arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 0
+    FontColor #444444
+    BorderColor #444444
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+skinparam database<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+skinparam database<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+
+
+
+
+title apps/mobile — components after ux-refresh (new or changed marked *)
+rectangle "==apps/mobile\n<size:12>[Container]</size>" <<boundary>> as app {
+  rectangle "==app.dart*\n//<size:12>[Entry/Config]</size>//\n\n Composition root; theme, darkTheme, ThemeMode.system*" <<component>> as cfg
+  rectangle "==UI kit*: theme, temperature tint, ChannelCard, TemperatureDial, ChannelScreenState\n//<size:12>[Entry/Framework (lib/entry/flutter/ui)]</size>//\n\n Shared look and channel-screen helper" <<component>> as kit
+  rectangle "==Channel list (sections + card grid*), thermostat (dial*), meter*, history (fixed x axis*), sign-in*\n//<size:12>[Entry/Framework (Flutter)]</size>//\n\n Screens compose the kit" <<component>> as screens
+  rectangle "==ChannelListController, PollController, PendingTracker, HistoryController\n//<size:12>[Entry/Framework]</size>//\n\n Unchanged" <<component>> as ctl
+  rectangle "==Use cases\n//<size:12>[UseCases]</size>//\n\n Unchanged" <<component>> as uc
+  rectangle "==Entities and ports\n//<size:12>[Domain]</size>//\n\n Unchanged" <<component>> as dom
+  rectangle "==SuplaCloudRestClient, FileHistoryStore, SecureAccessTokenStore\n//<size:12>[Entry/Adapters]</size>//\n\n Unchanged" <<component>> as ad
+}
+cfg - -> screens : "===Wires, applies theme"
+screens - -> kit : "===Composes"
+screens - -> ctl : "===Listens, calls"
+cfg - -> kit : "===Applies ostojaTheme"
+kit - -> ctl : "===ChannelScreenState reads the list, calls poll.onTopRoute"
+ctl - -> uc : "===Calls"
+uc - -> dom : "===Uses"
+ad - -> dom : "===Implements ports"
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

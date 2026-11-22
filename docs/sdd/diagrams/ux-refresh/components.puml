@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+title apps/mobile — components after ux-refresh (new or changed marked *)
+Container_Boundary(app, "apps/mobile") {
+  Component(cfg, "app.dart*", "Entry/Config", "Composition root; theme, darkTheme, ThemeMode.system*")
+  Component(kit, "UI kit*: theme, temperature tint, ChannelCard, TemperatureDial, ChannelScreenState", "Entry/Framework (lib/entry/flutter/ui)", "Shared look and channel-screen helper")
+  Component(screens, "Channel list (sections + card grid*), thermostat (dial*), meter*, history (fixed x axis*), sign-in*", "Entry/Framework (Flutter)", "Screens compose the kit")
+  Component(ctl, "ChannelListController, PollController, PendingTracker, HistoryController", "Entry/Framework", "Unchanged")
+  Component(uc, "Use cases", "UseCases", "Unchanged")
+  Component(dom, "Entities and ports", "Domain", "Unchanged")
+  Component(ad, "SuplaCloudRestClient, FileHistoryStore, SecureAccessTokenStore", "Entry/Adapters", "Unchanged")
+}
+Rel(cfg, screens, "Wires, applies theme")
+Rel(screens, kit, "Composes")
+Rel(screens, ctl, "Listens, calls")
+Rel(cfg, kit, "Applies ostojaTheme")
+Rel(kit, ctl, "ChannelScreenState reads the list, calls poll.onTopRoute")
+Rel(ctl, uc, "Calls")
+Rel(uc, dom, "Uses")
+Rel(ad, dom, "Implements ports")
+@enduml

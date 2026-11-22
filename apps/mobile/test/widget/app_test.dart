@@ -333,4 +333,12 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.navigatorObservers!.whereType<RouteObserver>(), hasLength(1));
   });
+
+  appTest('follows the system light and dark theme', (tester) async {
+    await pump(tester);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme!.brightness, Brightness.light);
+    expect(app.darkTheme!.brightness, Brightness.dark);
+    expect(app.themeMode, ThemeMode.system);
+  });
 }

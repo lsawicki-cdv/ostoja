@@ -40,9 +40,13 @@ class HistoryController extends ChangeNotifier {
   HistoryRange _range = HistoryRange.day;
   HistorySeries _series = HistorySeries.temperature;
   HistoryChart? _chart;
+  late DateTime _builtAt = _now();
   bool _loading = false;
   String? _banner;
   bool _disposed = false;
+
+  /// The time of the last chart build, so the axis ends where the data does.
+  DateTime get now => _builtAt;
 
   List<HistorySample> get samples => _samples;
 
@@ -107,7 +111,8 @@ class HistoryController extends ChangeNotifier {
   void _rebuild() {
     final kind = function.historyKind;
     if (kind != null) {
-      _chart = _build(_samples, kind, _range, series: _series, now: _now());
+      _builtAt = _now();
+      _chart = _build(_samples, kind, _range, series: _series, now: _builtAt);
     }
     if (!_disposed) notifyListeners();
   }

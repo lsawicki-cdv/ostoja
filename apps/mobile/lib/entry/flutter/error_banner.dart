@@ -10,10 +10,15 @@ class ErrorBanner extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => MaterialBanner(
-    content: Text(message),
-    actions: const [SizedBox.shrink()],
-  );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return MaterialBanner(
+      backgroundColor: scheme.errorContainer,
+      contentTextStyle: TextStyle(color: scheme.onErrorContainer),
+      content: Text(message),
+      actions: const [SizedBox.shrink()],
+    );
+  }
 }
 
 /// Body before the first load: a spinner, or nothing when the banner explains.

@@ -12,8 +12,12 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
 `pubspec.yaml` is a Dart workspace over `apps/mobile` and `packages/supla_fake_cloud`, with a single root
 `pubspec.lock` (committed).
 
-- `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget
-  and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via `just ci`.
+- `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget,
+  golden and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via
+  `just ci`.
+- `just goldens`: regenerates the golden images in `apps/mobile/test/goldens/` (alchemist, ADR-0011); commit them with
+  the change. `just check` runs them too, with `TZ=Europe/Warsaw`. Goldens use only in-memory fakes with made-up data,
+  never the fake cloud or its fixtures (`golden_fixture_guard_test.dart` enforces it).
 - `just ux`: Patrol suite on a running emulator against a freshly started fake cloud. Needs `just setup-patrol` once.
   CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR.
 - `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`
@@ -54,11 +58,17 @@ library beyond `ChangeNotifier`:
   `SecureAccessTokenStore` wraps `flutter_secure_storage`.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
-  and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list
-  and thermostat screens. `MeterScreen` (`entry/flutter/meters/`) is opened from meter tiles. Tiles show a leading
-  icon (`entry/flutter/icons/`): a built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session
-  after the first channel load, retries once after the next successful poll, and never shows its errors.
-- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate tiles and from
+  and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list,
+  thermostat, meter and history screens. The channel list shows `ChannelCard`s in room sections; `MeterScreen`
+  (`entry/flutter/meters/`) is opened from meter cards. A card shows a leading icon (`entry/flutter/icons/`): a
+  built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session after the first channel load,
+  retries once after the next successful poll, and never shows its errors.
+- UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
+  colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
+  humidity-and-temperature and thermostat cards by the measured temperature. `ChannelCard` is the list's card,
+  `TemperatureDial` is the thermostat's target dial,
+  and the `ChannelScreenState` mixin gives a channel screen its `channel` and the `onTopRoute` call.
+- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate cards and from
   the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.

@@ -6,6 +6,7 @@ import '../../../domain/entities/history.dart';
 import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/channel_screen.dart';
 import 'history_chart.dart';
 import 'history_controller.dart';
 
@@ -27,33 +28,29 @@ class HistoryScreen extends StatefulWidget {
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
-class _HistoryScreenState extends State<HistoryScreen> {
+class _HistoryScreenState extends State<HistoryScreen>
+    with ChannelScreenState<HistoryScreen> {
+  @override
+  ChannelListController get list => widget.list;
+
+  @override
+  int get channelId => widget.channelId;
+
   HistoryController get _h => widget.history;
 
   @override
   void initState() {
     super.initState();
     _h.start();
-    // The list route is covered by now; keep states fresh while this is shown.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.list.poll.onTopRoute();
-    });
-  }
-
-  Channel? _channel() {
-    for (final c in widget.list.channels ?? const <Channel>[]) {
-      if (c.id == widget.channelId) return c;
-    }
-    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_h, widget.list]),
+      listenable: Listenable.merge([_h, list]),
       builder: (context, _) {
-        final channel = _channel();
-        final banner = _h.banner ?? widget.list.banner;
+        final channel = this.channel;
+        final banner = _h.banner ?? list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'History')),
           body: Column(
@@ -105,12 +102,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
         else if (_isEmpty(chart))
           const Center(child: Text(noHistory))
         else ...[
-          SizedBox(
-            height: 240,
-            child: HistoryChartView(
-              chart: chart,
-              range: _h.range,
-              format: (v) => _format(kind, humidity, channel, v),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+              child: SizedBox(
+                height: 240,
+                child: HistoryChartView(
+                  chart: chart,
+                  range: _h.range,
+                  now: _h.now,
+                  format: (v) => _format(kind, humidity, channel, v),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -121,6 +124,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               humidity: humidity,
               unit: _unit(channel),
             ),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ],
       ],
@@ -143,8 +147,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     Channel? channel,
     double v,
   ) => switch (kind) {
-    HistoryKind.energy => formatMeasure(v, 'kWh', 2),
-    HistoryKind.counter => formatMeasure(v, _unit(channel) ?? '', 3).trim(),
+    HistoryKind.energy ||
+    HistoryKind.counter => formatHistoryAmount(v, kind!, unit: _unit(channel)),
     _ => formatHistoryValue(v, humidity: humidity),
   };
 }

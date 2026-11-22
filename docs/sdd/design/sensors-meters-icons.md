@@ -44,6 +44,9 @@ Non-goals:
 - Electricity meter reactive/apparent power, power factor, phase angle and reverse/reactive energy counters.
 - A disk cache for icons; icons changed in the cloud show after the next app start.
 
+> Superseded by ux-refresh design §11 · 2026-11-22: the app has a dark theme; dark icon variants are still not used:
+> built-in icons follow the theme and user icons are drawn on a light backdrop in dark mode (ux-refresh design §5.1).
+
 ## 3. Constraints
 
 - Supla Cloud REST API v3 only (ADR-0002). The token scopes stay `channels_r`, `channels_ea`, `locations_r`:
@@ -165,6 +168,15 @@ Parsing rules:
   thermostat screen: per kept phase voltage (V), current (A), active power (W) and forward active energy (kWh); or the
   counter's calculated value, unit and raw counter; and, when a price is set, price per unit and total cost with the
   currency. `MeterScreen` counts as a channel screen for `PollController` and shows the shared `ErrorBanner`.
+
+> Superseded by ux-refresh design §11 · 2026-11-22: every card shows its icon at the top left (ux-refresh design §5.3).
+>
+> Superseded by ux-refresh design §11 · 2026-11-22: channels are cards in a grid per location with a primary and a
+> secondary value; offline cards use a muted style and the "offline" text (ux-refresh design §5.3).
+>
+> Superseded by ux-refresh plan T20 · 2026-11-22: offline cards with no attention state use a muted style; an offline
+> alarm or sensor-error card keeps `errorContainer` and an offline tank warning keeps `tertiaryContainer`, each with
+> the "offline" line and the value in `onSurfaceVariant` (ux-refresh design §5.3, revision 2).
 
 ### 5.3 User icons
 

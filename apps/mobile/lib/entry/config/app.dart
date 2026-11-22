@@ -30,6 +30,7 @@ import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
 import '../flutter/meters/meter_screen.dart';
 import '../flutter/thermostat/thermostat_screen.dart';
+import '../flutter/ui/theme.dart';
 
 /// What the app needs from the cloud for one account.
 typedef CloudClient = ({
@@ -194,6 +195,9 @@ class _OstojaAppState extends State<OstojaApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Ostoja',
+      theme: ostojaTheme(Brightness.light),
+      darkTheme: ostojaTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
       navigatorKey: _navigator,
       navigatorObservers: [_observer],
       home: const Scaffold(body: Center(child: CircularProgressIndicator())),
