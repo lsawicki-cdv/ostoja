@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 
 void main() {
@@ -113,5 +114,23 @@ void main() {
     ]) {
       expect(offered(f), isEmpty, reason: '$f');
     }
+  });
+
+  test('historyKind is set for climate and meter functions only', () {
+    const expected = {
+      ChannelFunction.thermometer: HistoryKind.temperature,
+      ChannelFunction.humidity: HistoryKind.humidity,
+      ChannelFunction.humidityAndTemperature: HistoryKind.climate,
+      ChannelFunction.electricityMeter: HistoryKind.energy,
+      ChannelFunction.icElectricityMeter: HistoryKind.counter,
+      ChannelFunction.icGasMeter: HistoryKind.counter,
+      ChannelFunction.icWaterMeter: HistoryKind.counter,
+      ChannelFunction.icHeatMeter: HistoryKind.counter,
+    };
+    for (final f in ChannelFunction.values) {
+      expect(f.historyKind, expected[f], reason: f.name);
+    }
+    expect(ChannelFunction.thermostat.historyKind, isNull);
+    expect(ChannelFunction.unsupported.historyKind, isNull);
   });
 }

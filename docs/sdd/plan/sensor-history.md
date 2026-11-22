@@ -41,7 +41,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        stop and tell the engineer before T2 (a design change may be needed).
   - Done when: the evidence file answers A1–A3 and holds no token, host, caption, id or history value.
 
-- [ ] **T2: History domain types, `historyKind` and the two ports**
+- [x] **T2: History domain types, `historyKind` and the two ports**
   - Traces: design §5.1 Domain; §2 G1; §6 Architecture
   - Files: `apps/mobile/lib/domain/entities/history.dart` (`HistorySample`, `HistoryKind`, `HistoryRange`,
     `HistorySeries`, sealed `HistoryChart` with `HistoryLine` and `HistoryBars`),
