@@ -104,13 +104,15 @@ Reads: docs/sdd/plan/sensor-history.md
 - feature review 1 · Minor 2 — prune_history.dart:20-27: the unawaited prune can race a sync between its read and its write and write back trimmed older samples — noted, not fixed: rare, only when trimming is needed, and the next visit downloads the rows again
 - feature review 1 · Minor 3 — prune_history.dart:21: an unreadable file (other function, version or corrupt) is skipped and kept beyond the 30-day rule of design §5.3 — fixed in T16
 - feature review 1 · Minor 4 — sign_out.dart:23: the comment "a stale history file is pruned later" claims too much — fixed in T16
-- feature review 1 · Minor 5 — CLAUDE.md:61,66: HistoryScreen is said to open from meter tiles, and `main.dart` is said to pick only three things — added as T17
+- feature review 1 · Minor 5 — CLAUDE.md:61,66: HistoryScreen is said to open from meter tiles, and `main.dart` is said to pick only three things — fixed in T17
 - feature review 1 · Minor 6 — history_screen.dart:43 copies `_channel()` and the post-frame `onTopRoute` block from MeterScreen and ThermostatScreen; "Total" formatting exists twice — noted, not fixed: left for the planned ux-refresh feature, which reworks these screens
 - feature review 1 · Minor 7 — history_controller.dart:73,109: two `historyKind == null` guards for a case app.dart rules out — noted, not fixed: harmless defensive code
 - feature review 1 · Minor 8 — the T13 commit body does not mention the first `just ux` run's Gradle exit code 1 — noted, not fixed: to be stated in the PR description
 - T15 code review 1 · Minor 1 — server_test.dart new test calls `historyRows` directly instead of over HTTP, so the route's 315 handling is not covered — noted, not fixed: no 315 fixture channel; recorded under Departures
 - T15 code review 1 · Minor 2 — the `315 || 320 || 330 || 340` case spans four lines — noted, not fixed: dart format output
 - T16 code review 1 · Minor 1 — prune_history_test.dart:43: the comment "4 has no readable file and is deleted" could say the write is a no-op for a missing file — noted, not fixed: test comment only
+- T17 code review 1 · Important 1 — CLAUDE.md:62 was 154 characters after the edit — fixed in T17
+- T17 code review 2 · Minor 1 — CLAUDE.md:62-63: the re-wrap breaks the code span `<app support dir>/history/<channelId>.json` across two lines — noted, not fixed: renders the same, the span already contains spaces
 
 ## Summary
 

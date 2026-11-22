@@ -308,7 +308,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        example "history is best effort; the token must still be cleared").
   - Done when: `just check` passes.
 
-- [ ] **T17: Correct two CLAUDE.md statements**
+- [x] **T17: Correct two CLAUDE.md statements**
   - Traces: feature review; design §5.4 Entry points
   - Files: `CLAUDE.md`
   - Test first: none (documentation).
