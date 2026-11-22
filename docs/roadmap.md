@@ -1,26 +1,26 @@
 # Ostoja roadmap
 
-Status: draft (proposed with the mobile-app-foundation design, 2026-11-11)
+Status: draft (proposed with the mobile-app-foundation design, 2026-11-11; progress updated 2026-11-22)
 
 Each milestone becomes its own feature with its own design, threat model and plan. The order follows the
 engineer's choice: app parity first, then the cloud, then Mill, then devices. Evidence for the feature list:
 `docs/sdd/research/2026-11-11-mobile-app-foundation/research.md` (K1–K18).
 
-| # | Milestone | Content | Depends on |
-| --- | --- | --- | --- |
-| M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers, humidity-and-temperature sensors, pump and heat-or-cold-source switches; fake cloud, live suite, Patrol, `just`, CI | — |
-| M2 | sensors-meters-icons | All other read-only sensor functions with a cloud state (humidity-only, pressure, wind, rain, weight, depth, distance, opening and other binary sensors, flood, motion, tanks); battery level; meters (electricity, impulse counters) with a detail screen; user icons. Split from history on 2026-11-17 (design `docs/sdd/design/sensors-meters-icons.md`) | M1 |
-| M2b | sensor-history | History charts from `measurement-logs` for thermometers, humidity sensors and meters (design `docs/sdd/design/sensor-history.md`) | M2 |
-| M2c | ux-refresh | Own theme (light and dark), room card grid, temperature tint, thermostat dial, goldens (design docs/sdd/design/ux-refresh.md) | M2b |
-| M3 | Control breadth | Dimmers, RGB/RGBW, CCT; gates, garage doors, locks; valves; other window types (roof window, facade blinds, awnings, curtains); staircase timer; thermostat modes, heat/cool, weekly schedule; rename channels | M1 |
-| M4 | Scenes, groups, schedules | Execute/stop scenes, channel groups and group actions, schedules list and enable/disable (REST, API ≥ 2.4) | M1 |
-| M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, e-mail/Access ID login; REST polling stays as fallback | M1 |
-| M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 |
-| M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 |
-| M8 | Self-hosted Supla | Official `supla-docker` on a home server; register with Autodiscover; switch the AURATON Box; app and live suite pointed at the own instance | M1 |
-| M9 | Rust Supla Cloud | REST-compatible subset first (verified by the M1–M4 contract tests and fake-cloud fixtures), then the SRPC server for clients and devices; replaces M8's instance | M8 |
-| M10 | Mill devices | Mill socket (Gen3 local API if the socket is Gen3, otherwise the Mill cloud) and air purifier (Mill cloud, payloads to be captured); where the integration lives (app or Rust cloud) decided then | M9 (or M1 for an app-only variant) |
-| M11 | Rust devices | Device firmware in Rust speaking the Supla device protocol to the Rust cloud | M9 |
+| # | Milestone | Content | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers, humidity-and-temperature sensors, pump and heat-or-cold-source switches; fake cloud, live suite, Patrol, `just`, CI | — | Done (merged to `main`) |
+| M2 | sensors-meters-icons | All other read-only sensor functions with a cloud state (humidity-only, pressure, wind, rain, weight, depth, distance, opening and other binary sensors, flood, motion, tanks); battery level; meters (electricity, impulse counters) with a detail screen; user icons. Split from history on 2026-11-17 (design `docs/sdd/design/sensors-meters-icons.md`) | M1 | Done (merged to `main`, PR #13) |
+| M2b | sensor-history | History charts from `measurement-logs` for thermometers, humidity sensors and meters (design `docs/sdd/design/sensor-history.md`) | M2 | Done, on branch `sensor-history`; awaiting merge |
+| M2c | ux-refresh | Own theme (light and dark), room card grid, temperature tint, thermostat dial, goldens (design `docs/sdd/design/ux-refresh.md`) | M2b | Done, on branch `ux-refresh` (cut from `sensor-history`); merge after M2b |
+| M3 | Control breadth | Dimmers, RGB/RGBW, CCT; gates, garage doors, locks; valves; other window types (roof window, facade blinds, awnings, curtains); staircase timer; thermostat modes, heat/cool, weekly schedule; rename channels | M1 | Planned |
+| M4 | Scenes, groups, schedules | Execute/stop scenes, channel groups and group actions, schedules list and enable/disable (REST, API ≥ 2.4) | M1 | Planned |
+| M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, e-mail/Access ID login; REST polling stays as fallback | M1 | Planned |
+| M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 | Planned |
+| M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 | Planned |
+| M8 | Self-hosted Supla | Official `supla-docker` on a home server; register with Autodiscover; switch the AURATON Box; app and live suite pointed at the own instance | M1 | Planned |
+| M9 | Rust Supla Cloud | REST-compatible subset first (verified by the M1–M4 contract tests and fake-cloud fixtures), then the SRPC server for clients and devices; replaces M8's instance | M8 | Planned |
+| M10 | Mill devices | Mill socket (Gen3 local API if the socket is Gen3, otherwise the Mill cloud) and air purifier (Mill cloud, payloads to be captured); where the integration lives (app or Rust cloud) decided then | M9 (or M1 for an app-only variant) | Planned |
+| M11 | Rust devices | Device firmware in Rust speaking the Supla device protocol to the Rust cloud | M9 | Planned |
 
 ## Open questions
 
