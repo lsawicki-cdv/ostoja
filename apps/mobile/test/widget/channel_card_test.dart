@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
@@ -439,6 +441,96 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  group('caption semantics node', () {
+    String label(Channel c) => '${c.caption}, ${tileValueText(c)}';
+
+    SemanticsNode node(WidgetTester t, Channel c) =>
+        t.getSemantics(find.bySemanticsLabel(label(c)));
+
+    bool hasTap(SemanticsNode n) =>
+        n.getSemanticsData().hasAction(SemanticsAction.tap);
+
+    bool isButton(SemanticsNode n) =>
+        n.getSemanticsData().flagsCollection.isButton;
+
+    testWidgets('tappable cards are one labelled button that opens', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var opened = 0;
+      void open() => opened++;
+      final cards = [
+        (
+          _ch(ChannelFunction.thermometer, const ClimateState(temperature: 20)),
+          () => _pump(
+            tester,
+            _ch(
+              ChannelFunction.thermometer,
+              const ClimateState(temperature: 20),
+            ),
+            onOpenHistory: open,
+          ),
+        ),
+        (
+          _ch(ChannelFunction.thermostat, _tempState),
+          () => _pump(
+            tester,
+            _ch(ChannelFunction.thermostat, _tempState),
+            onOpenThermostat: open,
+          ),
+        ),
+        (
+          _ch(ChannelFunction.icGasMeter, const ImpulseCounterState()),
+          () => _pump(
+            tester,
+            _ch(ChannelFunction.icGasMeter, const ImpulseCounterState()),
+            onOpenMeter: open,
+          ),
+        ),
+      ];
+      for (final (c, pump) in cards) {
+        opened = 0;
+        await pump();
+        expect(find.bySemanticsLabel(label(c)), findsOneWidget);
+        final n = node(tester, c);
+        expect(hasTap(n), isTrue);
+        expect(isButton(n), isTrue);
+        tester.semantics.tap(find.semantics.byLabel(label(c)));
+        expect(opened, 1);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('a read-only card has neither tap nor button', (tester) async {
+      final handle = tester.ensureSemantics();
+      final c = _ch(ChannelFunction.pumpSwitch, const SwitchState());
+      await _pump(tester, c);
+      expect(find.bySemanticsLabel(label(c)), findsOneWidget);
+      final n = node(tester, c);
+      expect(hasTap(n), isFalse);
+      expect(isButton(n), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('the switch and shutter buttons keep their own nodes', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final sw = _ch(ChannelFunction.powerSwitch, const SwitchState(on: true));
+      await _pump(tester, sw);
+      expect(find.bySemanticsLabel(label(sw)), findsOneWidget);
+      expect(hasTap(tester.getSemantics(find.byType(Switch))), isTrue);
+      final sh = _ch(ChannelFunction.rollerShutter, const ShutterState());
+      await _pump(tester, sh);
+      expect(find.bySemanticsLabel(label(sh)), findsOneWidget);
+      for (final t in ['Reveal', 'Shut', 'Stop']) {
+        final n = tester.getSemantics(find.widgetWithText(TextButton, t));
+        expect(hasTap(n), isTrue);
+      }
+      handle.dispose();
+    });
   });
 
   testWidgets('meets the labelled tap target guideline', (tester) async {

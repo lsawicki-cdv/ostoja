@@ -242,7 +242,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     2. Set the banner's colours from the scheme and regenerate the banner golden with `just goldens`.
   - Done when: `just check` passes.
 
-- [ ] **T14: Accessibility guideline tests**
+- [x] **T14: Accessibility guideline tests**
   - Traces: design §5.7 Tests (accessibility); §8 Accessibility; §12 A3; threats U3
   - Files: `apps/mobile/test/widget/accessibility_test.dart`; a fix goes in the widget file concerned and its existing
     test

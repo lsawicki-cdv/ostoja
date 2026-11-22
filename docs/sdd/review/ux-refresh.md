@@ -129,6 +129,10 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T13 code review 1 · Minor 1 — sign_in_screen_test.dart: the card test does not check centring, so `Center` and `maxWidth: 480` could go unnoticed — noted, not fixed: the T15 sign-in golden shows the layout
 - T13 code review 1 · Minor 2 — sign_in_screen.dart: the card content nests about ten levels deep — noted, not fixed: split into a helper at the next sign-in change
 - T13 code review 1 · Minor 3 — sign_in_screen.dart: the inline error text uses `colorScheme.error` — noted, not fixed: it sits on the card surface, where `error` is the right role; T14 checks its contrast
+- T14 code review 1 · Important 1 — channel_card.dart:107-139: the card tap moved to the caption semantics node with no test, so dropping `onTap` would pass the tap-target guideline vacuously — fixed in T14
+- T14 code review 1 · Minor 1 — accessibility_test.dart: `_channels8` was oddly named and declared after `main` — fixed in T14
+- T14 code review 1 · Minor 2 — thermostat_screen.dart: the new tooltips "Lower target" / "Raise target" are untested — noted, not fixed: no finder collides and the guideline test covers the stepper
+- T14 code review 1 · Minor 3 — the guideline checks run for every screen in light and dark at 360 dp, as A3 and §5.7 ask — noted, not fixed: confirmation, no action
 
 ## Summary
 

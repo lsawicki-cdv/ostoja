@@ -179,6 +179,23 @@ final _listChannels = [
   _ch(17, 'Pump', ChannelFunction.pumpSwitch, const SwitchState()),
 ];
 
+final _meter = _ch(
+  8,
+  'Main meter',
+  ChannelFunction.electricityMeter,
+  const ElectricityMeterState(
+    phases: [
+      ElectricityMeterPhase(
+        number: 1,
+        voltage: 230.5,
+        current: 1.25,
+        powerActive: 288,
+        totalForwardActiveEnergy: 10.5,
+      ),
+    ],
+  ),
+);
+
 void main() {
   final themes = {
     'light': ostojaTheme(Brightness.light),
@@ -288,7 +305,7 @@ void main() {
   });
 
   screenTest('meter screen', (tester, theme) async {
-    final channel = _channels8;
+    final channel = _meter;
     await pumpControlled(tester, theme, [
       channel,
     ], (c) => MeterScreen(controller: c, channelId: 8, onOpenHistory: () {}));
@@ -362,20 +379,3 @@ void main() {
     await guidelines(tester);
   });
 }
-
-final _channels8 = _ch(
-  8,
-  'Main meter',
-  ChannelFunction.electricityMeter,
-  const ElectricityMeterState(
-    phases: [
-      ElectricityMeterPhase(
-        number: 1,
-        voltage: 230.5,
-        current: 1.25,
-        powerActive: 288,
-        totalForwardActiveEnergy: 10.5,
-      ),
-    ],
-  ),
-);
