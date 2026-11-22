@@ -48,6 +48,7 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T5 code review 1 · Minor 3 — channel_screen_test.dart: the refresh count proves the call after the first frame but not that it happens exactly once — noted, not fixed: acceptable, as the reviewer judged
 - T6 code review 1 · Minor 1 — channel_icon_test.dart: the decode-error fallback is tested only in light mode — noted, not fixed: the task asks only that the fallback stay unchanged
 - T6 code review 1 · Minor 2 — channel_icon.dart: the backdrop `DecoratedBox` has no padding — noted, not fixed: checked visually in the T15 goldens
+- T7 code review 1 · Important 1 — design change: channel_card.dart:79-81 gives an offline channel in alarm (flood, no-liquid, container level, tank) the muted offline style instead of `errorContainer`; design §5.3 does not settle offline versus alarm, and threat U3 asks that alarm states stay visible — design change pending
 
 ## Summary
 
