@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Component>
+title apps/mobile — components after sensor-history (new or changed marked *)
+Container_Boundary(app, "apps/mobile") {
+  Component(ui, "Channel list (onOpenHistory*), MeterScreen (History button*), HistoryScreen*, HistoryController*, history chart* (fl_chart), PollController", "Entry/Framework (Flutter)", "Opens and draws history")
+  Component(cfg, "main.dart* / app.dart*", "Entry/Config", "Composition root; resolves the store directory; history route")
+  Component(uc, "SyncChannelHistory*, BuildHistoryChart*, PruneHistory*, SignOut*, ListChannels, RefreshChannelStates, ...", "UseCases")
+  Component(ent, "HistorySample*, HistoryKind*, HistoryRange*, sealed HistoryChart*, ChannelFunction.historyKind*", "Domain/Entities")
+  Component(logs, "MeasurementLogRepository*", "Domain/Repositories (port)")
+  Component(store, "HistoryStore*", "Domain/Repositories (port)")
+  Component(repo, "ChannelRepository, AccessTokenStore, ...", "Domain/Repositories (ports)")
+  Component(rest, "SuplaCloudRestClient*", "Entry/Adapters", "package:http")
+  Component(files, "FileHistoryStore*", "Entry/Adapters", "dart:io")
+}
+System_Ext(cloud, "Supla Cloud")
+SystemDb_Ext(disk, "App-private storage", "history/<channelId>.json")
+Rel(cfg, ui, "Wires")
+Rel(ui, uc, "Calls")
+Rel(uc, ent, "Uses")
+Rel(uc, logs, "Uses")
+Rel(uc, store, "Uses")
+Rel(uc, repo, "Uses")
+Rel(rest, logs, "Implements")
+Rel(rest, repo, "Implements")
+Rel(files, store, "Implements")
+Rel(rest, cloud, "HTTPS /api/3: channels, channels/states, user-icons, measurement-logs*")
+Rel(files, disk, "Reads, writes, deletes")
+@enduml

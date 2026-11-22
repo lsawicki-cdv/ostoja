@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1201px" preserveAspectRatio="none" style="width:1382px;height:1201px;" version="1.1" viewBox="0 0 1382 1201" width="1382px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="650" x="369.5" y="19.2419">apps/mobile — components after sensor-history (new or changed marked *)</text><!--MD5=[d5ac3844f66b12d9e08170e47495e096]
+cluster app--><rect fill="#FFFFFF" height="1142" style="stroke: #444444; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="944" x="22" y="48.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="75" x="456.5" y="65.4818">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="100" x="444" y="86.6878">apps/mobile</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="67" x="460.5" y="104.2039">[Container]</text><!--MD5=[bf1b4add2ee2e1b53e65912b20fb7ef4]
+entity ui--><rect fill="#85BBF0" height="243.3684" style="stroke: #78A8D8; stroke-width: 1.5;" width="219" x="266.5" y="354.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="339.5" y="377.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="105" x="323.5" y="397.964">Channel list (</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="141" x="303.5" y="419.756">onOpenHistory*),</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="167" x="290.5" y="441.5481">MeterScreen (History</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="199" x="276.5" y="463.3401">button*), HistoryScreen*</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="162" x="293" y="485.1322">, HistoryController*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="193" x="277.5" y="506.9242">history chart* (fl_chart),</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="111" x="320.5" y="528.7163">PollController</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="144" x="304" y="546.2324">[Entry/Framework (Flutter)]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="378" y="564.7143"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="169" x="291.5" y="583.7822">Opens and draws history</text><!--MD5=[6a88aea038141ee488e61f39bf1ca119]
+entity cfg--><rect fill="#85BBF0" height="150.7519" style="stroke: #78A8D8; stroke-width: 1.5;" width="203" x="274.5" y="124.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="339.5" y="147.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="183" x="284.5" y="167.964">main.dart* / app.dart*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="339.5" y="185.4801">[Entry/Config]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="378" y="203.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="178" x="285" y="223.03">Composition root; resolves</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="178" x="285" y="242.0979">the store directory; history</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="36" x="358" y="261.1658">route</text><!--MD5=[3a45786a43c258a5cec52944ed422cce]
+entity uc--><rect fill="#85BBF0" height="183.4405" style="stroke: #78A8D8; stroke-width: 1.5;" width="219" x="266.5" y="676.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="339.5" y="699.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="176" x="286" y="719.964">SyncChannelHistory*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="159" x="294.5" y="741.756">BuildHistoryChart*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="199" x="276.5" y="763.5481">PruneHistory*, SignOut*</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="118" x="315" y="785.3401">, ListChannels,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="197" x="277.5" y="807.1322">RefreshChannelStates, ..</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="5" x="373.5" y="828.9242">.</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="55" x="348.5" y="846.4403">[UseCases]</text><!--MD5=[f508bc0ecf067bf6e38d0b513b42cc85]
+entity ent--><rect fill="#85BBF0" height="183.4405" style="stroke: #78A8D8; stroke-width: 1.5;" width="202" x="38" y="991.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="102.5" y="1014.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="131" x="71.5" y="1034.964">HistorySample*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="109" x="82.5" y="1056.756">HistoryKind*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="178" x="48" y="1078.5481">HistoryRange*, sealed</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="117" x="78.5" y="1100.3401">HistoryChart*,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="144" x="67" y="1122.1322">ChannelFunction.</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="103" x="87.5" y="1143.9242">historyKind*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="91" x="93.5" y="1161.4403">[Domain/Entities]</text><!--MD5=[5939ead6c52284c5685e8f12707b4421]
+entity logs--><rect fill="#85BBF0" height="96.2723" style="stroke: #78A8D8; stroke-width: 1.5;" width="247" x="497.5" y="1035.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="584.5" y="1057.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="227" x="507.5" y="1078.464">MeasurementLogRepository</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="9" x="616.5" y="1100.256">*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="150" x="546" y="1117.7721">[Domain/Repositories (port)]</text><!--MD5=[0686720d71d32ea68f81164171d509ce]
+entity store--><rect fill="#85BBF0" height="74.4803" style="stroke: #78A8D8; stroke-width: 1.5;" width="170" x="780" y="1046.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="828.5" y="1068.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="109" x="810.5" y="1089.464">HistoryStore*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="150" x="790" y="1106.9801">[Domain/Repositories (port)]</text><!--MD5=[ae38f3df50bbf8acf027574e6a8bac37]
+entity repo--><rect fill="#85BBF0" height="96.2723" style="stroke: #78A8D8; stroke-width: 1.5;" width="187" x="275.5" y="1035.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="332.5" y="1057.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="158" x="288" y="1078.464">ChannelRepository,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="167" x="285.5" y="1100.256">AccessTokenStore, ...</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="155" x="291.5" y="1117.7721">[Domain/Repositories (ports)]</text><!--MD5=[ac40dd4c03671801018102ca7be9c337]
+entity rest--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="202" x="555" y="711.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="619.5" y="734.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="182" x="565" y="754.964">SuplaCloudRestClient*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="613" y="772.4801">[Entry/Adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="658" y="790.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="88" x="612" y="810.03">package:http</text><!--MD5=[82f23cda116f7491e2ad662b9686858a]
+entity files--><rect fill="#85BBF0" height="112.6161" style="stroke: #78A8D8; stroke-width: 1.5;" width="157" x="792.5" y="711.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="834.5" y="734.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="137" x="802.5" y="754.964">FileHistoryStore*</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="86" x="828" y="772.4801">[Entry/Adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="873" y="790.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="44" x="849" y="810.03">dart:io</text><!--MD5=[3a4d72efb1b53e1acbdd1189cccbc328]
+entity cloud--><rect fill="#999999" height="58.1362" style="stroke: #8A8A8A; stroke-width: 1.5;" width="118" x="985" y="1054.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="995" y="1076.8439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="95" x="996.5" y="1097.464">Supla Cloud</text><!--MD5=[3aef3466144a60d8e52f82544e729ce7]
+entity disk--><path d="M1139.5,1040.5158 C1139.5,1030.5158 1233,1030.5158 1233,1030.5158 C1233,1030.5158 1326.5,1030.5158 1326.5,1040.5158 L1326.5,1125.7878 C1326.5,1135.7878 1233,1135.7878 1233,1135.7878 C1233,1135.7878 1139.5,1135.7878 1139.5,1125.7878 L1139.5,1040.5158 " fill="#999999" style="stroke: #8A8A8A; stroke-width: 1.5;"/><path d="M1139.5,1040.5158 C1139.5,1050.5158 1233,1050.5158 1233,1050.5158 C1233,1050.5158 1326.5,1050.5158 1326.5,1040.5158 " fill="none" style="stroke: #8A8A8A; stroke-width: 1.5;"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="1184" y="1067.3439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="158" x="1154" y="1087.964">App-private storage</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="1235" y="1107.6179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="167" x="1149.5" y="1126.6859">history/&lt;channelId&gt;.json</text><!--MD5=[a626fc6f9085f95256831963672126ca]
+link cfg to ui--><path d="M376,275.5258 C376,298.3258 376,324.0758 376,349.3058 " fill="none" id="cfg-&gt;ui" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="376,354.3458,380,345.3458,376,349.3458,372,345.3458,376,354.3458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="37" x="377" y="320.4129">Wires</text><!--MD5=[f77b4a40c217a1da66e4e08ea1eb030f]
+link ui to uc--><path d="M376,597.9058 C376,622.3158 376,647.6758 376,671.0958 " fill="none" id="ui-&gt;uc" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="376,676.3758,380,667.3758,376,671.3758,372,667.3758,376,676.3758" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="377" y="642.4129">Calls</text><!--MD5=[b510e44102a43c8bcadd4ae38d329343]
+link uc to ent--><path d="M307.45,859.5458 C277.18,899.5258 241.58,946.5358 210.93,987.0158 " fill="none" id="uc-&gt;ent" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="207.6,991.4158,216.2191,986.6503,210.616,987.4279,209.8384,981.8247,207.6,991.4158" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="280" y="930.9129">Uses</text><!--MD5=[506867bd132deb101cb47688926f64bc]
+link uc to logs--><path d="M375.43,859.7658 C379.41,894.6958 389.41,933.0058 412,961.5158 C432.52,987.4058 450.9,975.8758 480,991.5158 C502.7,1003.7158 526.58,1018.3058 548.09,1032.1758 " fill="none" id="uc-&gt;logs" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="552.37,1034.9458,546.9822,1026.7013,548.1706,1032.232,542.64,1033.4204,552.37,1034.9458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="413" y="930.9129">Uses</text><!--MD5=[443651263e02b0c00dd8f6c8f78db8c6]
+link uc to store--><path d="M485.64,829.5658 C521.9,851.1658 556.46,873.9658 570,889.5158 C593,915.9258 574.53,939.7958 602,961.5158 C658.76,1006.3858 696.95,959.8458 762,991.5158 C787.28,1003.8258 811.16,1024.0458 829.55,1042.2558 " fill="none" id="uc-&gt;store" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="833.15,1045.8658,829.633,1036.6663,829.6216,1042.3232,823.9648,1042.3117,833.15,1045.8658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="603" y="930.9129">Uses</text><!--MD5=[5efbd89662ce4f29b10ff5555c67941a]
+link uc to repo--><path d="M345.84,859.8458 C343.46,869.7658 341.42,879.7958 340,889.5158 C333.05,937.0458 342.76,991.1258 352.76,1029.8458 " fill="none" id="uc-&gt;repo" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="354.11,1034.9658,355.6596,1025.2397,352.8235,1030.1342,347.9289,1027.2981,354.11,1034.9658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="30" x="341" y="930.9129">Uses</text><!--MD5=[61dff5f8bb0c810abd5e6ad8435fd847]
+link rest to logs--><path d="M653.42,824.7558 C651.28,863.2658 647.65,915.6258 642,961.5158 C639.22,984.0558 635.1,1008.7858 631.25,1029.9458 " fill="none" id="rest-&gt;logs" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="630.32,1034.9658,635.8759,1026.8337,631.2207,1030.0476,628.0067,1025.3925,630.32,1034.9658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="650" y="930.9129">Implements</text><!--MD5=[a882fb120eb869c272e55739bd1d818a]
+link rest to repo--><path d="M558.97,824.5758 C532.44,842.8958 505.19,864.9458 484,889.5158 C460.63,916.6058 465.84,930.5058 448,961.5158 C434.67,984.6858 418.7,1009.5158 404.62,1030.5758 " fill="none" id="rest-&gt;repo" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="401.83,1034.7358,410.163,1029.486,404.6134,1030.5822,403.5172,1025.0326,401.83,1034.7358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="485" y="930.9129">Implements</text><!--MD5=[dbf76b37f30074f4a9710484607d1729]
+link files to store--><path d="M869.93,824.6158 C868.75,886.5558 866.85,985.2758 865.79,1040.7258 " fill="none" id="files-&gt;store" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="865.69,1045.9558,869.8437,1037.0257,865.7757,1040.9566,861.8449,1036.8886,865.69,1045.9558" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="80" x="870" y="930.9129">Implements</text><!--MD5=[163fc2d923bf5864b21071f96ee609a8]
+link rest to cloud--><path d="M717.22,824.5458 C734.8,837.9058 754.73,850.8058 775,859.5158 C851.13,892.2358 893.46,838.8258 959,889.5158 C1009.82,928.8158 1030.93,1004.9558 1039.17,1048.7858 " fill="none" id="rest-&gt;cloud" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="1040.11,1053.9658,1042.4233,1044.3925,1039.2093,1049.0476,1034.5541,1045.8337,1040.11,1053.9658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="1013" y="904.4129">HTTPS /api/3: channels</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="1013" y="922.1189">, channels/states, user</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="143" x="1015.5" y="939.8249">-icons, measurement-</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="33" x="1070.5" y="957.5309">logs*</text><!--MD5=[6b84a894ddebbd91e65b72be9b3e8b8c]
+link files to disk--><path d="M949.76,776.8558 C1023.94,788.5558 1132.59,817.6058 1194,889.5158 C1225.92,926.8958 1234.26,983.2058 1235.45,1025.2858 " fill="none" id="files-&gt;disk" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="1235.56,1030.3458,1239.3533,1021.2568,1235.4457,1025.3472,1231.3554,1021.4396,1235.56,1030.3458" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="142" x="1228" y="930.9129">Reads, writes, deletes</text><!--MD5=[863df08f13b3a6ab9486a0abdb02188c]
+@startuml
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam Arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 0
+    FontColor #444444
+    BorderColor #444444
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+skinparam database<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+skinparam database<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+
+
+
+
+title apps/mobile — components after sensor-history (new or changed marked *)
+rectangle "==apps/mobile\n<size:12>[Container]</size>" <<boundary>> as app {
+  rectangle "==Channel list (onOpenHistory*), MeterScreen (History button*), HistoryScreen*, HistoryController*, history chart* (fl_chart), PollController\n//<size:12>[Entry/Framework (Flutter)]</size>//\n\n Opens and draws history" <<component>> as ui
+  rectangle "==main.dart* / app.dart*\n//<size:12>[Entry/Config]</size>//\n\n Composition root; resolves the store directory; history route" <<component>> as cfg
+  rectangle "==SyncChannelHistory*, BuildHistoryChart*, PruneHistory*, SignOut*, ListChannels, RefreshChannelStates, ...\n//<size:12>[UseCases]</size>//" <<component>> as uc
+  rectangle "==HistorySample*, HistoryKind*, HistoryRange*, sealed HistoryChart*, ChannelFunction.historyKind*\n//<size:12>[Domain/Entities]</size>//" <<component>> as ent
+  rectangle "==MeasurementLogRepository*\n//<size:12>[Domain/Repositories (port)]</size>//" <<component>> as logs
+  rectangle "==HistoryStore*\n//<size:12>[Domain/Repositories (port)]</size>//" <<component>> as store
+  rectangle "==ChannelRepository, AccessTokenStore, ...\n//<size:12>[Domain/Repositories (ports)]</size>//" <<component>> as repo
+  rectangle "==SuplaCloudRestClient*\n//<size:12>[Entry/Adapters]</size>//\n\n package:http" <<component>> as rest
+  rectangle "==FileHistoryStore*\n//<size:12>[Entry/Adapters]</size>//\n\n dart:io" <<component>> as files
+}
+rectangle "==Supla Cloud" <<external_system>> as cloud
+database "==App-private storage\n\n history/<channelId>.json" <<external_system>> as disk
+cfg - -> ui : "===Wires"
+ui - -> uc : "===Calls"
+uc - -> ent : "===Uses"
+uc - -> logs : "===Uses"
+uc - -> store : "===Uses"
+uc - -> repo : "===Uses"
+rest - -> logs : "===Implements"
+rest - -> repo : "===Implements"
+files - -> store : "===Implements"
+rest - -> cloud : "===HTTPS /api/3: channels, channels/states, user-icons, measurement-logs*"
+files - -> disk : "===Reads, writes, deletes"
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
