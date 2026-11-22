@@ -1,7 +1,7 @@
 # 0011. Golden tests with `alchemist`
 
 Date: 2026-11-22
-Status: proposed
+Status: accepted
 Feature: ux-refresh
 
 ## Context

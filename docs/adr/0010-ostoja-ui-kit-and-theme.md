@@ -1,7 +1,7 @@
 # 0010. Ostoja UI kit and theme in `lib/entry/flutter/ui/`
 
 Date: 2026-11-22
-Status: proposed
+Status: accepted
 Feature: ux-refresh
 
 ## Context

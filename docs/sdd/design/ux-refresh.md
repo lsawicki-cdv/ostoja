@@ -1,6 +1,7 @@
 # Design — ux-refresh
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-22
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-22-ux-refresh/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/sensor-history.md,
 docs/sdd/review/sensor-history.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
