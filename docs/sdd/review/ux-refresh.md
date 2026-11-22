@@ -35,6 +35,13 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: nothing departs from the task; the files are the ones the task lists, on wrapped lines
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/test/widget/channel_screen_test.dart`
+- T8
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: nothing departs from the task; the files are the ones the task lists, on wrapped lines; the Patrol offline
+    test walks the list and counts switches instead of waiting for two visible ones, and the sensors-and-meter test
+    jumps to the top before each `scrollTo`, because the grid builds fewer cards at once
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/patrol_test/app_test.dart`
 
 ## Findings
 

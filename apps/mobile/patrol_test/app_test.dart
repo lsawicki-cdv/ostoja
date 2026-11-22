@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:patrol/patrol.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -47,6 +48,15 @@ Future<int> _countOn() async =>
 
 Switch _firstSwitch(PatrolIntegrationTester $) =>
     $.tester.widget<Switch>(find.byType(Switch).first);
+
+/// Jumps the home list back to the top; `scrollTo` only scrolls down.
+Future<void> _toTop(PatrolIntegrationTester $) async {
+  $.tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(0);
+  await $.pump(const Duration(milliseconds: 300));
+}
 
 /// Pumps until [done] holds; the app polls the cloud every 10 s.
 Future<void> _until(
@@ -135,7 +145,7 @@ void main() {
     };
     final before = targets(await _states());
 
-    await $(find.textContaining(', target '))
+    await $(find.bySemanticsLabel(RegExp(r', target ')))
         .scrollTo(step: 300, maxScrolls: 60)
         .tap();
     await $(const Key('target-up')).tap();
@@ -157,16 +167,25 @@ void main() {
     // The hand-made POWERSWITCH and LIGHTSWITCH sit on devices 2 and 3.
     await _call('POST', '/_control/devices/2/offline');
 
-    await $(Switch).scrollTo(step: 300, maxScrolls: 60);
     // The next poll (10 s) picks the change up.
-    await _until($, () {
-      final enabled = [
-        for (final s in $.tester.widgetList<Switch>(find.byType(Switch)))
-          s.onChanged != null,
-      ];
-      return enabled.contains(false) && enabled.contains(true);
-    });
-    expect($('offline'), findsWidgets);
+    await $.pump(const Duration(seconds: 12));
+
+    // The cards are lazy: walk the list and note every switch on the way.
+    await _toTop($);
+    var disabled = 0;
+    var enabled = 0;
+    var offline = 0;
+    for (var i = 0; i < 60; i++) {
+      for (final s in $.tester.widgetList<Switch>(find.byType(Switch))) {
+        s.onChanged == null ? disabled++ : enabled++;
+      }
+      offline += find.text('offline').evaluate().length;
+      await $.tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await $.pump(const Duration(milliseconds: 100));
+    }
+    expect(disabled, greaterThan(0));
+    expect(enabled, greaterThan(0));
+    expect(offline, greaterThan(0));
   });
 
   patrolTest('revoked token returns to sign-in', ($) async {
@@ -186,12 +205,15 @@ void main() {
     await _signIn($);
 
     // A flood sensor reads "OK" or "Alarm"; a tank shows its fill level.
+    await _toTop($);
     await $(find.textContaining(RegExp(r'^(OK|Alarm)$')))
         .scrollTo(step: 300, maxScrolls: 60);
+    await _toTop($);
     await $(find.textContaining(RegExp(r'^\d+ %'), findRichText: true))
         .scrollTo(step: 300, maxScrolls: 60);
 
-    final meter = await $(find.textContaining(' kWh, '))
+    await _toTop($);
+    final meter = await $(find.bySemanticsLabel(RegExp(r' kWh, ')))
         .scrollTo(step: 300, maxScrolls: 60);
     expect(meter, findsWidgets);
     await meter.first.tap();
@@ -206,7 +228,7 @@ void main() {
 
     // Built-in icons are Icon widgets, so an Image in a tile is a user icon.
     final userIcon = find.descendant(
-      of: find.byType(ListTile),
+      of: find.byType(ChannelCard),
       matching: find.byType(Image),
     );
     await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
@@ -217,8 +239,9 @@ void main() {
     await _launch($);
     await _signIn($);
 
-    // A thermometer tile reads only a temperature; thermostats add a target.
-    final tile = find.textContaining(RegExp(r'^-?\d+\.\d °C$'));
+    // A thermometer card's label ends in one temperature; a thermostat's
+    // ends in its target.
+    final tile = find.bySemanticsLabel(RegExp(r', -?\d+\.\d °C$'));
     await $(tile).scrollTo(step: 300, maxScrolls: 60);
     await $(tile).first.tap();
     await $(find.textContaining('Min ')).waitUntilVisible();
@@ -233,7 +256,8 @@ void main() {
     await _launch($);
     await _signIn($);
 
-    final meter = await $(find.textContaining(' kWh, '))
+    await _toTop($);
+    final meter = await $(find.bySemanticsLabel(RegExp(r' kWh, ')))
         .scrollTo(step: 300, maxScrolls: 60);
     await meter.first.tap();
     await $('History').tap();

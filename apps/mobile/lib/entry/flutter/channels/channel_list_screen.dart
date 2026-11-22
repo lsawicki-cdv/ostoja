@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/channel.dart';
+import '../../../domain/entities/channel_action.dart';
 import '../error_banner.dart';
+import '../ui/channel_card.dart';
 import 'channel_list_controller.dart';
-import 'channel_tile.dart';
 
 /// Channels grouped by location. Polls while it is the top route.
 /// The caller owns [controller] and must dispose it.
@@ -93,32 +94,81 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     for (final ch in channels) {
       groups.putIfAbsent(ch.location.id, () => []).add(ch);
     }
-    return ListView(
-      children: [
-        for (final group in groups.values) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text(
-              group.first.location.caption,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          for (final ch in group)
-            ChannelTile(
-              key: ValueKey(ch.id),
-              channel: ch,
-              userIcon: _c.icons[ch.userIconId],
-              pending: _c.tracker.statusOf(ch.id),
-              actionError: _c.actionError(ch.id),
-              onAction: (a) => _c.act(ch, a),
-              onOpenThermostat: () => widget.onOpenThermostat(ch),
-              onOpenMeter: () => widget.onOpenMeter(ch),
-              onOpenHistory: widget.onOpenHistory == null
-                  ? null
-                  : () => widget.onOpenHistory!(ch),
-            ),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = box.maxWidth >= 600 ? 3 : 2;
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 16),
+          children: [
+            for (final group in groups.values) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(
+                  group.first.location.caption,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              for (final row in _rows(group, columns))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, ch) in row.indexed) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: _card(ch)),
+                        ],
+                        // Keeps a short last row at the column width.
+                        if (!_isShutter(row.first))
+                          for (var i = row.length; i < columns; i++) ...[
+                            const SizedBox(width: 8),
+                            const Spacer(),
+                          ],
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
+
+  bool _isShutter(Channel ch) => ch.function.offers(const Stop());
+
+  /// Rows of [columns] cards; a shutter card takes a row of its own.
+  List<List<Channel>> _rows(List<Channel> group, int columns) {
+    final rows = <List<Channel>>[];
+    var row = <Channel>[];
+    for (final ch in group) {
+      if (_isShutter(ch)) {
+        if (row.isNotEmpty) rows.add(row);
+        rows.add([ch]);
+        row = [];
+      } else {
+        row.add(ch);
+        if (row.length == columns) {
+          rows.add(row);
+          row = [];
+        }
+      }
+    }
+    if (row.isNotEmpty) rows.add(row);
+    return rows;
+  }
+
+  Widget _card(Channel ch) => ChannelCard(
+    channel: ch,
+    userIcon: _c.icons[ch.userIconId],
+    pending: _c.tracker.statusOf(ch.id),
+    actionError: _c.actionError(ch.id),
+    onAction: (a) => _c.act(ch, a),
+    onOpenThermostat: () => widget.onOpenThermostat(ch),
+    onOpenMeter: () => widget.onOpenMeter(ch),
+    onOpenHistory: widget.onOpenHistory == null
+        ? null
+        : () => widget.onOpenHistory!(ch),
+  );
 }
