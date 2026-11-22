@@ -4,6 +4,7 @@ import '../../domain/entities/cloud_account.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
@@ -50,11 +51,15 @@ class OstojaApp extends StatefulWidget {
     super.key,
     required this.store,
     required this.clientFactory,
+    required this.historyStoreFactory,
     this.allowCleartext = false,
   });
 
   final AccessTokenStore store;
   final ClientFactory clientFactory;
+
+  /// Builds the history store; one per signed-in session.
+  final HistoryStore Function() historyStoreFactory;
   final bool allowCleartext;
 
   @override
@@ -68,6 +73,8 @@ class _OstojaAppState extends State<OstojaApp> {
   // Client built while signing in; the list reuses it for the same account.
   CloudAccount? _pendingAccount;
   CloudClient? _pending;
+  // The signed-in session's history store; cleared by SignOut in _leave.
+  HistoryStore? _history;
 
   @override
   void initState() {
@@ -147,6 +154,7 @@ class _OstojaAppState extends State<OstojaApp> {
     // Ownership passes to the signed-in part, which closes it.
     _pending = null;
     _pendingAccount = null;
+    _history = widget.historyStoreFactory();
     _replaceStack(
       _SignedIn(
         client: client,
@@ -161,8 +169,10 @@ class _OstojaAppState extends State<OstojaApp> {
   Future<void> _leave({String? reason}) async {
     if (!_inList) return;
     _inList = false;
+    final history = _history!;
+    _history = null;
     try {
-      await SignOut(widget.store)();
+      await SignOut(widget.store, history)();
     } on Object {
       // Leave the list anyway; the token must not stay usable on screen.
     }

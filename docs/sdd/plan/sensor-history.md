@@ -137,7 +137,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        (`ArgumentError`), never sent.
   - Done when: `just check` passes.
 
-- [ ] **T7: `SignOut` clears the per-session history store**
+- [x] **T7: `SignOut` clears the per-session history store**
   - Traces: design §5.3 (When the store is cleared or pruned); §10 Sign-out and losing access delete history;
     threats H2
   - Files: `apps/mobile/lib/use_cases/sign_out.dart`,

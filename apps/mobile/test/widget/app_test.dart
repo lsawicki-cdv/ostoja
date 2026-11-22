@@ -16,6 +16,8 @@ import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 
+import '../unit/use_cases/fake_history.dart';
+
 class MemoryStore implements AccessTokenStore {
   CloudAccount? account;
   bool loadFails = false;
@@ -88,18 +90,25 @@ void main() {
   late FakeClient client;
   late List<CloudAccount> created;
   late List<CloudAccount> closed;
+  late List<FakeHistoryStore> histories;
 
   setUp(() {
     store = MemoryStore();
     client = FakeClient();
     created = [];
     closed = [];
+    histories = [];
   });
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
+        historyStoreFactory: () {
+          final h = FakeHistoryStore();
+          histories.add(h);
+          return h;
+        },
         clientFactory: (a) {
           created.add(a);
           return (
@@ -166,6 +175,27 @@ void main() {
     expect(find.text('Lamp'), findsNothing);
     expect(store.account, isNull);
     expect(closed, [account]);
+  });
+
+  appTest('sign-out clears the session history; a new sign-in gets a new one', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    expect(histories, hasLength(1));
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(histories.single.cleared, isTrue);
+    await signIn(tester);
+    expect(histories, hasLength(2));
+    expect(histories.last.cleared, isFalse);
+  });
+
+  appTest('unauthorized clears the session history', (tester) async {
+    store.account = account;
+    client.listFailure = const Unauthorized('token revoked');
+    await pump(tester);
+    expect(histories.single.cleared, isTrue);
   });
 
   appTest('unauthorized replaces the stack with sign-in', (tester) async {
