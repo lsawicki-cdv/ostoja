@@ -1,0 +1,422 @@
+import 'package:alchemist/alchemist.dart';
+
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_action.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
+import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
+import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
+import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
+import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
+import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
+import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
+import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
+import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
+
+import '../unit/use_cases/fake_history.dart';
+
+/// In-memory data only, with made-up captions (ADR-0011).
+class _Repo implements ChannelRepository, UserIconRepository {
+  _Repo(this.channels);
+
+  final List<Channel> channels;
+
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {
+    _iconId: UserIcon(id: _iconId, images: [_png]),
+  };
+
+  @override
+  Future<List<Channel>> listChannels() async => channels;
+
+  @override
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async => {
+    for (final c in channels) c.id: (state: c.state, online: c.online),
+  };
+
+  @override
+  Future<void> execute(int channelId, ChannelAction action) async {}
+}
+
+class _NoSave implements SaveAccessToken {
+  @override
+  Future<void> call(account) async {}
+}
+
+const _width = 360.0;
+const _iconId = 7;
+
+// A 1x1 PNG: the card shows the user-icon backdrop, which is what matters here.
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+const _range = (min: 10.0, max: 25.0);
+final _now = DateTime(2026, 1, 8, 12);
+final _nowSecs = _now.millisecondsSinceEpoch ~/ 1000;
+
+Channel _ch(
+  int id,
+  String caption,
+  ChannelFunction f,
+  ChannelState state, {
+  bool online = true,
+  String room = 'Home',
+  ({double min, double max})? range,
+  int? userIconId,
+}) => Channel(
+  id: id,
+  caption: caption,
+  location: Location(id: 1, caption: room),
+  function: f,
+  state: state,
+  online: online,
+  temperatureRange: range,
+  userIconId: userIconId,
+);
+
+final _listChannels = [
+  _ch(
+    1,
+    'Lamp',
+    ChannelFunction.powerSwitch,
+    const SwitchState(on: true),
+    userIconId: _iconId,
+  ),
+  _ch(
+    2,
+    'Pump room lamp',
+    ChannelFunction.lightSwitch,
+    const SwitchState(on: false),
+    online: false,
+  ),
+  _ch(
+    3,
+    'Blinds',
+    ChannelFunction.rollerShutter,
+    const ShutterState(shutPercent: 40),
+  ),
+  _ch(
+    4,
+    'Bedroom',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 19.5, targetTemperature: 21),
+    range: _range,
+  ),
+  _ch(
+    5,
+    'Attic',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 5),
+    online: false,
+    range: _range,
+  ),
+  _ch(
+    6,
+    'Garden',
+    ChannelFunction.humidityAndTemperature,
+    const ClimateState(temperature: 31, humidity: 40, batteryLevel: 80),
+  ),
+  _ch(7, 'Cellar', ChannelFunction.humidity, const ClimateState(humidity: 70)),
+  _ch(
+    8,
+    'Main meter',
+    ChannelFunction.electricityMeter,
+    const ElectricityMeterState(
+      phases: [
+        ElectricityMeterPhase(
+          number: 1,
+          powerActive: 150,
+          totalForwardActiveEnergy: 3.75,
+        ),
+      ],
+    ),
+  ),
+  _ch(
+    9,
+    'Gas',
+    ChannelFunction.icGasMeter,
+    const ImpulseCounterState(calculatedValue: 12.5, unit: 'm³'),
+  ),
+  _ch(
+    10,
+    'Front door',
+    ChannelFunction.doorSensor,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    11,
+    'Basement flood',
+    ChannelFunction.floodSensor,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    12,
+    'Offline flood',
+    ChannelFunction.floodSensor,
+    const BinaryState(hi: true),
+    online: false,
+  ),
+  _ch(
+    13,
+    'Rain tank',
+    ChannelFunction.waterTank,
+    const TankState(fillLevel: 20, warning: true),
+  ),
+  _ch(
+    14,
+    'Offline tank',
+    ChannelFunction.waterTank,
+    const TankState(fillLevel: 20, warning: true),
+    online: false,
+  ),
+  _ch(
+    15,
+    'Septic',
+    ChannelFunction.septicTank,
+    const TankState(fillLevel: 95, alarm: true),
+  ),
+  _ch(16, 'Wind', ChannelFunction.windSensor, const ScalarState(value: 4.5)),
+  _ch(17, 'Pump', ChannelFunction.pumpSwitch, const SwitchState()),
+];
+
+final _thermostats = [
+  _ch(
+    1,
+    'Bedroom',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 19.5, targetTemperature: 21),
+    range: _range,
+  ),
+  _ch(
+    2,
+    'Study',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 18),
+    range: _range,
+  ),
+  _ch(
+    3,
+    'Attic',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 5, targetTemperature: 16),
+    online: false,
+    range: _range,
+  ),
+];
+
+final _meters = [
+  _ch(
+    1,
+    'Main meter',
+    ChannelFunction.electricityMeter,
+    const ElectricityMeterState(
+      phases: [
+        ElectricityMeterPhase(
+          number: 1,
+          voltage: 230.5,
+          current: 1.25,
+          powerActive: 288,
+          totalForwardActiveEnergy: 10.5,
+        ),
+      ],
+    ),
+  ),
+  _ch(
+    2,
+    'Gas',
+    ChannelFunction.icGasMeter,
+    const ImpulseCounterState(calculatedValue: 12.5, unit: 'm³'),
+  ),
+];
+
+final _historyChannels = [
+  _ch(
+    1,
+    'Garden',
+    ChannelFunction.humidityAndTemperature,
+    const ClimateState(temperature: 20, humidity: 40),
+  ),
+  _ch(
+    2,
+    'Main meter',
+    ChannelFunction.electricityMeter,
+    const ElectricityMeterState(phases: []),
+  ),
+];
+
+ChannelListController _newList(List<Channel> channels) {
+  final repo = _Repo(channels);
+  return ChannelListController(
+    listChannels: ListChannels(repo),
+    refreshStates: RefreshChannelStates(repo),
+    loadUserIcons: LoadUserIcons(repo),
+    executeAction: ExecuteChannelAction(repo),
+    setTemperature: SetThermostatTemperature(repo),
+    tracker: PendingTracker(),
+    onUnauthorized: (_) {},
+  );
+}
+
+HistoryController _newHistory(Channel channel, List<HistorySample> samples) {
+  final store = FakeHistoryStore()..files[channel.id] = samples;
+  return HistoryController(
+    channelId: channel.id,
+    function: channel.function,
+    read: ReadStoredHistory(store, () => _now),
+    sync: SyncChannelHistory(FakeMeasurementLogs(), store, () => _now),
+    build: const BuildHistoryChart(),
+    now: () => _now,
+    onCovered: () {},
+    onUnauthorized: (_) {},
+  );
+}
+
+/// One phone-sized screen in the light or dark Ostoja theme.
+Widget _phone(Brightness brightness, double height, Widget home) => SizedBox(
+  width: _width,
+  height: height,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ostojaTheme(brightness),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(size: Size(_width, height)),
+      child: child!,
+    ),
+    home: home,
+  ),
+);
+
+/// Golden of screens over one loaded channel list, each in both themes.
+void _screens(
+  String name,
+  List<Channel> channels,
+  double height,
+  Map<String, Widget Function(ChannelListController)> screens,
+) {
+  ChannelListController? list;
+  goldenTest(
+    name,
+    fileName: name.replaceAll(' ', '_'),
+    pumpBeforeTest: (tester) async {
+      await list!.poll.refreshNow();
+      list!.poll.onCovered();
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () {
+      final c = list = _newList(channels);
+      addTearDown(c.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final MapEntry(:key, :value) in screens.entries)
+            for (final b in Brightness.values)
+              GoldenTestScenario(
+                name: '$key, ${b.name}',
+                child: _phone(b, height, value(c)),
+              ),
+        ],
+      );
+    },
+  );
+}
+
+void main() {
+  _screens('list', _listChannels, 1600, {
+    'channels': (c) => ChannelListScreen(
+      controller: c,
+      onOpenThermostat: (_) {},
+      onOpenMeter: (_) {},
+      onOpenHistory: (_) {},
+    ),
+  });
+
+  _screens('thermostat', _thermostats, 760, {
+    'target set': (c) => ThermostatScreen(controller: c, channelId: 1),
+    'no target': (c) => ThermostatScreen(controller: c, channelId: 2),
+    'offline': (c) => ThermostatScreen(controller: c, channelId: 3),
+  });
+
+  _screens('meter', _meters, 640, {
+    'electricity': (c) =>
+        MeterScreen(controller: c, channelId: 1, onOpenHistory: () {}),
+    'impulse counter': (c) =>
+        MeterScreen(controller: c, channelId: 2, onOpenHistory: () {}),
+  });
+
+  late HistoryController line;
+  late HistoryController bars;
+  _screens('history', _historyChannels, 640, {
+    'line': (c) {
+      line = _newHistory(_historyChannels[0], [
+        for (var i = 1; i <= 24; i++)
+          HistorySample(
+            at: _nowSecs - i * 3600,
+            temperature: 14.0 + (i % 12),
+            humidity: 40.0 + i,
+          ),
+      ]);
+      addTearDown(line.dispose);
+      return HistoryScreen(history: line, list: c, channelId: 1);
+    },
+    'bars': (c) {
+      bars = _newHistory(_historyChannels[1], [
+        for (var i = 24; i >= 1; i--)
+          HistorySample(
+            at: _nowSecs - i * 3600,
+            total: 100.0 + (24 - i) * 0.4 + (i % 5) * 0.3,
+          ),
+      ]);
+      addTearDown(bars.dispose);
+      return HistoryScreen(history: bars, list: c, channelId: 2);
+    },
+  });
+
+  goldenTest(
+    'sign in',
+    fileName: 'sign_in',
+    builder: () {
+      final controller = SignInController(
+        decodeCloudAccount: const DecodeCloudAccount(),
+        saveAccessToken: _NoSave(),
+        onSignedIn: (_) {},
+      );
+      addTearDown(controller.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _phone(b, 640, SignInScreen(controller: controller)),
+            ),
+        ],
+      );
+    },
+  );
+}

@@ -253,7 +253,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        columns cannot meet the tap targets at 360 dp, stop and tell the engineer).
   - Done when: `just check` passes.
 
-- [ ] **T15: Screen goldens and the A4 check**
+- [x] **T15: Screen goldens and the A4 check**
   - Traces: design §5.7 Tests (goldens); §8 Golden; §12 A4; ADR-0011; threats U1
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/`,
     `docs/sdd/evidence/ux-refresh/goldens-check.md`

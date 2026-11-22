@@ -85,6 +85,11 @@ Reads: docs/sdd/plan/ux-refresh.md
     on the cards and the stepper. The offline alarm and tank-warning cards pass `textContrastGuideline`, so no colour
     fix was needed
   - Files: `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`
+- T15 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/list.png`, `apps/mobile/test/goldens/goldens/ci/thermostat.png`, `apps/mobile/test/goldens/goldens/ci/meter.png`, `apps/mobile/test/goldens/goldens/ci/history.png`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `docs/sdd/evidence/ux-refresh/goldens-check.md`
 
 ## Findings
 
@@ -133,6 +138,11 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T14 code review 1 · Minor 1 — accessibility_test.dart: `_channels8` was oddly named and declared after `main` — fixed in T14
 - T14 code review 1 · Minor 2 — thermostat_screen.dart: the new tooltips "Lower target" / "Raise target" are untested — noted, not fixed: no finder collides and the guideline test covers the stepper
 - T14 code review 1 · Minor 3 — the guideline checks run for every screen in light and dark at 360 dp, as A3 and §5.7 ask — noted, not fixed: confirmation, no action
+- T15 code review 1 · Minor 1 — history.png: the 24 h bar golden cannot confirm 25 slots by eye (the 12:00 slot is empty) — noted, not fixed: history_chart_test.dart asserts 25 slots for 24 h
+- T15 code review 1 · Minor 2 — the implementer's report called the offline flood and tank cards "muted"; the golden shows them in their attention colours as revision 2 says — noted, not fixed: report wording only, not in any committed text
+- T15 code review 1 · Minor 3 — screens_golden_test.dart:1-3: imports out of order — noted, not fixed: style only, format passes
+- T15 code review 1 · Minor 4 — screens_golden_test.dart:~345-346: two `late HistoryController` fields could be locals — noted, not fixed: test style only
+- T15 code review 1 · Minor 5 — CI goldens draw text as blocks, so wording is not checked by eye — noted, not fixed: by design (ADR-0011); widget tests check texts
 
 ## Summary
 

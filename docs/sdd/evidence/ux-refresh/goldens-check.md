@@ -20,3 +20,9 @@
 
 - The strengths 22 % (light) and 28 % (dark) passed: `onSurface` over the tinted surface keeps at least 4.5:1 on
   every stop (16, 19, 24, 27 °C) in both brightnesses (`temperature_tint_test.dart`). No strength was lowered.
+
+## A4 (T15): wall time of `just check` with the screen goldens
+
+- With the five screen goldens (list, thermostat, meter, history, sign-in; light and dark), the guideline tests and the
+  fixture guard: 14.8 s wall time (HEAD of T15, `just check` passing). Under the one-minute target, so the goldens stay
+  in `just check`. A4 holds.
