@@ -6,9 +6,11 @@ import '../../../domain/entities/channel_action.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
+import '../ui/temperature_dial.dart';
+import '../ui/temperature_tint.dart';
 import '../channel_texts.dart';
 
-/// Target temperature stepper for one thermostat. It shares the list's
+/// Target temperature dial and stepper for one thermostat. It shares the list's
 /// [controller] (poll, pending tracker, action handling), which the caller owns.
 class ThermostatScreen extends StatefulWidget {
   const ThermostatScreen({
@@ -78,42 +80,69 @@ class _ThermostatScreenState extends State<ThermostatScreen>
     void stepBy(double delta) =>
         setState(() => _chosen = (target! + delta).clamp(range.min, range.max));
 
-    return Padding(
+    final scheme = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Current ${formatTemperature(state is ThermostatState ? state.temperature : null)}',
-          ),
-          if (!channel.online) const Text('offline'),
-          const SizedBox(height: 16),
-          Opacity(
-            opacity: channel.online ? 1 : 0.5,
-            child: Row(
-              children: [
-                IconButton(
-                  key: const Key('target-down'),
-                  icon: const Icon(Icons.remove),
-                  onPressed: canStep && target > range.min
-                      ? () => stepBy(-_step)
-                      : null,
-                ),
-                Text(
-                  target == null
-                      ? 'no target set'
-                      : 'Target ${formatTemperature(target)}',
-                ),
-                IconButton(
-                  key: const Key('target-up'),
-                  icon: const Icon(Icons.add),
-                  onPressed: canStep && target < range.max
-                      ? () => stepBy(_step)
-                      : null,
-                ),
-              ],
+          Card(
+            key: const Key('thermostat-card'),
+            color: channel.online
+                ? tintedSurface(
+                    scheme,
+                    state is ThermostatState ? state.temperature : null,
+                  )
+                : scheme.surfaceContainerLowest,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: TemperatureDial(
+                          target: target,
+                          range: range,
+                          current: state is ThermostatState
+                              ? state.temperature
+                              : null,
+                          enabled: channel.online,
+                          onChanged: (t) => setState(() => _chosen = t),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!channel.online) const Text('offline'),
+                  Opacity(
+                    opacity: channel.online ? 1 : 0.5,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          key: const Key('target-down'),
+                          icon: const Icon(Icons.remove),
+                          onPressed: canStep && target > range.min
+                              ? () => stepBy(-_step)
+                              : null,
+                        ),
+                        IconButton(
+                          key: const Key('target-up'),
+                          icon: const Icon(Icons.add),
+                          onPressed: canStep && target < range.max
+                              ? () => stepBy(_step)
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+          const SizedBox(height: 16),
           FilledButton(
             key: const Key('target-confirm'),
             onPressed: canStep && target != current

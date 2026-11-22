@@ -52,6 +52,11 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: the files are the ones the task lists, on wrapped lines
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`, `apps/mobile/test/unit/entry/temperature_dial_test.dart`, `apps/mobile/test/widget/temperature_dial_test.dart`
+- T10 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
 
 ## Findings
 
@@ -82,6 +87,9 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T9 code review 1 · Minor 3 — temperature_dial.dart:75-84: an inactive dial still announced an adjustable slider — fixed in T9
 - T9 code review 1 · Minor 4 — dial tests miss a 10.5–24 range, no-target semantics and a widget test of the bottom gap — noted, not fixed: the range and no-target cases were added in T9's fix; the gap is covered by the unit test
 - T9 code review 2 · Minor 1 — temperature_dial_test.dart: `isEnabled.name == 'isFalse'` is fragile against Flutter API changes — noted, not fixed: workaround for a type only reachable through a `src` import
+- T10 code review 1 · Minor 1 — thermostat_screen_test.dart: no test that a dial tap followed by − / + steps from the dial's value — noted, not fixed: both paths write and read the same `_chosen` target
+- T10 code review 1 · Minor 2 — thermostat_screen_test.dart: the offline test checks only the dial's `enabled` flag, and the no-target dial is not tested at screen level — noted, not fixed: T9's dial tests cover the inactive dial
+- T10 code review 1 · Minor 3 — thermostat_screen.dart:~87: the tint-or-offline card colour logic duplicates `channel_card.dart:92` — noted, not fixed: small; left for the feature review to judge
 
 ## Summary
 

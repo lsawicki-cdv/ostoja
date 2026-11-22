@@ -190,7 +190,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     2. Handle pan and tap gestures; expose `Semantics` slider properties and actions.
   - Done when: `just check` passes.
 
-- [ ] **T10: Thermostat screen with the dial**
+- [x] **T10: Thermostat screen with the dial**
   - Traces: design §5.4 Thermostat screen; §10 Thermostat control
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,
     `apps/mobile/test/widget/thermostat_screen_test.dart`
