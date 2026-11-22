@@ -1,0 +1,49 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-11-22T12:00:00+01:00
+  updated: 2026-11-22T16:00:00+01:00
+  task_path: docs/sdd/research/2026-11-22-ux-refresh
+task:
+  title: Research for ux-refresh (tado-inspired UX refresh of the Ostoja app)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: ux-refresh
+  research_type: mixed
+  research_question: >-
+    How does the tado app present a smart-home heating app (structure, cards, thermostat control, history, visual
+    language), which of its patterns are generic and transferable to Ostoja's Flutter app versus tado-distinctive,
+    what Ostoja's screens and tests look like today, and which Flutter/Material 3 means fit?
+  scope:
+    included:
+      - apps/mobile, docs/
+      - public web pages about the tado app (Play Store, tado site and help centre, reviews, articles)
+      - Material 3 and Flutter documentation, pub.dev
+    excluded:
+      - design decisions, code, tado API, APK reverse engineering, copying tado assets
+    constraints:
+      - every finding cites a URL with access date or file:line
+      - no tado assets or text copied; patterns described in our own words
+  methodology: [codebase analysis, documentation review, external web research, cross-source verification]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [ostoja-ui, ostoja-tests, tado-official, tado-reception, flutter-m3, feature-fit]
+    count: 6
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for ux-refresh, five questions (tado UX, what not to copy, Ostoja today, Flutter means,
+      feature fit with Supla). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 6 gathering categories (3 local, 3 web); 6 gatherers
+      launched in parallel.
+    gather: >-
+      All 6 gatherers completed; 6 findings files. ostoja-tests returned text only; the orchestrator saved its report
+      unchanged as ostoja-tests.md.
+    merge: >-
+      00-summary, 98-rejected (36 rows in 9 groups), 99-verification (3 local SDK checks, 8 agreements, 6
+      contradictions) written; the material_ui claim and default typography verified against the pinned SDK.
+    report: >-
+      research.md written with 19 key findings and 7 open questions for the design.
