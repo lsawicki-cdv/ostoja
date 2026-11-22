@@ -344,3 +344,4 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
   - Done when: `just check` passes.
 
 Feature review: PASS — deed7f2
+Consistency review: PASS — 4f3588f

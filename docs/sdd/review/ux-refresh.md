@@ -1,6 +1,6 @@
 # Review — ux-refresh
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/ux-refresh.md
 
 ## Departures
@@ -174,7 +174,29 @@ Reads: docs/sdd/plan/ux-refresh.md
 - branch check 1 · Minor 1 — justfile:5,10 run app tests with `TZ=Europe/Warsaw`, not recorded in design §10 or §6 — fixed in T20
 - branch check 1 · Minor 2 — thermostat_screen.dart:~243-255: the − / + tooltips add a long-press tooltip; design §5.4 says the buttons are unchanged in behaviour — noted, not fixed: taps are unchanged; logged as a T14 departure
 - branch check 1 · Minor 3 — design §10 has no revision-2 entry for the offline-alarm change — noted, not fixed: §10 "Card colours" covers the behaviour against pre-feature code
+- branch check 2 · Minor 1 — the thermostat tooltips and the missing revision-2 §10 entry still stand as logged in round 1 — noted, not fixed: neither makes an approved statement untrue
 
 ## Summary
 
-—
+UX refresh of the Ostoja app, inspired by tado's patterns without copying them. It adds an Ostoja UI kit in
+`lib/entry/flutter/ui/` (ADR-0010):
+- a teal theme in light and dark that follows the system;
+- room sections with a two- or three-column card grid (`ChannelCard`);
+- a cool-to-warm tint by measured temperature;
+- alarm and warning card colours that win over offline (design revision 2);
+- a hand-drawn thermostat dial with TalkBack actions, with − / + and Confirm kept;
+- restyled meter, history and sign-in screens;
+- a history axis over the chosen range, with fixed bar slots;
+- a shared `ChannelScreenState`.
+
+Tests:
+- keys and semantics replace widget-type finders;
+- accessibility guideline tests run on five screens in both themes;
+- `alchemist` goldens cover five screens in both themes (ADR-0011) and run in `just check` (about 15 s);
+- `just ux` passed 10/10 in light and dark.
+
+A PR reviewer should look first at:
+- the card's attention and offline colour rules (`ui/channel_card.dart`, `ui/temperature_tint.dart`);
+- the dial's gestures and semantics, and that only Confirm sends (`ui/temperature_dial.dart`, threat U2);
+- the golden images under `apps/mobile/test/goldens/goldens/ci/`;
+- the Patrol dial test's 300 ms timing (T16 Minor 1).
