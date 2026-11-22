@@ -106,7 +106,8 @@ ADRs:
   mode (research K9 read only `drawable/`).
 - Icons in dark mode: built-in Material icons take `onSurface` from the theme. User icons are the cloud's light PNGs
   (the app uses only `images`, not `imagesDark`, sensors-meters-icons §5.3); in dark mode `ChannelIcon` draws them on
-  a small light rounded backdrop (`surfaceBright` of the light scheme) so they stay legible. Dark icon variants stay
+  a small light rounded backdrop so they stay legible. The colour comes from `iconBackdrop()` in `ui/theme.dart`, which
+  returns `ostojaTheme(Brightness.light).colorScheme.surfaceBright`, so no colour literal leaves `ui/`. Dark icon variants stay
   out of scope.
 - The two hard-coded font sizes (meter phase heading 18, chart axis 10) become text theme styles (`titleMedium`,
   `bodySmall`, 12 sp, the research K16 minimum).
@@ -125,8 +126,8 @@ ADRs:
 
 - Each location is a section: its caption as a header (`titleMedium`), then a grid of `ChannelCard`s, two columns below
   600 dp width and three from 600 dp. Order of locations and channels is unchanged.
-- `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged) and the
-  battery level when present; the caption (two lines at most); a primary value in `headlineSmall`; a secondary line in
+- `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged in
+  light mode; §5.1 for dark) and the battery level when present; the caption (two lines at most); a primary value in `headlineSmall`; a secondary line in
   `bodySmall`; then the state lines "offline", "pending" or "Not confirmed by the device" and an action error, as
   today; then controls.
 - Primary and secondary values per kind come from `channel_texts.dart`, built from the existing formatters, so each
@@ -140,9 +141,12 @@ ADRs:
   | Impulse counter | `formatImpulseCounter` (value with its unit) | none |
   | Every other kind | today's single value text | none |
 
-- Each card's `Semantics` label is the caption, a comma, and today's full tile text (for example
-  "Living room, 21.0 °C, target 21.5 °C"), so a screen reader reads what the tile read before, and tests that matched
-  a combined string match the label instead.
+- Each card's `Semantics` label is the caption, a comma, and today's tile value line (for example
+  "Living room, 21.0 °C, target 21.5 °C"); the primary and secondary `Text`s are excluded from semantics so TalkBack
+  does not read the value twice, and tests that matched a combined string match the label instead. The state lines
+  (offline, pending, error) and the battery stay their own text nodes, as today. Controls are separate semantics
+  nodes: the `Switch` is labelled with the caption, the shutter buttons with their texts, so
+  `labeledTapTargetGuideline` holds.
 - Controls: a `Switch` at the card's top right for switches; for roller shutters the card spans the full row and shows
   the "Reveal", "Shut", "Stop" buttons as today; every card that opens a screen on tap (thermostat, meter, and climate
   when `onOpenHistory` is set) shows a chevron; today only thermostats have one.
@@ -174,11 +178,15 @@ ADRs:
   are unchanged; the "History" button becomes a full-width tonal button.
 - History: chips and the series toggle unchanged; the chart sits in a card; the summary line below it in
   `titleMedium`. The x axis spans the chosen range, so sparse data no longer stretches it:
+  - `HistoryChartView` gains a `now` parameter, passed by `HistoryScreen` from `HistoryController`'s injected clock,
+    so the axis is reproducible in widget and golden tests; nothing in the chart reads `DateTime.now()`.
   - Line chart: `minX = now − range`, `maxX = now`, labels at quarters of the range.
   - Bar chart (fl_chart's `BarChartData` places bars by index and has no `minX`/`maxX`): `history_chart.dart` lays out
-    every bucket of the range — 24 local hours for 24 h, 7 or 30 local days — with the same bucket starts as
-    `BuildHistoryChart`, and draws the buckets it returned at their slot; empty slots have no bar. Labels at quarters
-    of the slots. `BuildHistoryChart` is unchanged.
+    every bucket of the range: the local hour (24 h) or local day (7 d, 30 d) starts from the one containing
+    `now − range` to the one containing `now`, stepped with local calendar arithmetic, so the partial first slot is
+    included (25 hours or 8 / 31 days) and DST days get 23 or 25 hour slots. These are the bucket starts
+    `BuildHistoryChart` uses; the buckets it returned are drawn at their slot and empty slots have no bar. Labels at
+    quarters of the slots. `BuildHistoryChart` is unchanged.
 - One amount formatter, `formatHistoryAmount(double value, HistoryKind kind, {String? unit})` in `channel_texts.dart`,
   gives "2.25 kWh" for energy, "0.500 m³" for a counter with a unit and "0.500" without one. The summary is
   "Total " followed by it; the bar tooltip shows it without "Total". It replaces the energy and counter branches of
@@ -221,7 +229,7 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. Only the Framework and C
 | Layer | Directory | Elements |
 | --- | --- | --- |
 | Entry / Framework | `lib/entry/flutter/ui/` (new) | `theme.dart`, `temperature_tint.dart`, `channel_card.dart`, `temperature_dial.dart`, `channel_screen.dart` |
-| Entry / Framework | `lib/entry/flutter/` | `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `history/history_chart.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `channel_texts.dart` (primary/secondary value and `historyTotal` helpers) |
+| Entry / Framework | `lib/entry/flutter/` | `history/history_chart.dart` (`now` parameter, fixed axis, bar slots); `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `history/history_chart.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `icons/channel_icon.dart` (light backdrop for user icons in dark mode), `channel_texts.dart` (primary/secondary value helpers and `formatHistoryAmount`) |
 | Entry / Config | `lib/entry/config/app.dart` | `theme`, `darkTheme`, `themeMode` |
 | Tooling | `justfile` | `check` also runs `test/goldens/`; new `goldens` recipe updates them |
 | Tests | `test/widget/`, `test/goldens/`, `patrol_test/` | finders, accessibility checks, goldens |
@@ -259,15 +267,17 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
   stay out of scope, and the goldens show both modes; §11 row. No test relies on the colours (research K9, K11).
 - **Home layout.** Channels were `ListTile`s in one column; they are now cards in a two- or three-column grid per
   location, with the value split into a large primary and a small secondary line. Relied on by
-  `channel_list_screen_test.dart` (finders on `ListTile`, `Opacity`, vertical order) and Patrol (`', target '`,
-  scrolling); consequence: those finders move to card keys and semantics, and the order test compares sections.
+  `channel_list_screen_test.dart` (finders on `ListTile`, `Opacity`, combined value strings, vertical order) and
+  Patrol (`', target '`, `' kWh, '`, the `ListTile` scope of the user-icon check, the thermometer regex, scrolling);
+  consequence: those finders move as §5.7 lists, and the order test compares sections.
   Relied on by sensors-meters-icons §5.2 ("Tiles otherwise keep M1's layout"); consequence: §11 row.
 - **Chevrons.** Only thermostat tiles had a chevron; every card that opens a screen now has one. Relied on by no
   test (tests tap tiles by text).
 - **Card colours.** Cards had no colour; temperature cards are now tinted by measured temperature, and attention
   states use error, tertiary or muted containers. Relied on by no spec or test.
 - **Thermostat control.** The target was set only with − / + and Confirm; it can now also be set by dragging or
-  tapping a dial, or with TalkBack actions. Sending, pending and the keys are unchanged. Relied on by
+  tapping a dial, or with TalkBack actions; the dial's card takes the offline style when offline, and the "offline"
+  line moves from above the stepper to just below the dial. Sending, pending and the keys are unchanged. Relied on by
   `thermostat_screen_test.dart` and Patrol (keys, texts); consequence: unchanged finders, new dial tests.
 - **History axis.** The x axis spanned only the data; it now spans the chosen range. Relied on by no test (research
   K12).
