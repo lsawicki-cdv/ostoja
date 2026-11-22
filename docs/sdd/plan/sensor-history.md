@@ -250,7 +250,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        swallowed, like `_loadIconsOnce`.
   - Done when: `just check` passes.
 
-- [ ] **T12: Live check of `measurement-logs`**
+- [x] **T12: Live check of `measurement-logs`**
   - Traces: design §8 Live; §5.5 Fake cloud and live checks; threats H8, H10
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`
   - Test first: a `live`-tagged `test()` that finds one thermometer and one electricity meter by function from

@@ -89,6 +89,7 @@ Reads: docs/sdd/plan/sensor-history.md
 - T10 code review 1 · Minor 4 — history_chart.dart `_line`: the x range spans only the data, not [now − range, now], so sparse data shows labels that do not match the range — noted, not fixed: cosmetic, left to the planned ux-refresh feature
 - T11 code review 1 · Minor 1 — app.dart:14-20: new use-case imports are out of alphabetical order — noted, not fixed: style only, analyzer accepts it
 - T11 code review 1 · Minor 2 — optional `onOpenHistory` and `pruneHistory` are always passed by app.dart but nothing enforces it; app_test.dart partly guards it — noted, not fixed: acceptable, recorded under Departures
+- T12 code review 1 · Minor 1 — supla_cloud_live_test.dart:~90: uses `afterTimestamp` = now − 1 h instead of design §8's `limit=2` — noted, not fixed: the plan task states this substitution
 
 ## Summary
 
