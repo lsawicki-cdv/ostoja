@@ -81,7 +81,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. Return `HistoryLine` for `temperature`, `humidity`, `climate` and `HistoryBars` for `energy`, `counter`.
   - Done when: `just check` passes.
 
-- [ ] **T4: `ReadStoredHistory`, `SyncChannelHistory` (future-timestamp rule) and `PruneHistory`**
+- [x] **T4: `ReadStoredHistory`, `SyncChannelHistory` (future-timestamp rule) and `PruneHistory`**
   - Traces: design §5.2 Read and sync; §5.3 When the store is cleared or pruned (`PruneHistory`); §2 G3; threats H4,
     H2
   - Files: `apps/mobile/lib/use_cases/read_stored_history.dart`, `apps/mobile/lib/use_cases/sync_channel_history.dart`,

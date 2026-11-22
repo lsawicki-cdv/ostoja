@@ -20,12 +20,21 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same seven files, no other.
   - Why: plan-sync did not match the wrapped line to T4 and asked for this entry; nothing departs.
   - Files: `apps/mobile/lib/use_cases/read_stored_history.dart`, `apps/mobile/lib/use_cases/sync_channel_history.dart`, `apps/mobile/lib/use_cases/prune_history.dart`, `apps/mobile/test/unit/use_cases/prune_history_test.dart`, `apps/mobile/test/unit/use_cases/fake_history.dart`, `apps/mobile/test/unit/use_cases/read_stored_history_test.dart`, `apps/mobile/test/unit/use_cases/sync_channel_history_test.dart`
+- T4
+  - Planned: PruneHistory "rewrites each" stored history file.
+  - Done: it writes only when samples were trimmed or the file empties.
+  - Why: same stored result, fewer writes.
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — live-history-check.md A1 compresses the meter key list to `phase2_*` and "same four suffixes"; listing the 14 keys once would be easier to check — noted, not fixed: readable as is, evidence is a dated record
 - T3 code review 1 · Minor 1 — build_history_chart.dart `_hourlyPoints`: stepping +3600 s over local hour starts averages two real hours into one key at a DST fall-back — noted, not fixed: design asks for local hours, no test needed
 - T3 code review 1 · Minor 2 — build_history_chart.dart `_bars`: a sample with a null `total` also drops the following pair, as its predecessor — noted, not fixed: matches the design's predecessor rule; nulls are rare mid-series
+- T4 code review 1 · Minor 1 — sync_channel_history.dart:30-45: a stored sample later than now + 10 min still drove the freshness check and blocked every sync — fixed in T4
+- T4 code review 1 · Minor 2 — prune_history.dart:20-30: a throwing read or write for one channel aborts pruning of the rest and reaches the caller — noted, not fixed: the list controller runs it unawaited with errors swallowed (T11), and the next app start prunes again
+- T4 code review 1 · Minor 3 — prune_history.dart:24-29: writes only when samples were trimmed, while design §5.3 says it rewrites each file — fixed in T4
+- T4 code review 1 · Minor 4 — read_stored_history.dart:7,31: public `historyWindow` and `historyCutoff` live in the read use case and are imported by the other two — noted, not fixed: acceptable reuse
+- T4 code review 2 · Minor 1 — review.md has two separate T4 Departures bullets — noted, not fixed: each records a different point
 
 ## Summary
 

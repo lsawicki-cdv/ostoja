@@ -79,6 +79,19 @@ void main() {
     expect(store.writes.single.$2, r);
   });
 
+  test('a stored future sample does not stop the fetch (H4)', () async {
+    final newest = nowSecs - 3600;
+    logs.rows = [s(nowSecs - 1200, 5)];
+    final r = await go([s(newest), s(nowSecs + 601), s(nowSecs + 86400)]);
+    expect(logs.calls.single.$3, newest);
+    expect(r.map((x) => x.at), [newest, nowSecs - 1200]);
+  });
+
+  test('only future samples stored: fetches after the cutoff', () async {
+    await go([s(nowSecs + 86400)]);
+    expect(logs.calls.single.$3, cutoff);
+  });
+
   test('a failed fetch rethrows and writes nothing', () async {
     logs.error = const NotReachable('x');
     await expectLater(go([s(cutoff + 1)]), throwsA(isA<NotReachable>()));

@@ -26,18 +26,20 @@ class SyncChannelHistory {
     final now = _now();
     final nowSecs = now.millisecondsSinceEpoch ~/ 1000;
     final cutoff = historyCutoff(now);
-    final newest = stored.isEmpty ? null : stored.last.at;
-    if (newest != null && nowSecs - newest < _logInterval) return stored;
+    final latest = nowSecs + _logInterval;
+    // A stored row from the future must not hide newer ones (threat H4).
+    final past = stored.where((s) => s.at <= latest).toList();
+    final newest = past.isEmpty ? null : past.last.at;
+    if (newest != null && nowSecs - newest < _logInterval) return past;
 
     final fetched = await _logs.measurementLogs(
       channelId,
       function,
       afterTimestamp: newest == null ? cutoff : max(newest, cutoff),
     );
-    // A row from the future would freeze later syncs (threat H4).
     final merged = [
-      for (final s in [...stored, ...fetched])
-        if (s.at >= cutoff && s.at <= nowSecs + _logInterval) s,
+      for (final s in [...past, ...fetched])
+        if (s.at >= cutoff && s.at <= latest) s,
     ];
     try {
       await _store.write(channelId, function, merged);
