@@ -5,6 +5,11 @@ import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/state_kind.dart';
 import 'pending_tracker.dart';
 
+/// Banners for a failed refresh or history sync.
+const cannotReachBanner =
+    'Cannot reach the Supla Cloud. Showing the last known state.';
+const serverErrorBanner = 'The Supla Cloud had a server error. Will retry.';
+
 /// Shown for a value the cloud reported no reading for.
 const noValue = '—';
 

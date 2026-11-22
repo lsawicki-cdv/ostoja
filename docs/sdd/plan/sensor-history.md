@@ -177,7 +177,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     3. Confirm `bin/record.dart` does not fetch `measurement-logs` (no change expected).
   - Done when: `just check` passes.
 
-- [ ] **T9: `HistoryController`**
+- [x] **T9: `HistoryController`**
   - Traces: design §5.4 Display (HistoryScreen, Errors and polling); §5.2; threats H10
   - Files: `apps/mobile/lib/entry/flutter/history/history_controller.dart`,
     `apps/mobile/lib/entry/flutter/channel_texts.dart`,

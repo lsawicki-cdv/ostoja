@@ -44,6 +44,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same four files, no other.
   - Why: plan-sync does not match the wrapped line to T8; nothing departs.
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/history.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+- T9
+  - Planned: the `Files:` line of T9, which wraps over several lines.
+  - Done: the same four files, no other.
+  - Why: plan-sync does not match the wrapped line to T9; nothing departs.
+  - Files: `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/unit/entry/history_controller_test.dart`
 
 ## Findings
 
@@ -63,6 +68,9 @@ Reads: docs/sdd/plan/sensor-history.md
 - T8 code review 1 · Minor 1 — server.dart measurement-logs case: a non-numeric `limit` or `afterTimestamp`, and `limit` below 1, also answer 400, beyond design §5.5 — noted, not fixed: harmless input checks
 - T8 code review 1 · Minor 2 — supla_cloud_rest_client_test.dart:~820: the new test sits above the group's `requests` declaration and checks `temperature ?? humidity ?? total` instead of each function's own key — noted, not fixed: the T6 MockClient tests check each key
 - T8 code review 1 · Minor 3 — server_test.dart: only thermometer and electricity meter rows are tested directly — noted, not fixed: the other functions are covered by the adapter integration test
+- T9 code review 1 · Minor 1 — history_controller.dart:80-88: only `DomainError` is caught around the sync, so another exception would leave `loading` true — noted, not fixed: the use cases swallow store failures and the adapter maps failures to domain errors
+- T9 code review 1 · Minor 2 — history_controller_test.dart:41-97,118-133: three tests repeat the full constructor because `make()` takes no gated log — noted, not fixed: test style only
+- T9 code review 1 · Minor 3 — history_controller_test.dart Unauthorized test checks call order but not notification after `onUnauthorized` — noted, not fixed: `_rebuild` guards with `_disposed`
 
 ## Summary
 

@@ -11,6 +11,7 @@ import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/load_user_icons.dart';
 import '../../../use_cases/refresh_channel_states.dart';
 import '../../../use_cases/set_thermostat_temperature.dart';
+import '../channel_texts.dart';
 import '../pending_tracker.dart';
 import '../poll_controller.dart';
 
@@ -132,9 +133,9 @@ class ChannelListController extends ChangeNotifier {
         poll.onCovered();
         onUnauthorized(e.message);
       case NotReachable():
-        _banner = 'Cannot reach the Supla Cloud. Showing the last known state.';
+        _banner = cannotReachBanner;
       case ServerError():
-        _banner = 'The Supla Cloud had a server error. Will retry.';
+        _banner = serverErrorBanner;
       case ActionRejected():
         break; // Shown on the control by act; the switch must be exhaustive.
     }
