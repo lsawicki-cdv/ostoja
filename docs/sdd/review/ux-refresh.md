@@ -71,6 +71,11 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; `HistoryScreen` needs the clock
     to pass `now` to the chart
   - Files: `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/test/widget/history_screen_test.dart`, `apps/mobile/test/unit/entry/history_chart_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/history_chart.png`, `apps/mobile/test/unit/entry/history_controller_test.dart`
+- T13 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines; the golden image is `test/goldens/goldens/ci/error_banner.png`
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/error_banner.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/goldens/goldens/ci/error_banner.png`
 
 ## Findings
 
@@ -112,6 +117,9 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T12 code review 1 · Minor 2 — history_chart_test.dart: tests named "equal the bucket starts" checked only containment — fixed in T12
 - T12 code review 1 · Minor 3 — history_chart.dart `_bars`: `slots.contains` and `indexOf` are O(n²) over at most 31 slots — noted, not fixed: harmless at this size
 - T12 code review 1 · Minor 4 — `HistoryController.now` re-read the clock, so the axis could end after the data — fixed in T12
+- T13 code review 1 · Minor 1 — sign_in_screen_test.dart: the card test does not check centring, so `Center` and `maxWidth: 480` could go unnoticed — noted, not fixed: the T15 sign-in golden shows the layout
+- T13 code review 1 · Minor 2 — sign_in_screen.dart: the card content nests about ten levels deep — noted, not fixed: split into a helper at the next sign-in change
+- T13 code review 1 · Minor 3 — sign_in_screen.dart: the inline error text uses `colorScheme.error` — noted, not fixed: it sits on the card surface, where `error` is the right role; T14 checks its contrast
 
 ## Summary
 

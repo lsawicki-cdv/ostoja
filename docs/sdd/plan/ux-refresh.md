@@ -229,7 +229,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        buckets at their slot.
   - Done when: `just check` passes.
 
-- [ ] **T13: Sign-in screen and error banner restyle**
+- [x] **T13: Sign-in screen and error banner restyle**
   - Traces: design §5.5 Meter, history and sign-in screens (sign-in, `ErrorBanner`)
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`,
     `apps/mobile/lib/entry/flutter/error_banner.dart`,

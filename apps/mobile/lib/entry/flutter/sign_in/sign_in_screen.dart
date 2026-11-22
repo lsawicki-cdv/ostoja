@@ -47,71 +47,102 @@ class _SignInScreenState extends State<SignInScreen> {
         listenable: _c,
         builder: (context, _) {
           final pending = _c.pending;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'Paste a personal access token from your Supla Cloud account.',
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _token,
-                obscureText: true,
-                enableSuggestions: false,
-                autocorrect: false,
-                decoration: const InputDecoration(labelText: 'Access token'),
-                onChanged: _c.setToken,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton(
-                  onPressed: _paste,
-                  child: const Text('Paste token'),
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Ostoja',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Paste a personal access token from your Supla Cloud account.',
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _token,
+                              obscureText: true,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              decoration: const InputDecoration(
+                                labelText: 'Access token',
+                              ),
+                              onChanged: _c.setToken,
+                            ),
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton(
+                                onPressed: _paste,
+                                child: const Text('Paste token'),
+                              ),
+                            ),
+                            if (_c.needsUrl) ...[
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _url,
+                                keyboardType: TextInputType.url,
+                                autocorrect: false,
+                                decoration: const InputDecoration(
+                                  labelText: 'Cloud URL',
+                                ),
+                                onChanged: _c.setManualUrl,
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            if (pending == null)
+                              FilledButton(
+                                onPressed: _c.decode,
+                                child: const Text('Continue'),
+                              )
+                            else ...[
+                              Text(
+                                'Sign in to ${pending.baseUrl.host}?',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const Text('The token will be sent to:'),
+                              Text(pending.baseUrl.toString()),
+                              const SizedBox(height: 8),
+                              FilledButton(
+                                onPressed: _c.busy ? null : _c.confirm,
+                                child: const Text('Confirm and sign in'),
+                              ),
+                            ],
+                            if (_c.error != null) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                _c.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 24),
+                            const Text(
+                              'To revoke a token, open the Supla Cloud web UI under '
+                              'Security → Personal access tokens.',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              if (_c.needsUrl) ...[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _url,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  decoration: const InputDecoration(labelText: 'Cloud URL'),
-                  onChanged: _c.setManualUrl,
-                ),
-              ],
-              const SizedBox(height: 12),
-              if (pending == null)
-                FilledButton(
-                  onPressed: _c.decode,
-                  child: const Text('Continue'),
-                )
-              else ...[
-                Text(
-                  'Sign in to ${pending.baseUrl.host}?',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const Text('The token will be sent to:'),
-                Text(pending.baseUrl.toString()),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: _c.busy ? null : _c.confirm,
-                  child: const Text('Confirm and sign in'),
-                ),
-              ],
-              if (_c.error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _c.error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 24),
-              const Text(
-                'To revoke a token, open the Supla Cloud web UI under '
-                'Security → Personal access tokens.',
-              ),
-            ],
+            ),
           );
         },
       ),

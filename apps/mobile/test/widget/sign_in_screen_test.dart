@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
@@ -69,6 +70,44 @@ void main() {
   }
 
   Finder field(String label) => find.widgetWithText(TextField, label);
+
+  testWidgets('the content sits in one card under the app name', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final card = find.byType(Card);
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: field('Access token')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Continue')),
+      findsOneWidget,
+    );
+    expect(find.text('Ostoja'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text('Ostoja')).dy,
+      lessThan(tester.getTopLeft(card).dy),
+    );
+  });
+
+  testWidgets('the error banner uses the error container colours', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(colorScheme: const ColorScheme.light()),
+        home: const Scaffold(body: ErrorBanner(message: 'Oops')),
+      ),
+    );
+
+    final scheme = const ColorScheme.light();
+    final banner = tester.widget<MaterialBanner>(find.byType(MaterialBanner));
+    expect(banner.backgroundColor, scheme.errorContainer);
+    expect(banner.contentTextStyle?.color, scheme.onErrorContainer);
+  });
 
   testWidgets(
     'paste button fills the obscured field and clears the clipboard',
