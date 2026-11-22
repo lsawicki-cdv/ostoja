@@ -290,7 +290,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        grid, temperature tint, thermostat dial, goldens (design docs/sdd/design/ux-refresh.md) | M2b |`.
   - Done when: `just check` passes.
 
-- [ ] **T18: Fix stale and historical comments; correct CLAUDE.md**
+- [x] **T18: Fix stale and historical comments; correct CLAUDE.md**
   - Traces: feature review; design §5.3 Home screen
   - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `CLAUDE.md`

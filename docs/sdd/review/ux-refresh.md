@@ -91,6 +91,12 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/list.png`, `apps/mobile/test/goldens/goldens/ci/thermostat.png`, `apps/mobile/test/goldens/goldens/ci/meter.png`, `apps/mobile/test/goldens/goldens/ci/history.png`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `docs/sdd/evidence/ux-refresh/goldens-check.md`
 
+- T18
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: nothing departs from the task; the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `CLAUDE.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — golden_fixture_guard_test.dart:10: matches any quoted text containing "fixtures" (could flag a made-up caption) and misses a path built by concatenation — noted, not fixed: acceptable for U1 as the task states it
@@ -148,17 +154,19 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T16 code review 1 · Minor 3 — the final `find.text(newTarget)` also matches the dial's chosen target before Confirm; "pending" clearing is what proves the refresh matched — noted, not fixed: the pending check covers it
 - T16 code review 1 · Minor 4 — the arc tap radius (`shortestSide / 2 - 14`) and `split(' ')[1]` parsing are brittle — noted, not fixed: same style as the other Patrol tests
 - T17 code review 1 · Minor 1 — CLAUDE.md:69: the history screen still "opens from climate tiles" — noted, not fixed: left for the feature review, which checks CLAUDE.md as a whole
-- feature review 1 · Important 1 — channel_texts.dart:18 and channel_list_controller.dart:108: comments still name the removed channel tile — added as T18
-- feature review 1 · Important 2 — channel_texts.dart:156: a new comment says "as before", a history reference — added as T18
+- feature review 1 · Important 1 — channel_texts.dart:18 and channel_list_controller.dart:108: comments still name the removed channel tile — fixed in T18
+- feature review 1 · Important 2 — channel_texts.dart:156: a new comment says "as before", a history reference — fixed in T18
 - feature review 1 · Minor 1 — thermostat_screen.dart:31,166-167: `_step` / `_snap` and the range record type repeat the dial's — added as T19
 - feature review 1 · Minor 2 — thermostat_screen.dart:90-96 and channel_card.dart:86-93: the tint-or-offline card colour is written twice — added as T19
 - feature review 1 · Minor 3 — channel_list_screen.dart:139 and channel_card.dart:175: the shutter test is written twice — added as T19
 - feature review 1 · Minor 4 — channel_texts.dart:73-78: the electricity meter value line and the card texts use separate code paths — added as T19
-- feature review 1 · Minor 5 — CLAUDE.md:15,66,69: "climate tiles", "climate and thermostat cards" and a `just check` bullet without goldens — added as T18
+- feature review 1 · Minor 5 — CLAUDE.md:15,66,69: "climate tiles", "climate and thermostat cards" and a `just check` bullet without goldens — fixed in T18
 - feature review 1 · Minor 6 — design §11 row and the sensors-meters-icons.md:174-175 note say offline cards are muted; since revision 2 offline alarm and warning cards keep their colours — noted, not fixed: approved texts are not rewritten; the branch check judges the note
 - feature review 1 · Minor 7 — channel_icon.dart:61: `iconBackdrop()` builds a light `ThemeData` on every dark user-icon build — added as T19
 - feature review 1 · Minor 8 — history_screen.dart:151: `kind!` after a pattern that could bind the value — noted, not fixed: style only
 - feature review 1 · Minor 9 — commit subjects in the range are noun phrases rather than imperative — noted, not fixed: history is not rewritten
+- T18 code review 1 · Minor 1 — review.md: the T18 departure's `Files:` line is over 120 characters — noted, not fixed: the plan-sync hook needs the files on one line
+- T18 code review 1 · Minor 2 — CLAUDE.md UI kit bullet: a short line after the rewrap — noted, not fixed: cosmetic
 
 ## Summary
 

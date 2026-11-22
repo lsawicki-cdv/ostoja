@@ -12,8 +12,9 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
 `pubspec.yaml` is a Dart workspace over `apps/mobile` and `packages/supla_fake_cloud`, with a single root
 `pubspec.lock` (committed).
 
-- `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget
-  and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via `just ci`.
+- `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget,
+  golden and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via
+  `just ci`.
 - `just goldens`: regenerates the golden images in `apps/mobile/test/goldens/` (alchemist, ADR-0011); commit them with
   the change. `just check` runs them too, with `TZ=Europe/Warsaw`. Goldens use only in-memory fakes with made-up data,
   never the fake cloud or its fixtures (`golden_fixture_guard_test.dart` enforces it).
@@ -63,10 +64,11 @@ library beyond `ChangeNotifier`:
   built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session after the first channel load,
   retries once after the next successful poll, and never shows its errors.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
-  colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour climate and thermostat cards
-  by the measured temperature. `ChannelCard` is the list's card, `TemperatureDial` is the thermostat's target dial,
+  colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
+  humidity-and-temperature and thermostat cards by the measured temperature. `ChannelCard` is the list's card,
+  `TemperatureDial` is the thermostat's target dial,
   and the `ChannelScreenState` mixin gives a channel screen its `channel` and the `onTopRoute` call.
-- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate tiles and from
+- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate cards and from
   the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.

@@ -105,7 +105,7 @@ class ChannelListController extends ChangeNotifier {
     }
   }
 
-  /// Started, not awaited, after a successful poll so it never delays polling. Errors are swallowed: tiles keep their
+  /// Started, not awaited, after a successful poll so it never delays polling. Errors are swallowed: cards keep their
   /// built-in icons and the polls report a real problem.
   Future<void> _loadIconsOnce() async {
     if (_iconRounds == 0 || _loadingIcons || _disposed) return;

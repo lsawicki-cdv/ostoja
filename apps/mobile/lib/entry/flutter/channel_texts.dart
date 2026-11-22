@@ -15,7 +15,7 @@ const serverErrorBanner = 'The Supla Cloud had a server error. Will retry.';
 /// Shown for a value the cloud reported no reading for.
 const noValue = '—';
 
-/// Texts the channel tile and the thermostat screen share.
+/// Texts the channel card and the thermostat screen share.
 String formatTemperature(double? celsius) =>
     celsius == null ? noValue : '${celsius.toStringAsFixed(1)} °C';
 
@@ -153,7 +153,7 @@ String historySummary(
     'Total ${formatHistoryAmount(total, kind, unit: unit)}',
 };
 
-/// The value line of a channel: primary and secondary text joined as before.
+/// The value line of a channel card (its semantics value): primary and secondary text joined by a comma.
 String tileValueText(Channel channel) => switch (channel.state) {
   ClimateState(:final temperature, :final humidity) =>
     switch (channel.function) {
