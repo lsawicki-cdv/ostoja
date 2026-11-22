@@ -47,6 +47,11 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: the files are the ones the task lists, on wrapped lines
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/patrol_test/app_test.dart`
+- T9 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`, `apps/mobile/test/unit/entry/temperature_dial_test.dart`, `apps/mobile/test/widget/temperature_dial_test.dart`
 
 ## Findings
 
