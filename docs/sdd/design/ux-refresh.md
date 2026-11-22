@@ -1,0 +1,263 @@
+# Design — ux-refresh
+
+Status: draft
+Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-22-ux-refresh/research.md,
+docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/sensor-history.md,
+docs/sdd/review/sensor-history.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
+docs/adr/0005-flutter-app-structure-and-rest-client.md, docs/adr/0008-fl-chart-as-chart-library.md
+
+## 1. Problem
+
+The app works but looks like a debugging tool: one long list of `ListTile`s, Flutter's default purple theme, no dark
+mode, a thermostat that is a row of +/− buttons, and small text values with no hierarchy. The engineer wants a UX
+"similar to" the tado app, without copying it. tado's own pages and reviews show what such an app does well — a room
+view of cards, a large current temperature with a smaller target, clear state, a single home screen — and what users
+dislike (research K1–K7). The sensor-history review also left four small notes for this feature (research K12).
+
+## 2. Goals and non-goals
+
+Goals:
+
+- G1 An own look: a theme built from one Ostoja seed colour, light and dark, following the system setting.
+- G2 Home screen: channels grouped by location (room), each room a section with a grid of cards; each card shows the
+  icon, caption, a large primary value and a small secondary line, and its controls.
+- G3 Temperature tint: thermometer, humidity-and-temperature and thermostat cards tinted on an own cool-to-warm scale
+  from the measured temperature; cards that need attention (offline, alarm, sensor error) styled distinctly, always
+  with text as well as colour.
+- G4 Thermostat screen: a circular dial for the target temperature, with the +/− buttons kept and Confirm kept.
+- G5 Meter, history and sign-in screens restyled to the same theme and card language; the history chart's x axis
+  spans the chosen range.
+- G6 The sensor-history notes: one shared helper for the channel lookup and the post-frame `onTopRoute` call of
+  channel screens, and one shared formatter for history totals.
+- G7 Tests follow the redesign: value texts and labels stay; new keys and semantics replace widget-type finders;
+  accessibility guideline checks and golden images for the main screens in light and dark.
+
+Non-goals:
+
+- Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3);
+  no adapter, domain or use-case change.
+- New navigation: no bottom bar, tabs or room screen; the push routes stay.
+- Wallpaper-based dynamic colour, custom fonts, illustrations, and animation beyond Flutter's defaults.
+- The `material_ui` migration (research K14); it waits until the Flutter upgrade that deprecates the old import.
+- Anything of tado's: name, logo, orange colouring, its green / yellow-orange / grey mapping, "Skills", Quick Actions
+  (research K7).
+
+## 3. Constraints
+
+- Flutter 3.47.9 (`.flutter-version`), Material 3 via `package:flutter/material.dart`; `fl_chart` 1.3.1 (ADR-0008).
+- Clean Architecture approach B (ADR-0005): only `lib/entry/flutter/` and `lib/entry/config/app.dart` change; the
+  architecture test keeps `domain/` and `use_cases/` free of Flutter.
+- Accessibility targets from the research (K16): text contrast at least 4.5:1, non-text 3:1, touch targets at least
+  48 dp, every gesture also available as a semantics action.
+- No tado asset or text in the repository (research brief constraints).
+- Patrol runs locally only (ADR-0006); goldens must be stable on the CI's Linux runner and on developer machines.
+- Tier L1.
+
+## 4. Options considered
+
+**Scope.** Visual only (chosen); visual plus reading the thermostat state the cloud already sends (research K18); and
+also adding mode and on/off actions (part of M3). Visual only keeps the adapter and domain untouched; the extra state
+fits M3, where it is also controlled.
+
+**Home layout.** Room sections with a card grid (chosen); one card per room opening a room screen (a new route and
+screen); a card grid plus a bottom navigation bar with a separate energy tab (new navigation for three meters).
+
+**Thermostat control.** A large readout with the existing stepper (simplest); an own circular dial with the stepper as
+fallback (chosen by the engineer); a Material `Slider`. The dial is the most tado- and Nest-like control; no maintained
+dial package with screen-reader support exists (research K15), so it is drawn with `CustomPainter` and given explicit
+semantics. Sending stays on Confirm (chosen) rather than sending automatically after a pause or on release, so no
+request is sent while dragging and M1's pending rules and keyed tests hold.
+
+**Theme.** Own seed, light and dark (chosen); dynamic colour from the wallpaper with the seed as fallback (a new
+package; the app's colours would differ per phone); own seed, light only.
+
+**Card colour.** Tint by measured temperature (chosen by the engineer); colour only for attention states (the simplest);
+no state colour.
+
+**Tests.** Keep texts and add keys and accessibility checks, plus golden images (chosen); the same without goldens
+(simplest); rewrite texts and finders freely.
+
+**Structure.** A small shared UI kit under `lib/entry/flutter/ui/` that the screens compose (chosen: the simplest way to
+keep cards consistent and to remove the copied channel-screen code); restyling each screen in place; the UI kit plus
+the `material_ui` migration now.
+
+## 5. Chosen design
+
+Diagram in [docs/sdd/diagrams/ux-refresh/][diagrams] (`.puml` source beside the SVG):
+
+- Components: ![components][d-components] ([source][s-components])
+
+The flows (load, poll, act, history sync) are unchanged; their diagrams in the earlier features still hold.
+
+ADRs:
+
+- [ADR-0010][adr10] Ostoja UI kit and theme in `lib/entry/flutter/ui/`. Later milestones (M3 controls, M7 widgets)
+  build their screens from it.
+- [ADR-0011][adr11] Golden tests with `alchemist`. Extends the test strategy of ADR-0003 with image checks.
+
+### 5.1 Theme (`ui/theme.dart`)
+
+- `ostojaTheme(Brightness)` returns `ThemeData` from `ColorScheme.fromSeed(seedColor: 0xFF2E7D74, brightness: …)`
+  (a deep teal; the engineer may change the seed), with `CardThemeData` (12 dp corners, no elevation, surface
+  container colour), `SegmentedButtonThemeData`, `ChoiceChipTheme` and the default `Typography.material2021`.
+- `OstojaApp` sets `theme`, `darkTheme` and `themeMode: ThemeMode.system`.
+- The Android launch screen gets a night variant (`drawable-night/launch_background.xml`) with the dark surface colour,
+  so the splash is no longer white in dark mode.
+- The two hard-coded font sizes (meter phase heading 18, chart axis 10) become text theme styles (`titleMedium`,
+  `labelSmall`).
+
+### 5.2 Temperature tint (`ui/temperature_tint.dart`)
+
+- `temperatureTint(double? celsius, ColorScheme)` returns a colour on an own five-stop scale: 16 °C or below blue,
+  19 °C teal, 21 °C neutral (no tint), 24 °C amber, 27 °C or above red, interpolated between stops; null gives no
+  tint.
+- The tint is blended over the card surface at a fixed strength (light 22 %, dark 28 %), and card text keeps
+  `onSurface`. A unit test checks that every stop in both brightnesses keeps text contrast at or above 4.5:1.
+- Applied to `ClimateState` cards with a temperature (40, 45; not 42 humidity-only) and `ThermostatState` cards, from
+  the measured temperature. The target plays no part (unlike tado, which colours by setting).
+
+### 5.3 Home screen (`channels/channel_list_screen.dart`, `ui/channel_card.dart`)
+
+- Each location is a section: its caption as a header (`titleMedium`), then a grid of `ChannelCard`s, two columns below
+  600 dp width and three from 600 dp. Order of locations and channels is unchanged.
+- `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged) and the
+  battery level when present; the caption (two lines at most); a primary value in `headlineSmall`; a secondary line in
+  `bodySmall`; then the state lines "offline", "pending" or "Not confirmed by the device" and an action error, as
+  today; then controls.
+- Primary and secondary values per kind come from `channel_texts.dart`, reusing the existing formatters so the same
+  strings appear: thermostat primary is the measured temperature, secondary "target T" or "no target set";
+  humidity-and-temperature primary is the temperature, secondary the humidity; meters primary is energy or the
+  calculated value, secondary the power or unit; other kinds show their one value as primary. Each card's
+  `Semantics` label is the caption followed by today's full tile text (for example "21.0 °C, target 21.5 °C"), so a
+  screen reader reads what the tile read before.
+- Controls: a `Switch` at the card's top right for switches; for roller shutters the card spans the full row and shows
+  the "Reveal", "Shut", "Stop" buttons as today; thermostat, meter and climate cards show a chevron and open their
+  screen on tap as today.
+- Attention styles: offline cards use the `surfaceContainerLowest` colour, their value in `onSurfaceVariant`, and the
+  "offline" text; an alarm, flood, no-liquid, tank alarm or sensor error uses `errorContainer` and keeps its text. A
+  tank warning uses `tertiaryContainer`. Temperature tint and attention styles never combine: attention wins.
+- Each card has `Key('channel-card-<id>')`; the controls keep their widget types.
+
+### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
+
+- `TemperatureDial` draws a 270° arc from the channel's range minimum to maximum (`temperatureRange`, else 5–30 °C), a
+  filled part up to the chosen target, a handle at the target and a small marker at the measured temperature. In its
+  centre: "Target T" (or "no target set") in `displaySmall` and "Current T" below it, the same texts as today.
+- Dragging the handle or tapping the arc moves the chosen target to the nearest 0.5 °C inside the range, like the
+  stepper. The dial is disabled (drawn with reduced contrast, no gestures) when the channel is offline or has no target.
+- Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key
+  `target-confirm`), unchanged in behaviour; then pending and error lines. Nothing is sent before Confirm.
+- Semantics: the dial is a slider with value "Target T", increased and decreased values, and increase/decrease actions
+  of 0.5 °C, so TalkBack users can set the target without dragging.
+- The card behind the dial uses the temperature tint of §5.2.
+
+### 5.5 Meter, history and sign-in screens
+
+- Meter: the per-phase values and the counter details become cards (one per phase; one for price and cost); the texts
+  are unchanged; the "History" button becomes a full-width tonal button.
+- History: chips and the series toggle unchanged; the chart sits in a card; the summary line below it in
+  `titleMedium`. The x axis is fixed to `[now − range, now]` (`minX`, `maxX`), with labels at quarters of the range, so
+  sparse data no longer stretches the axis. The tooltip uses the same total formatter as the summary
+  (`historyTotal` in `channel_texts.dart`), removing the copy in `history_screen.dart`.
+- Sign-in: the token field, host confirmation and errors inside one card, centred, with the app name above; texts and
+  field labels unchanged.
+- `ErrorBanner` keeps its key and texts; it uses the `errorContainer` colours.
+
+### 5.6 Channel screen helper (`ui/channel_screen.dart`)
+
+- A mixin `ChannelScreenState<T>` for the `State` of thermostat, meter and history screens gives `channel` (the
+  channel with the screen's id from the list controller, or null) and calls `poll.onTopRoute()` after the first frame.
+  The three copies (`_channel()` and the post-frame block) are removed.
+
+### 5.7 Tests
+
+- Finders: widget tests and Patrol keep finding by text and by the existing keys; finders on `ListTile` and `Opacity`
+  move to `Key('channel-card-<id>')` and the attention style; Patrol's `', target '` finder moves to the card's
+  semantics label or its secondary line.
+- Accessibility: widget tests run `androidTapTargetGuideline`, `labeledTapTargetGuideline` and
+  `textContrastGuideline` on the list, thermostat, meter, history and sign-in screens in light and dark; a dial test
+  checks its semantics value and actions.
+- Goldens (ADR-0011): `alchemist` CI goldens for the list (a section with each card kind, one offline, one alarm),
+  thermostat (target set, no target, offline), meter, history (line and bars) and sign-in, each in light and dark,
+  committed under `apps/mobile/test/goldens/`; `just check` runs them, and `just goldens` (new) updates them.
+
+## 6. Architecture
+
+Approach B (Clean Architecture), as in M1 and ADR-0005. Only the Framework and Config layers change:
+
+| Layer | Directory | Elements |
+| --- | --- | --- |
+| Entry / Framework | `lib/entry/flutter/ui/` (new) | `theme.dart`, `temperature_tint.dart`, `channel_card.dart`, `temperature_dial.dart`, `channel_screen.dart` |
+| Entry / Framework | `lib/entry/flutter/` | `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `history/history_chart.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `channel_texts.dart` (primary/secondary value and `historyTotal` helpers) |
+| Entry / Config | `lib/entry/config/app.dart` | `theme`, `darkTheme`, `themeMode` |
+| Android | `android/app/src/main/res/drawable-night/` | night launch background |
+| Tests | `test/widget/`, `test/goldens/`, `patrol_test/` | finders, accessibility checks, goldens |
+
+Domain, use cases and adapters are unchanged; `architecture_test.dart` still applies.
+
+## 7. Security-relevant surface
+
+- Inputs, trust boundaries, secrets, network exposure: unchanged; no new request, storage or permission.
+- PSP §3 data: unchanged; goldens use in-memory fakes with made-up captions and values, never fixture captions or the
+  engineer's data.
+- Supply chain: one new dev dependency (`alchemist`, MIT), not shipped in the app; covered by `pubspec.lock` and Trivy.
+- PSP §2 context unchanged.
+
+## 8. Testing approach
+
+| Level | What | Where |
+| --- | --- | --- |
+| Unit | `temperatureTint` stops, interpolation, null; contrast of text over every stop in light and dark ≥ 4.5:1; dial angle ↔ temperature mapping and 0.5 °C snapping inside the range | `test/unit/entry/` |
+| Widget | Cards: primary/secondary texts per kind, semantics label equals today's tile text, attention styles, tint only for temperature kinds, grid columns at 360 and 600 dp, shutter card spans the row; dial: drag and tap set the chosen target, disabled offline and without target, semantics actions, Confirm sends once; `ChannelScreenState` lookup and `onTopRoute`; history x axis equals the range; theme light/dark and `ThemeMode.system`; existing behaviour tests kept with updated finders | `test/widget/` |
+| Accessibility | Tap target, labelled tap target and text contrast guidelines on five screens, light and dark | `test/widget/` |
+| Golden | Five screens, light and dark (ADR-0011) | `test/goldens/` |
+| UX | Patrol suite passes with updated finders; one new test drags the dial and confirms | `patrol_test/` |
+
+## 9. Open questions
+
+- The seed colour `0xFF2E7D74` is a proposal; the engineer can pick another at approval.
+
+## 10. Behaviour changes and consequences
+
+- **Theme and dark mode.** The app used Flutter's default purple light theme in every system mode; it now uses the
+  Ostoja teal theme and follows the system light/dark setting, and the splash is dark at night. Relied on by no spec
+  or test (research K9, K11).
+- **Home layout.** Channels were `ListTile`s in one column; they are now cards in a two- or three-column grid per
+  location, with the value split into a large primary and a small secondary line. Relied on by
+  `channel_list_screen_test.dart` (finders on `ListTile`, `Opacity`, vertical order) and Patrol (`', target '`,
+  scrolling); consequence: those finders move to card keys and semantics, and the order test compares sections.
+  Relied on by sensors-meters-icons §5.2 ("Tiles otherwise keep M1's layout"); consequence: §11 row.
+- **Card colours.** Cards had no colour; temperature cards are now tinted by measured temperature, and attention
+  states use error, tertiary or muted containers. Relied on by no spec or test.
+- **Thermostat control.** The target was set only with − / + and Confirm; it can now also be set by dragging or
+  tapping a dial, or with TalkBack actions. Sending, pending and the keys are unchanged. Relied on by
+  `thermostat_screen_test.dart` and Patrol (keys, texts); consequence: unchanged finders, new dial tests.
+- **History axis.** The x axis spanned only the data; it now spans the chosen range. Relied on by no test (research
+  K12).
+- **Copied channel-screen code removed.** Thermostat, meter and history screens share `ChannelScreenState`; behaviour
+  unchanged. Relied on by the polling tests of the thermostat and meter screens; consequence: they keep passing.
+- **Tests and tooling.** `just check` also runs goldens and accessibility guidelines; a new `just goldens` updates the
+  golden images. Relied on by ADR-0008's "the drawing is checked in the Patrol suite and by eye"; consequence: §11 row.
+
+## 11. Effect on existing specs
+
+| Artifact | Section | Statement | Kind | What holds now |
+| --- | --- | --- | --- | --- |
+| docs/sdd/design/sensors-meters-icons.md | 5.2 Display | "Tiles otherwise keep M1's layout: caption, value, offline greying." | stale | Channels are cards in a grid per location with a primary and a secondary value; offline cards use a muted style and the "offline" text (ux-refresh design §5.3) |
+| docs/sdd/design/sensors-meters-icons.md | 5.2 Display | "Every tile gains a leading icon" | stale | Every card shows its icon at the top left (ux-refresh design §5.3) |
+| docs/adr/0008-fl-chart-as-chart-library.md | Consequences | "Widget tests check the texts around a chart (summary, empty state), not its pixels; the drawing is checked in the Patrol suite and by eye." | stale | Golden images also check the chart's drawing (ux-refresh design §5.7, ADR-0011) (ADR, not annotated) |
+
+## 12. Assumptions
+
+- A1: `alchemist` 0.15.0 works with Flutter 3.47.9 and `fl_chart` 1.3.1 and gives identical CI goldens on the Linux
+  CI runner and a developer's Linux machine. Checked by the first plan task.
+- A2: A 22 % / 28 % tint keeps text contrast at or above 4.5:1 on every stop; checked by the unit test of §5.2, and the
+  strength is lowered if not.
+- A3: Two columns of cards fit a 360 dp wide phone with 48 dp touch targets and two-line captions at the default text
+  scale; checked by the tap-target guideline test.
+
+[diagrams]: ../diagrams/ux-refresh/
+[d-components]: ../diagrams/ux-refresh/components.svg
+[s-components]: ../diagrams/ux-refresh/components.puml
+[adr10]: ../../adr/0010-ostoja-ui-kit-and-theme.md
+[adr11]: ../../adr/0011-golden-tests-with-alchemist.md
