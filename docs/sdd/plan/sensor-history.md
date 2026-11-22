@@ -62,7 +62,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        abstract interfaces with doc comments taken from design §5.1 and §5.3.
   - Done when: `just check` passes (the architecture test confirms no Flutter, HTTP or `dart:io` import).
 
-- [ ] **T3: `BuildHistoryChart`**
+- [x] **T3: `BuildHistoryChart`**
   - Traces: design §5.4 Display (Chart building); §2 G2; §12 A3; threats H11
   - Files: `apps/mobile/lib/use_cases/build_history_chart.dart`,
     `apps/mobile/test/unit/use_cases/build_history_chart_test.dart`
