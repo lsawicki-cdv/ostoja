@@ -25,6 +25,7 @@ dev_dependencies:
     path: ../../packages/supla_fake_cloud
   xml: ^7.1.0
   patrol: 4.9.0
+  alchemist: 0.15.0
 
 flutter:
   uses-material-design: true

@@ -2,8 +2,12 @@
 check *test_args="": lint-ci
     git ls-files -z '*.dart' | xargs -0 -r dart format --set-exit-if-changed
     flutter analyze
-    cd apps/mobile && dirs=""; for d in test/unit test/widget test/integration; do [ -d "$d" ] && dirs="$dirs $d"; done; flutter test --reporter expanded {{test_args}} $dirs
+    cd apps/mobile && dirs=""; for d in test/unit test/widget test/integration test/goldens; do [ -d "$d" ] && dirs="$dirs $d"; done; TZ=Europe/Warsaw flutter test --reporter expanded {{test_args}} $dirs
     cd packages/supla_fake_cloud && dart test --reporter expanded {{test_args}}
+
+# Regenerate the golden images (commit them with the code that changed them).
+goldens:
+    cd apps/mobile && TZ=Europe/Warsaw flutter test --update-goldens test/goldens
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.
 lint-ci:
