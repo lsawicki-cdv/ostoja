@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+
+import '../../../domain/entities/channel.dart';
+import '../../../domain/entities/channel_action.dart';
+import '../../../domain/entities/channel_function.dart';
+import '../../../domain/entities/channel_state.dart';
+import '../../../domain/entities/user_icon.dart';
+import '../channel_texts.dart';
+import '../icons/channel_icon.dart';
+import '../pending_tracker.dart';
+import 'temperature_tint.dart';
+
+enum _Attention { none, alarm, warning }
+
+/// A channel on the home screen: icon, caption, values, state lines, controls.
+class ChannelCard extends StatelessWidget {
+  const ChannelCard({
+    super.key,
+    required this.channel,
+    required this.onAction,
+    required this.onOpenThermostat,
+    required this.onOpenMeter,
+    this.onOpenHistory,
+    this.userIcon,
+    this.pending,
+    this.actionError,
+  });
+
+  final Channel channel;
+  final UserIcon? userIcon;
+  final PendingStatus? pending;
+  final String? actionError;
+  final void Function(ChannelAction action) onAction;
+  final VoidCallback onOpenThermostat;
+  final VoidCallback onOpenMeter;
+
+  /// Opens the history of a climate card, online or not.
+  final VoidCallback? onOpenHistory;
+
+  VoidCallback? get _onTap => switch (channel.state) {
+    ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
+    ClimateState() => onOpenHistory,
+    _ =>
+      channel.function.offers(const SetTemperature(0))
+          ? onOpenThermostat
+          : null,
+  };
+
+  _Attention get _attention => switch (channel.state) {
+    BinaryState(:final hi) when hi == true && _alarmSensor => _Attention.alarm,
+    TankState(:final alarm, :final invalidSensor, :final warning) =>
+      alarm == true || invalidSensor == true
+          ? _Attention.alarm
+          : warning == true
+          ? _Attention.warning
+          : _Attention.none,
+    _ => _Attention.none,
+  };
+
+  bool get _alarmSensor => switch (channel.function) {
+    ChannelFunction.floodSensor ||
+    ChannelFunction.noLiquidSensor ||
+    ChannelFunction.containerLevelSensor => true,
+    _ => false,
+  };
+
+  double? get _tintTemperature => switch (channel.state) {
+    ThermostatState(:final temperature) => temperature,
+    ClimateState(:final temperature)
+        when channel.function != ChannelFunction.humidity =>
+      temperature,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = channel;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final attention = _attention;
+    final (color, onColor) = !c.online
+        ? (scheme.surfaceContainerLowest, scheme.onSurfaceVariant)
+        : switch (attention) {
+            _Attention.alarm => (
+              scheme.errorContainer,
+              scheme.onErrorContainer,
+            ),
+            _Attention.warning => (
+              scheme.tertiaryContainer,
+              scheme.onTertiaryContainer,
+            ),
+            _Attention.none => (
+              tintedSurface(scheme, _tintTemperature),
+              scheme.onSurface,
+            ),
+          };
+    final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
+    final secondary = cardSecondary(c);
+    final pendingLine = pendingText(pending);
+    final onTap = _onTap;
+    return Card(
+      key: Key('channel-card-${c.id}'),
+      color: color,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: onColor),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ChannelIcon(channel: c, userIcon: userIcon),
+                    const Spacer(),
+                    if (c.state.batteryLevel case final level?) _battery(level),
+                    ?_control(),
+                    if (onTap != null) const Icon(Icons.chevron_right),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Semantics(
+                  container: true,
+                  label: '${c.caption}, ${tileValueText(c)}',
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.caption,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        cardPrimary(c),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: valueColor,
+                        ),
+                      ),
+                      if (secondary != null)
+                        Text(
+                          secondary,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: valueColor,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (!c.online) const Text('offline'),
+                if (pendingLine != null) Text(pendingLine),
+                if (actionError != null)
+                  Text(actionError!, style: TextStyle(color: scheme.error)),
+                if (c.function.offers(const Stop())) _shutterButtons(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _battery(int level) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.battery_full, size: 16),
+        const SizedBox(width: 4),
+        Text('$level %'),
+      ],
+    ),
+  );
+
+  Widget? _control() {
+    final c = channel;
+    if (!c.function.isControllable || !c.function.offers(const TurnOn())) {
+      return null;
+    }
+    return Semantics(
+      label: c.caption,
+      child: Switch(
+        value: switch (c.state) {
+          SwitchState(:final on) => on ?? false,
+          _ => false,
+        },
+        onChanged: c.online
+            ? (v) => onAction(v ? const TurnOn() : const TurnOff())
+            : null,
+      ),
+    );
+  }
+
+  Widget _shutterButtons() {
+    VoidCallback? on(ChannelAction a) =>
+        channel.online ? () => onAction(a) : null;
+    return Wrap(
+      children: [
+        TextButton(onPressed: on(const Reveal()), child: const Text('Reveal')),
+        TextButton(onPressed: on(const Shut()), child: const Text('Shut')),
+        TextButton(onPressed: on(const Stop()), child: const Text('Stop')),
+      ],
+    );
+  }
+}

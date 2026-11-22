@@ -1,0 +1,400 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_action.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
+import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
+
+Channel _ch(
+  ChannelFunction f,
+  ChannelState state, {
+  bool online = true,
+  String caption = 'Cap',
+}) => Channel(
+  id: 7,
+  caption: caption,
+  location: const Location(id: 1, caption: 'Home'),
+  function: f,
+  state: state,
+  online: online,
+);
+
+const _modes = [Brightness.light, Brightness.dark];
+
+Future<void> _pump(
+  WidgetTester tester,
+  Channel c, {
+  Brightness brightness = Brightness.light,
+  PendingStatus? pending,
+  String? actionError,
+  VoidCallback? onOpenHistory,
+  void Function(ChannelAction)? onAction,
+  VoidCallback? onOpenThermostat,
+  VoidCallback? onOpenMeter,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: ostojaTheme(brightness),
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: ChannelCard(
+          channel: c,
+          pending: pending,
+          actionError: actionError,
+          onAction: onAction ?? (_) {},
+          onOpenThermostat: onOpenThermostat ?? () {},
+          onOpenMeter: onOpenMeter ?? () {},
+          onOpenHistory: onOpenHistory,
+        ),
+      ),
+    ),
+  ),
+);
+
+Color? _color(WidgetTester tester) =>
+    tester.widget<Card>(find.byType(Card)).color;
+
+ColorScheme _scheme(WidgetTester tester) =>
+    Theme.of(tester.element(find.byType(Card))).colorScheme;
+
+const _tempState = ThermostatState(
+  temperature: 25,
+  targetTemperature: 21.5,
+  batteryLevel: 80,
+);
+
+void main() {
+  for (final b in _modes) {
+    group('$b', () {
+      testWidgets('thermostat shows values, battery, key and label', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _ch(ChannelFunction.thermostat, _tempState),
+          brightness: b,
+        );
+        final theme = Theme.of(tester.element(find.byType(Card)));
+        final primary = tester.widget<Text>(find.text('25.0 °C'));
+        expect(
+          primary.style?.fontSize,
+          theme.textTheme.headlineSmall!.fontSize,
+        );
+        final secondary = tester.widget<Text>(find.text('target 21.5 °C'));
+        expect(secondary.style?.fontSize, theme.textTheme.bodySmall!.fontSize);
+        expect(find.text('80 %'), findsOneWidget);
+        expect(find.byKey(const Key('channel-card-7')), findsOneWidget);
+        expect(find.byIcon(Icons.thermostat), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Cap, 25.0 °C, target 21.5 °C'),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('25.0 °C'), findsNothing);
+      });
+
+      testWidgets('offline is muted with controls disabled', (tester) async {
+        await _pump(
+          tester,
+          _ch(
+            ChannelFunction.powerSwitch,
+            const SwitchState(on: true),
+            online: false,
+          ),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).surfaceContainerLowest);
+        expect(find.text('offline'), findsOneWidget);
+        expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+        expect(
+          tester.widget<Text>(find.text('on')).style?.color,
+          _scheme(tester).onSurfaceVariant,
+        );
+      });
+
+      testWidgets('shutter exposes its buttons', (tester) async {
+        final actions = <ChannelAction>[];
+        await _pump(
+          tester,
+          _ch(ChannelFunction.rollerShutter, const ShutterState()),
+          brightness: b,
+          onAction: actions.add,
+        );
+        for (final t in ['Reveal', 'Shut', 'Stop']) {
+          expect(find.widgetWithText(TextButton, t), findsOneWidget);
+        }
+        await tester.tap(find.text('Stop'));
+        expect(actions.single, isA<Stop>());
+      });
+    });
+  }
+
+  testWidgets('switch is labelled with the caption and sends actions', (
+    tester,
+  ) async {
+    final actions = <ChannelAction>[];
+    await _pump(
+      tester,
+      _ch(ChannelFunction.powerSwitch, const SwitchState(on: false)),
+      onAction: actions.add,
+    );
+    expect(
+      tester.getSemantics(find.byType(Switch)),
+      matchesSemantics(
+        label: 'Cap',
+        hasToggledState: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    await tester.tap(find.byType(Switch));
+    expect(actions.single, isA<TurnOn>());
+  });
+
+  testWidgets('pending and action error lines', (tester) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.powerSwitch, const SwitchState(on: true)),
+      pending: PendingStatus.notConfirmed,
+      actionError: 'Failed',
+    );
+    expect(find.text('Not confirmed by the device'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    await _pump(
+      tester,
+      _ch(ChannelFunction.powerSwitch, const SwitchState(on: true)),
+      pending: PendingStatus.pending,
+    );
+    expect(find.text('pending'), findsOneWidget);
+  });
+
+  group('chevron and taps', () {
+    bool chevron(WidgetTester t) =>
+        find.byIcon(Icons.chevron_right).evaluate().isNotEmpty;
+
+    testWidgets('thermostat', (tester) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.thermostat, _tempState),
+        onOpenThermostat: () => opened++,
+      );
+      expect(chevron(tester), isTrue);
+      await tester.tap(find.byKey(const Key('channel-card-7')));
+      expect(opened, 1);
+    });
+
+    testWidgets('meters', (tester) async {
+      var opened = 0;
+      for (final (f, s) in [
+        (ChannelFunction.electricityMeter, const ElectricityMeterState()),
+        (ChannelFunction.icGasMeter, const ImpulseCounterState()),
+      ]) {
+        await _pump(tester, _ch(f, s), onOpenMeter: () => opened++);
+        expect(chevron(tester), isTrue);
+        await tester.tap(find.byKey(const Key('channel-card-7')));
+      }
+      expect(opened, 2);
+    });
+
+    testWidgets('climate only with onOpenHistory', (tester) async {
+      final c = _ch(ChannelFunction.thermometer, const ClimateState());
+      await _pump(tester, c);
+      expect(chevron(tester), isFalse);
+      var opened = 0;
+      await _pump(tester, c, onOpenHistory: () => opened++);
+      expect(chevron(tester), isTrue);
+      await tester.tap(find.byKey(const Key('channel-card-7')));
+      expect(opened, 1);
+    });
+
+    testWidgets('switch, shutter and sensors have none', (tester) async {
+      for (final (f, s) in [
+        (ChannelFunction.powerSwitch, const SwitchState()),
+        (ChannelFunction.rollerShutter, const ShutterState()),
+        (ChannelFunction.floodSensor, const BinaryState(hi: false)),
+      ]) {
+        await _pump(tester, _ch(f, s));
+        expect(chevron(tester), isFalse);
+      }
+    });
+  });
+
+  group('values', () {
+    testWidgets('electricity meter and counter', (tester) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.electricityMeter,
+          const ElectricityMeterState(
+            phases: [
+              ElectricityMeterPhase(
+                number: 1,
+                powerActive: 150,
+                totalForwardActiveEnergy: 3.75,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('3.75 kWh'), findsOneWidget);
+      expect(find.text('150 W'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cap, 3.75 kWh, 150 W'), findsOneWidget);
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.icGasMeter,
+          const ImpulseCounterState(calculatedValue: 1.5, unit: 'm³'),
+        ),
+      );
+      expect(find.text('1.500 m³'), findsOneWidget);
+    });
+
+    testWidgets('humidity and temperature', (tester) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.humidityAndTemperature,
+          const ClimateState(temperature: 20, humidity: 55),
+        ),
+      );
+      expect(find.text('20.0 °C'), findsOneWidget);
+      expect(find.text('55 %'), findsOneWidget);
+    });
+  });
+
+  for (final b in _modes) {
+    group('colours $b', () {
+      testWidgets('tint on temperature kinds only', (tester) async {
+        final tinted = [
+          (ChannelFunction.thermostat, const ThermostatState(temperature: 26)),
+          (ChannelFunction.thermometer, const ClimateState(temperature: 26)),
+          (
+            ChannelFunction.humidityAndTemperature,
+            const ClimateState(temperature: 26),
+          ),
+        ];
+        for (final (f, s) in tinted) {
+          await _pump(tester, _ch(f, s), brightness: b);
+          expect(_color(tester), tintedSurface(_scheme(tester), 26));
+          expect(_color(tester), isNot(_scheme(tester).surfaceContainer));
+        }
+        for (final (f, s) in [
+          (ChannelFunction.humidity, const ClimateState(temperature: 26)),
+          (ChannelFunction.thermostat, const ThermostatState()),
+          (ChannelFunction.powerSwitch, const SwitchState(on: true)),
+        ]) {
+          await _pump(tester, _ch(f, s), brightness: b);
+          expect(_color(tester), _scheme(tester).surfaceContainer);
+        }
+      });
+
+      testWidgets('errorContainer exactly for alarms', (tester) async {
+        for (final f in [
+          ChannelFunction.floodSensor,
+          ChannelFunction.noLiquidSensor,
+          ChannelFunction.containerLevelSensor,
+        ]) {
+          await _pump(
+            tester,
+            _ch(f, const BinaryState(hi: true)),
+            brightness: b,
+          );
+          expect(_color(tester), _scheme(tester).errorContainer);
+          expect(find.text('Alarm'), findsWidgets);
+          await _pump(
+            tester,
+            _ch(f, const BinaryState(hi: false)),
+            brightness: b,
+          );
+          expect(_color(tester), _scheme(tester).surfaceContainer);
+        }
+        for (final f in [
+          ChannelFunction.motionSensor,
+          ChannelFunction.mailSensor,
+          ChannelFunction.doorSensor,
+          ChannelFunction.alarmArmamentSensor,
+          ChannelFunction.hotelCardSensor,
+        ]) {
+          await _pump(
+            tester,
+            _ch(f, const BinaryState(hi: true)),
+            brightness: b,
+          );
+          expect(_color(tester), _scheme(tester).surfaceContainer);
+        }
+        for (final s in [
+          const TankState(alarm: true),
+          const TankState(invalidSensor: true),
+          const TankState(alarm: true, warning: true),
+        ]) {
+          await _pump(tester, _ch(ChannelFunction.waterTank, s), brightness: b);
+          expect(_color(tester), _scheme(tester).errorContainer);
+        }
+      });
+
+      testWidgets('tertiaryContainer for a tank warning', (tester) async {
+        await _pump(
+          tester,
+          _ch(
+            ChannelFunction.waterTank,
+            const TankState(fillLevel: 5, warning: true),
+          ),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).tertiaryContainer);
+        await _pump(
+          tester,
+          _ch(ChannelFunction.waterTank, const TankState(fillLevel: 50)),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).surfaceContainer);
+      });
+    });
+  }
+
+  testWidgets('attention wins over tint, offline wins over attention', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.waterTank, const TankState(alarm: true)),
+    );
+    expect(_color(tester), _scheme(tester).errorContainer);
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.floodSensor,
+        const BinaryState(hi: true),
+        online: false,
+      ),
+    );
+    expect(_color(tester), _scheme(tester).surfaceContainerLowest);
+    expect(
+      find.text(formatBinary(ChannelFunction.floodSensor, true)),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('meets the labelled tap target guideline', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _ch(ChannelFunction.powerSwitch, const SwitchState(on: true)),
+    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await _pump(
+      tester,
+      _ch(ChannelFunction.rollerShutter, const ShutterState()),
+    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+}
