@@ -326,4 +326,21 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     5. `iconBackdrop()` computes the light scheme once (a top-level `final`).
   - Done when: `just check` passes with no golden image changed.
 
+- [ ] **T20: Annotate the offline-card note in sensors-meters-icons design §5.2**
+  - Traces: consistency review; design §5.3 Home screen (revision 2)
+  - Files: `docs/sdd/design/sensors-meters-icons.md`
+  - Test first: none (documentation).
+  - Steps:
+    1. In `docs/sdd/design/sensors-meters-icons.md` §5.2 Display, directly after the existing note "> Superseded by
+       ux-refresh design §11 · 2026-11-22: channels are cards in a grid per location with a primary and a secondary
+       value; offline cards use a muted style and the "offline" text (ux-refresh design §5.3).", add with the Edit
+       tool (never a shell command): "> Superseded by ux-refresh plan T20 · 2026-11-22: offline cards with no
+       attention state use a muted style; an offline alarm or sensor-error card keeps `errorContainer` and an
+       offline tank warning keeps `tertiaryContainer`, each with the "offline" line and the value in
+       `onSurfaceVariant` (ux-refresh design §5.3, revision 2)." If the claim guard refuses the write, stop and
+       report it without retrying.
+    2. This task text is also the record that ux-refresh design §11's row for that statement reads as above since
+       revision 2, and that `just check` and `just goldens` run the app tests with `TZ=Europe/Warsaw` (plan T1).
+  - Done when: `just check` passes.
+
 Feature review: PASS — b4cefd0

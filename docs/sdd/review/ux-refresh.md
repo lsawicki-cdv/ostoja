@@ -170,6 +170,10 @@ Reads: docs/sdd/plan/ux-refresh.md
 - feature review 2 · Minor 1 — channel_texts.dart:149: "primary and secondary text joined by a comma" holds only for kinds with a secondary line — noted, not fixed: the code is clear and the comment covers the joined case
 - feature review 2 · Minor 2 — T19's wrapped `Files:` line has no plan-sync departure bullet — noted, not fixed: the hook accepted the T19 commit, so none was needed
 - feature review 2 · Minor 3 — round-1 Minors 6, 8 and 9 carried over — noted, not fixed: as logged in round 1
+- branch check 1 · Important 1 — missed annotation: docs/sdd/design/sensors-meters-icons.md §5.2 note says offline cards use a muted style; since revision 2 offline alarm and warning cards keep their attention colours — added as T20
+- branch check 1 · Minor 1 — justfile:5,10 run app tests with `TZ=Europe/Warsaw`, not recorded in design §10 or §6 — added as T20
+- branch check 1 · Minor 2 — thermostat_screen.dart:~243-255: the − / + tooltips add a long-press tooltip; design §5.4 says the buttons are unchanged in behaviour — noted, not fixed: taps are unchanged; logged as a T14 departure
+- branch check 1 · Minor 3 — design §10 has no revision-2 entry for the offline-alarm change — noted, not fixed: §10 "Card colours" covers the behaviour against pre-feature code
 
 ## Summary
 
