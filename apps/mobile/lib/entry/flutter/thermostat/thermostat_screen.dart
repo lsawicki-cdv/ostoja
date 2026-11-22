@@ -28,8 +28,7 @@ class ThermostatScreen extends StatefulWidget {
 
 class _ThermostatScreenState extends State<ThermostatScreen>
     with ChannelScreenState<ThermostatScreen> {
-  static const _step = 0.5;
-  static const _defaultRange = (min: 5.0, max: 30.0);
+  static const TemperatureRange _defaultRange = (min: 5.0, max: 30.0);
 
   @override
   ChannelListController get list => widget.controller;
@@ -72,7 +71,8 @@ class _ThermostatScreenState extends State<ThermostatScreen>
       _seenTarget = current;
       _chosen = null;
     }
-    final target = _chosen ?? (current == null ? null : _snap(current, range));
+    final target =
+        _chosen ?? (current == null ? null : snapTemperature(current, range));
     final canStep = channel.online && target != null;
     final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
     final error = list.actionError(channel.id);
@@ -88,12 +88,11 @@ class _ThermostatScreenState extends State<ThermostatScreen>
         children: [
           Card(
             key: const Key('thermostat-card'),
-            color: channel.online
-                ? tintedSurface(
-                    scheme,
-                    state is ThermostatState ? state.temperature : null,
-                  )
-                : scheme.surfaceContainerLowest,
+            color: cardSurface(
+              scheme,
+              online: channel.online,
+              celsius: state is ThermostatState ? state.temperature : null,
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -126,7 +125,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                           icon: const Icon(Icons.remove),
                           tooltip: 'Lower target',
                           onPressed: canStep && target > range.min
-                              ? () => stepBy(-_step)
+                              ? () => stepBy(-temperatureStep)
                               : null,
                         ),
                         IconButton(
@@ -134,7 +133,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                           icon: const Icon(Icons.add),
                           tooltip: 'Raise target',
                           onPressed: canStep && target < range.max
-                              ? () => stepBy(_step)
+                              ? () => stepBy(temperatureStep)
                               : null,
                         ),
                       ],
@@ -162,7 +161,4 @@ class _ThermostatScreenState extends State<ThermostatScreen>
       ),
     );
   }
-
-  double _snap(double t, ({double min, double max}) range) =>
-      ((t / _step).round() * _step).clamp(range.min, range.max);
 }

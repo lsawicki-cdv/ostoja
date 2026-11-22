@@ -86,4 +86,23 @@ void main() {
       });
     }
   });
+
+  group('cardSurface', () {
+    final scheme = ostojaTheme(Brightness.light).colorScheme;
+
+    test('offline uses surfaceContainerLowest, whatever the temperature', () {
+      expect(
+        cardSurface(scheme, online: false, celsius: 28),
+        scheme.surfaceContainerLowest,
+      );
+    });
+
+    test('online uses the tinted surface', () {
+      expect(
+        cardSurface(scheme, online: true, celsius: 28),
+        tintedSurface(scheme, 28),
+      );
+      expect(cardSurface(scheme, online: true), tintedSurface(scheme, null));
+    });
+  });
 }

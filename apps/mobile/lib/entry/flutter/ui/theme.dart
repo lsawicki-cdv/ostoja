@@ -27,4 +27,6 @@ ThemeData ostojaTheme(Brightness brightness) {
 }
 
 /// Light backdrop that keeps the cloud's light user icons legible in dark mode.
-Color iconBackdrop() => ostojaTheme(Brightness.light).colorScheme.surfaceBright;
+Color iconBackdrop() => _lightBackdrop;
+
+final _lightBackdrop = ostojaTheme(Brightness.light).colorScheme.surfaceBright;

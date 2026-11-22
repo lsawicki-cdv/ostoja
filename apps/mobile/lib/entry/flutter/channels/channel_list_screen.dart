@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/channel.dart';
-import '../../../domain/entities/channel_action.dart';
 import '../error_banner.dart';
 import '../ui/channel_card.dart';
 import 'channel_list_controller.dart';
@@ -120,7 +119,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
                           Expanded(child: _card(ch)),
                         ],
                         // Keeps a short last row at the column width.
-                        if (!_isShutter(row.first))
+                        if (!isShutter(row.first))
                           for (var i = row.length; i < columns; i++) ...[
                             const SizedBox(width: 8),
                             const Spacer(),
@@ -136,14 +135,12 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     );
   }
 
-  bool _isShutter(Channel ch) => ch.function.offers(const Stop());
-
   /// Rows of [columns] cards; a shutter card takes a row of its own.
   List<List<Channel>> _rows(List<Channel> group, int columns) {
     final rows = <List<Channel>>[];
     var row = <Channel>[];
     for (final ch in group) {
-      if (_isShutter(ch)) {
+      if (isShutter(ch)) {
         if (row.isNotEmpty) rows.add(row);
         rows.add([ch]);
         row = [];

@@ -156,13 +156,13 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T17 code review 1 · Minor 1 — CLAUDE.md:69: the history screen still "opens from climate tiles" — noted, not fixed: left for the feature review, which checks CLAUDE.md as a whole
 - feature review 1 · Important 1 — channel_texts.dart:18 and channel_list_controller.dart:108: comments still name the removed channel tile — fixed in T18
 - feature review 1 · Important 2 — channel_texts.dart:156: a new comment says "as before", a history reference — fixed in T18
-- feature review 1 · Minor 1 — thermostat_screen.dart:31,166-167: `_step` / `_snap` and the range record type repeat the dial's — added as T19
-- feature review 1 · Minor 2 — thermostat_screen.dart:90-96 and channel_card.dart:86-93: the tint-or-offline card colour is written twice — added as T19
-- feature review 1 · Minor 3 — channel_list_screen.dart:139 and channel_card.dart:175: the shutter test is written twice — added as T19
-- feature review 1 · Minor 4 — channel_texts.dart:73-78: the electricity meter value line and the card texts use separate code paths — added as T19
+- feature review 1 · Minor 1 — thermostat_screen.dart:31,166-167: `_step` / `_snap` and the range record type repeat the dial's — fixed in T19
+- feature review 1 · Minor 2 — thermostat_screen.dart:90-96 and channel_card.dart:86-93: the tint-or-offline card colour is written twice — fixed in T19
+- feature review 1 · Minor 3 — channel_list_screen.dart:139 and channel_card.dart:175: the shutter test is written twice — fixed in T19
+- feature review 1 · Minor 4 — channel_texts.dart:73-78: the electricity meter value line and the card texts use separate code paths — fixed in T19
 - feature review 1 · Minor 5 — CLAUDE.md:15,66,69: "climate tiles", "climate and thermostat cards" and a `just check` bullet without goldens — fixed in T18
 - feature review 1 · Minor 6 — design §11 row and the sensors-meters-icons.md:174-175 note say offline cards are muted; since revision 2 offline alarm and warning cards keep their colours — noted, not fixed: approved texts are not rewritten; the branch check judges the note
-- feature review 1 · Minor 7 — channel_icon.dart:61: `iconBackdrop()` builds a light `ThemeData` on every dark user-icon build — added as T19
+- feature review 1 · Minor 7 — channel_icon.dart:61: `iconBackdrop()` builds a light `ThemeData` on every dark user-icon build — fixed in T19
 - feature review 1 · Minor 8 — history_screen.dart:151: `kind!` after a pattern that could bind the value — noted, not fixed: style only
 - feature review 1 · Minor 9 — commit subjects in the range are noun phrases rather than imperative — noted, not fixed: history is not rewritten
 - T18 code review 1 · Minor 1 — review.md: the T18 departure's `Files:` line is over 120 characters — noted, not fixed: the plan-sync hook needs the files on one line

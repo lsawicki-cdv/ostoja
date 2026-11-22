@@ -70,13 +70,6 @@ String formatTank(TankState s) {
 String formatMeasure(double? value, String unit, int decimals) =>
     value == null ? noValue : '${value.toStringAsFixed(decimals)} $unit';
 
-String formatElectricityMeter(ElectricityMeterState s) {
-  final energy = s.totalForwardActiveEnergy;
-  final power = s.totalPowerActive;
-  return '${energy == null ? noValue : '${energy.toStringAsFixed(2)} kWh'}, '
-      '${power == null ? noValue : '${power.toStringAsFixed(0)} W'}';
-}
-
 String formatImpulseCounter(ImpulseCounterState s) {
   final value = s.calculatedValue;
   if (value == null) return noValue;
@@ -174,7 +167,8 @@ String tileValueText(Channel channel) => switch (channel.state) {
   ScalarState(:final value) => formatScalar(channel.function, value),
   BinaryState(:final hi) => formatBinary(channel.function, hi),
   final TankState s => formatTank(s),
-  final ElectricityMeterState s => formatElectricityMeter(s),
+  ElectricityMeterState() =>
+    '${cardPrimary(channel)}, ${cardSecondary(channel)}',
   final ImpulseCounterState s => formatImpulseCounter(s),
   UnsupportedState() => 'unsupported in this version',
 };

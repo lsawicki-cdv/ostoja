@@ -10,6 +10,9 @@ import '../icons/channel_icon.dart';
 import '../pending_tracker.dart';
 import 'temperature_tint.dart';
 
+/// Whether the channel is a shutter (it offers STOP).
+bool isShutter(Channel channel) => channel.function.offers(const Stop());
+
 enum _Attention { none, alarm, warning }
 
 /// A channel on the home screen: icon, caption, values, state lines, controls.
@@ -84,13 +87,9 @@ class ChannelCard extends StatelessWidget {
         scheme.tertiaryContainer,
         scheme.onTertiaryContainer,
       ),
-      _Attention.none when !c.online => (
-        scheme.surfaceContainerLowest,
-        scheme.onSurfaceVariant,
-      ),
       _Attention.none => (
-        tintedSurface(scheme, _tintTemperature),
-        scheme.onSurface,
+        cardSurface(scheme, online: c.online, celsius: _tintTemperature),
+        c.online ? scheme.onSurface : scheme.onSurfaceVariant,
       ),
     };
     final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
@@ -172,7 +171,7 @@ class ChannelCard extends StatelessWidget {
                       Flexible(child: Text(actionError!)),
                     ],
                   ),
-                if (c.function.offers(const Stop())) _shutterButtons(),
+                if (isShutter(c)) _shutterButtons(),
               ],
             ),
           ),

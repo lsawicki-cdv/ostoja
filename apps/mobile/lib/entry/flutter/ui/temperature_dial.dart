@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../channel_texts.dart';
 
-const _step = 0.5;
+/// The target changes in steps of this many °C.
+const temperatureStep = 0.5;
 const _start = 3 * math.pi / 4; // bottom left, clockwise in screen angles
 const _sweep = 3 * math.pi / 2;
 const _tau = 2 * math.pi;
@@ -13,7 +14,10 @@ typedef TemperatureRange = ({double min, double max});
 
 /// The nearest 0.5 °C to [celsius], kept inside [range].
 double snapTemperature(double celsius, TemperatureRange range) =>
-    ((celsius / _step).round() * _step).clamp(range.min, range.max);
+    ((celsius / temperatureStep).round() * temperatureStep).clamp(
+      range.min,
+      range.max,
+    );
 
 double _fraction(double celsius, TemperatureRange range) =>
     range.max <= range.min
@@ -78,13 +82,13 @@ class TemperatureDial extends StatelessWidget {
       label: _active ? null : label,
       value: _active ? label : null,
       increasedValue: _active
-          ? 'Target ${formatTemperature(snapTemperature(t! + _step, range))}'
+          ? 'Target ${formatTemperature(snapTemperature(t! + temperatureStep, range))}'
           : null,
       decreasedValue: _active
-          ? 'Target ${formatTemperature(snapTemperature(t! - _step, range))}'
+          ? 'Target ${formatTemperature(snapTemperature(t! - temperatureStep, range))}'
           : null,
-      onIncrease: _active ? () => _nudge(_step) : null,
-      onDecrease: _active ? () => _nudge(-_step) : null,
+      onIncrease: _active ? () => _nudge(temperatureStep) : null,
+      onDecrease: _active ? () => _nudge(-temperatureStep) : null,
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, box) {

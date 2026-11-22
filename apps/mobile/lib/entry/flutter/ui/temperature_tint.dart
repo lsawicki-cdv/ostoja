@@ -23,6 +23,13 @@ Color? temperatureTint(double? celsius) {
   return _red;
 }
 
+/// The surface of a card: the tinted one online, the plain low one offline.
+Color cardSurface(
+  ColorScheme scheme, {
+  required bool online,
+  double? celsius,
+}) => online ? tintedSurface(scheme, celsius) : scheme.surfaceContainerLowest;
+
 /// The card surface with the temperature tint blended over it.
 Color tintedSurface(ColorScheme scheme, double? celsius) {
   final tint = temperatureTint(celsius);

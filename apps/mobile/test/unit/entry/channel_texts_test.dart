@@ -94,6 +94,10 @@ void main() {
       expect(tileValueText(humidity), '45 %');
       expect(tileValueText(thermometer), '19.0 °C');
       expect(tileValueText(meter), '3.75 kWh, 150 W');
+      expect(
+        tileValueText(meter),
+        '${cardPrimary(meter)}, ${cardSecondary(meter)}',
+      );
       expect(tileValueText(counter), '0.500 m³');
       expect(tileValueText(light), 'on');
       expect(

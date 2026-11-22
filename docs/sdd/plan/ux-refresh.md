@@ -304,7 +304,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        humidity-and-temperature and thermostat cards (line ~66); the `just check` bullet also names the golden tests.
   - Done when: `just check` passes.
 
-- [ ] **T19: Share the duplicated UI kit helpers**
+- [x] **T19: Share the duplicated UI kit helpers**
   - Traces: feature review; design §5.2 Temperature tint, §5.3 Home screen, §5.4 Thermostat screen; ADR-0010
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`,
     `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`, `apps/mobile/lib/entry/flutter/ui/theme.dart`,
