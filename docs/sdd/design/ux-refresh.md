@@ -1,7 +1,7 @@
 # Design — ux-refresh
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-11-22
+Status: draft
+Revision: 2 (revision 1 approved 2026-11-22; revision 2 settles offline versus alarm on a card, from plan T7)
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-22-ux-refresh/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/sensor-history.md,
 docs/sdd/review/sensor-history.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
@@ -156,7 +156,9 @@ ADRs:
   exactly for: a flood, no-liquid or container-level sensor whose `hi` is true ("Alarm"), and a tank whose `alarm` or
   `invalidSensor` is set. `tertiaryContainer` is used for a tank whose `warning` is set without an alarm. No other
   binary state (alarm armament, motion, mail, openings, hotel card) gets an attention style. Temperature tint and
-  attention styles never combine: attention wins.
+  attention styles never combine: attention wins. An offline card whose last known state is an alarm or sensor error
+  keeps `errorContainer` (a tank warning keeps `tertiaryContainer`) and shows the "offline" line, so an alarm is never
+  muted (threats U3); only offline cards with no attention state get the muted style (revision 2).
 - Each card has `Key('channel-card-<id>')`; the controls keep their widget types.
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
