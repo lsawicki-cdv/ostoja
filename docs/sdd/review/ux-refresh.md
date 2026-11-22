@@ -49,6 +49,12 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T6 code review 1 · Minor 1 — channel_icon_test.dart: the decode-error fallback is tested only in light mode — noted, not fixed: the task asks only that the fallback stay unchanged
 - T6 code review 1 · Minor 2 — channel_icon.dart: the backdrop `DecoratedBox` has no padding — noted, not fixed: checked visually in the T15 goldens
 - T7 code review 1 · Important 1 — design change: channel_card.dart:79-81 gives an offline channel in alarm (flood, no-liquid, container level, tank) the muted offline style instead of `errorContainer`; design §5.3 does not settle offline versus alarm, and threat U3 asks that alarm states stay visible — accepted, design revision 2
+- T7 code review 1 · Minor 1 — channel_card_test.dart: "one card per kind in light and dark" is only partly covered (icon, battery and text styles asserted for the thermostat; meters and humidity-and-temperature in light only) — noted, not fixed: the T15 goldens cover every kind in both themes
+- T7 code review 1 · Minor 2 — channel_card_test.dart: the "attention wins over tint" half tested a case that cannot occur — fixed in T7
+- T7 code review 1 · Minor 3 — channel_card.dart:105-117: the top row could overflow in a 160 dp card — fixed in T7
+- T7 code review 1 · Minor 4 — channel_card.dart:143-144: the action error used `scheme.error` on tinted and container backgrounds — fixed in T7
+- T7 code review 1 · Minor 5 — the tests were not run red first — noted, not fixed: the new file's assertions fail without `ChannelCard`
+- T7 code review 2 · Minor 1 — channel_card.dart:96: an offline alarm or warning card draws its value in `onSurfaceVariant` on `errorContainer` / `tertiaryContainer` — noted, not fixed: the T14 text-contrast guideline covers an offline alarm card and fixes it there if it fails
 
 ## Summary
 

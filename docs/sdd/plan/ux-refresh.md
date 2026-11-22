@@ -133,7 +133,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     1. Wrap the user-icon `Image` in a rounded `DecoratedBox` with `iconBackdrop()` when the theme is dark.
   - Done when: `just check` passes.
 
-- [ ] **T7: `ChannelCard`**
+- [x] **T7: `ChannelCard`**
   - Traces: design §5.3 Home screen; §2 G2, G3; §10 Home layout, Chevrons, Card colours; threats U3
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/channel_card_test.dart`
   - Test first: `channel_card_test.dart`, one card per kind in light and dark themes: icon, caption, primary in

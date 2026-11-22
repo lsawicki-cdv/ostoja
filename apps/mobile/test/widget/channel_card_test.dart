@@ -5,7 +5,6 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
-import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
@@ -360,14 +359,9 @@ void main() {
     });
   }
 
-  testWidgets('attention wins over tint, offline wins over attention', (
+  testWidgets('offline alarm keeps the error style and the offline line', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      _ch(ChannelFunction.waterTank, const TankState(alarm: true)),
-    );
-    expect(_color(tester), _scheme(tester).errorContainer);
     await _pump(
       tester,
       _ch(
@@ -376,11 +370,75 @@ void main() {
         online: false,
       ),
     );
-    expect(_color(tester), _scheme(tester).surfaceContainerLowest);
-    expect(
-      find.text(formatBinary(ChannelFunction.floodSensor, true)),
-      findsWidgets,
+    expect(_color(tester), _scheme(tester).errorContainer);
+    expect(find.text('offline'), findsOneWidget);
+  });
+
+  testWidgets('offline tank warning keeps the warning style', (tester) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.waterTank,
+        const TankState(warning: true),
+        online: false,
+      ),
     );
+    expect(_color(tester), _scheme(tester).tertiaryContainer);
+    expect(find.text('offline'), findsOneWidget);
+  });
+
+  testWidgets('offline without attention is muted', (tester) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.floodSensor,
+        const BinaryState(hi: false),
+        online: false,
+      ),
+    );
+    expect(_color(tester), _scheme(tester).surfaceContainerLowest);
+  });
+
+  testWidgets('action error is drawn in the card text colour', (tester) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.waterTank, const TankState(alarm: true)),
+      actionError: 'Failed',
+    );
+    final style = tester.widget<Text>(find.text('Failed')).style;
+    expect(style?.color, isNull);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+  });
+
+  testWidgets('top row fits a 160 dp card', (tester) async {
+    for (final (f, st) in [
+      (
+        ChannelFunction.powerSwitch,
+        const SwitchState(on: true, batteryLevel: 80),
+      ),
+      (ChannelFunction.thermostat, const ThermostatState(batteryLevel: 80)),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ostojaTheme(Brightness.light),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 160,
+                child: ChannelCard(
+                  channel: _ch(f, st),
+                  onAction: (_) {},
+                  onOpenThermostat: () {},
+                  onOpenMeter: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('meets the labelled tap target guideline', (tester) async {

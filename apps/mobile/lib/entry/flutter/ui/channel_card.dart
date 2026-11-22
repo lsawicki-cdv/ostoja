@@ -78,22 +78,21 @@ class ChannelCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final attention = _attention;
-    final (color, onColor) = !c.online
-        ? (scheme.surfaceContainerLowest, scheme.onSurfaceVariant)
-        : switch (attention) {
-            _Attention.alarm => (
-              scheme.errorContainer,
-              scheme.onErrorContainer,
-            ),
-            _Attention.warning => (
-              scheme.tertiaryContainer,
-              scheme.onTertiaryContainer,
-            ),
-            _Attention.none => (
-              tintedSurface(scheme, _tintTemperature),
-              scheme.onSurface,
-            ),
-          };
+    final (color, onColor) = switch (attention) {
+      _Attention.alarm => (scheme.errorContainer, scheme.onErrorContainer),
+      _Attention.warning => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      _Attention.none when !c.online => (
+        scheme.surfaceContainerLowest,
+        scheme.onSurfaceVariant,
+      ),
+      _Attention.none => (
+        tintedSurface(scheme, _tintTemperature),
+        scheme.onSurface,
+      ),
+    };
     final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
     final secondary = cardSecondary(c);
     final pendingLine = pendingText(pending);
@@ -116,10 +115,18 @@ class ChannelCard extends StatelessWidget {
                 Row(
                   children: [
                     ChannelIcon(channel: c, userIcon: userIcon),
-                    const Spacer(),
-                    if (c.state.batteryLevel case final level?) _battery(level),
-                    ?_control(),
-                    if (onTap != null) const Icon(Icons.chevron_right),
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (c.state.batteryLevel case final level?)
+                            _battery(level),
+                          ?_control(),
+                          if (onTap != null) const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -154,7 +161,13 @@ class ChannelCard extends StatelessWidget {
                 if (!c.online) const Text('offline'),
                 if (pendingLine != null) Text(pendingLine),
                 if (actionError != null)
-                  Text(actionError!, style: TextStyle(color: scheme.error)),
+                  Row(
+                    children: [
+                      const Icon(Icons.error_outline, size: 16),
+                      const SizedBox(width: 4),
+                      Flexible(child: Text(actionError!)),
+                    ],
+                  ),
                 if (c.function.offers(const Stop())) _shutterButtons(),
               ],
             ),
