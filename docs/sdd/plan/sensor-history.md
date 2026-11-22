@@ -317,3 +317,5 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        from meter tiles.
     2. The `main.dart` sentence: it also resolves the app support directory and passes `historyStoreFactory`.
   - Done when: `just check` passes.
+
+Feature review: PASS — fbd2968

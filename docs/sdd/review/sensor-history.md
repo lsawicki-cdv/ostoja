@@ -101,7 +101,7 @@ Reads: docs/sdd/plan/sensor-history.md
 - T14 code review 1 · Minor 2 — the other new CLAUDE.md statements match the code; PruneHistory and the electricity sum were not rechecked — noted, not fixed: covered by T4 and T6 reviews
 - feature review 1 · Important 1 — supla_fake_cloud/lib/src/history.dart:23: function 315 gets electricity-meter rows (`phase1_fae`) while the app reads 315 as a counter (`calculated_value`), so a 315 channel's history parses empty — fixed in T15
 - feature review 1 · Minor 1 — server.dart:175: the route ignores `order` while design §5.5 says it honours `order=ASC` — noted, not fixed: rows are always ascending, which is what ASC asks; CLAUDE.md states it
-- feature review 1 · Minor 2 — prune_history.dart:20-27: the unawaited prune can race a sync between its read and its write and write back trimmed older samples — noted, not fixed: rare, only when trimming is needed, and the next visit downloads the rows again
+- feature review 1 · Minor 2 — prune_history.dart:20-27: the unawaited prune can race a sync between its read and its write and write back trimmed older samples — noted, not fixed: rare, as prune runs within milliseconds of the first load, before a sync fetch returns; since T16 it can also delete a first sync's file, and the next visit downloads the 30 days again
 - feature review 1 · Minor 3 — prune_history.dart:21: an unreadable file (other function, version or corrupt) is skipped and kept beyond the 30-day rule of design §5.3 — fixed in T16
 - feature review 1 · Minor 4 — sign_out.dart:23: the comment "a stale history file is pruned later" claims too much — fixed in T16
 - feature review 1 · Minor 5 — CLAUDE.md:61,66: HistoryScreen is said to open from meter tiles, and `main.dart` is said to pick only three things — fixed in T17
@@ -113,6 +113,9 @@ Reads: docs/sdd/plan/sensor-history.md
 - T16 code review 1 · Minor 1 — prune_history_test.dart:43: the comment "4 has no readable file and is deleted" could say the write is a no-op for a missing file — noted, not fixed: test comment only
 - T17 code review 1 · Important 1 — CLAUDE.md:62 was 154 characters after the edit — fixed in T17
 - T17 code review 2 · Minor 1 — CLAUDE.md:62-63: the re-wrap breaks the code span `<app support dir>/history/<channelId>.json` across two lines — noted, not fixed: renders the same, the span already contains spaces
+- feature review 2 · Minor 1 — prune_history.dart:21-25: since T16 prune also deletes the file of every never-visited channel, which widens the prune/sync race of feature review 1 Minor 2 — noted, not fixed: self-repairing on the next visit; the reason of feature review 1 Minor 2 is updated
+- feature review 2 · Minor 2 — prune_history_test.dart:42-44: only "no file" is tested; another function, version or a corrupt file take the same `read` null path — noted, not fixed: FileHistoryStore tests cover those reads returning null
+- feature review 2 · Minor 3 — server_test.dart:4 imports the package-internal `src/history.dart` — noted, not fixed: recorded as the T15 departure
 
 ## Summary
 
