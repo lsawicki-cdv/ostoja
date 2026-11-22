@@ -102,12 +102,18 @@ class _HistoryScreenState extends State<HistoryScreen>
         else if (_isEmpty(chart))
           const Center(child: Text(noHistory))
         else ...[
-          SizedBox(
-            height: 240,
-            child: HistoryChartView(
-              chart: chart,
-              range: _h.range,
-              format: (v) => _format(kind, humidity, channel, v),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+              child: SizedBox(
+                height: 240,
+                child: HistoryChartView(
+                  chart: chart,
+                  range: _h.range,
+                  now: _h.now,
+                  format: (v) => _format(kind, humidity, channel, v),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -118,6 +124,7 @@ class _HistoryScreenState extends State<HistoryScreen>
               humidity: humidity,
               unit: _unit(channel),
             ),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ],
       ],

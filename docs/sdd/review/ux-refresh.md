@@ -64,6 +64,14 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
 
+- T12 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines; `history_controller.dart` gained a public `now`
+    getter over its injected clock, and `test/goldens/history_chart_golden_test.dart` passes a fixed `now`
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; `HistoryScreen` needs the clock
+    to pass `now` to the chart
+  - Files: `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/test/widget/history_screen_test.dart`, `apps/mobile/test/unit/entry/history_chart_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/history_chart.png`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — golden_fixture_guard_test.dart:10: matches any quoted text containing "fixtures" (could flag a made-up caption) and misses a path built by concatenation — noted, not fixed: acceptable for U1 as the task states it

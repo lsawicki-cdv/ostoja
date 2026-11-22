@@ -44,6 +44,9 @@ class HistoryController extends ChangeNotifier {
   String? _banner;
   bool _disposed = false;
 
+  /// The injected clock, so the chart's axis ends where the data was built.
+  DateTime get now => _now();
+
   List<HistorySample> get samples => _samples;
 
   HistoryRange get range => _range;

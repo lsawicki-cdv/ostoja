@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -230,6 +231,32 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Min 30 %'), findsOneWidget);
     expect(logs.calls.length, calls);
+  });
+
+  screenTest('line axis spans the range ending at now; chart is in a card', (
+    tester,
+  ) async {
+    store.files[7] = [t(7200, 10), t(60, 12)];
+    await pumpScreen(tester, ChannelFunction.thermometer);
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.maxX, nowSecs);
+    expect(data.minX, nowSecs - 24 * 3600);
+    expect(
+      find.ancestor(of: find.byType(LineChart), matching: find.byType(Card)),
+      findsOneWidget,
+    );
+  });
+
+  screenTest('summary uses titleMedium', (tester) async {
+    store.files[7] = [total(7200, 10), total(3600, 11.5), total(60, 12.25)];
+    await pumpScreen(
+      tester,
+      ChannelFunction.electricityMeter,
+      state: const ElectricityMeterState(phases: []),
+    );
+    final text = tester.widget<Text>(find.text('Total 2.25 kWh'));
+    final theme = Theme.of(tester.element(find.text('Total 2.25 kWh')));
+    expect(text.style, theme.textTheme.titleMedium);
   });
 
   screenTest('electricity meter summary: total in kWh, 2 decimals', (

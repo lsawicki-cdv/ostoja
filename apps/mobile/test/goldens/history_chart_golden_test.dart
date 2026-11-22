@@ -14,6 +14,7 @@ Widget _chart(HistoryChart chart) => SizedBox(
   child: HistoryChartView(
     chart: chart,
     range: HistoryRange.week,
+    now: DateTime(2026, 1, 8, 12),
     format: (v) => v.toStringAsFixed(1),
   ),
 );
