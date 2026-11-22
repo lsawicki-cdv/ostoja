@@ -284,3 +284,36 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. `docs/roadmap.md` (draft): in the M2b row's Content cell, append "(design `docs/sdd/design/sensor-history.md`)",
        as the M2 row names its design.
   - Done when: `just check` passes.
+
+- [ ] **T15: Fake cloud serves counter rows for function 315**
+  - Traces: feature review; design §5.5 Fake cloud
+  - Files: `packages/supla_fake_cloud/lib/src/history.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+  - Test first: `server_test.dart`: `measurement-logs` for a `IC_ELECTRICITYMETER` (315) channel returns rows with a
+    rising `calculated_value` and no `phaseN_fae` keys (the test adds or finds such a channel the way the existing
+    tests do; it fails today, as 315 is generated like 310).
+  - Steps:
+    1. Move 315 from the electricity meter case to the impulse counter case (`320 || 330 || 340`) in `history.dart`.
+  - Done when: `just check` passes.
+
+- [ ] **T16: `PruneHistory` deletes unreadable files; `SignOut` comment**
+  - Traces: feature review; design §5.3 When the store is cleared or pruned
+  - Files: `apps/mobile/lib/use_cases/prune_history.dart`, `apps/mobile/lib/use_cases/sign_out.dart`,
+    `apps/mobile/test/unit/use_cases/prune_history_test.dart`
+  - Test first: `prune_history_test.dart`: for a loaded channel with a history kind whose `read` returns null (no file,
+    a file of another function or version, a corrupt file), `PruneHistory` writes an empty list, so no unreadable file
+    outlives the 30-day rule of design §5.3.
+  - Steps:
+    1. In `PruneHistory`, write an empty list (delete) when `read` returns null.
+    2. Reword the comment at `sign_out.dart:23` so it no longer claims a stale file is always pruned later (for
+       example "history is best effort; the token must still be cleared").
+  - Done when: `just check` passes.
+
+- [ ] **T17: Correct two CLAUDE.md statements**
+  - Traces: feature review; design §5.4 Entry points
+  - Files: `CLAUDE.md`
+  - Test first: none (documentation).
+  - Steps:
+    1. The History bullet: `HistoryScreen` opens from climate tiles and from the meter screen's "History" button, not
+       from meter tiles.
+    2. The `main.dart` sentence: it also resolves the app support directory and passes `historyStoreFactory`.
+  - Done when: `just check` passes.
