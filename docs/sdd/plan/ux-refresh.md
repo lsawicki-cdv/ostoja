@@ -173,7 +173,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        (`RegExp(r', -?\d+\.\d °C$')`).
   - Done when: `just check` passes and `just ux` passes with the moved Patrol finders.
 
-- [ ] **T9: `TemperatureDial`**
+- [x] **T9: `TemperatureDial`**
   - Traces: design §5.4 Thermostat screen (dial); §2 G4; threats U2
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`,
     `apps/mobile/test/unit/entry/temperature_dial_test.dart`, `apps/mobile/test/widget/temperature_dial_test.dart`

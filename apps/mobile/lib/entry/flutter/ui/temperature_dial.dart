@@ -15,14 +15,19 @@ typedef TemperatureRange = ({double min, double max});
 double snapTemperature(double celsius, TemperatureRange range) =>
     ((celsius / _step).round() * _step).clamp(range.min, range.max);
 
+double _fraction(double celsius, TemperatureRange range) =>
+    range.max <= range.min
+    ? 0
+    : ((celsius - range.min) / (range.max - range.min)).clamp(0, 1).toDouble();
+
 /// The screen angle of [celsius] on the 270° arc of [range].
 double dialAngle(double celsius, TemperatureRange range) =>
-    _start +
-    _sweep * ((celsius - range.min) / (range.max - range.min)).clamp(0, 1);
+    _start + _sweep * _fraction(celsius, range);
 
 /// The snapped temperature at screen [angle] (radians, clockwise from the
 /// right); the gap at the bottom goes to the nearer end.
 double dialTemperature(double angle, TemperatureRange range) {
+  if (range.max <= range.min) return range.min;
   final along = (angle - _start) % _tau;
   final fraction = along <= _sweep
       ? along / _sweep
@@ -67,14 +72,17 @@ class TemperatureDial extends StatelessWidget {
         ? 'no target set'
         : 'Target ${formatTemperature(t)}';
     return Semantics(
-      slider: true,
-      value: label,
-      increasedValue: t == null
-          ? null
-          : 'Target ${formatTemperature(snapTemperature(t + _step, range))}',
-      decreasedValue: t == null
-          ? null
-          : 'Target ${formatTemperature(snapTemperature(t - _step, range))}',
+      slider: _active,
+      enabled: _active,
+      readOnly: !_active,
+      label: _active ? null : label,
+      value: _active ? label : null,
+      increasedValue: _active
+          ? 'Target ${formatTemperature(snapTemperature(t! + _step, range))}'
+          : null,
+      decreasedValue: _active
+          ? 'Target ${formatTemperature(snapTemperature(t! - _step, range))}'
+          : null,
       onIncrease: _active ? () => _nudge(_step) : null,
       onDecrease: _active ? () => _nudge(-_step) : null,
       child: ExcludeSemantics(

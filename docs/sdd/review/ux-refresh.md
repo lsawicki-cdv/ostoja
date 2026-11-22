@@ -77,6 +77,11 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T8 code review 1 · Minor 2 — channel_list_screen.dart: cards inside rebuilt rows are keyed on the card, not on the `Expanded`, so a moved channel remounts — noted, not fixed: cards are stateless
 - T8 code review 1 · Minor 3 — channel_list_screen.dart: the trailing `Spacer` padding adds a branch — noted, not fixed: commented and correct
 - T8 code review 1 · Minor 4 — channel_list_screen_test.dart:~413: the card id is recomputed with `indexOf` in each iteration — noted, not fixed: test clarity only
+- T9 code review 1 · Minor 1 — temperature_dial.dart:57-60: a tap or drag anywhere in the square except the central 20 % counts, not only on the arc — noted, not fixed: nothing is sent before Confirm (U2), so a wider hit area is harmless
+- T9 code review 1 · Minor 2 — temperature_dial.dart:22,26: a range with min == max gave NaN angles — fixed in T9
+- T9 code review 1 · Minor 3 — temperature_dial.dart:75-84: an inactive dial still announced an adjustable slider — fixed in T9
+- T9 code review 1 · Minor 4 — dial tests miss a 10.5–24 range, no-target semantics and a widget test of the bottom gap — noted, not fixed: the range and no-target cases were added in T9's fix; the gap is covered by the unit test
+- T9 code review 2 · Minor 1 — temperature_dial_test.dart: `isEnabled.name == 'isFalse'` is fragile against Flutter API changes — noted, not fixed: workaround for a type only reachable through a `src` import
 
 ## Summary
 

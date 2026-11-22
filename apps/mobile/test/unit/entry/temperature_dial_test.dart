@@ -46,4 +46,21 @@ void main() {
     expect(snapTemperature(40, range), 30);
     expect(snapTemperature(20.26, range), 20.5);
   });
+
+  test('an empty range maps to its start without NaN', () {
+    const flat = (min: 20.0, max: 20.0);
+    expect(dialAngle(20, flat), start);
+    expect(dialAngle(25, flat), start);
+    expect(dialTemperature(start + sweep / 2, flat), 20);
+  });
+
+  test('a range off the 0.5 grid snaps and clamps at both ends', () {
+    const odd = (min: 10.5, max: 24.0);
+    expect(snapTemperature(10.2, odd), 10.5);
+    expect(snapTemperature(10.8, odd), 11);
+    expect(snapTemperature(23.8, odd), 24);
+    expect(snapTemperature(24.3, odd), 24);
+    expect(dialTemperature(start, odd), 10.5);
+    expect(dialTemperature(start + sweep, odd), 24);
+  });
 }

@@ -116,4 +116,33 @@ void main() {
     expect(data.hasAction(SemanticsAction.decrease), isFalse);
     handle.dispose();
   });
+
+  testWidgets('a disabled dial with a target is a read-only value', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_dial(enabled: false, calls: []));
+    final data = tester
+        .getSemantics(find.byType(TemperatureDial))
+        .getSemanticsData();
+    expect(data.flagsCollection.isSlider, isFalse);
+    expect(data.flagsCollection.isEnabled.name, 'isFalse');
+    expect(data.label, 'Target 21.0 °C');
+    expect(data.increasedValue, isEmpty);
+    expect(data.decreasedValue, isEmpty);
+    handle.dispose();
+  });
+
+  testWidgets('a dial without a target is a read-only value', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_dial(target: null, calls: []));
+    final data = tester
+        .getSemantics(find.byType(TemperatureDial))
+        .getSemanticsData();
+    expect(data.flagsCollection.isSlider, isFalse);
+    expect(data.flagsCollection.isEnabled.name, 'isFalse');
+    expect(data.label, 'no target set');
+    expect(data.increasedValue, isEmpty);
+    handle.dispose();
+  });
 }
