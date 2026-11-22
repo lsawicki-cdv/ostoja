@@ -266,7 +266,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        `goldens` recipe only and tell the engineer before committing (design §10 Tests and tooling).
   - Done when: `just check` passes locally and in CI; the evidence records A4.
 
-- [ ] **T16: Patrol dial flow and a dark-mode run**
+- [x] **T16: Patrol dial flow and a dark-mode run**
   - Traces: design §5.4 Thermostat screen; §8 UX
   - Files: `apps/mobile/patrol_test/app_test.dart`
   - Test first: Patrol: a new test drags the thermostat dial, taps Confirm and sees "pending" then the new target; the

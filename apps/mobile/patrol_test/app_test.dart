@@ -8,6 +8,7 @@ import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
 import 'package:patrol/patrol.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -159,6 +160,55 @@ void main() {
     ];
     expect(changed, hasLength(1));
     expect(after[changed.single]! - before[changed.single]!, 0.5);
+  });
+
+  patrolTest('set a thermostat target on the dial', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    await $(find.bySemanticsLabel(RegExp(r', target ')))
+        .scrollTo(step: 300, maxScrolls: 60)
+        .tap();
+    final dial = find.byType(TemperatureDial);
+    await $(dial).waitUntilVisible();
+
+    // Tap the arc at 3 o'clock (about 26 °C) or, when the target is already
+    // high, at 9 o'clock (about 9 °C), so the target always changes.
+    final shown = $.tester
+        .widgetList<Text>(
+          find.descendant(of: dial, matching: find.byType(Text)),
+        )
+        .map((t) => t.data ?? '')
+        .firstWhere((t) => t.startsWith('Target '));
+    final target = double.parse(shown.split(' ')[1]);
+    final box = $.tester.getRect(dial);
+    final radius = box.shortestSide / 2 - 14;
+    final point = box.center + Offset(target > 17.5 ? -radius : radius, 0);
+    await $.tester.tapAt(point);
+    await $.pump();
+    final chosen = find.descendant(
+      of: dial,
+      matching: find.textContaining('Target '),
+    );
+    final newTarget = $.tester.widget<Text>(chosen.first).data!;
+    expect(newTarget, isNot(shown));
+    expect(await _call('GET', '/_control/actions'), isEmpty);
+
+    // The fake cloud delays only the next request. Delay the action, then,
+    // while it sleeps, the refresh after it, so "pending" shows in between.
+    await _call('POST', '/_control/fail', body: {'delayMs': 1500});
+    await $(const Key('target-confirm')).tap();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await _call('POST', '/_control/fail', body: {'delayMs': 3000});
+    await $(find.text('pending')).waitUntilVisible();
+    await $.pump(const Duration(seconds: 4));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'HVAC_SET_TEMPERATURE');
+    await $(find.text(newTarget)).waitUntilVisible();
+    expect(find.text('pending'), findsNothing);
   });
 
   patrolTest('offline device disables its controls only', ($) async {

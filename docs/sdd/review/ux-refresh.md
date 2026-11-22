@@ -143,6 +143,10 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T15 code review 1 · Minor 3 — screens_golden_test.dart:1-3: imports out of order — noted, not fixed: style only, format passes
 - T15 code review 1 · Minor 4 — screens_golden_test.dart:~345-346: two `late HistoryController` fields could be locals — noted, not fixed: test style only
 - T15 code review 1 · Minor 5 — CI goldens draw text as blocks, so wording is not checked by eye — noted, not fixed: by design (ADR-0011); widget tests check texts
+- T16 code review 1 · Minor 1 — patrol_test/app_test.dart:~196-201: the second `/_control/fail` delay is armed after a real 300 ms wait, a race with a wide margin; the sturdy fix is a method filter on `/_control/fail` — noted, not fixed: passed in both runs; a fake-cloud filter is outside this feature
+- T16 code review 1 · Minor 2 — the dial Patrol test does not assert the temperature sent on Confirm — noted, not fixed: thermostat_screen_test.dart asserts exactly one `SetTemperature` with the dial's value
+- T16 code review 1 · Minor 3 — the final `find.text(newTarget)` also matches the dial's chosen target before Confirm; "pending" clearing is what proves the refresh matched — noted, not fixed: the pending check covers it
+- T16 code review 1 · Minor 4 — the arc tap radius (`shortestSide / 2 - 14`) and `split(' ')[1]` parsing are brittle — noted, not fixed: same style as the other Patrol tests
 
 ## Summary
 
