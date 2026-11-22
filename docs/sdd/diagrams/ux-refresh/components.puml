@@ -13,6 +13,8 @@ Container_Boundary(app, "apps/mobile") {
 Rel(cfg, screens, "Wires, applies theme")
 Rel(screens, kit, "Composes")
 Rel(screens, ctl, "Listens, calls")
+Rel(cfg, kit, "Applies ostojaTheme")
+Rel(kit, ctl, "ChannelScreenState reads the list, calls poll.onTopRoute")
 Rel(ctl, uc, "Calls")
 Rel(uc, dom, "Uses")
 Rel(ad, dom, "Implements ports")
