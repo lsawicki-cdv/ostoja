@@ -229,7 +229,7 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. Only the Framework and C
 | Layer | Directory | Elements |
 | --- | --- | --- |
 | Entry / Framework | `lib/entry/flutter/ui/` (new) | `theme.dart`, `temperature_tint.dart`, `channel_card.dart`, `temperature_dial.dart`, `channel_screen.dart` |
-| Entry / Framework | `lib/entry/flutter/` | `history/history_chart.dart` (`now` parameter, fixed axis, bar slots); `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `history/history_chart.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `icons/channel_icon.dart` (light backdrop for user icons in dark mode), `channel_texts.dart` (primary/secondary value helpers and `formatHistoryAmount`) |
+| Entry / Framework | `lib/entry/flutter/` | `history/history_chart.dart` (`now` parameter, fixed axis, bar slots); `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `icons/channel_icon.dart` (light backdrop for user icons in dark mode), `channel_texts.dart` (primary/secondary value helpers and `formatHistoryAmount`) |
 | Entry / Config | `lib/entry/config/app.dart` | `theme`, `darkTheme`, `themeMode` |
 | Tooling | `justfile` | `check` also runs `test/goldens/`; new `goldens` recipe updates them |
 | Tests | `test/widget/`, `test/goldens/`, `patrol_test/` | finders, accessibility checks, goldens |
@@ -249,7 +249,7 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `temperatureTint` stops, interpolation, null; contrast of text over every stop in light and dark ≥ 4.5:1; dial angle ↔ temperature mapping and 0.5 °C snapping inside the range | `test/unit/entry/` |
-| Widget | Cards: primary/secondary texts per kind, semantics label equals today's tile text, attention styles, tint only for temperature kinds, grid columns at 360 and 600 dp, shutter card spans the row; dial: drag and tap set the chosen target, disabled offline and without target, semantics actions, Confirm sends once; `ChannelScreenState` lookup and `onTopRoute`; history x axis equals the range; theme light/dark and `ThemeMode.system`; existing behaviour tests kept with updated finders | `test/widget/` |
+| Widget | Cards: primary/secondary texts per kind, semantics label is the caption, a comma and today's tile value line, attention styles, tint only for temperature kinds, grid columns at 360 and 600 dp, shutter card spans the row; dial: drag and tap set the chosen target, disabled offline and without target, semantics actions, Confirm sends once; `ChannelScreenState` lookup and `onTopRoute`; history x axis equals the range; theme light/dark and `ThemeMode.system`; existing behaviour tests kept with updated finders | `test/widget/` |
 | Accessibility | Tap target, labelled tap target and text contrast guidelines on five screens, light and dark | `test/widget/` |
 | Golden | Five screens, light and dark (ADR-0011) | `test/goldens/` |
 | UX | Patrol suite passes with updated finders; one new test drags the dial and confirms; the suite is run once with the emulator in dark mode (`adb shell cmd uimode night yes`) | `patrol_test/` |
