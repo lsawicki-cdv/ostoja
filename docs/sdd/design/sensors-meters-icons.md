@@ -173,6 +173,10 @@ Parsing rules:
 >
 > Superseded by ux-refresh design §11 · 2026-11-22: channels are cards in a grid per location with a primary and a
 > secondary value; offline cards use a muted style and the "offline" text (ux-refresh design §5.3).
+>
+> Superseded by ux-refresh plan T20 · 2026-11-22: offline cards with no attention state use a muted style; an offline
+> alarm or sensor-error card keeps `errorContainer` and an offline tank warning keeps `tertiaryContainer`, each with
+> the "offline" line and the value in `onSurfaceVariant` (ux-refresh design §5.3, revision 2).
 
 ### 5.3 User icons
 

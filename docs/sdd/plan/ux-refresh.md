@@ -326,7 +326,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     5. `iconBackdrop()` computes the light scheme once (a top-level `final`).
   - Done when: `just check` passes with no golden image changed.
 
-- [ ] **T20: Annotate the offline-card note in sensors-meters-icons design §5.2**
+- [x] **T20: Annotate the offline-card note in sensors-meters-icons design §5.2**
   - Traces: consistency review; design §5.3 Home screen (revision 2)
   - Files: `docs/sdd/design/sensors-meters-icons.md`
   - Test first: none (documentation).
