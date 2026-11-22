@@ -58,13 +58,14 @@ library beyond `ChangeNotifier`:
   and thermostat screens. `MeterScreen` (`entry/flutter/meters/`) is opened from meter tiles. Tiles show a leading
   icon (`entry/flutter/icons/`): a built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session
   after the first channel load, retries once after the next successful poll, and never shows its errors.
-- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate and meter
-  tiles and shows a chart for a range. `FileHistoryStore` keeps `<app support dir>/history/<channelId>.json`, one file
+- History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate tiles and
+  from the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support dir>/history/<channelId>.json`, one file
   per channel, 30 days. `SignOut` clears it (so does losing access), and `PruneHistory` runs after the first channel
   load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
   verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
-  `restClientFactory` and `allowCleartext: kDebugMode`.
+  `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
+  `historyStoreFactory`.
 
 `test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
 `package:http` or `entry/`, and `domain/` may not import `use_cases/`.
