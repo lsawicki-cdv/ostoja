@@ -36,10 +36,15 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/test/widget/channel_screen_test.dart`
 - T8
+  - Planned: the Patrol steps of the task, with finder moves only
+  - Done: the offline-switch Patrol test walks the list and counts disabled switches, enabled switches and "offline"
+    texts; a `_toTop` helper before `scrollTo` in the sensors-and-meter test and the meter-history test
+  - Why: the lazy card grid builds fewer cards at a time, so the old "two visible switches" wait and `scrollTo` from a
+    scrolled position no longer work
+  - Files: `apps/mobile/patrol_test/app_test.dart`
+- T8 (wrapped `Files:`)
   - Planned: the `Files:` line, which wraps over several lines
-  - Done: nothing departs from the task; the files are the ones the task lists, on wrapped lines; the Patrol offline
-    test walks the list and counts switches instead of waiting for two visible ones, and the sensors-and-meter test
-    jumps to the top before each `scrollTo`, because the grid builds fewer cards at once
+  - Done: the files are the ones the task lists, on wrapped lines
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/patrol_test/app_test.dart`
 
@@ -62,6 +67,11 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T7 code review 1 · Minor 4 — channel_card.dart:143-144: the action error used `scheme.error` on tinted and container backgrounds — fixed in T7
 - T7 code review 1 · Minor 5 — the tests were not run red first — noted, not fixed: the new file's assertions fail without `ChannelCard`
 - T7 code review 2 · Minor 1 — channel_card.dart:96: an offline alarm or warning card draws its value in `onSurfaceVariant` on `errorContainer` / `tertiaryContainer` — noted, not fixed: the T14 text-contrast guideline covers an offline alarm card and fixes it there if it fails
+- T8 code review 1 · Important 1 — review.md T8 Departures bullet said nothing departs while listing two Patrol test changes — fixed in T8
+- T8 code review 1 · Minor 1 — patrol_test/app_test.dart:~170-188: the offline-switch test used a fixed 12 s pump and 60 unconditional drags — fixed in T8
+- T8 code review 1 · Minor 2 — channel_list_screen.dart: cards inside rebuilt rows are keyed on the card, not on the `Expanded`, so a moved channel remounts — noted, not fixed: cards are stateless
+- T8 code review 1 · Minor 3 — channel_list_screen.dart: the trailing `Spacer` padding adds a branch — noted, not fixed: commented and correct
+- T8 code review 1 · Minor 4 — channel_list_screen_test.dart:~413: the card id is recomputed with `indexOf` in each iteration — noted, not fixed: test clarity only
 
 ## Summary
 

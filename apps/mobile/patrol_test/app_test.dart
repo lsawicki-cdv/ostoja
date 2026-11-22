@@ -167,21 +167,31 @@ void main() {
     // The hand-made POWERSWITCH and LIGHTSWITCH sit on devices 2 and 3.
     await _call('POST', '/_control/devices/2/offline');
 
-    // The next poll (10 s) picks the change up.
-    await $.pump(const Duration(seconds: 12));
-
-    // The cards are lazy: walk the list and note every switch on the way.
-    await _toTop($);
+    // The cards are lazy: walk the list from the top, again until the next
+    // poll (10 s) shows the change, and stop once all three are seen.
     var disabled = 0;
     var enabled = 0;
     var offline = 0;
-    for (var i = 0; i < 60; i++) {
-      for (final s in $.tester.widgetList<Switch>(find.byType(Switch))) {
-        s.onChanged == null ? disabled++ : enabled++;
+    final end = DateTime.now().add(const Duration(seconds: 40));
+    while ((disabled == 0 || enabled == 0 || offline == 0) &&
+        DateTime.now().isBefore(end)) {
+      disabled = enabled = offline = 0;
+      await _toTop($);
+      final position = $.tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      while (disabled == 0 || enabled == 0 || offline == 0) {
+        for (final s in $.tester.widgetList<Switch>(find.byType(Switch))) {
+          s.onChanged == null ? disabled++ : enabled++;
+        }
+        offline += find.text('offline').evaluate().length;
+        if (position.pixels >= position.maxScrollExtent) break;
+        await $.tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -300),
+        );
+        await $.pump(const Duration(milliseconds: 100));
       }
-      offline += find.text('offline').evaluate().length;
-      await $.tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
-      await $.pump(const Duration(milliseconds: 100));
     }
     expect(disabled, greaterThan(0));
     expect(enabled, greaterThan(0));

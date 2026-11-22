@@ -150,7 +150,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     2. Keep the tile's callbacks (`onAction`, `onOpenThermostat`, `onOpenMeter`, `onOpenHistory`) and tap rules.
   - Done when: `just check` passes.
 
-- [ ] **T8: Home screen with room sections and the card grid**
+- [x] **T8: Home screen with room sections and the card grid**
   - Traces: design §5.3 Home screen; §5.7 Tests (finders); §2 G2; §10 Home layout
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_tile.dart` (deleted),
