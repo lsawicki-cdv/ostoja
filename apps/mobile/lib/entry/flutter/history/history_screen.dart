@@ -143,8 +143,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     Channel? channel,
     double v,
   ) => switch (kind) {
-    HistoryKind.energy => formatMeasure(v, 'kWh', 2),
-    HistoryKind.counter => formatMeasure(v, _unit(channel) ?? '', 3).trim(),
+    HistoryKind.energy ||
+    HistoryKind.counter => formatHistoryAmount(v, kind!, unit: _unit(channel)),
     _ => formatHistoryValue(v, humidity: humidity),
   };
 }

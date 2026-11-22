@@ -91,7 +91,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        strength to match, and record the value in `docs/sdd/evidence/ux-refresh/goldens-check.md` (A2).
   - Done when: `just check` passes.
 
-- [ ] **T4: Card value texts and the history amount formatter**
+- [x] **T4: Card value texts and the history amount formatter**
   - Traces: design §5.3 Home screen (primary and secondary table, semantics label); §5.5 (`formatHistoryAmount`); §2
     G6
   - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`,

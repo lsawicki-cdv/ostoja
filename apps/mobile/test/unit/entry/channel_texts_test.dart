@@ -1,0 +1,139 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
+import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
+
+Channel _channel(ChannelFunction function, ChannelState state) => Channel(
+  id: 1,
+  caption: 'C',
+  location: const Location(id: 1, caption: 'Home'),
+  function: function,
+  state: state,
+  online: true,
+);
+
+void main() {
+  final thermostat = _channel(
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 21, targetTemperature: 21.5),
+  );
+  final noTarget = _channel(
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 21),
+  );
+  final both = _channel(
+    ChannelFunction.humidityAndTemperature,
+    const ClimateState(temperature: 20.5, humidity: 45),
+  );
+  final humidity = _channel(
+    ChannelFunction.humidity,
+    const ClimateState(humidity: 45),
+  );
+  final thermometer = _channel(
+    ChannelFunction.thermometer,
+    const ClimateState(temperature: 19),
+  );
+  final meter = _channel(
+    ChannelFunction.electricityMeter,
+    const ElectricityMeterState(
+      phases: [
+        ElectricityMeterPhase(
+          number: 1,
+          powerActive: 150,
+          totalForwardActiveEnergy: 3.75,
+        ),
+      ],
+    ),
+  );
+  final counter = _channel(
+    ChannelFunction.icWaterMeter,
+    const ImpulseCounterState(calculatedValue: 0.5, unit: 'm³'),
+  );
+  final light = _channel(
+    ChannelFunction.lightSwitch,
+    const SwitchState(on: true),
+  );
+
+  group('card texts', () {
+    test('thermostat', () {
+      expect(cardPrimary(thermostat), '21.0 °C');
+      expect(cardSecondary(thermostat), 'target 21.5 °C');
+      expect(cardSecondary(noTarget), 'no target set');
+    });
+
+    test('climate', () {
+      expect(cardPrimary(both), '20.5 °C');
+      expect(cardSecondary(both), '45 %');
+      expect(cardPrimary(humidity), '45 %');
+      expect(cardSecondary(humidity), isNull);
+      expect(cardPrimary(thermometer), '19.0 °C');
+      expect(cardSecondary(thermometer), isNull);
+    });
+
+    test('electricity meter and impulse counter', () {
+      expect(cardPrimary(meter), '3.75 kWh');
+      expect(cardSecondary(meter), '150 W');
+      expect(cardPrimary(counter), '0.500 m³');
+      expect(cardSecondary(counter), isNull);
+    });
+
+    test('every other kind', () {
+      expect(cardPrimary(light), 'on');
+      expect(cardSecondary(light), isNull);
+    });
+  });
+
+  group('tileValueText', () {
+    test('is today\'s tile value line', () {
+      expect(tileValueText(thermostat), '21.0 °C, target 21.5 °C');
+      expect(tileValueText(noTarget), '21.0 °C, no target set');
+      expect(tileValueText(both), '20.5 °C, 45 %');
+      expect(tileValueText(humidity), '45 %');
+      expect(tileValueText(thermometer), '19.0 °C');
+      expect(tileValueText(meter), '3.75 kWh, 150 W');
+      expect(tileValueText(counter), '0.500 m³');
+      expect(tileValueText(light), 'on');
+      expect(
+        tileValueText(
+          _channel(
+            ChannelFunction.rollerShutter,
+            const ShutterState(shutPercent: 40),
+          ),
+        ),
+        'Shut 40 %',
+      );
+    });
+  });
+
+  group('formatHistoryAmount', () {
+    test('energy, counter with and without a unit', () {
+      expect(formatHistoryAmount(2.25, HistoryKind.energy), '2.25 kWh');
+      expect(
+        formatHistoryAmount(0.5, HistoryKind.counter, unit: 'm³'),
+        '0.500 m³',
+      );
+      expect(formatHistoryAmount(0.5, HistoryKind.counter), '0.500');
+      expect(formatHistoryAmount(0.5, HistoryKind.counter, unit: ''), '0.500');
+    });
+
+    test('historySummary for meters is Total plus the amount', () {
+      const bars = HistoryBars(bars: [], total: 2.25);
+      expect(
+        historySummary(bars, kind: HistoryKind.energy, humidity: false),
+        'Total ${formatHistoryAmount(2.25, HistoryKind.energy)}',
+      );
+      expect(
+        historySummary(
+          bars,
+          kind: HistoryKind.counter,
+          humidity: false,
+          unit: 'm³',
+        ),
+        'Total 2.250 m³',
+      );
+    });
+  });
+}

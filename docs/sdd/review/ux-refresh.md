@@ -23,6 +23,13 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: `temperatureTint(double? celsius)` without the `ColorScheme` parameter (the plan's signature)
   - Why: the stops are fixed constants, so the scheme is not needed
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart`, `apps/mobile/test/unit/entry/temperature_tint_test.dart`, `docs/sdd/evidence/ux-refresh/goldens-check.md`
+- T4
+  - Planned: the `Files:` line, which wraps over several lines, with `channel_texts.dart`, `history_screen.dart` and
+    `channel_texts_test.dart`
+  - Done: nothing departs from the task; `channel_tile.dart` calls `tileValueText` in place of its removed `_value()`,
+    because step 1 moves that logic and the tile must keep working until T8
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; the tile edit follows from step 1
+  - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`
 
 ## Findings
 
