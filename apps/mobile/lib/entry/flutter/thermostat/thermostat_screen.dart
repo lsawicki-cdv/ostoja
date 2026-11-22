@@ -5,6 +5,7 @@ import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/channel_screen.dart';
 import '../channel_texts.dart';
 
 /// Target temperature stepper for one thermostat. It shares the list's
@@ -23,38 +24,26 @@ class ThermostatScreen extends StatefulWidget {
   State<ThermostatScreen> createState() => _ThermostatScreenState();
 }
 
-class _ThermostatScreenState extends State<ThermostatScreen> {
+class _ThermostatScreenState extends State<ThermostatScreen>
+    with ChannelScreenState<ThermostatScreen> {
   static const _step = 0.5;
   static const _defaultRange = (min: 5.0, max: 30.0);
 
-  ChannelListController get _c => widget.controller;
+  @override
+  ChannelListController get list => widget.controller;
+
+  @override
+  int get channelId => widget.channelId;
   double? _chosen;
   double? _seenTarget;
 
   @override
-  void initState() {
-    super.initState();
-    // The list route is covered by now; keep states fresh while this is shown.
-    // The list's didPopNext resumes polling when this screen is popped.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _c.poll.onTopRoute();
-    });
-  }
-
-  Channel? _channel() {
-    for (final c in _c.channels ?? const <Channel>[]) {
-      if (c.id == widget.channelId) return c;
-    }
-    return null;
-  }
-
-  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_c, _c.tracker]),
+      listenable: Listenable.merge([list, list.tracker]),
       builder: (context, _) {
-        final channel = _channel();
-        final banner = _c.banner;
+        final channel = this.channel;
+        final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Thermostat')),
           body: Column(
@@ -83,8 +72,8 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
     }
     final target = _chosen ?? (current == null ? null : _snap(current, range));
     final canStep = channel.online && target != null;
-    final pendingLabel = pendingText(_c.tracker.statusOf(channel.id));
-    final error = _c.actionError(channel.id);
+    final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
+    final error = list.actionError(channel.id);
 
     void stepBy(double delta) =>
         setState(() => _chosen = (target! + delta).clamp(range.min, range.max));
@@ -128,7 +117,7 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
           FilledButton(
             key: const Key('target-confirm'),
             onPressed: canStep && target != current
-                ? () => _c.act(channel, SetTemperature(target))
+                ? () => list.act(channel, SetTemperature(target))
                 : null,
             child: const Text('Confirm'),
           ),

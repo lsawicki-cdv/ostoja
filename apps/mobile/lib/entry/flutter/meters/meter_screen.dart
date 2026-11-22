@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_state.dart';
 import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/channel_screen.dart';
 
 /// Per-phase values of an electricity meter, or the details of an impulse
 /// counter. It shares the list's [controller], which the caller owns.
@@ -26,33 +26,21 @@ class MeterScreen extends StatefulWidget {
   State<MeterScreen> createState() => _MeterScreenState();
 }
 
-class _MeterScreenState extends State<MeterScreen> {
-  ChannelListController get _c => widget.controller;
+class _MeterScreenState extends State<MeterScreen>
+    with ChannelScreenState<MeterScreen> {
+  @override
+  ChannelListController get list => widget.controller;
 
   @override
-  void initState() {
-    super.initState();
-    // The list route is covered by now; keep states fresh while this is shown.
-    // The list's didPopNext resumes polling when this screen is popped.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _c.poll.onTopRoute();
-    });
-  }
-
-  Channel? _channel() {
-    for (final c in _c.channels ?? const <Channel>[]) {
-      if (c.id == widget.channelId) return c;
-    }
-    return null;
-  }
+  int get channelId => widget.channelId;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _c,
+      listenable: list,
       builder: (context, _) {
-        final channel = _channel();
-        final banner = _c.banner;
+        final channel = this.channel;
+        final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Meter')),
           body: Column(

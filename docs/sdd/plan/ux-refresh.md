@@ -110,7 +110,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        the energy and counter branches of `_format` in `history_screen.dart`.
   - Done when: `just check` passes (existing list and history tests unchanged and green).
 
-- [ ] **T5: `ChannelScreenState` helper**
+- [x] **T5: `ChannelScreenState` helper**
   - Traces: design §5.6 Channel screen helper; §2 G6; §10 Copied channel-screen code removed
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_screen.dart`,
     `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,

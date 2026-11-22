@@ -30,6 +30,11 @@ Reads: docs/sdd/plan/ux-refresh.md
     because step 1 moves that logic and the tile must keep working until T8
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; the tile edit follows from step 1
   - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/channels/channel_tile.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`
+- T5
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: nothing departs from the task; the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/ui/channel_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/test/widget/channel_screen_test.dart`
 
 ## Findings
 
@@ -38,6 +43,9 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T2 code review 1 · Minor 1 — theme_test.dart:30-33: the segmented-button and chip test only checks `isNotNull` — noted, not fixed: the goldens show the themed controls
 - T2 code review 1 · Minor 2 — theme.dart:21: the chip shape's 8 dp corners are not in design §5.1 — noted, not fixed: a styling detail within "ChipThemeData"
 - T3 code review 1 · Minor 1 — temperature_tint_test.dart:41-56: each ramp is tested at one point and the edges at 20.9 and 21.1 °C are not pinned — noted, not fixed: the reviewer traced the branch edges and they are correct
+- T5 code review 1 · Minor 1 — thermostat_screen.dart: no blank line after the `channelId` getter, and the `ui/channel_screen.dart` import sits before `channel_texts.dart` — noted, not fixed: style only, format and analyze pass
+- T5 code review 1 · Minor 2 — channel_screen_test.dart: `FakeRepo` likely copies fakes from other widget tests — noted, not fixed: widget tests keep their own small fakes today
+- T5 code review 1 · Minor 3 — channel_screen_test.dart: the refresh count proves the call after the first frame but not that it happens exactly once — noted, not fixed: acceptable, as the reviewer judged
 
 ## Summary
 
