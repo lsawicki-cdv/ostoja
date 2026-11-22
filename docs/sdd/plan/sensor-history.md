@@ -295,7 +295,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     1. Move 315 from the electricity meter case to the impulse counter case (`320 || 330 || 340`) in `history.dart`.
   - Done when: `just check` passes.
 
-- [ ] **T16: `PruneHistory` deletes unreadable files; `SignOut` comment**
+- [x] **T16: `PruneHistory` deletes unreadable files; `SignOut` comment**
   - Traces: feature review; design §5.3 When the store is cleared or pruned
   - Files: `apps/mobile/lib/use_cases/prune_history.dart`, `apps/mobile/lib/use_cases/sign_out.dart`,
     `apps/mobile/test/unit/use_cases/prune_history_test.dart`

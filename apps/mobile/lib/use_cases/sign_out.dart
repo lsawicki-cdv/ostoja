@@ -20,7 +20,7 @@ class SignOut {
     try {
       await _history.clear();
     } on Object {
-      // The token matters more; a stale history file is pruned later.
+      // History is best effort; the token must still be cleared.
     }
     if (tokenError != null) Error.throwWithStackTrace(tokenError, tokenTrace!);
   }

@@ -18,7 +18,11 @@ class PruneHistory {
     await _store.retain({for (final c in kept) c.id});
     for (final c in kept) {
       final stored = await _store.read(c.id, c.function);
-      if (stored == null) continue;
+      if (stored == null) {
+        // Unreadable (other function or version, corrupt) must not outlive 30 days.
+        await _store.write(c.id, c.function, const []);
+        continue;
+      }
       final recent = [
         for (final s in stored)
           if (s.at >= cutoff) s,

@@ -102,14 +102,15 @@ Reads: docs/sdd/plan/sensor-history.md
 - feature review 1 · Important 1 — supla_fake_cloud/lib/src/history.dart:23: function 315 gets electricity-meter rows (`phase1_fae`) while the app reads 315 as a counter (`calculated_value`), so a 315 channel's history parses empty — fixed in T15
 - feature review 1 · Minor 1 — server.dart:175: the route ignores `order` while design §5.5 says it honours `order=ASC` — noted, not fixed: rows are always ascending, which is what ASC asks; CLAUDE.md states it
 - feature review 1 · Minor 2 — prune_history.dart:20-27: the unawaited prune can race a sync between its read and its write and write back trimmed older samples — noted, not fixed: rare, only when trimming is needed, and the next visit downloads the rows again
-- feature review 1 · Minor 3 — prune_history.dart:21: an unreadable file (other function, version or corrupt) is skipped and kept beyond the 30-day rule of design §5.3 — added as T16
-- feature review 1 · Minor 4 — sign_out.dart:23: the comment "a stale history file is pruned later" claims too much — added as T16
+- feature review 1 · Minor 3 — prune_history.dart:21: an unreadable file (other function, version or corrupt) is skipped and kept beyond the 30-day rule of design §5.3 — fixed in T16
+- feature review 1 · Minor 4 — sign_out.dart:23: the comment "a stale history file is pruned later" claims too much — fixed in T16
 - feature review 1 · Minor 5 — CLAUDE.md:61,66: HistoryScreen is said to open from meter tiles, and `main.dart` is said to pick only three things — added as T17
 - feature review 1 · Minor 6 — history_screen.dart:43 copies `_channel()` and the post-frame `onTopRoute` block from MeterScreen and ThermostatScreen; "Total" formatting exists twice — noted, not fixed: left for the planned ux-refresh feature, which reworks these screens
 - feature review 1 · Minor 7 — history_controller.dart:73,109: two `historyKind == null` guards for a case app.dart rules out — noted, not fixed: harmless defensive code
 - feature review 1 · Minor 8 — the T13 commit body does not mention the first `just ux` run's Gradle exit code 1 — noted, not fixed: to be stated in the PR description
 - T15 code review 1 · Minor 1 — server_test.dart new test calls `historyRows` directly instead of over HTTP, so the route's 315 handling is not covered — noted, not fixed: no 315 fixture channel; recorded under Departures
 - T15 code review 1 · Minor 2 — the `315 || 320 || 330 || 340` case spans four lines — noted, not fixed: dart format output
+- T16 code review 1 · Minor 1 — prune_history_test.dart:43: the comment "4 has no readable file and is deleted" could say the write is a no-op for a missing file — noted, not fixed: test comment only
 
 ## Summary
 

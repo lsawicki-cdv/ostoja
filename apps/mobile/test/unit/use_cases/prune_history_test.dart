@@ -39,8 +39,9 @@ void main() {
     expect(store.files[1], [s(cutoff), s(nowSecs)]);
     expect(store.files.containsKey(2), isFalse);
     expect(store.files.containsKey(9), isFalse);
-    // 2 is rewritten empty (deleted); 4 has no file and is not written.
-    expect(store.writes.map((w) => w.$1), [1, 2]);
+    // 2 is rewritten empty (deleted); 4 has no readable file and is deleted.
+    expect(store.writes.map((w) => w.$1), [1, 2, 4]);
+    expect(store.writes[1].$2, isEmpty);
     expect(store.writes.last.$2, isEmpty);
   });
 }
