@@ -90,6 +90,8 @@ Reads: docs/sdd/plan/sensor-history.md
 - T11 code review 1 · Minor 1 — app.dart:14-20: new use-case imports are out of alphabetical order — noted, not fixed: style only, analyzer accepts it
 - T11 code review 1 · Minor 2 — optional `onOpenHistory` and `pruneHistory` are always passed by app.dart but nothing enforces it; app_test.dart partly guards it — noted, not fixed: acceptable, recorded under Departures
 - T12 code review 1 · Minor 1 — supla_cloud_live_test.dart:~90: uses `afterTimestamp` = now − 1 h instead of design §8's `limit=2` — noted, not fixed: the plan task states this substitution
+- T13 code review 1 · Minor 1 — patrol_test/app_test.dart:~225-228: the 7 d step waits for "Min "/"Max ", which the 24 h summary already shows, so a failed range switch would still pass — noted, not fixed: the plan asks only that 7 d keeps a summary; widget tests check the chip switch
+- T13 code review 1 · Minor 2 — patrol_test/app_test.dart:~219: the thermometer is found by a `^-?\d+\.\d °C$` tile text, which depends on the fixtures keeping a thermometer with a reading — noted, not fixed: function-derived match as CLAUDE.md asks
 
 ## Summary
 

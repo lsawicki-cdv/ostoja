@@ -212,4 +212,32 @@ void main() {
     await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
     await _until($, () => userIcon.evaluate().isNotEmpty);
   });
+
+  patrolTest('thermometer opens its history; 7 d keeps a summary', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    // A thermometer tile reads only a temperature; thermostats add a target.
+    final tile = find.textContaining(RegExp(r'^-?\d+\.\d °C$'));
+    await $(tile).scrollTo(step: 300, maxScrolls: 60);
+    await $(tile).first.tap();
+    await $(find.textContaining('Min ')).waitUntilVisible();
+    expect(find.textContaining('Latest '), findsOneWidget);
+
+    await $('7 d').tap();
+    await $(find.textContaining('Min ')).waitUntilVisible();
+    expect(find.textContaining('Max '), findsOneWidget);
+  });
+
+  patrolTest('meter opens its history with a total', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final meter = await $(find.textContaining(' kWh, '))
+        .scrollTo(step: 300, maxScrolls: 60);
+    await meter.first.tap();
+    await $('History').tap();
+    await $(find.textContaining('Total ')).waitUntilVisible();
+    expect(find.textContaining(' kWh'), findsWidgets);
+  });
 }

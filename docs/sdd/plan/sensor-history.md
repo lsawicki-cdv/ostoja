@@ -262,7 +262,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. Run `just live` and record the result in the commit message.
   - Done when: `just check` passes and `just live` passes.
 
-- [ ] **T13: Patrol history flows**
+- [x] **T13: Patrol history flows**
   - Traces: design §8 UX; §2 G4
   - Files: `apps/mobile/patrol_test/app_test.dart`
   - Test first: Patrol tests: tapping a thermometer opens its history and shows a "Min … · Max … · Latest …" summary;
