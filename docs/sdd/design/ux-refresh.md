@@ -101,8 +101,9 @@ ADRs:
   (a deep teal; the engineer may change the seed), with `CardThemeData` (12 dp corners, no elevation, surface
   container colour), `SegmentedButtonThemeData`, `ChoiceChipTheme` and the default `Typography.material2021`.
 - `OstojaApp` sets `theme`, `darkTheme` and `themeMode: ThemeMode.system`.
-- The Android launch screen gets a night variant (`drawable-night/launch_background.xml`) with the dark surface colour,
-  so the splash is no longer white in dark mode.
+- The Android launch screen gets night variants (`drawable-night/` and `drawable-night-v21/`
+  `launch_background.xml`, beside the existing `drawable/` and `drawable-v21/`) with the dark surface colour, so the
+  splash is no longer white in dark mode.
 - The two hard-coded font sizes (meter phase heading 18, chart axis 10) become text theme styles (`titleMedium`,
   `labelSmall`).
 
@@ -190,7 +191,7 @@ Approach B (Clean Architecture), as in M1 and ADR-0005. Only the Framework and C
 | Entry / Framework | `lib/entry/flutter/ui/` (new) | `theme.dart`, `temperature_tint.dart`, `channel_card.dart`, `temperature_dial.dart`, `channel_screen.dart` |
 | Entry / Framework | `lib/entry/flutter/` | `channels/channel_list_screen.dart` (sections and grid), `channels/channel_tile.dart` (removed, replaced by `ChannelCard`), `thermostat/thermostat_screen.dart`, `meters/meter_screen.dart`, `history/history_screen.dart`, `history/history_chart.dart`, `sign_in/sign_in_screen.dart`, `error_banner.dart`, `channel_texts.dart` (primary/secondary value and `historyTotal` helpers) |
 | Entry / Config | `lib/entry/config/app.dart` | `theme`, `darkTheme`, `themeMode` |
-| Android | `android/app/src/main/res/drawable-night/` | night launch background |
+| Android | `android/app/src/main/res/drawable-night/`, `drawable-night-v21/` | night launch background |
 | Tests | `test/widget/`, `test/goldens/`, `patrol_test/` | finders, accessibility checks, goldens |
 
 Domain, use cases and adapters are unchanged; `architecture_test.dart` still applies.
