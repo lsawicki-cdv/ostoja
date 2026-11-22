@@ -128,8 +128,8 @@ ADRs:
   600 dp width and three from 600 dp. Order of locations and channels is unchanged.
 - `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged in
   light mode; §5.1 for dark) and the battery level when present; the caption (two lines at most); a primary value
-  in `headlineSmall`; a secondary line in `bodySmall`; then the state lines "offline", "pending" or "Not confirmed by the device" and an action error, as
-  today; then controls.
+  in `headlineSmall`; a secondary line in `bodySmall`; then the state lines "offline", "pending" or "Not confirmed
+  by the device" and an action error, as today; then controls.
 - Primary and secondary values per kind come from `channel_texts.dart`, built from the existing formatters, so each
   part is the same text as the matching part of today's tile:
 
