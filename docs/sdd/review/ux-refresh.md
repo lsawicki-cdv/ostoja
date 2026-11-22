@@ -147,6 +147,7 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T16 code review 1 · Minor 2 — the dial Patrol test does not assert the temperature sent on Confirm — noted, not fixed: thermostat_screen_test.dart asserts exactly one `SetTemperature` with the dial's value
 - T16 code review 1 · Minor 3 — the final `find.text(newTarget)` also matches the dial's chosen target before Confirm; "pending" clearing is what proves the refresh matched — noted, not fixed: the pending check covers it
 - T16 code review 1 · Minor 4 — the arc tap radius (`shortestSide / 2 - 14`) and `split(' ')[1]` parsing are brittle — noted, not fixed: same style as the other Patrol tests
+- T17 code review 1 · Minor 1 — CLAUDE.md:69: the history screen still "opens from climate tiles" — noted, not fixed: left for the feature review, which checks CLAUDE.md as a whole
 
 ## Summary
 

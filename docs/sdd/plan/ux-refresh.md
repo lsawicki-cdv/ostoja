@@ -277,7 +277,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        it (`night no`), and record both results for the PR.
   - Done when: `just check` passes and both `just ux` runs pass.
 
-- [ ] **T17: Documentation**
+- [x] **T17: Documentation**
   - Traces: design §5, §6 Architecture; §10 Tests and tooling; ADR-0010, ADR-0011
   - Files: `CLAUDE.md`, `docs/roadmap.md`
   - Test first: none (documentation).
