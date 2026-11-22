@@ -23,13 +23,23 @@ class HistoryChartView extends StatelessWidget {
     final style = TextStyle(
       color: Theme.of(context).colorScheme.onInverseSurface,
     );
+    final label = Theme.of(context).textTheme.bodySmall;
     return switch (chart) {
-      HistoryLine() => LineChart(_line(chart as HistoryLine, color, style)),
-      HistoryBars() => BarChart(_bars(chart as HistoryBars, color, style)),
+      HistoryLine() => LineChart(
+        _line(chart as HistoryLine, color, style, label),
+      ),
+      HistoryBars() => BarChart(
+        _bars(chart as HistoryBars, color, style, label),
+      ),
     };
   }
 
-  LineChartData _line(HistoryLine line, Color color, TextStyle style) {
+  LineChartData _line(
+    HistoryLine line,
+    Color color,
+    TextStyle style,
+    TextStyle? label,
+  ) {
     final spots = [
       for (final (at, value) in line.points)
         value == null ? FlSpot.nullSpot : FlSpot(at.toDouble(), value),
@@ -43,7 +53,7 @@ class HistoryChartView extends StatelessWidget {
           barWidth: 2,
         ),
       ],
-      titlesData: _titles((x) => x),
+      titlesData: _titles(label, (x) => x),
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
           getTooltipItems: (touched) => [
@@ -55,7 +65,12 @@ class HistoryChartView extends StatelessWidget {
     );
   }
 
-  BarChartData _bars(HistoryBars data, Color color, TextStyle style) {
+  BarChartData _bars(
+    HistoryBars data,
+    Color color,
+    TextStyle style,
+    TextStyle? label,
+  ) {
     // Bars sit at their index; the axis maps it back to the bucket start.
     return BarChartData(
       barGroups: [
@@ -66,6 +81,7 @@ class HistoryChartView extends StatelessWidget {
           ),
       ],
       titlesData: _titles(
+        label,
         (x) => data.bars[x.toInt()].$1.toDouble(),
         data.bars.length,
       ),
@@ -80,7 +96,11 @@ class HistoryChartView extends StatelessWidget {
     );
   }
 
-  FlTitlesData _titles(double Function(double x) seconds, [int? barCount]) {
+  FlTitlesData _titles(
+    TextStyle? label,
+    double Function(double x) seconds, [
+    int? barCount,
+  ]) {
     final interval = barCount == null
         ? range.length.inSeconds / 4
         : (barCount / 4).ceilToDouble().clamp(1, double.infinity);
@@ -98,10 +118,7 @@ class HistoryChartView extends StatelessWidget {
             }
             return SideTitleWidget(
               meta: meta,
-              child: Text(
-                _label(seconds(x).toInt()),
-                style: const TextStyle(fontSize: 10),
-              ),
+              child: Text(_label(seconds(x).toInt()), style: label),
             );
           },
         ),

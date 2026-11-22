@@ -87,7 +87,10 @@ class _MeterScreenState extends State<MeterScreen> {
   List<Widget> _lines(ChannelState state) => switch (state) {
     ElectricityMeterState(:final phases) => [
       for (final p in phases) ...[
-        Text('Phase ${p.number}', style: const TextStyle(fontSize: 18)),
+        Text(
+          'Phase ${p.number}',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         Text('Voltage ${formatMeasure(p.voltage, 'V', 1)}'),
         Text('Current ${formatMeasure(p.current, 'A', 3)}'),
         Text('Power ${formatMeasure(p.powerActive, 'W', 0)}'),

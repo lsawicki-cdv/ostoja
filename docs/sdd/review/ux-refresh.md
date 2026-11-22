@@ -11,11 +11,20 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: nothing departs; the files are the ones the task lists, on wrapped lines
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/test/goldens/error_banner_golden_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`, `apps/mobile/test/unit/golden_fixture_guard_test.dart`, `justfile`
+- T2
+  - Planned: the `Files:` line, which wraps over several lines, with the goldens as the directory `test/goldens/`
+  - Done: nothing departs from the task; one shared helper `themed.dart` was added inside `test/goldens/` to wrap the
+    golden scenarios in the light and dark theme
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; the helper avoids repeating the
+    theme wrapper in each golden test
+  - Files: `apps/mobile/lib/entry/flutter/ui/theme.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/test/unit/entry/theme_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/themed.dart`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — golden_fixture_guard_test.dart:10: matches any quoted text containing "fixtures" (could flag a made-up caption) and misses a path built by concatenation — noted, not fixed: acceptable for U1 as the task states it
 - T1 code review 1 · Minor 2 — goldens-check.md: the CI half of A1 was open at review time — fixed in T1
+- T2 code review 1 · Minor 1 — theme_test.dart:30-33: the segmented-button and chip test only checks `isNotNull` — noted, not fixed: the goldens show the themed controls
+- T2 code review 1 · Minor 2 — theme.dart:21: the chip shape's 8 dp corners are not in design §5.1 — noted, not fixed: a styling detail within "ChipThemeData"
 
 ## Summary
 

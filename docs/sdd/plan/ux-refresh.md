@@ -52,7 +52,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
   - Done when: `just check` passes locally and in CI with the golden; the evidence answers A1 and gives the A4
     baseline. If A1 fails, stop and tell the engineer (ADR-0011 would need revisiting).
 
-- [ ] **T2: Ostoja theme, light and dark**
+- [x] **T2: Ostoja theme, light and dark**
   - Traces: design §5.1 Theme; §2 G1; §10 Theme and dark mode; ADR-0010
   - Files: `apps/mobile/lib/entry/flutter/ui/theme.dart`, `apps/mobile/lib/entry/config/app.dart`,
     `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`,
