@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'history.dart';
 import 'state.dart';
 
 /// Fake Supla Cloud on 127.0.0.1; `/api/3/*` mimics the cloud, `/_control/*`
@@ -171,6 +172,28 @@ class FakeSuplaCloud {
             .toSet();
         final images = (q['include'] ?? '').split(',').contains('images');
         _send(req, 200, _state.iconsFor(ids, images: images));
+      case ('GET', ['channels', final id, 'measurement-logs']):
+        final channel = _state.channels
+            .where((c) => c['id'] == int.tryParse(id))
+            .firstOrNull;
+        if (channel == null) throw Rejected(404);
+        final q = req.uri.queryParameters;
+        final limit = int.tryParse(q['limit'] ?? '$maxHistoryLimit');
+        final after = int.tryParse(q['afterTimestamp'] ?? '0');
+        if (limit == null ||
+            limit < 1 ||
+            limit > maxHistoryLimit ||
+            after == null) {
+          throw Rejected(400);
+        }
+        final rows = historyRows(
+          (channel['function'] as Map)['id'] as int,
+          after: after,
+          limit: limit,
+          now: DateTime.now(),
+        );
+        if (rows == null) throw Rejected(400);
+        _send(req, 200, rows);
       case ('PATCH', ['channels', final id]):
         _state.apply(int.parse(id), await _json(req));
         req.response.statusCode = 202;

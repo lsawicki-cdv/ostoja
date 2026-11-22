@@ -817,6 +817,28 @@ void main() {
   });
 
   group('measurementLogs', () {
+    test('parses the fake cloud rows of every loggable function', () async {
+      final loggable = (await client.listChannels()).where(
+        (c) => c.function.historyKind != null,
+      );
+      expect(loggable, isNotEmpty);
+      for (final c in loggable) {
+        final samples = await client.measurementLogs(
+          c.id,
+          c.function,
+          afterTimestamp: 0,
+        );
+        expect(samples, isNotEmpty, reason: '${c.function}');
+        for (final s in samples) {
+          expect(
+            s.temperature ?? s.humidity ?? s.total,
+            isNotNull,
+            reason: '${c.function}',
+          );
+        }
+      }
+    });
+
     late List<http.Request> requests;
 
     SuplaCloudRestClient mocked(

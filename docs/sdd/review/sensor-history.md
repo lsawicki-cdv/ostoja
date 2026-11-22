@@ -39,6 +39,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the listed files, plus `apps/mobile/patrol_test/app_test.dart`; `pubspec.lock` is unchanged (the workspace lock already lists `path_provider` and does not mark direct dependencies).
   - Why: `historyStoreFactory` is a required argument of `OstojaApp`, and the Patrol launcher builds it, so it needs the factory to compile.
   - Files: `apps/mobile/lib/use_cases/sign_out.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/main.dart`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/unit/use_cases/sign_out_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/patrol_test/app_test.dart`
+- T8
+  - Planned: the `Files:` line of T8, which wraps over two lines.
+  - Done: the same four files, no other.
+  - Why: plan-sync does not match the wrapped line to T8; nothing departs.
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/history.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
 ## Findings
 
@@ -55,6 +60,9 @@ Reads: docs/sdd/plan/sensor-history.md
 - T6 code review 1 · Minor 2 — supla_cloud_rest_client_test.dart 401/500/timeout test: `expect(future, throwsA)` calls are not awaited — noted, not fixed: the test tracks them; style only
 - T7 code review 1 · Minor 1 — review.md T7 Departures covers the Patrol launcher and the unchanged `pubspec.lock`; the SignOut rethrow of a token-store failure matches the plan — noted, not fixed: no action needed
 - T7 code review 1 · Minor 2 — app.dart: `_history` is never cleared if the app widget is disposed while signed in without a sign-out — noted, not fixed: the store must survive app restarts while signed in; recheck in T11
+- T8 code review 1 · Minor 1 — server.dart measurement-logs case: a non-numeric `limit` or `afterTimestamp`, and `limit` below 1, also answer 400, beyond design §5.5 — noted, not fixed: harmless input checks
+- T8 code review 1 · Minor 2 — supla_cloud_rest_client_test.dart:~820: the new test sits above the group's `requests` declaration and checks `temperature ?? humidity ?? total` instead of each function's own key — noted, not fixed: the T6 MockClient tests check each key
+- T8 code review 1 · Minor 3 — server_test.dart: only thermometer and electricity meter rows are tested directly — noted, not fixed: the other functions are covered by the adapter integration test
 
 ## Summary
 

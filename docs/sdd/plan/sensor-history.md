@@ -159,7 +159,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        `() => FileHistoryStore(<support directory>)`.
   - Done when: `just check` passes.
 
-- [ ] **T8: Fake cloud `measurement-logs` route**
+- [x] **T8: Fake cloud `measurement-logs` route**
   - Traces: design §5.5 Fake cloud; §8 Fake cloud, Integration (adapter against the fake cloud); threats H7
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/history.dart`,
     `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
