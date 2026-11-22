@@ -289,3 +289,39 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     2. `docs/roadmap.md` (draft): add a row after M2b, `| M2c | ux-refresh | Own theme (light and dark), room card
        grid, temperature tint, thermostat dial, goldens (design docs/sdd/design/ux-refresh.md) | M2b |`.
   - Done when: `just check` passes.
+
+- [ ] **T18: Fix stale and historical comments; correct CLAUDE.md**
+  - Traces: feature review; design §5.3 Home screen
+  - Files: `apps/mobile/lib/entry/flutter/channel_texts.dart`,
+    `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `CLAUDE.md`
+  - Test first: none (comments and documentation).
+  - Steps:
+    1. `channel_texts.dart:18`: the shared texts are for the channel card and the thermostat screen, not the tile.
+    2. `channel_list_controller.dart:108`: cards, not tiles, keep their built-in icons.
+    3. `channel_texts.dart:156`: drop "as before"; the comment states what the value is (the card's semantics value:
+       primary and secondary joined by a comma).
+    4. CLAUDE.md: the history screen opens from climate cards (line ~69); `tintedSurface` colours thermometer,
+       humidity-and-temperature and thermostat cards (line ~66); the `just check` bullet also names the golden tests.
+  - Done when: `just check` passes.
+
+- [ ] **T19: Share the duplicated UI kit helpers**
+  - Traces: feature review; design §5.2 Temperature tint, §5.3 Home screen, §5.4 Thermostat screen; ADR-0010
+  - Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`,
+    `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`, `apps/mobile/lib/entry/flutter/ui/theme.dart`,
+    `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,
+    `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`,
+    `apps/mobile/test/unit/entry/temperature_tint_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`
+  - Test first: `temperature_tint_test.dart`: a shared `cardSurface(ColorScheme, {required bool online, double?
+    celsius})` returns `surfaceContainerLowest` when offline and `tintedSurface(scheme, celsius)` when online;
+    `channel_texts_test.dart`: for an electricity meter `tileValueText` equals `cardPrimary` + ", " + `cardSecondary`.
+    All existing widget, accessibility and golden tests pass unchanged (no visual change).
+  - Steps:
+    1. Add `cardSurface` and use it for the thermostat card and for `ChannelCard`'s untinted/offline case (attention
+       colours stay in the card).
+    2. The thermostat screen uses `snapTemperature`, the 0.5 °C step and the `TemperatureRange` typedef from
+       `temperature_dial.dart` instead of its own `_snap` / `_step` / record type.
+    3. One `isShutter(Channel)` helper (in `channel_card.dart`) used by the card and the list screen.
+    4. The electricity meter branch of `tileValueText` joins `cardPrimary` and `cardSecondary`, like the thermostat
+       branch.
+    5. `iconBackdrop()` computes the light scheme once (a top-level `final`).
+  - Done when: `just check` passes with no golden image changed.
