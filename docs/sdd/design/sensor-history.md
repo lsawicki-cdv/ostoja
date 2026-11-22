@@ -180,7 +180,8 @@ was written for another function. `retain(ids)` deletes the files of other chann
   humidity-and-temperature sensor, a "Temperature" / "Humidity" toggle. A `HistoryController` (ChangeNotifier) runs
   `ReadStoredHistory` and then `SyncChannelHistory` once when the screen opens; it shows the stored samples as soon as
   they are read (a spinner while there are none and the sync runs), and redraws when the sync returns. On a sync
-  error it keeps showing the stored samples. Changing the range or the toggle rebuilds the chart from the samples
+  error it keeps showing the stored samples; with none stored, the spinner stops and the banner shows over "No history
+  for this period". Changing the range or the toggle rebuilds the chart from the samples
   in memory, without a request.
 - **Chart building** (`BuildHistoryChart(samples, kind, range, series, now)`, pure, local time):
   - Line (temperature °C, humidity %): 24 h uses every sample, and more than 30 minutes between two samples breaks
@@ -190,8 +191,8 @@ was written for another function. `retain(ids)` deletes the files of other chann
     in the range, and its difference of `total` goes to that sample's bucket (local hour for 24 h, local day for 7 d
     and 30 d). So the first interval of a range uses the sample just before it. A negative difference (a counter
     reset or replaced meter) counts as 0. Only the oldest stored sample has no predecessor, so its interval is not
-    counted. Below the chart:
-    "Total x kWh" (2 decimals), or the counter's unit from its current state (3 decimals, no unit when null).
+    counted. Below the chart: "Total x kWh" (2 decimals), or the counter's unit from its current state (3 decimals,
+    no unit when null).
   - No samples in the range: "No history for this period".
 - fl_chart draws the line or bars, x as Unix seconds with local-time labels; touching a point or bar shows its time
   and value.
@@ -252,7 +253,7 @@ another package). `test/unit/architecture_test.dart` keeps enforcing the import 
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `historyKind` for every id in G1 and an id without history; `ReadStoredHistory` drops samples older than 30 days and turns a failed read into an empty list; `SyncChannelHistory`: first sync fetches after the 30-day cutoff, later syncs after the newest stored sample, no request when that sample is under 10 minutes old, appends and drops samples older than the cutoff, a failed fetch propagates and writes nothing, a failed write still returns the samples; `BuildHistoryChart`: raw points for 24 h with a break after 30 min, hourly averages for 7 d/30 d with a break at an empty hour, min/max/latest, bars per local hour and day, the first interval of a range uses the sample before it, a negative difference counts as 0, the oldest sample is not counted, total, empty range; `SignOut` clears token and history, and still clears the token when the store fails; `PruneHistory` removes gone channels and samples older than 30 days | `test/unit/` |
-| Widget | `PollController` keeps polling while `HistoryScreen` is on top; tapping a 40/42/45 tile opens `HistoryScreen`, other tiles do not; stored samples shown before the sync returns; `MeterScreen` "History" button; range chips and the temperature/humidity toggle change the chart without a request; summary texts; spinner, then chart; stored chart shown with the banner on a sync error; empty text; sign-out and `Unauthorized` clear the store (in-memory fakes) | `test/widget/` |
+| Widget | `PollController` keeps polling while `HistoryScreen` is on top; tapping a 40/42/45 tile opens `HistoryScreen`, other tiles do not; stored samples shown before the sync returns; nothing stored and a failed sync → banner over the empty text; `MeterScreen` "History" button; range chips and the temperature/humidity toggle change the chart without a request; summary texts; spinner, then chart; stored chart shown with the banner on a sync error; empty text; sign-out and `Unauthorized` clear the store (in-memory fakes) | `test/widget/` |
 | Integration | Adapter against the fake cloud: each loggable function's rows parsed; with `MockClient`: query parameters, one request per sync, body not a list or a row without an integer `date_timestamp` → `ServerError`, a wrongly typed value → `ServerError`, electricity sum and ÷ 100000, all-null phases → row dropped, −273 / −1 → null, 401 → `Unauthorized`; `FileHistoryStore` in a temporary directory: round trip, an empty write deletes the file, corrupt file / other `v` / other function → null, `retain`, `clear`, a write issued during or after `clear()` leaves no file | `test/integration/` |
 | Live | Read-only: `measurement-logs` for one thermometer and one electricity meter of the account parse with no `ServerError` (`limit=2`); GET only, the safe-channel `STOP` test is unchanged | `test/live/` |
 | UX | Patrol: tapping a thermometer opens its history with a chart summary; meter → History shows a total; switching to 7 d | `patrol_test/` |
@@ -279,7 +280,8 @@ None beyond the assumptions in §12, which plan task 1 checks.
   cleared the token only; it now also deletes the history files. Relied on by `sign_out_test.dart` and `app_test.dart`;
   consequence: `SignOut` takes the store, and the tests also check that the store is cleared.
 - **First load prunes history.** The list's first successful load now also deletes stored history of channels that
-  are gone or have no history kind. Relied on by no spec or test.
+  are gone or have no history kind, and drops stored samples older than 30 days from the rest, deleting a file left
+  empty. Relied on by no spec or test.
 - **Fake cloud serves history.** The fake cloud now serves `measurement-logs` from synthetic rows. Relied on by every
   fake-cloud test; consequence: none, the existing routes are unchanged.
 - **More requests.** Opening a history screen adds one GET, none when the stored history is under 10 minutes
