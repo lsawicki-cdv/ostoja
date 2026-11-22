@@ -29,6 +29,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same two files, no other.
   - Why: plan-sync did not match the wrapped line to T5 and asked for this entry; nothing departs.
   - Files: `apps/mobile/lib/entry/adapters/file_history_store.dart`, `apps/mobile/test/integration/file_history_store_test.dart`
+- T6
+  - Planned: the `Files:` line of T6, which wraps over two lines.
+  - Done: the same two files, no other.
+  - Why: plan-sync did not match the wrapped line to T6 and asked for this entry; nothing departs.
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
 ## Findings
 
@@ -41,6 +46,8 @@ Reads: docs/sdd/plan/sensor-history.md
 - T4 code review 1 · Minor 4 — read_stored_history.dart:7,31: public `historyWindow` and `historyCutoff` live in the read use case and are imported by the other two — noted, not fixed: acceptable reuse
 - T4 code review 2 · Minor 1 — review.md has two separate T4 Departures bullets — noted, not fixed: each records a different point
 - T5 code review 1 · Minor 1 — file_history_store.dart write: a throwing `writeAsString` or `rename` leaves the `.tmp` file until the next `retain` or `clear` — noted, not fixed: bounded, removed on the next retain or clear
+- T6 code review 1 · Minor 1 — supla_cloud_rest_client_test.dart malformed-body test: a wrongly typed `humidity` key is not tested (temperature, phase1_fae and calculated_value are) — noted, not fixed: same cast path as the tested keys
+- T6 code review 1 · Minor 2 — supla_cloud_rest_client_test.dart 401/500/timeout test: `expect(future, throwsA)` calls are not awaited — noted, not fixed: the test tracks them; style only
 
 ## Summary
 

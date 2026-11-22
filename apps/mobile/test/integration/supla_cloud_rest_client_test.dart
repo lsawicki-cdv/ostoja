@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
@@ -812,6 +813,178 @@ void main() {
         ).channelStates(const {1: ChannelFunction.rollerShutter}),
         throwsA(isA<ServerError>()),
       );
+    });
+  });
+
+  group('measurementLogs', () {
+    late List<http.Request> requests;
+
+    SuplaCloudRestClient mocked(
+      Object? body, {
+      int status = 200,
+      Duration? delay,
+    }) {
+      requests = [];
+      return SuplaCloudRestClient(
+        account,
+        timeout: const Duration(milliseconds: 200),
+        httpClient: MockClient((request) async {
+          requests.add(request);
+          if (delay != null) await Future<void>.delayed(delay);
+          return http.Response(jsonEncode(body), status);
+        }),
+      );
+    }
+
+    Future<List<HistorySample>> logs(Object? body, ChannelFunction function) =>
+        mocked(body).measurementLogs(7, function, afterTimestamp: 1000);
+
+    test('sends one authorised request with the paging query', () async {
+      await logs([], ChannelFunction.thermometer);
+      expect(requests, hasLength(1));
+      final r = requests.single;
+      expect(r.method, 'GET');
+      expect(r.url.path, '/api/3/channels/7/measurement-logs');
+      expect(r.url.queryParameters, {
+        'afterTimestamp': '1000',
+        'order': 'ASC',
+        'limit': '10000',
+      });
+      expect(r.headers['Authorization'], 'Bearer $_token');
+    });
+
+    test('reads temperature, humidity and both', () async {
+      final rows = [
+        {'date_timestamp': 10, 'temperature': 21.5, 'humidity': 40},
+      ];
+      expect(await logs(rows, ChannelFunction.thermometer), [
+        const HistorySample(at: 10, temperature: 21.5),
+      ]);
+      expect(await logs(rows, ChannelFunction.humidity), [
+        const HistorySample(at: 10, humidity: 40),
+      ]);
+      expect(await logs(rows, ChannelFunction.humidityAndTemperature), [
+        const HistorySample(at: 10, temperature: 21.5, humidity: 40),
+      ]);
+    });
+
+    test('no-reading values become null and empty rows are dropped', () async {
+      final rows = [
+        {'date_timestamp': 10, 'temperature': -273, 'humidity': 50},
+        {'date_timestamp': 20, 'temperature': -273, 'humidity': -1},
+        {'date_timestamp': 30, 'temperature': null, 'humidity': null},
+      ];
+      expect(await logs(rows, ChannelFunction.humidityAndTemperature), [
+        const HistorySample(at: 10, humidity: 50),
+      ]);
+      expect(await logs(rows, ChannelFunction.thermometer), isEmpty);
+    });
+
+    test('electricity total sums the non-null phases over 100000', () async {
+      final rows = [
+        {
+          'date_timestamp': 10,
+          'phase1_fae': 100000,
+          'phase2_fae': null,
+          'phase3_fae': 50000,
+        },
+        {
+          'date_timestamp': 20,
+          'phase1_fae': null,
+          'phase2_fae': null,
+          'phase3_fae': null,
+        },
+      ];
+      expect(await logs(rows, ChannelFunction.electricityMeter), [
+        const HistorySample(at: 10, total: 1.5),
+      ]);
+    });
+
+    test('impulse counter total is calculated_value', () async {
+      final rows = [
+        {'date_timestamp': 10, 'calculated_value': 12.25},
+        {'date_timestamp': 20, 'calculated_value': null},
+      ];
+      expect(await logs(rows, ChannelFunction.icWaterMeter), [
+        const HistorySample(at: 10, total: 12.25),
+      ]);
+    });
+
+    test('a malformed body is a ServerError without body values', () async {
+      const secret = 'secret-value-xyz';
+      final bad = <Object?>[
+        {'secret': secret},
+        [secret],
+        [
+          {'date_timestamp': secret, 'temperature': 1},
+        ],
+        [
+          {'temperature': 1},
+        ],
+        [
+          {'date_timestamp': 1.5, 'temperature': 1},
+        ],
+        [
+          {'date_timestamp': 1, 'temperature': secret},
+        ],
+      ];
+      for (final body in bad) {
+        try {
+          await logs(body, ChannelFunction.thermometer);
+          fail('expected ServerError for $body');
+        } on ServerError catch (e) {
+          expect(e.toString(), isNot(contains(secret)));
+        }
+      }
+      expect(
+        logs([
+          {'date_timestamp': 1, 'phase1_fae': secret},
+        ], ChannelFunction.electricityMeter),
+        throwsA(isA<ServerError>()),
+      );
+      expect(
+        logs([
+          {'date_timestamp': 1, 'calculated_value': secret},
+        ], ChannelFunction.icGasMeter),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
+    test('maps 401, 500 and a timeout to domain errors', () {
+      expect(
+        mocked(
+          [],
+          status: 401,
+        ).measurementLogs(7, ChannelFunction.thermometer, afterTimestamp: 0),
+        throwsA(isA<Unauthorized>()),
+      );
+      expect(
+        mocked(
+          [],
+          status: 500,
+        ).measurementLogs(7, ChannelFunction.thermometer, afterTimestamp: 0),
+        throwsA(isA<ServerError>()),
+      );
+      expect(
+        mocked(
+          [],
+          delay: const Duration(milliseconds: 500),
+        ).measurementLogs(7, ChannelFunction.thermometer, afterTimestamp: 0),
+        throwsA(isA<NotReachable>()),
+      );
+    });
+
+    test('a function without history is an ArgumentError, never sent', () {
+      final c = mocked([]);
+      expect(
+        () => c.measurementLogs(
+          7,
+          ChannelFunction.powerSwitch,
+          afterTimestamp: 0,
+        ),
+        throwsArgumentError,
+      );
+      expect(requests, isEmpty);
     });
   });
 }

@@ -119,7 +119,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. Build file names from the integer channel id only.
   - Done when: `just check` passes.
 
-- [ ] **T6: REST adapter `measurementLogs`**
+- [x] **T6: REST adapter `measurementLogs`**
   - Traces: design §5.3 REST adapter; §3 Constraints; §7 Inputs; threats H3, H10
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`,
     `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
