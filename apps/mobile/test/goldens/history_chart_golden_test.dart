@@ -5,6 +5,7 @@ import 'package:ostoja_mobile/entry/flutter/history/history_chart.dart';
 
 import 'themed.dart';
 
+final _now = DateTime(2026, 1, 8, 12);
 const _day = 86400;
 const _start = 1767225600; // 2026-01-01 00:00 UTC, a made-up window
 
@@ -14,7 +15,7 @@ Widget _chart(HistoryChart chart) => SizedBox(
   child: HistoryChartView(
     chart: chart,
     range: HistoryRange.week,
-    now: DateTime(2026, 1, 8, 12),
+    now: _now,
     format: (v) => v.toStringAsFixed(1),
   ),
 );
@@ -43,7 +44,11 @@ void main() {
           _chart(
             HistoryBars(
               bars: [
-                for (var i = 0; i < 7; i++) (_start + i * _day, 1.0 + i * 0.5),
+                for (final (i, at) in historyBarSlots(
+                  HistoryRange.week,
+                  _now,
+                ).indexed)
+                  (at, 1.0 + i * 0.5),
               ],
               total: 17.5,
             ),

@@ -29,7 +29,9 @@ List<int> historyBarSlots(HistoryRange range, DateTime now) {
 }
 
 /// Draws a [HistoryChart]. Time is Unix seconds on the x axis, labelled in
-/// local time; the axis spans the range ending at [now]. [format] writes a value with its unit for the touch tooltip.
+/// local time; the axis spans the range ending at [now], which the chart never
+/// reads from the clock. [format] writes a value with its unit for the touch
+/// tooltip.
 class HistoryChartView extends StatelessWidget {
   const HistoryChartView({
     super.key,
@@ -42,7 +44,6 @@ class HistoryChartView extends StatelessWidget {
   final HistoryChart chart;
   final HistoryRange range;
 
-  /// The right edge of the x axis; the chart never reads the clock itself.
   final DateTime now;
   final String Function(double value) format;
 

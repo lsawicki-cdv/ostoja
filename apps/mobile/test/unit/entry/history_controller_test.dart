@@ -127,6 +127,25 @@ void main() {
     expect(logs.calls.length, calls);
   });
 
+  test('now is the time of the last chart build, not the clock', () async {
+    var clock = now;
+    final c = HistoryController(
+      channelId: 7,
+      function: ChannelFunction.humidityAndTemperature,
+      read: ReadStoredHistory(store, () => now),
+      sync: SyncChannelHistory(logs, store, () => now),
+      build: const BuildHistoryChart(),
+      now: () => clock,
+      onCovered: () {},
+      onUnauthorized: (_) {},
+    );
+    await c.start();
+    clock = now.add(const Duration(minutes: 5));
+    expect(c.now, now);
+    c.range = HistoryRange.week;
+    expect(c.now, clock);
+  });
+
   test('series does not matter for a thermometer', () async {
     store.files[7] = [sample(3600, 20, h: 40)];
     final c = make(function: ChannelFunction.thermometer);

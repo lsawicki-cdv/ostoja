@@ -67,10 +67,10 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T12 (wrapped `Files:`)
   - Planned: the `Files:` line, which wraps over several lines
   - Done: the files are the ones the task lists, on wrapped lines; `history_controller.dart` gained a public `now`
-    getter over its injected clock, and `test/goldens/history_chart_golden_test.dart` passes a fixed `now`
+    getter holding the time of its last chart build, and `test/goldens/history_chart_golden_test.dart` passes a fixed `now`
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; `HistoryScreen` needs the clock
     to pass `now` to the chart
-  - Files: `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/test/widget/history_screen_test.dart`, `apps/mobile/test/unit/entry/history_chart_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/history_chart.png`
+  - Files: `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/test/widget/history_screen_test.dart`, `apps/mobile/test/unit/entry/history_chart_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/history_chart.png`, `apps/mobile/test/unit/entry/history_controller_test.dart`
 
 ## Findings
 
@@ -106,6 +106,12 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T10 code review 1 · Minor 3 — thermostat_screen.dart:~87: the tint-or-offline card colour logic duplicates `channel_card.dart:92` — noted, not fixed: small; left for the feature review to judge
 - T11 code review 1 · Minor 1 — meter_screen_test.dart: nothing asserts the card around the impulse counter's Value and Counter lines — noted, not fixed: the T15 meter golden shows it
 - T11 code review 1 · Minor 2 — review.md: the T11 Departures bullet was appended after the Summary — fixed in T11
+- T12 code review 1 · Important 1 — history_chart_golden_test.dart:10,40: the regenerated bar golden showed no bars, as its data was not on local slot starts — fixed in T12
+- T12 code review 1 · Important 2 — no widget test that the bar tooltip shows `formatHistoryAmount` without "Total" — fixed in T12
+- T12 code review 1 · Minor 1 — history_chart.dart: the `HistoryChartView` doc comment exceeded 80 columns and the `now` field comment repeated it — fixed in T12
+- T12 code review 1 · Minor 2 — history_chart_test.dart: tests named "equal the bucket starts" checked only containment — fixed in T12
+- T12 code review 1 · Minor 3 — history_chart.dart `_bars`: `slots.contains` and `indexOf` are O(n²) over at most 31 slots — noted, not fixed: harmless at this size
+- T12 code review 1 · Minor 4 — `HistoryController.now` re-read the clock, so the axis could end after the data — fixed in T12
 
 ## Summary
 

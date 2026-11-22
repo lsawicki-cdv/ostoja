@@ -259,6 +259,27 @@ void main() {
     expect(text.style, theme.textTheme.titleMedium);
   });
 
+  screenTest('bar tooltip shows the formatted amount without Total', (
+    tester,
+  ) async {
+    store.files[7] = [total(7200, 10), total(3600, 11.5), total(60, 12.25)];
+    await pumpScreen(
+      tester,
+      ChannelFunction.electricityMeter,
+      state: const ElectricityMeterState(phases: []),
+    );
+    final data = tester.widget<BarChart>(find.byType(BarChart)).data;
+    final group = data.barGroups.lastWhere((g) => g.barRods.isNotEmpty);
+    final item = data.barTouchData.touchTooltipData.getTooltipItem(
+      group,
+      data.barGroups.indexOf(group),
+      group.barRods.first,
+      0,
+    )!;
+    expect(item.text, endsWith('\n0.75 kWh'));
+    expect(item.text, isNot(contains('Total')));
+  });
+
   screenTest('electricity meter summary: total in kWh, 2 decimals', (
     tester,
   ) async {

@@ -211,7 +211,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     1. Group the existing lines into `Card`s and switch the button to `FilledButton.tonal`.
   - Done when: `just check` passes.
 
-- [ ] **T12: History screen: card, fixed axis and bar slots**
+- [x] **T12: History screen: card, fixed axis and bar slots**
   - Traces: design §5.5 Meter, history and sign-in screens (history); §10 History axis
   - Files: `apps/mobile/lib/entry/flutter/history/history_chart.dart`,
     `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/test/widget/history_screen_test.dart`,

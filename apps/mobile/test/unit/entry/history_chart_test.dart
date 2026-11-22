@@ -60,7 +60,7 @@ void main() {
       (HistoryRange.month, DateTime(2026, 11, 2, 5)),
       (HistoryRange.week, DateTime(2026, 10, 26, 5)),
     ]) {
-      test('equal the bucket starts BuildHistoryChart uses: $range $at', () {
+      test('every BuildHistoryChart bucket start is a slot: $range $at', () {
         final end = _secs(at);
         final times = [
           for (var t = end - range.length.inSeconds - 7200; t <= end; t += 1800)
