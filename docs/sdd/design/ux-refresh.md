@@ -107,8 +107,8 @@ ADRs:
 - Icons in dark mode: built-in Material icons take `onSurface` from the theme. User icons are the cloud's light PNGs
   (the app uses only `images`, not `imagesDark`, sensors-meters-icons §5.3); in dark mode `ChannelIcon` draws them on
   a small light rounded backdrop so they stay legible. The colour comes from `iconBackdrop()` in `ui/theme.dart`, which
-  returns `ostojaTheme(Brightness.light).colorScheme.surfaceBright`, so no colour literal leaves `ui/`. Dark icon variants stay
-  out of scope.
+  returns `ostojaTheme(Brightness.light).colorScheme.surfaceBright`, so no colour literal leaves `ui/`. Dark icon
+  variants stay out of scope.
 - The two hard-coded font sizes (meter phase heading 18, chart axis 10) become text theme styles (`titleMedium`,
   `bodySmall`, 12 sp, the research K16 minimum).
 
@@ -127,8 +127,8 @@ ADRs:
 - Each location is a section: its caption as a header (`titleMedium`), then a grid of `ChannelCard`s, two columns below
   600 dp width and three from 600 dp. Order of locations and channels is unchanged.
 - `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged in
-  light mode; §5.1 for dark) and the battery level when present; the caption (two lines at most); a primary value in `headlineSmall`; a secondary line in
-  `bodySmall`; then the state lines "offline", "pending" or "Not confirmed by the device" and an action error, as
+  light mode; §5.1 for dark) and the battery level when present; the caption (two lines at most); a primary value
+  in `headlineSmall`; a secondary line in `bodySmall`; then the state lines "offline", "pending" or "Not confirmed by the device" and an action error, as
   today; then controls.
 - Primary and secondary values per kind come from `channel_texts.dart`, built from the existing formatters, so each
   part is the same text as the matching part of today's tile:
