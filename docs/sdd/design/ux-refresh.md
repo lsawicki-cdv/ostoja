@@ -1,6 +1,7 @@
 # Design — ux-refresh
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-22
 Revision: 2 (revision 1 approved 2026-11-22; revision 2 settles offline versus alarm on a card, from plan T7)
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-22-ux-refresh/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/sensor-history.md,
