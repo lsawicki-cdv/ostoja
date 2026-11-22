@@ -71,7 +71,8 @@ library beyond `ChangeNotifier`:
 
 `packages/supla_fake_cloud` is a Dart `HttpServer` bound to 127.0.0.1. It serves `/api/3/*` from sanitised recorded
 fixtures plus hand-made entries (`"_handmade": true`). Its `measurement-logs` route returns synthetic rows (every
-10 minutes, 31 days), generated on request and never recorded; it honours `afterTimestamp`, `order` and `limit`.
+10 minutes, 31 days), generated on request and never recorded; it reads only `afterTimestamp` and `limit`
+(ignores `order`, rows are always ascending, a `limit` above 10000 gets 400).
 It also has test controls under `/_control/` (`reset`, `revoke-token`, `fail` with `{status}` or `{delayMs}`,
 `devices/<id>/offline`, `GET actions`). Tests find channels by function, never by recorded id.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the only token it accepts.

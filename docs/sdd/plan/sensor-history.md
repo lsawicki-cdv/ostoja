@@ -272,7 +272,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. Run `just ux` on the emulator and record the result for the PR.
   - Done when: `just check` passes and `just ux` passes.
 
-- [ ] **T14: Document history in CLAUDE.md and the roadmap**
+- [x] **T14: Document history in CLAUDE.md and the roadmap**
   - Traces: design §5.3, §5.5; §10 The app keeps data on disk, Fake cloud serves history
   - Files: `CLAUDE.md`, `docs/roadmap.md`
   - Test first: none (documentation).

@@ -92,6 +92,9 @@ Reads: docs/sdd/plan/sensor-history.md
 - T12 code review 1 · Minor 1 — supla_cloud_live_test.dart:~90: uses `afterTimestamp` = now − 1 h instead of design §8's `limit=2` — noted, not fixed: the plan task states this substitution
 - T13 code review 1 · Minor 1 — patrol_test/app_test.dart:~225-228: the 7 d step waits for "Min "/"Max ", which the 24 h summary already shows, so a failed range switch would still pass — noted, not fixed: the plan asks only that 7 d keeps a summary; widget tests check the chip switch
 - T13 code review 1 · Minor 2 — patrol_test/app_test.dart:~219: the thermometer is found by a `^-?\d+\.\d °C$` tile text, which depends on the fixtures keeping a thermometer with a reading — noted, not fixed: function-derived match as CLAUDE.md asks
+- T14 code review 1 · Important 1 — CLAUDE.md fake cloud paragraph said the `measurement-logs` route honours `order`; it reads only `afterTimestamp` and `limit` — fixed in T14
+- T14 code review 1 · Minor 1 — docs/roadmap.md:13 is longer than 120 characters — noted, not fixed: table row, like its neighbours
+- T14 code review 1 · Minor 2 — the other new CLAUDE.md statements match the code; PruneHistory and the electricity sum were not rechecked — noted, not fixed: covered by T4 and T6 reviews
 
 ## Summary
 
