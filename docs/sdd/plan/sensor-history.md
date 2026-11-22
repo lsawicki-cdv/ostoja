@@ -24,7 +24,7 @@ commit the token, the cloud host, captions, ids or any history value; live tests
 shutter and only GETs otherwise; time-dependent code takes a clock (`DateTime Function() now`) so tests fix the time.
 Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
 
-- [ ] **T1: Check the live `measurement-logs` facts behind A1–A3**
+- [x] **T1: Check the live `measurement-logs` facts behind A1–A3**
   - Traces: design §5.5 Fake cloud and live checks (live check); §12 Assumptions (A1, A2, A3)
   - Files: `docs/sdd/evidence/sensor-history/live-history-check.md`
   - Test first: none (no code); the check is the evidence file answering A1, A2 and A3.
