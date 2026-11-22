@@ -1,6 +1,8 @@
 # Threats — sensor-history
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-22
+Risk-accepted-by: Łukasz Sawicki · 2026-11-22
 Reads: docs/sdd/design/sensor-history.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/sensors-meters-icons.md, docs/adr/0009-on-device-history-store-file-per-channel.md
 
