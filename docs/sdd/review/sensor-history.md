@@ -1,6 +1,6 @@
 # Review — sensor-history
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/sensor-history.md
 
 ## Departures
@@ -116,7 +116,19 @@ Reads: docs/sdd/plan/sensor-history.md
 - feature review 2 · Minor 1 — prune_history.dart:21-25: since T16 prune also deletes the file of every never-visited channel, which widens the prune/sync race of feature review 1 Minor 2 — noted, not fixed: self-repairing on the next visit; the reason of feature review 1 Minor 2 is updated
 - feature review 2 · Minor 2 — prune_history_test.dart:42-44: only "no file" is tested; another function, version or a corrupt file take the same `read` null path — noted, not fixed: FileHistoryStore tests cover those reads returning null
 - feature review 2 · Minor 3 — server_test.dart:4 imports the package-internal `src/history.dart` — noted, not fixed: recorded as the T15 departure
+- branch check 1 · Minor 1 — plan T4 Test first says PruneHistory does "not write a channel that has no file"; since T16 it writes an empty list (no-op on disk) — noted, not fixed: T16 in the same plan supersedes it
+- branch check 1 · Minor 2 — design §10 "First load prunes history" does not mention that prune also deletes unreadable files since T16 — noted, not fixed: wording only, no other spec relies on it
+- branch check 1 · Minor 3 — sync_channel_history.dart:30-33 also drops stored future samples, while threats H4 names only fetched ones — noted, not fixed: tightens the same rule, recorded as T4 code review 1 Minor 1
 
 ## Summary
 
-—
+Milestone M2b: a history screen for thermometers, humidity and humidity-and-temperature sensors (tap the tile) and
+electricity meters and impulse counters (MeterScreen "History" button), with 24 h / 7 d / 30 d ranges, line charts
+and consumption bars drawn with fl_chart (ADR-0008). History comes from `measurement-logs` through a per-session
+`FileHistoryStore` (one file per channel, 30 days, ADR-0009), synced on opening, cleared by `SignOut` on sign-out and
+`Unauthorized`, and pruned once per app start. The fake cloud serves synthetic rows; nothing real is recorded.
+
+A PR reviewer should look first at: the store lifecycle in `app.dart`, `SignOut` and `FileHistoryStore` (clear closes
+the store so late writes are ignored); the H4 rule in `SyncChannelHistory`; the meter bar maths in
+`BuildHistoryChart`; and the accepted prune/sync race (feature review 1 Minor 2, feature review 2 Minor 1). The first
+`just ux` run in T13 ended with an unexplained Gradle exit code 1 after 8/8 tests passed; the rerun passed 9/9.

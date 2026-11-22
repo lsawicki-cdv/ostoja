@@ -319,3 +319,4 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
   - Done when: `just check` passes.
 
 Feature review: PASS — fbd2968
+Consistency review: PASS — c73c344
