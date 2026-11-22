@@ -9,7 +9,8 @@ engineer's choice: app parity first, then the cloud, then Mill, then devices. Ev
 | # | Milestone | Content | Depends on |
 | --- | --- | --- | --- |
 | M1 | mobile-app-foundation | Monorepo, Android app with PAT sign-in, channel list by location, polling, switches, roller shutters, thermostat target temperature, read-only thermometers, humidity-and-temperature sensors, pump and heat-or-cold-source switches; fake cloud, live suite, Patrol, `just`, CI | — |
-| M2 | Sensors and history | All other read-only sensor functions (humidity-only, pressure, wind, rain, flood, motion, open/close sensors, smoke/CO/gas, containers, battery state); meters (electricity, impulse counters); history charts from `measurement-logs`; user icons | M1 |
+| M2 | sensors-meters-icons | All other read-only sensor functions with a cloud state (humidity-only, pressure, wind, rain, weight, depth, distance, opening and other binary sensors, flood, motion, tanks); battery level; meters (electricity, impulse counters) with a detail screen; user icons. Split from history on 2026-11-17 (design `docs/sdd/design/sensors-meters-icons.md`) | M1 |
+| M2b | sensor-history | History charts from `measurement-logs` for thermometers, humidity sensors and meters | M2 |
 | M3 | Control breadth | Dimmers, RGB/RGBW, CCT; gates, garage doors, locks; valves; other window types (roof window, facade blinds, awnings, curtains); staircase timer; thermostat modes, heat/cool, weekly schedule; rename channels | M1 |
 | M4 | Scenes, groups, schedules | Execute/stop scenes, channel groups and group actions, schedules list and enable/disable (REST, API ≥ 2.4) | M1 |
 | M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, e-mail/Access ID login; REST polling stays as fallback | M1 |

@@ -174,4 +174,38 @@ void main() {
     await $.pump(const Duration(seconds: 1));
     expect($('Channels'), findsNothing);
   });
+
+  patrolTest('list shows sensor, tank and meter; meter opens its screen', (
+    $,
+  ) async {
+    await _launch($);
+    await _signIn($);
+
+    // A flood sensor reads "OK" or "Alarm"; a tank shows its fill level.
+    await $(find.textContaining(RegExp(r'^(OK|Alarm)$')))
+        .scrollTo(step: 300, maxScrolls: 60);
+    await $(find.textContaining(RegExp(r'^\d+ %'), findRichText: true))
+        .scrollTo(step: 300, maxScrolls: 60);
+
+    final meter = await $(find.textContaining(' kWh, '))
+        .scrollTo(step: 300, maxScrolls: 60);
+    expect(meter, findsWidgets);
+    await meter.first.tap();
+    await $(find.textContaining('Phase 1')).waitUntilVisible();
+    expect(find.textContaining('Voltage '), findsWidgets);
+    expect($('Channels'), findsNothing);
+  });
+
+  patrolTest('hand-made user icon shows as an image on its channel', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    // Built-in icons are Icon widgets, so an Image in a tile is a user icon.
+    final userIcon = find.descendant(
+      of: find.byType(ListTile),
+      matching: find.byType(Image),
+    );
+    await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
+    await _until($, () => userIcon.evaluate().isNotEmpty);
+  });
 }

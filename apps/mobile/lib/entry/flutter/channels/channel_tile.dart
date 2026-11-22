@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/channel_function.dart';
+import '../../../domain/entities/channel_state.dart';
+import '../../../domain/entities/user_icon.dart';
 import '../channel_texts.dart';
+import '../icons/channel_icon.dart';
 import '../pending_tracker.dart';
 
 class ChannelTile extends StatelessWidget {
@@ -12,15 +15,19 @@ class ChannelTile extends StatelessWidget {
     required this.channel,
     required this.onAction,
     required this.onOpenThermostat,
+    required this.onOpenMeter,
+    this.userIcon,
     this.pending,
     this.actionError,
   });
 
   final Channel channel;
+  final UserIcon? userIcon;
   final PendingStatus? pending;
   final String? actionError;
   final void Function(ChannelAction action) onAction;
   final VoidCallback onOpenThermostat;
+  final VoidCallback onOpenMeter;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +39,14 @@ class ChannelTile extends StatelessWidget {
       ?pendingText(pending),
     ];
     return ListTile(
+      leading: ChannelIcon(channel: c, userIcon: userIcon),
       title: Text(c.caption),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Opacity(opacity: enabled ? 1 : 0.5, child: Text(lines.first)),
           for (final l in lines.skip(1)) Text(l),
+          if (c.state.batteryLevel case final level?) _battery(level),
           if (actionError != null)
             Text(
               actionError!,
@@ -47,35 +56,49 @@ class ChannelTile extends StatelessWidget {
         ],
       ),
       trailing: _trailing(),
-      onTap: c.function.offers(const SetTemperature(0))
-          ? onOpenThermostat
-          : null,
+      onTap: switch (c.state) {
+        ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
+        _ =>
+          c.function.offers(const SetTemperature(0)) ? onOpenThermostat : null,
+      },
     );
   }
 
-  String _value() {
-    final s = channel.state;
-    return switch (channel.function) {
-      ChannelFunction.thermometer => formatTemperature(s.temperature),
-      ChannelFunction.humidityAndTemperature =>
-        '${formatTemperature(s.temperature)}, ${s.humidity == null ? 'unknown' : '${s.humidity!.toStringAsFixed(0)} %'}',
-      ChannelFunction.powerSwitch ||
-      ChannelFunction.lightSwitch ||
-      ChannelFunction.pumpSwitch ||
-      ChannelFunction.heatOrColdSourceSwitch => switch (s.on) {
-        true => 'on',
-        false => 'off',
-        null => 'unknown',
+  String _value() => switch (channel.state) {
+    ClimateState(:final temperature, :final humidity) =>
+      switch (channel.function) {
+        ChannelFunction.humidity => formatHumidity(humidity),
+        ChannelFunction.humidityAndTemperature =>
+          '${formatTemperature(temperature)}, ${formatHumidity(humidity)}',
+        _ => formatTemperature(temperature),
       },
-      ChannelFunction.rollerShutter =>
-        s.shutPercent == null ? 'unknown' : 'Shut ${s.shutPercent} %',
-      ChannelFunction.thermostat =>
-        s.targetTemperature == null
-            ? '${formatTemperature(s.temperature)}, no target set'
-            : '${formatTemperature(s.temperature)}, target ${formatTemperature(s.targetTemperature)}',
-      ChannelFunction.unsupported => 'unsupported in this version',
-    };
-  }
+    SwitchState(:final on) => switch (on) {
+      true => 'on',
+      false => 'off',
+      null => 'unknown',
+    },
+    ShutterState(:final shutPercent) =>
+      shutPercent == null ? 'unknown' : 'Shut $shutPercent %',
+    ThermostatState(:final temperature, :final targetTemperature) =>
+      targetTemperature == null
+          ? '${formatTemperature(temperature)}, no target set'
+          : '${formatTemperature(temperature)}, target ${formatTemperature(targetTemperature)}',
+    ScalarState(:final value) => formatScalar(channel.function, value),
+    BinaryState(:final hi) => formatBinary(channel.function, hi),
+    final TankState s => formatTank(s),
+    final ElectricityMeterState s => formatElectricityMeter(s),
+    final ImpulseCounterState s => formatImpulseCounter(s),
+    UnsupportedState() => 'unsupported in this version',
+  };
+
+  Widget _battery(int level) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Icon(Icons.battery_full, size: 16),
+      const SizedBox(width: 4),
+      Text('$level %'),
+    ],
+  );
 
   Widget? _trailing() {
     final c = channel;
@@ -88,7 +111,10 @@ class ChannelTile extends StatelessWidget {
           : null;
     }
     return Switch(
-      value: c.state.on ?? false,
+      value: switch (c.state) {
+        SwitchState(:final on) => on ?? false,
+        _ => false,
+      },
       onChanged: c.online
           ? (v) => onAction(v ? const TurnOn() : const TurnOff())
           : null,

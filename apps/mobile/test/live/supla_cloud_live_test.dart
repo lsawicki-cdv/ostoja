@@ -6,7 +6,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
@@ -37,8 +39,49 @@ void main() {
   test('channel list and states parse with the adapter', () async {
     final channels = await client.listChannels();
     expect(channels.isNotEmpty, isTrue);
-    final states = await client.channelStates();
+    final states = await client.channelStates({
+      for (final c in channels) c.id: c.function,
+    });
     expect(states.isNotEmpty, isTrue);
+  });
+
+  test('every channel state parses into the kind of its function', () async {
+    final channels = await client.listChannels();
+    final states = await client.channelStates({
+      for (final c in channels) c.id: c.function,
+    });
+    final fromList = <String, int>{};
+    final fromStates = <String, int>{};
+    for (final c in channels) {
+      final kind = c.function.kind;
+      if (!_isKind(c.state, kind)) _count(fromList, c.function);
+      final s = states[c.id];
+      if (s != null && !_isKind(s.state, kind)) _count(fromStates, c.function);
+    }
+    expect(fromList, isEmpty, reason: 'listChannels: wrong kind by function');
+    expect(
+      fromStates,
+      isEmpty,
+      reason: 'channelStates: wrong kind by function',
+    );
+  });
+
+  test('user icons of the account pass validation', () async {
+    final channels = await client.listChannels();
+    final ids = {
+      for (final c in channels)
+        if (c.userIconId != null) c.userIconId!,
+    };
+    if (ids.isEmpty) {
+      markTestSkipped('no channel of the account has a user icon');
+      return;
+    }
+    final icons = await client.userIcons(ids);
+    expect(icons.keys.toSet().difference(ids).isEmpty, isTrue);
+    final bad = icons.values.where(
+      (i) => i.images.isEmpty || i.images.any((b) => !_isPng(b)),
+    );
+    expect(bad.length, 0, reason: 'icons without valid PNG images');
   });
 
   test('STOP sent to the safe roller shutter is accepted', () async {
@@ -58,3 +101,32 @@ void main() {
     await client.execute(safeId, const Stop());
   });
 }
+
+void _count(Map<String, int> counts, ChannelFunction f) =>
+    counts[f.name] = (counts[f.name] ?? 0) + 1;
+
+bool _isPng(List<int> b) =>
+    b.length > 8 &&
+    const [
+      137,
+      80,
+      78,
+      71,
+      13,
+      10,
+      26,
+      10,
+    ].indexed.every((e) => b[e.$1] == e.$2);
+
+bool _isKind(ChannelState s, StateKind kind) => switch (kind) {
+  StateKind.switchKind => s is SwitchState,
+  StateKind.shutter => s is ShutterState,
+  StateKind.thermostat => s is ThermostatState,
+  StateKind.climate => s is ClimateState,
+  StateKind.scalar => s is ScalarState,
+  StateKind.binary => s is BinaryState,
+  StateKind.tank => s is TankState,
+  StateKind.electricityMeter => s is ElectricityMeterState,
+  StateKind.impulseCounter => s is ImpulseCounterState,
+  StateKind.unsupported => s is UnsupportedState,
+};

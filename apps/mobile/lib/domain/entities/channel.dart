@@ -11,6 +11,7 @@ class Channel {
     required this.state,
     required this.online,
     this.temperatureRange,
+    this.userIconId,
   });
 
   final int id;
@@ -20,4 +21,5 @@ class Channel {
   final ChannelState state;
   final bool online;
   final ({double min, double max})? temperatureRange;
+  final int? userIconId;
 }

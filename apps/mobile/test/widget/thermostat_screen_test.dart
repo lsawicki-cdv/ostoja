@@ -7,16 +7,22 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
-class FakeRepo implements ChannelRepository {
+class FakeRepo implements ChannelRepository, UserIconRepository {
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
+
   List<Channel> channels = [];
   int stateCalls = 0;
   Object? statesFailure;
@@ -26,7 +32,9 @@ class FakeRepo implements ChannelRepository {
   Future<List<Channel>> listChannels() async => channels;
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     stateCalls++;
     if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
@@ -48,6 +56,7 @@ class SpySetTemperature extends SetThermostatTemperature {
 
 Channel thermostat({
   double? target = 21.0,
+  double? temperature = 19.5,
   bool online = true,
   ({double min, double max})? range = (min: 10.0, max: 25.0),
 }) => Channel(
@@ -55,7 +64,7 @@ Channel thermostat({
   caption: 'Bedroom',
   location: const Location(id: 1, caption: 'Home'),
   function: ChannelFunction.thermostat,
-  state: ChannelState(temperature: 19.5, targetTemperature: target),
+  state: ThermostatState(temperature: temperature, targetTemperature: target),
   online: online,
   temperatureRange: range,
 );
@@ -74,6 +83,7 @@ void main() {
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
+      loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: setTemperature ?? SetThermostatTemperature(repo),
       tracker: tracker,
@@ -116,6 +126,11 @@ void main() {
     expect(find.text('Bedroom'), findsOneWidget);
     expect(find.text('Current 19.5 °C'), findsOneWidget);
     expect(find.text('Target 21.0 °C'), findsOneWidget);
+  });
+
+  screenTest('shows a dash for a null current temperature', (tester) async {
+    await pump(tester, thermostat(temperature: null));
+    expect(find.text('Current —'), findsOneWidget);
   });
 
   screenTest('stepper moves by 0.5 within the range', (tester) async {
@@ -276,6 +291,7 @@ void main() {
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
+      loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
       tracker: tracker,
@@ -288,6 +304,7 @@ void main() {
           builder: (context) => ChannelListScreen(
             controller: controller,
             routeObserver: observer,
+            onOpenMeter: (_) {},
             onOpenThermostat: (c) => Navigator.push(
               context,
               MaterialPageRoute<void>(

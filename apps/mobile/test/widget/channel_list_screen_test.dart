@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,16 +8,25 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
+import 'package:ostoja_mobile/entry/flutter/icons/channel_icon.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
+
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 const home = Location(id: 1, caption: 'Home');
 const garage = Location(id: 2, caption: 'Garage');
@@ -25,18 +36,33 @@ Channel ch(
   String caption,
   ChannelFunction f, {
   Location location = home,
-  ChannelState state = const ChannelState(),
+  ChannelState? state,
   bool online = true,
+  int? userIconId,
 }) => Channel(
   id: id,
   caption: caption,
   location: location,
   function: f,
-  state: state,
+  state: state ?? _emptyState(f),
   online: online,
+  userIconId: userIconId,
 );
 
-class FakeRepo implements ChannelRepository {
+ChannelState _emptyState(ChannelFunction f) => switch (f) {
+  ChannelFunction.thermostat => const ThermostatState(),
+  ChannelFunction.rollerShutter => const ShutterState(),
+  ChannelFunction.thermometer => const ClimateState(),
+  ChannelFunction.unsupported => const UnsupportedState(),
+  _ => const SwitchState(),
+};
+
+class FakeRepo implements ChannelRepository, UserIconRepository {
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => icons;
+
+  Map<int, UserIcon> icons = {};
+
   List<Channel> channels = [];
   Object? listFailure;
   Object? statesFailure;
@@ -52,7 +78,9 @@ class FakeRepo implements ChannelRepository {
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     stateCalls++;
     if (stateGates.isNotEmpty) await stateGates.removeAt(0);
     if (statesFailure != null) throw statesFailure!;
@@ -72,12 +100,18 @@ void main() {
   late ChannelListController controller;
   late List<String> unauthorized;
   late List<Channel> opened;
+  late List<Channel> openedMeters;
 
   Future<void> pump(WidgetTester tester, List<Channel> channels) async {
     repo.channels = channels;
+    // Tall enough that the lazy list builds every tile.
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     controller = ChannelListController(
       listChannels: ListChannels(repo),
       refreshStates: RefreshChannelStates(repo),
+      loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
       tracker: tracker,
@@ -88,6 +122,7 @@ void main() {
         home: ChannelListScreen(
           controller: controller,
           onOpenThermostat: opened.add,
+          onOpenMeter: openedMeters.add,
         ),
       ),
     );
@@ -99,6 +134,7 @@ void main() {
     tracker = PendingTracker();
     unauthorized = [];
     opened = [];
+    openedMeters = [];
   });
 
   // Disposes before the test ends: pending poll timers fail the test otherwise.
@@ -113,6 +149,111 @@ void main() {
       tracker.dispose();
     });
   }
+
+  screenTest('every tile has the built-in icon of its function', (
+    tester,
+  ) async {
+    final functions = [
+      ChannelFunction.powerSwitch,
+      ChannelFunction.rollerShutter,
+      ChannelFunction.thermostat,
+      ChannelFunction.thermometer,
+      ChannelFunction.humidity,
+      ChannelFunction.windSensor,
+      ChannelFunction.pressureSensor,
+      ChannelFunction.rainSensor,
+      ChannelFunction.weightSensor,
+      ChannelFunction.depthSensor,
+      ChannelFunction.doorSensor,
+      ChannelFunction.waterTank,
+      ChannelFunction.electricityMeter,
+      ChannelFunction.icGasMeter,
+      ChannelFunction.icHeatMeter,
+      ChannelFunction.icWaterMeter,
+      ChannelFunction.unsupported,
+    ];
+    await pump(tester, [
+      for (final (i, f) in functions.indexed) ch(i + 1, 'c$i', f),
+    ]);
+    final expected = {
+      ChannelFunction.powerSwitch: Icons.power_settings_new,
+      ChannelFunction.rollerShutter: Icons.blinds,
+      ChannelFunction.thermostat: Icons.thermostat,
+      ChannelFunction.thermometer: Icons.thermostat,
+      ChannelFunction.humidity: Icons.water_drop,
+      ChannelFunction.windSensor: Icons.air,
+      ChannelFunction.pressureSensor: Icons.speed,
+      ChannelFunction.rainSensor: Icons.umbrella,
+      ChannelFunction.weightSensor: Icons.scale,
+      ChannelFunction.depthSensor: Icons.straighten,
+      ChannelFunction.doorSensor: Icons.sensors,
+      ChannelFunction.waterTank: Icons.propane_tank,
+      ChannelFunction.electricityMeter: Icons.bolt,
+      ChannelFunction.icGasMeter: Icons.local_fire_department,
+      ChannelFunction.icHeatMeter: Icons.local_fire_department,
+      ChannelFunction.icWaterMeter: Icons.water,
+      ChannelFunction.unsupported: Icons.help_outline,
+    };
+    for (final (i, f) in functions.indexed) {
+      final leading = find.descendant(
+        of: find.widgetWithText(ListTile, 'c$i'),
+        matching: find.byIcon(expected[f]!),
+      );
+      expect(leading, findsWidgets, reason: '$f');
+      expect(builtInIcon(f), expected[f]);
+    }
+    expect(find.byType(ChannelIcon), findsNWidgets(functions.length));
+  });
+
+  screenTest('shows a loaded user icon, decoded to fit the tile box', (
+    tester,
+  ) async {
+    repo.icons = {
+      7: UserIcon(id: 7, images: [_png]),
+    };
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.lightSwitch, userIconId: 7),
+    ]);
+    await tester.pump();
+    final image = tester.widget<Image>(
+      find.descendant(
+        of: find.byType(ChannelIcon),
+        matching: find.byType(Image),
+      ),
+    );
+    expect(image.image, isA<ResizeImage>());
+    final resized = image.image as ResizeImage;
+    expect(resized.policy, ResizeImagePolicy.fit);
+    expect(resized.width, ChannelIcon.size);
+    expect(resized.height, ChannelIcon.size);
+    expect(image.fit, BoxFit.contain);
+    expect(find.byIcon(Icons.power_settings_new), findsNothing);
+  });
+
+  testWidgets('an undecodable user image falls back to the built-in icon', (
+    tester,
+  ) async {
+    repo.icons = {
+      7: UserIcon(
+        id: 7,
+        images: [
+          Uint8List.fromList([1, 2, 3]),
+        ],
+      ),
+    };
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.lightSwitch, userIconId: 7),
+    ]);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(Icons.power_settings_new), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    tracker.dispose();
+  });
 
   screenTest('groups channels by location', (tester) async {
     await pump(tester, [
@@ -140,13 +281,13 @@ void main() {
         1,
         'Temp',
         ChannelFunction.thermometer,
-        state: const ChannelState(temperature: 21.5),
+        state: const ClimateState(temperature: 21.5),
       ),
       ch(
         2,
         'Pump',
         ChannelFunction.pumpSwitch,
-        state: const ChannelState(on: true),
+        state: const SwitchState(on: true),
       ),
       ch(3, 'Source', ChannelFunction.heatOrColdSourceSwitch),
     ]);
@@ -156,13 +297,234 @@ void main() {
     expect(find.byType(Switch), findsNothing);
   });
 
+  screenTest('scalar tiles show value, unit and decimals', (tester) async {
+    ScalarState v(double x) => ScalarState(value: x);
+    await pump(tester, [
+      ch(1, 'Wind', ChannelFunction.windSensor, state: v(3.46)),
+      ch(2, 'Press', ChannelFunction.pressureSensor, state: v(1012.4)),
+      ch(3, 'Rain', ChannelFunction.rainSensor, state: v(1.234)),
+      ch(4, 'Light', ChannelFunction.weightSensor, state: v(1999)),
+      ch(5, 'Heavy', ChannelFunction.weightSensor, state: v(2500)),
+      ch(6, 'Depth', ChannelFunction.depthSensor, state: v(1.5)),
+      ch(7, 'Dist', ChannelFunction.distanceSensor, state: v(0.256)),
+      ch(8, 'Empty', ChannelFunction.windSensor, state: const ScalarState()),
+    ]);
+    for (final t in [
+      '3.5 m/s',
+      '1012 hPa',
+      '1.23 mm',
+      '1999 g',
+      '2.50 kg',
+      '1.50 m',
+      '0.26 m',
+      '—',
+    ]) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+  });
+
+  screenTest('humidity-only shows only humidity', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Hum',
+        ChannelFunction.humidity,
+        state: const ClimateState(temperature: 20, humidity: 55),
+      ),
+    ]);
+    expect(find.text('55 %'), findsOneWidget);
+    expect(find.textContaining('°C'), findsNothing);
+  });
+
+  screenTest('binary labels per function for hi true and false', (
+    tester,
+  ) async {
+    const cases = {
+      ChannelFunction.doorSensor: ('Closed', 'Open'),
+      ChannelFunction.floodSensor: ('Alarm', 'OK'),
+      ChannelFunction.noLiquidSensor: ('Alarm', 'OK'),
+      ChannelFunction.containerLevelSensor: ('Alarm', 'OK'),
+      ChannelFunction.motionSensor: ('Motion', 'No motion'),
+      ChannelFunction.mailSensor: ('Mail', 'Empty'),
+      ChannelFunction.hotelCardSensor: ('Card in', 'No card'),
+      ChannelFunction.alarmArmamentSensor: ('Armed', 'Disarmed'),
+      ChannelFunction.binarySensor: ('On', 'Off'),
+    };
+    for (final hi in [true, false]) {
+      var id = 1;
+      await pump(tester, [
+        for (final e in cases.entries)
+          ch(id++, e.key.name, e.key, state: BinaryState(hi: hi)),
+      ]);
+      for (final e in cases.entries) {
+        final label = hi ? e.value.$1 : e.value.$2;
+        final tile = find.ancestor(
+          of: find.text(e.key.name),
+          matching: find.byType(ListTile),
+        );
+        expect(
+          find.descendant(of: tile, matching: find.text(label)),
+          findsOneWidget,
+          reason: '${e.key.name} $hi',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+    }
+    await pump(tester, [
+      ch(1, 'Door', ChannelFunction.doorSensor, state: const BinaryState()),
+    ]);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  screenTest('tank shows level, warning, alarm and sensor error', (t) async {
+    await pump(t, [
+      ch(
+        1,
+        'Ok',
+        ChannelFunction.waterTank,
+        state: const TankState(fillLevel: 60),
+      ),
+      ch(
+        2,
+        'Warn',
+        ChannelFunction.container,
+        state: const TankState(fillLevel: 20, warning: true),
+      ),
+      ch(
+        3,
+        'Alarm',
+        ChannelFunction.septicTank,
+        state: const TankState(fillLevel: 5, warning: true, alarm: true),
+      ),
+      ch(
+        4,
+        'Bad',
+        ChannelFunction.waterTank,
+        state: const TankState(fillLevel: 5, invalidSensor: true),
+      ),
+      ch(5, 'None', ChannelFunction.waterTank, state: const TankState()),
+    ]);
+    expect(find.text('60 %'), findsOneWidget);
+    expect(find.text('20 %, Warning'), findsOneWidget);
+    expect(find.text('5 %, Alarm'), findsOneWidget);
+    expect(find.text('Sensor error'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  screenTest('meter tiles show totals, counter value and unit', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Mains',
+        ChannelFunction.electricityMeter,
+        state: const ElectricityMeterState(
+          phases: [
+            ElectricityMeterPhase(
+              number: 1,
+              powerActive: 100,
+              totalForwardActiveEnergy: 1.5,
+            ),
+            ElectricityMeterPhase(
+              number: 2,
+              powerActive: 50.4,
+              totalForwardActiveEnergy: 2.25,
+            ),
+          ],
+        ),
+      ),
+      ch(
+        2,
+        'Gas',
+        ChannelFunction.icGasMeter,
+        state: const ImpulseCounterState(calculatedValue: 12.3456, unit: 'm³'),
+      ),
+      ch(
+        3,
+        'Water',
+        ChannelFunction.icWaterMeter,
+        state: const ImpulseCounterState(calculatedValue: 7),
+      ),
+      ch(
+        4,
+        'Heat',
+        ChannelFunction.icHeatMeter,
+        state: const ImpulseCounterState(),
+      ),
+      ch(
+        5,
+        'Bare',
+        ChannelFunction.electricityMeter,
+        state: const ElectricityMeterState(),
+      ),
+    ]);
+    expect(find.text('3.75 kWh, 150 W'), findsOneWidget);
+    expect(find.text('12.346 m³'), findsOneWidget);
+    expect(find.text('7.000'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('—, —'), findsOneWidget);
+  });
+
+  screenTest('battery is shown only when reported', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Door',
+        ChannelFunction.doorSensor,
+        state: const BinaryState(hi: true, batteryLevel: 83),
+      ),
+      ch(
+        2,
+        'Window',
+        ChannelFunction.windowSensor,
+        state: const BinaryState(hi: true),
+      ),
+    ]);
+    expect(find.text('83 %'), findsOneWidget);
+    expect(find.byIcon(Icons.battery_full), findsOneWidget);
+  });
+
+  screenTest('offline new-kind tile is greyed and labelled', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Door',
+        ChannelFunction.doorSensor,
+        state: const BinaryState(hi: true),
+        online: false,
+      ),
+    ]);
+    expect(find.text('offline'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(of: find.text('Closed'), matching: find.byType(Opacity)),
+    );
+    expect(opacity.opacity, 0.5);
+  });
+
+  screenTest('a null temperature or humidity shows a dash', (tester) async {
+    await pump(tester, [
+      ch(1, 'Temp', ChannelFunction.thermometer),
+      ch(
+        2,
+        'Both',
+        ChannelFunction.humidityAndTemperature,
+        state: const ClimateState(temperature: 20),
+      ),
+      ch(3, 'Stat', ChannelFunction.thermostat),
+    ]);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('20.0 °C, —'), findsOneWidget);
+    expect(find.text('—, no target set'), findsOneWidget);
+    expect(find.text('unknown'), findsNothing);
+  });
+
   screenTest('switch toggle executes the action and refreshes', (tester) async {
     await pump(tester, [
       ch(
         1,
         'Lamp',
         ChannelFunction.lightSwitch,
-        state: const ChannelState(on: false),
+        state: const SwitchState(on: false),
       ),
     ]);
     final before = repo.stateCalls;
@@ -195,7 +557,7 @@ void main() {
       1,
       'Heat',
       ChannelFunction.thermostat,
-      state: const ChannelState(temperature: 20.5, targetTemperature: 22),
+      state: const ThermostatState(temperature: 20.5, targetTemperature: 22),
     );
     await pump(tester, [t]);
     expect(find.textContaining('20.5'), findsOneWidget);
@@ -210,7 +572,7 @@ void main() {
         1,
         'Heat',
         ChannelFunction.thermostat,
-        state: const ChannelState(temperature: 20.5),
+        state: const ThermostatState(temperature: 20.5),
       ),
     ]);
     expect(find.textContaining('no target set'), findsOneWidget);
@@ -225,7 +587,7 @@ void main() {
         'Lamp',
         ChannelFunction.lightSwitch,
         online: false,
-        state: const ChannelState(on: true),
+        state: const SwitchState(on: true),
       ),
       ch(2, 'Blind', ChannelFunction.rollerShutter, online: false),
     ]);

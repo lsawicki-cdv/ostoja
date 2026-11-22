@@ -10,7 +10,9 @@ class RefreshChannelStates {
   /// Channels without a reported state stay as they are; states for ids not
   /// in [channels] are ignored.
   Future<List<Channel>> call(List<Channel> channels) async {
-    final states = await _channels.channelStates();
+    final states = await _channels.channelStates({
+      for (final c in channels) c.id: c.function,
+    });
     return [
       for (final c in channels)
         if (states[c.id] case final s?)
@@ -22,6 +24,7 @@ class RefreshChannelStates {
             state: s.state,
             online: s.online,
             temperatureRange: c.temperatureRange,
+            userIconId: c.userIconId,
           )
         else
           c,

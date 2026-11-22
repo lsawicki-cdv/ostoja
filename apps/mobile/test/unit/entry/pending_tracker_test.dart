@@ -23,11 +23,11 @@ void main() {
     final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
     expect(t.statusOf(1), PendingStatus.pending);
     t.onRefresh(startedAt: 1, [
-      channel(1, ChannelFunction.powerSwitch, const ChannelState(on: false)),
+      channel(1, ChannelFunction.powerSwitch, const SwitchState(on: false)),
     ]);
     expect(t.statusOf(1), PendingStatus.pending);
     t.onRefresh(startedAt: 1, [
-      channel(1, ChannelFunction.powerSwitch, const ChannelState(on: true)),
+      channel(1, ChannelFunction.powerSwitch, const SwitchState(on: true)),
     ]);
     expect(t.statusOf(1), isNull);
   });
@@ -39,19 +39,19 @@ void main() {
       channel(
         2,
         ChannelFunction.thermostat,
-        const ChannelState(targetTemperature: 21.0),
+        const ThermostatState(targetTemperature: 21.0),
       ),
     ]);
     expect(t.statusOf(2), PendingStatus.pending);
     t.onRefresh(startedAt: 1, [
-      channel(2, ChannelFunction.thermostat, const ChannelState()),
+      channel(2, ChannelFunction.thermostat, const ThermostatState()),
     ]);
     expect(t.statusOf(2), PendingStatus.pending);
     t.onRefresh(startedAt: 1, [
       channel(
         2,
         ChannelFunction.thermostat,
-        const ChannelState(targetTemperature: 21.54),
+        const ThermostatState(targetTemperature: 21.54),
       ),
     ]);
     expect(t.statusOf(2), isNull);
@@ -60,7 +60,7 @@ void main() {
   test('shutter pending clears at the first refresh after the action', () {
     final t = PendingTracker()..start(3, const Shut(), afterGeneration: 0);
     t.onRefresh(startedAt: 1, [
-      channel(3, ChannelFunction.rollerShutter, const ChannelState()),
+      channel(3, ChannelFunction.rollerShutter, const ShutterState()),
     ]);
     expect(t.statusOf(3), isNull);
   });
@@ -90,7 +90,7 @@ void main() {
       final t = PendingTracker()..start(1, const TurnOn(), afterGeneration: 0);
       async.elapse(thirty);
       t.onRefresh(startedAt: 1, [
-        channel(1, ChannelFunction.powerSwitch, const ChannelState(on: true)),
+        channel(1, ChannelFunction.powerSwitch, const SwitchState(on: true)),
       ]);
       expect(t.statusOf(1), isNull);
       t.dispose();
@@ -113,7 +113,7 @@ void main() {
 
   test('a refresh not newer than the action does not clear a shutter', () {
     final t = PendingTracker()..start(3, const Shut(), afterGeneration: 2);
-    final c = channel(3, ChannelFunction.rollerShutter, const ChannelState());
+    final c = channel(3, ChannelFunction.rollerShutter, const ShutterState());
     t.onRefresh([c], startedAt: 2);
     expect(t.statusOf(3), PendingStatus.pending);
     t.onRefresh([c], startedAt: 3);

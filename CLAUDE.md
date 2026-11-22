@@ -41,18 +41,23 @@ From the emulator, the host's loopback is `10.0.2.2`.
 The app (`apps/mobile/lib`) follows Clean Architecture (approach B, ADR-0005), with no DI library and no state
 library beyond `ChangeNotifier`:
 
-- `domain/`: immutable entities, the sealed `ChannelAction`, the four domain errors (`Unauthorized`, `NotReachable`,
-  `ServerError`, `ActionRejected`) and the ports (`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`).
+- `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
+  by the channel's function, ADR-0007), the four domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
+  `ActionRejected`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
+  `CloudAccountVerifier`, `AccessTokenStore`, `UserIconRepository`).
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token into a `CloudAccount`
   before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
   unless cleartext is allowed, `http://`.
-- `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements both
-  `ChannelRepository` and `CloudAccountVerifier` and maps every failure to a domain error. Any 2xx body that cannot be
-  decoded or parsed becomes `ServerError`. `SecureAccessTokenStore` wraps `flutter_secure_storage`.
+- `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements
+  `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain
+  error. Any 2xx body that cannot be decoded or parsed becomes `ServerError`.
+  `SecureAccessTokenStore` wraps `flutter_secure_storage`.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list
-  and thermostat screens.
+  and thermostat screens. `MeterScreen` (`entry/flutter/meters/`) is opened from meter tiles. Tiles show a leading
+  icon (`entry/flutter/icons/`): a built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session
+  after the first channel load, retries once after the next successful poll, and never shows its errors.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
   verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
   `restClientFactory` and `allowCleartext: kDebugMode`.
@@ -79,6 +84,12 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 
 - Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`, and
   `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
+- `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
+- Binary sensors report their state under the `hi` key.
+- Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
+  adapter converts it to W. The battery level is only in `extendedState.batteryLevel`. A temperature of -273 or a
+  humidity of -1 means no reading.
+- The sanitiser replaces meter numbers with fixed values and clears `userIconId`.
 - Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP`. `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the

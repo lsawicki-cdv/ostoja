@@ -18,6 +18,7 @@ class CloudState {
   late Map<int, Map<String, dynamic>> states;
   late List<Map<String, dynamic>> devices;
   late Map<String, dynamic> tokenInfo;
+  late List<Map<String, dynamic>> userIcons;
 
   /// Actions accepted since the last reset, oldest first.
   final List<Map<String, Object?>> actions = [];
@@ -33,6 +34,7 @@ class CloudState {
     states = {for (final s in list) s['id'] as int: s};
     devices = (all['devices'] as List).cast<Map<String, dynamic>>();
     tokenInfo = _load('token_info.json') as Map<String, dynamic>;
+    userIcons = (_load('user_icons.json') as List).cast<Map<String, dynamic>>();
     // The channel list serves the state held in [states].
     for (final c in channels) {
       final s = c.remove('state');
@@ -51,6 +53,18 @@ class CloudState {
   List<Map<String, dynamic>> channelsWithState() => [
     for (final c in channels)
       {...c, if (states[c['id']] != null) 'state': states[c['id']]!['state']},
+  ];
+
+  /// The icons named in [ids]; unknown ids are left out.
+  List<Map<String, dynamic>> iconsFor(Set<int> ids, {required bool images}) => [
+    for (final i in userIcons)
+      if (ids.contains(i['id']))
+        {
+          'id': i['id'],
+          'functionId': i['functionId'],
+          if (images) 'images': i['images'],
+          if (images) 'imagesDark': i['imagesDark'],
+        },
   ];
 
   Map<String, dynamic> statesReply() => {

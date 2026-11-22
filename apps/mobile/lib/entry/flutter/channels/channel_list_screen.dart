@@ -12,12 +12,14 @@ class ChannelListScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onOpenThermostat,
+    required this.onOpenMeter,
     this.routeObserver,
     this.onSignOut,
   });
 
   final ChannelListController controller;
   final void Function(Channel channel) onOpenThermostat;
+  final void Function(Channel channel) onOpenMeter;
 
   /// The app's observer; without it the screen counts as always on top.
   final RouteObserver<ModalRoute<void>>? routeObserver;
@@ -103,10 +105,12 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
             ChannelTile(
               key: ValueKey(ch.id),
               channel: ch,
+              userIcon: _c.icons[ch.userIconId],
               pending: _c.tracker.statusOf(ch.id),
               actionError: _c.actionError(ch.id),
               onAction: (a) => _c.act(ch, a),
               onOpenThermostat: () => widget.onOpenThermostat(ch),
+              onOpenMeter: () => widget.onOpenMeter(ch),
             ),
         ],
       ],

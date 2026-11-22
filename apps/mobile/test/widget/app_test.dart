@@ -11,6 +11,8 @@ import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 
@@ -37,7 +39,11 @@ class MemoryStore implements AccessTokenStore {
   }
 }
 
-class FakeClient implements ChannelRepository, CloudAccountVerifier {
+class FakeClient
+    implements ChannelRepository, CloudAccountVerifier, UserIconRepository {
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
+
   Object? listFailure;
   Object? verifyFailure;
 
@@ -56,15 +62,16 @@ class FakeClient implements ChannelRepository, CloudAccountVerifier {
         caption: 'Lamp',
         location: Location(id: 1, caption: 'Home'),
         function: ChannelFunction.lightSwitch,
-        state: ChannelState(on: false),
+        state: SwitchState(on: false),
         online: true,
       ),
     ];
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async =>
-      {1: (state: const ChannelState(on: false), online: true)};
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async => {1: (state: const SwitchState(on: false), online: true)};
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}
@@ -98,6 +105,7 @@ void main() {
           return (
             repository: client,
             verifier: client,
+            icons: client,
             close: () => closed.add(a),
           );
         },

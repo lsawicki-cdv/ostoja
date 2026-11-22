@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
@@ -83,8 +85,10 @@ void main() {
           .where((c) => c.function == ChannelFunction.thermostat)
           .toList();
       expect(t, isNotEmpty);
-      final withTarget = t.firstWhere((c) => c.state.targetTemperature != null);
-      expect(withTarget.state.temperature, isNotNull);
+      final withTarget = t.firstWhere(
+        (c) => (c.state as ThermostatState).targetTemperature != null,
+      );
+      expect((withTarget.state as ThermostatState).temperature, isNotNull);
       expect(withTarget.temperatureRange, (min: 0.0, max: 40.0));
     });
 
@@ -92,16 +96,22 @@ void main() {
       final t = (await client.listChannels()).where(
         (c) => c.function == ChannelFunction.thermostat,
       );
-      expect(t.any((c) => c.state.targetTemperature == null), isTrue);
+      expect(
+        t.any((c) => (c.state as ThermostatState).targetTemperature == null),
+        isTrue,
+      );
     });
 
     test('maps shutter percent and thermometer temperature', () async {
       expect(
-        (await byFunction(ChannelFunction.rollerShutter)).state.shutPercent,
+        ((await byFunction(ChannelFunction.rollerShutter)).state
+                as ShutterState)
+            .shutPercent,
         isNotNull,
       );
       expect(
-        (await byFunction(ChannelFunction.thermometer)).state.temperature,
+        ((await byFunction(ChannelFunction.thermometer)).state as ClimateState)
+            .temperature,
         isNotNull,
       );
     });
@@ -115,7 +125,7 @@ void main() {
                   c.function == ChannelFunction.pumpSwitch ||
                   c.function == ChannelFunction.heatOrColdSourceSwitch,
             )
-            .map((c) => c.state.on);
+            .map((c) => (c.state as SwitchState).on);
         expect(ons, contains(isNotNull));
         expect(ons, contains(isNull));
       },
@@ -132,8 +142,11 @@ void main() {
   group('channelStates', () {
     test('returns state per channel id', () async {
       final shutter = await byFunction(ChannelFunction.rollerShutter);
-      final states = await client.channelStates();
-      expect(states[shutter.id]!.state.shutPercent, shutter.state.shutPercent);
+      final states = await client.channelStates({shutter.id: shutter.function});
+      expect(
+        (states[shutter.id]!.state as ShutterState).shutPercent,
+        (shutter.state as ShutterState).shutPercent,
+      );
       expect(states[shutter.id]!.online, isTrue);
     });
 
@@ -145,35 +158,44 @@ void main() {
       );
       final device = (jsonDecode(reply.body)['devices'] as List).first;
       await control('devices/${device['id']}/offline');
-      final states = await client.channelStates();
+      final states = await client.channelStates({shutter.id: shutter.function});
       expect(states[shutter.id]!.online, isFalse);
     });
   });
 
   group('execute', () {
-    Future<ChannelState> after(ChannelFunction f, ChannelAction a) async {
+    Future<T> after<T extends ChannelState>(
+      ChannelFunction f,
+      ChannelAction a,
+    ) async {
       final c = await byFunction(f);
       await client.execute(c.id, a);
-      return (await client.channelStates())[c.id]!.state;
+      return (await client.channelStates({c.id: f}))[c.id]!.state as T;
     }
 
     test('TurnOn sends TURN_ON', () async {
       expect(
-        (await after(ChannelFunction.powerSwitch, const TurnOn())).on,
+        (await after<SwitchState>(
+          ChannelFunction.powerSwitch,
+          const TurnOn(),
+        )).on,
         isTrue,
       );
     });
 
     test('TurnOff sends TURN_OFF', () async {
       expect(
-        (await after(ChannelFunction.lightSwitch, const TurnOff())).on,
+        (await after<SwitchState>(
+          ChannelFunction.lightSwitch,
+          const TurnOff(),
+        )).on,
         isFalse,
       );
     });
 
     test('Reveal sends REVEAL', () async {
       expect(
-        (await after(
+        (await after<ShutterState>(
           ChannelFunction.rollerShutter,
           const Reveal(),
         )).shutPercent,
@@ -183,7 +205,10 @@ void main() {
 
     test('Shut sends SHUT', () async {
       expect(
-        (await after(ChannelFunction.rollerShutter, const Shut())).shutPercent,
+        (await after<ShutterState>(
+          ChannelFunction.rollerShutter,
+          const Shut(),
+        )).shutPercent,
         100,
       );
     });
@@ -197,7 +222,7 @@ void main() {
       'SetTemperature sends HVAC_SET_TEMPERATURE with temperature',
       () async {
         expect(
-          (await after(
+          (await after<ThermostatState>(
             ChannelFunction.thermostat,
             const SetTemperature(21.5),
           )).targetTemperature,
@@ -224,7 +249,7 @@ void main() {
 
     test('403 is Unauthorized', () async {
       await control('fail', {'status': 403});
-      expect(client.channelStates(), throwsA(isA<Unauthorized>()));
+      expect(client.channelStates(const {}), throwsA(isA<Unauthorized>()));
     });
 
     test('500 is ServerError', () async {
@@ -265,6 +290,141 @@ void main() {
     });
   });
 
+  group('userIcons', () {
+    final account = CloudAccount(
+      baseUrl: Uri.parse('https://cloud.example'),
+      token: _token,
+    );
+
+    Uint8List png({int width = 21, int height = 16, int extra = 0}) {
+      final b = ByteData(24 + extra);
+      const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+      for (var i = 0; i < 8; i++) {
+        b.setUint8(i, sig[i]);
+      }
+      b.setUint32(8, 13);
+      for (var i = 0; i < 4; i++) {
+        b.setUint8(12 + i, 'IHDR'.codeUnitAt(i));
+      }
+      b.setUint32(16, width);
+      b.setUint32(20, height);
+      return b.buffer.asUint8List();
+    }
+
+    String b64(Uint8List b) => base64Encode(b);
+
+    Map<String, Object?> icon(int id, List<Object?> images) => {
+      'id': id,
+      'functionId': 130,
+      'images': images,
+    };
+
+    SuplaCloudRestClient answering(Object? body, {List<Uri>? seen}) =>
+        SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((r) async {
+            seen?.add(r.url);
+            return http.Response(jsonEncode(body), 200);
+          }),
+        );
+
+    Future<Map<int, UserIcon>> load(List<Object?> images) async =>
+        await answering([icon(1, images)]).userIcons({1});
+
+    test('returns icon 1 of the fake cloud with its images', () async {
+      final icons = await client.userIcons({1});
+      expect(icons.keys, [1]);
+      expect(icons[1]!.images, hasLength(2));
+      expect(icons[1]!.images.first.sublist(1, 4), 'PNG'.codeUnits);
+    });
+
+    test('an empty id set sends no request', () async {
+      final seen = <Uri>[];
+      expect(await answering([], seen: seen).userIcons({}), isEmpty);
+      expect(seen, isEmpty);
+    });
+
+    test('more than 50 ids are split into several requests', () async {
+      final seen = <Uri>[];
+      await answering(
+        [],
+        seen: seen,
+      ).userIcons({for (var i = 1; i <= 120; i++) i});
+      expect(seen, hasLength(3));
+      final sizes = [
+        for (final u in seen) u.queryParameters['ids']!.split(',').length,
+      ];
+      expect(sizes, [50, 50, 20]);
+      expect(seen.first.queryParameters['include'], 'images');
+    });
+
+    test('one failed request fails the call, with no partial result', () {
+      var n = 0;
+      final failing = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((_) async {
+          n++;
+          if (n == 2) return http.Response('', 503);
+          return http.Response(
+            jsonEncode([
+              icon(1, [b64(png())]),
+            ]),
+            200,
+          );
+        }),
+      );
+      expect(
+        failing.userIcons({for (var i = 1; i <= 60; i++) i}),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
+    test('a body that is not a list is ServerError', () {
+      expect(answering({'id': 1}).userIcons({1}), throwsA(isA<ServerError>()));
+    });
+
+    test('an icon with 4 images is kept, with 5 dropped', () async {
+      final one = b64(png());
+      expect(await load([one, one, one, one]), hasLength(1));
+      expect(await load([one, one, one, one, one]), isEmpty);
+    });
+
+    test('an icon without images is dropped', () async {
+      expect(await load([]), isEmpty);
+    });
+
+    test('an image over 256 KiB is dropped', () async {
+      expect(await load([b64(png(extra: 256 * 1024 - 23))]), isEmpty);
+      expect(await load([b64(png(extra: 256 * 1024 - 24))]), hasLength(1));
+    });
+
+    test('a non-PNG is dropped', () async {
+      expect(
+        await load([b64(Uint8List.fromList(List.filled(30, 7)))]),
+        isEmpty,
+      );
+    });
+
+    test('an IHDR over 1024 x 1024 is dropped', () async {
+      expect(await load([b64(png(width: 1025))]), isEmpty);
+      expect(await load([b64(png(height: 1025))]), isEmpty);
+      expect(await load([b64(png(width: 1024, height: 1024))]), hasLength(1));
+    });
+
+    test('bad base64 or a non-string image is dropped', () async {
+      expect(await load(['not base64!!']), isEmpty);
+      expect(await load([42]), isEmpty);
+    });
+
+    test('an invalid icon does not drop the valid ones', () async {
+      final icons = await answering([
+        icon(1, ['!']),
+        icon(2, [b64(png())]),
+      ]).userIcons({1, 2});
+      expect(icons.keys, [2]);
+    });
+  });
+
   group('unexpected 2xx and 4xx answers', () {
     final account = CloudAccount(
       baseUrl: Uri.parse('https://cloud.example'),
@@ -278,7 +438,7 @@ void main() {
 
     final calls = <String, Future<Object?> Function(SuplaCloudRestClient)>{
       'listChannels': (c) => c.listChannels(),
-      'channelStates': (c) => c.channelStates(),
+      'channelStates': (c) => c.channelStates(const {}),
       'verify': (c) => c.verify(account),
     };
 
@@ -335,9 +495,323 @@ void main() {
       await expectLater(client.execute(1, const Stop()), completes);
     });
 
+    test(
+      'channelStates parses with the given function, ignores other ids',
+      () async {
+        const body =
+            '{"states":[{"id":1,"state":{"on":true}},'
+            '{"id":2,"state":{"shut":40}},{"id":3,"state":{"on":true}}],'
+            '"devices":[]}';
+        final states = await answering(200, body).channelStates(const {
+          1: ChannelFunction.powerSwitch,
+          2: ChannelFunction.rollerShutter,
+        });
+        expect(states.keys, {1, 2});
+        expect(states[1]!.state, const SwitchState(on: true));
+        expect(states[2]!.state, const ShutterState(shutPercent: 40));
+      },
+    );
+
+    test('channelStates gives UnsupportedState to other functions', () async {
+      const body = '{"states":[{"id":1,"state":{"on":"x"}}],"devices":[]}';
+      final states = await answering(
+        200,
+        body,
+      ).channelStates(const {1: ChannelFunction.unsupported});
+      expect(states[1]!.state, const UnsupportedState());
+    });
+
+    group('userIconId', () {
+      Future<int?> iconIdOf(String json) async {
+        final body =
+            '[{"id":1,"functionId":130,"state":{},"location":{"id":1}$json}]';
+        return (await answering(200, body).listChannels()).single.userIconId;
+      }
+
+      test('is read as an int', () async {
+        expect(await iconIdOf(',"userIconId":12'), 12);
+      });
+
+      test('is null when absent or null', () async {
+        expect(await iconIdOf(''), isNull);
+        expect(await iconIdOf(',"userIconId":null'), isNull);
+      });
+
+      test('of the wrong type is ServerError', () {
+        expect(iconIdOf(',"userIconId":"a"'), throwsA(isA<ServerError>()));
+      });
+    });
+
+    group('state kinds', () {
+      Future<ChannelState> parsed(ChannelFunction f, String state) async =>
+          (await answering(
+            200,
+            '{"states":[{"id":1,"state":$state}],"devices":[]}',
+          ).channelStates({1: f}))[1]!.state;
+
+      Future<ChannelState> listed(
+        ChannelFunction f,
+        String state,
+      ) async => (await answering(
+        200,
+        '[{"id":1,"functionId":${f.id},"state":$state,"location":{"id":1}}]',
+      ).listChannels()).single.state;
+
+      test('missing keys give null fields', () async {
+        expect(
+          await parsed(ChannelFunction.depthSensor, '{}'),
+          const ScalarState(),
+        );
+        expect(
+          await parsed(ChannelFunction.doorSensor, '{}'),
+          const BinaryState(),
+        );
+        expect(
+          await parsed(ChannelFunction.waterTank, '{}'),
+          const TankState(),
+        );
+        expect(
+          await parsed(ChannelFunction.electricityMeter, '{}'),
+          const ElectricityMeterState(),
+        );
+        expect(
+          await parsed(ChannelFunction.icGasMeter, '{}'),
+          const ImpulseCounterState(),
+        );
+      });
+
+      test('wrong type of the own kind is ServerError', () {
+        expect(
+          parsed(ChannelFunction.doorSensor, '{"hi":1}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.waterTank, '{"fillLevel":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.windSensor, '{"value":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.icGasMeter, '{"currency":1}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.electricityMeter, '{"phases":{}}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          listed(ChannelFunction.powerSwitch, '[]'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          listed(ChannelFunction.powerSwitch, '"on"'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
+      test('wrong type of another kind is ignored', () async {
+        expect(
+          await parsed(ChannelFunction.doorSensor, '{"hi":true,"on":3}'),
+          const BinaryState(hi: true),
+        );
+        expect(
+          await parsed(ChannelFunction.unsupported, '{"on":"x","shut":"y"}'),
+          const UnsupportedState(),
+        );
+      });
+
+      test('measured values fall back to the plain keys', () async {
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperatureMain":20.5,"humidityMain":40}',
+          ),
+          const ClimateState(temperature: 20.5, humidity: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperature":21,"humidity":41}',
+          ),
+          const ClimateState(temperature: 21, humidity: 41),
+        );
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"temperature":19}'),
+          const ThermostatState(temperature: 19),
+        );
+      });
+
+      test('no-reading temperature and humidity are null', () async {
+        expect(
+          await parsed(
+            ChannelFunction.humidityAndTemperature,
+            '{"temperature":-273,"humidity":-1}',
+          ),
+          const ClimateState(),
+        );
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"temperatureMain":-275}'),
+          const ThermostatState(),
+        );
+        expect(
+          await parsed(ChannelFunction.humidity, '{"humidity":0}'),
+          const ClimateState(humidity: 0),
+        );
+      });
+
+      test('battery is an int 0-100, anything else is null', () async {
+        Future<int?> battery(String extended) async => (await parsed(
+          ChannelFunction.powerSwitch,
+          '{"extendedState":$extended}',
+        )).batteryLevel;
+        expect(await battery('{"batteryLevel":55}'), 55);
+        expect(await battery('{"batteryLevel":0}'), 0);
+        expect(await battery('{"batteryLevel":100}'), 100);
+        expect(await battery('{"batteryLevel":101}'), isNull);
+        expect(await battery('{"batteryLevel":-1}'), isNull);
+        expect(await battery('{"batteryLevel":50.5}'), isNull);
+        expect(await battery('{"batteryLevel":"5"}'), isNull);
+        expect(await battery('"x"'), isNull);
+        expect(await battery('null'), isNull);
+      });
+
+      test('scalar reads depth for 210 and distance for 220', () async {
+        expect(
+          await parsed(
+            ChannelFunction.depthSensor,
+            '{"depth":1.5,"distance":9,"value":8}',
+          ),
+          const ScalarState(value: 1.5),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.distanceSensor,
+            '{"depth":1.5,"distance":9,"value":8}',
+          ),
+          const ScalarState(value: 9),
+        );
+        expect(
+          await parsed(ChannelFunction.windSensor, '{"value":8}'),
+          const ScalarState(value: 8),
+        );
+      });
+
+      test('tank and binary values are read', () async {
+        expect(
+          await parsed(
+            ChannelFunction.container,
+            '{"fillLevel":15,"warningLevel":true,"alarmLevel":false,'
+            '"invalidSensorState":false}',
+          ),
+          const TankState(
+            fillLevel: 15,
+            warning: true,
+            alarm: false,
+            invalidSensor: false,
+          ),
+        );
+        expect(
+          await listed(ChannelFunction.floodSensor, '{"hi":false}'),
+          const BinaryState(hi: false),
+        );
+      });
+
+      test('meter phases drop all-zero ones', () async {
+        const phases =
+            '[{"number":1,"voltage":230,"current":0,"powerActive":0,'
+            '"totalForwardActiveEnergy":12.5},'
+            '{"number":2,"voltage":0,"current":0,"powerActive":0,'
+            '"totalForwardActiveEnergy":0},'
+            '{"number":3,"voltage":0,"current":0,"powerActive":5,'
+            '"totalForwardActiveEnergy":0}]';
+        final state = await parsed(
+          ChannelFunction.electricityMeter,
+          '{"support":0,"phases":$phases}',
+        ) as ElectricityMeterState;
+        expect(state.phases.map((p) => p.number), [1, 3]);
+        expect(state.phases.last.powerActive, 5);
+      });
+
+      test('POWER_ACTIVE_KW multiplies powerActive by 1000', () async {
+        const phases =
+            '[{"number":1,"voltage":230,"current":1,"powerActive":1.5,'
+            '"totalForwardActiveEnergy":2}]';
+        final state = await parsed(
+          ChannelFunction.electricityMeter,
+          '{"support":${0x100000 | 0x10},"phases":$phases}',
+        ) as ElectricityMeterState;
+        expect(state.phases.single.powerActive, 1500);
+        expect(state.phases.single.totalForwardActiveEnergy, 2);
+      });
+
+      test('empty or null currency means no price', () async {
+        for (final c in ['""', 'null']) {
+          final state = await parsed(
+            ChannelFunction.electricityMeter,
+            '{"currency":$c,"totalCost":0,"pricePerUnit":0}',
+          ) as ElectricityMeterState;
+          expect(state.currency, isNull);
+        }
+        final counter = await parsed(
+          ChannelFunction.icWaterMeter,
+          '{"currency":"PLN","pricePerUnit":0.5,"totalCost":5}',
+        ) as ImpulseCounterState;
+        expect(counter.currency, 'PLN');
+        expect(counter.pricePerUnit, 0.5);
+      });
+
+      test('impulse counter unit null stays null', () async {
+        final state = await parsed(
+          ChannelFunction.icGasMeter,
+          '{"unit":null,"calculatedValue":3,"counter":7}',
+        ) as ImpulseCounterState;
+        expect(state.unit, isNull);
+        expect(state.calculatedValue, 3);
+        expect(state.counter, 7);
+      });
+    });
+
+    group('state kinds from the fixtures', () {
+      test('every kind is parsed, found by function', () async {
+        final channels = await client.listChannels();
+        T of<T extends ChannelState>(ChannelFunction f) =>
+            channels.firstWhere((c) => c.function == f).state as T;
+        expect(of<ScalarState>(ChannelFunction.depthSensor).value, 1.5);
+        expect(of<ScalarState>(ChannelFunction.windSensor).value, 3.5);
+        expect(of<BinaryState>(ChannelFunction.binarySensor).hi, isTrue);
+        final tank = of<TankState>(ChannelFunction.container);
+        expect((tank.fillLevel, tank.warning), (15, true));
+        final meter = of<ElectricityMeterState>(
+          ChannelFunction.electricityMeter,
+        );
+        expect(meter.phases.map((p) => p.number), [1]);
+        expect(meter.currency, isNull);
+        final gas = of<ImpulseCounterState>(ChannelFunction.icGasMeter);
+        expect((gas.unit, gas.currency, gas.counter), ('m\u00b3', 'PLN', 1000));
+      });
+
+      test('channelStates parses the same kinds', () async {
+        final channels = await client.listChannels();
+        final states = await client.channelStates({
+          for (final c in channels) c.id: c.function,
+        });
+        for (final c in channels) {
+          expect(states[c.id]!.state.runtimeType, c.state.runtimeType);
+        }
+      });
+    });
+
     test('a non-finite number in a state is ServerError', () {
       const body = '{"states":[{"id":1,"state":{"shut":1e999}}],"devices":[]}';
-      expect(answering(200, body).channelStates(), throwsA(isA<ServerError>()));
+      expect(
+        answering(
+          200,
+          body,
+        ).channelStates(const {1: ChannelFunction.rollerShutter}),
+        throwsA(isA<ServerError>()),
+      );
     });
   });
 }

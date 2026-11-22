@@ -56,6 +56,43 @@ void main() {
         .firstWhere((s) => s['id'] == id)['state'];
   }
 
+  test('user-icons serves images for known ids only', () async {
+    final (status, body) = await call(
+      'GET',
+      '/api/3/user-icons?ids=1,999&include=images',
+    );
+    expect(status, 200);
+    final icons = (body as List).cast<Map<String, dynamic>>();
+    expect(icons, hasLength(1));
+    expect(icons.single['id'], 1);
+    expect(icons.single['functionId'], 130);
+    final images = (icons.single['images'] as List).cast<String>();
+    expect(images, hasLength(2));
+    for (final i in images) {
+      expect(base64Decode(i).sublist(1, 4), 'PNG'.codeUnits);
+    }
+  });
+
+  test('user-icons without include=images has no images', () async {
+    final (_, body) = await call('GET', '/api/3/user-icons?ids=1');
+    final icon = (body as List).single as Map;
+    expect(icon.keys, containsAll(['id', 'functionId']));
+    expect(icon.containsKey('images'), isFalse);
+    expect(icon.containsKey('imagesDark'), isFalse);
+  });
+
+  test('user-icons needs the bearer token and obeys fail', () async {
+    final (status, _) = await call(
+      'GET',
+      '/api/3/user-icons?ids=1',
+      token: null,
+    );
+    expect(status, 401);
+    await call('POST', '/_control/fail', body: {'status': 503});
+    final (failed, _) = await call('GET', '/api/3/user-icons?ids=1');
+    expect(failed, 503);
+  });
+
   test('binds to 127.0.0.1 only', () {
     expect(cloud.address, InternetAddress.loopbackIPv4);
   });

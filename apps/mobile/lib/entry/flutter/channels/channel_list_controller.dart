@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
+import '../../../domain/entities/user_icon.dart';
 import '../../../domain/errors/errors.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
+import '../../../use_cases/load_user_icons.dart';
 import '../../../use_cases/refresh_channel_states.dart';
 import '../../../use_cases/set_thermostat_temperature.dart';
 import '../pending_tracker.dart';
@@ -17,17 +21,20 @@ class ChannelListController extends ChangeNotifier {
   ChannelListController({
     required ListChannels listChannels,
     required this._refreshStates,
+    required LoadUserIcons loadUserIcons,
     required ExecuteChannelAction executeAction,
     required this._setTemperature,
     required this.tracker,
     required this.onUnauthorized,
   }) : _list = listChannels,
+       _loadIcons = loadUserIcons,
        _execute = executeAction {
     poll = PollController(_refresh);
   }
 
   final ListChannels _list;
   final RefreshChannelStates _refreshStates;
+  final LoadUserIcons _loadIcons;
   final ExecuteChannelAction _execute;
   final SetThermostatTemperature _setTemperature;
   final PendingTracker tracker;
@@ -41,10 +48,19 @@ class ChannelListController extends ChangeNotifier {
   String? _banner;
   final _actionErrors = <int, String>{};
   bool _disposed = false;
+  Map<int, UserIcon> _icons = const {};
+  // Icon rounds still allowed this session: the first load and one retry.
+  // The retry waits for the next successful poll.
+  int _iconRounds = 2;
+  bool _loadingIcons = false;
   int _generation = 0;
 
   /// Null until the first load succeeds.
   List<Channel>? get channels => _channels;
+
+  /// User icons by id; empty until loaded, and for the whole session if the
+  /// loads failed.
+  Map<int, UserIcon> get icons => Map.unmodifiable(_icons);
 
   /// Banner text for a failed refresh or action; null when none.
   String? get banner => _banner;
@@ -67,6 +83,24 @@ class ChannelListController extends ChangeNotifier {
     } finally {
       _notify();
     }
+    unawaited(_loadIconsOnce());
+  }
+
+  /// Started, not awaited, after a successful poll so it never delays polling. Errors are swallowed: tiles keep their
+  /// built-in icons and the polls report a real problem.
+  Future<void> _loadIconsOnce() async {
+    if (_iconRounds == 0 || _loadingIcons || _disposed) return;
+    _loadingIcons = true;
+    _iconRounds--;
+    try {
+      _icons = await _loadIcons(_channels!);
+      _iconRounds = 0;
+    } on Object {
+      // Left for the one retry, if any.
+    } finally {
+      _loadingIcons = false;
+    }
+    _notify();
   }
 
   Future<void> act(Channel channel, ChannelAction action) async {

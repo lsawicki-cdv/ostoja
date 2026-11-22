@@ -17,7 +17,7 @@ void main() {
           caption: 'Lamp',
           location: Location(id: 1, caption: 'Hall'),
           function: ChannelFunction.lightSwitch,
-          state: ChannelState(on: true),
+          state: SwitchState(on: true),
           online: true,
         ),
       ];

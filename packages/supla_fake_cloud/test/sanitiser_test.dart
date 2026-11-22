@@ -180,31 +180,136 @@ void main() {
     });
   });
 
-  test('adds hand-made switches marked and consistent across files', () {
-    sanitiser.addHandmade(channels, states);
-    final made = channels.where((c) => c['_handmade'] == true).toList();
-    expect(made.map((c) => (c['function']! as Map)['name']), [
-      'POWERSWITCH',
-      'LIGHTSWITCH',
-    ]);
-    expect(made.map((c) => c['functionId']), [130, 140]);
-    expect(
-      made.map((c) => c['type']),
-      everyElement({'id': 2900, 'name': 'RELAY'}),
-    );
-    for (final c in made) {
-      expect((c['possibleActions']! as List).map((a) => (a as Map)['name']), [
-        'TURN_ON',
-        'TURN_OFF',
+  group('hand-made entries', () {
+    late List<Map<String, Object?>> made;
+    Map<String, Object?> byFunction(int id) =>
+        made.firstWhere((c) => c['functionId'] == id);
+    Map<String, Object?> stateOf(int id) =>
+        byFunction(id)['state']! as Map<String, Object?>;
+
+    setUp(() {
+      sanitiser.addHandmade(channels, states);
+      made = channels.where((c) => c['_handmade'] == true).toList();
+    });
+
+    test('cover every kind the recording lacks, marked and consistent', () {
+      expect(
+        made.map((c) => c['functionId']).toSet(),
+        containsAll([
+          130,
+          140,
+          42,
+          45,
+          210,
+          250,
+          260,
+          270,
+          280, // switches, climate, scalar
+          100, 80, 235, 236, 240, 990, 1000, 1010, 1020, // binary
+          980, 310, 320, 290, // tank, meters, unsupported
+        ]),
+      );
+      expect(made.map((c) => c['functionId']), isNot(contains(420)));
+      expect(made.map((c) => c['functionId']), isNot(contains(40)));
+      for (final c in made) {
+        final function = c['function']! as Map;
+        expect(function['id'], c['functionId']);
+        expect(function['name'], matches(RegExp(r'^[A-Z_]{1,40}$')));
+        expect(c['state'], containsPair('connected', true));
+      }
+      final ids = channels.map((c) => c['id']).toList();
+      expect(ids.toSet(), hasLength(ids.length));
+      final stateIds = (states['states']! as List).map((s) => (s as Map)['id']);
+      expect(stateIds.toSet(), ids.toSet());
+      final stateItems = (states['states']! as List).cast<Map>();
+      for (final c in made) {
+        final item = stateItems.firstWhere((s) => s['id'] == c['id']);
+        expect(item['state'], c['state']);
+      }
+      final deviceIds = (states['devices']! as List).map(
+        (d) => (d as Map)['id'],
+      );
+      expect(deviceIds.toSet(), channels.map((c) => c['iodeviceId']).toSet());
+    });
+
+    test('switches keep their actions', () {
+      for (final id in [130, 140]) {
+        expect(
+          (byFunction(id)['possibleActions']! as List).map(
+            (a) => (a as Map)['name'],
+          ),
+          ['TURN_ON', 'TURN_OFF'],
+        );
+        expect(stateOf(id).containsKey('on'), isTrue);
+      }
+    });
+
+    test('hold sensor values', () {
+      expect(stateOf(42)['humidity'], 42);
+      expect(stateOf(45), containsPair('humidity', 42));
+      for (final id in [250, 260, 270, 280]) {
+        expect(stateOf(id)['value'], isA<num>());
+      }
+      expect(stateOf(210)['depth'], isA<num>());
+      expect(stateOf(100)['hi'], isA<bool>());
+      expect(stateOf(980), containsPair('warningLevel', true));
+      expect(stateOf(980)['fillLevel'], isA<int>());
+    });
+
+    test('hold meters with the sanitiser fixed values', () {
+      final em = stateOf(310);
+      expect(em['support'], 0x10e);
+      expect(em['totalCost'], 5.0);
+      expect(em['pricePerUnit'], 0.5);
+      expect(em['currency'], 'PLN');
+      final phases = (em['phases']! as List).cast<Map>();
+      expect(phases, hasLength(3));
+      expect(phases[0], {
+        'number': 1,
+        'voltage': 230.0,
+        'current': 1.0,
+        'powerActive': 100.0,
+        'totalForwardActiveEnergy': 1000.0,
+        'frequency': 50.0,
+      });
+      for (final p in phases.skip(1)) {
+        expect(p['voltage'], 0);
+        expect(p['powerActive'], 0);
+      }
+      final ic = stateOf(320);
+      expect(ic['unit'], 'm³');
+      expect(ic['calculatedValue'], 10.0);
+      expect(ic['counter'], 1000);
+      expect(ic['impulsesPerUnit'], 1000);
+      expect(ic['pricePerUnit'], 0.5);
+      expect(ic['currency'], 'PLN');
+    });
+
+    test('one channel has a battery level, one a user icon id', () {
+      expect(
+        made.where((c) => (c['state']! as Map)['extendedState'] is Map),
+        isNotEmpty,
+      );
+      final withIcon = made.where((c) => c['userIconId'] != null).toList();
+      expect(withIcon, hasLength(1));
+      expect(withIcon.single['userIconId'], 1);
+    });
+
+    test('skip functions the recording already has', () {
+      final again = Sanitiser();
+      final recorded = again.channels([
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'locationId': 1,
+          'functionId': 310,
+          'function': {'id': 310, 'name': 'ELECTRICITYMETER'},
+          'state': <String, Object?>{},
+        },
       ]);
-      expect((c['state']! as Map).containsKey('on'), isTrue);
-    }
-    final ids = channels.map((c) => c['id']).toSet();
-    expect(ids, hasLength(4));
-    final stateIds = (states['states']! as List).map((s) => (s as Map)['id']);
-    expect(stateIds.toSet(), ids);
-    final deviceIds = (states['devices']! as List).map((d) => (d as Map)['id']);
-    expect(deviceIds.toSet(), channels.map((c) => c['iodeviceId']).toSet());
+      again.addHandmade(recorded, {'states': [], 'devices': []});
+      expect(recorded.where((c) => c['functionId'] == 310), hasLength(1));
+    });
   });
 
   test('throws a value-free StateError for a non-integer id', () {
@@ -220,5 +325,181 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('sensor and meter states', () {
+    Map<String, Object?> sanitised(Map<String, Object?> state) {
+      final out = Sanitiser().channels([
+        {'id': 1, 'userIconId': 55, 'state': state},
+      ]);
+      return out.single;
+    }
+
+    test('keeps the new scalar keys and drops flooded', () {
+      final state =
+          sanitised({
+                'hi': true,
+                'value': 3.5,
+                'depth': 1.5,
+                'distance': 2.5,
+                'fillLevel': 40,
+                'warningLevel': 20,
+                'alarmLevel': 10,
+                'invalidSensorState': false,
+                'soundAlarmOn': true,
+                'flooded': true,
+              })['state']!
+              as Map;
+      expect(state, {
+        'hi': true,
+        'value': 3.5,
+        'depth': 1.5,
+        'distance': 2.5,
+        'fillLevel': 40,
+        'warningLevel': 20,
+        'alarmLevel': 10,
+        'invalidSensorState': false,
+        'soundAlarmOn': true,
+      });
+    });
+
+    test('limits extendedState and clears userIconId', () {
+      final c = sanitised({
+        'extendedState': {
+          'batteryLevel': 80,
+          'batteryPowered': true,
+          'mac': 'AA:BB:CC:DD:EE:FF',
+          'ipv4': 12345,
+        },
+      });
+      expect((c['state']! as Map)['extendedState'], {
+        'batteryLevel': 80,
+        'batteryPowered': true,
+      });
+      expect(c.containsKey('userIconId'), isTrue);
+      expect(c['userIconId'], isNull);
+    });
+
+    test('replaces meter numbers, keeps keys, zeros and support', () {
+      final state =
+          sanitised({
+                'support': 0x10e,
+                'currency': 'PLN',
+                'pricePerUnit': 0.8123,
+                'totalCost': 1234.56,
+                'phases': [
+                  {
+                    'number': 1,
+                    'voltage': 231.7,
+                    'current': 3.456,
+                    'powerActive': 789.1,
+                    'totalForwardActiveEnergy': 4321.987,
+                    'frequency': 49.97,
+                    'secret': 1,
+                  },
+                  {
+                    'number': 2,
+                    'voltage': 0,
+                    'current': 0,
+                    'powerActive': 0,
+                    'totalForwardActiveEnergy': 0,
+                  },
+                ],
+              })['state']!
+              as Map;
+      expect(state['support'], 0x10e);
+      expect(state['currency'], 'PLN');
+      expect(state['pricePerUnit'], 0.5);
+      expect(state['totalCost'], 5.0);
+      expect(state['phases'], [
+        {
+          'number': 1,
+          'voltage': 230.0,
+          'current': 1.0,
+          'powerActive': 100.0,
+          'totalForwardActiveEnergy': 1000.0,
+          'frequency': 50.0,
+        },
+        {
+          'number': 2,
+          'voltage': 0,
+          'current': 0,
+          'powerActive': 0,
+          'totalForwardActiveEnergy': 0,
+        },
+      ]);
+      final all = jsonEncode(state);
+      for (final recorded in [
+        '231.7',
+        '3.456',
+        '789.1',
+        '4321',
+        '49.97',
+        '0.8123',
+        '1234.56',
+      ]) {
+        expect(all, isNot(contains(recorded)));
+      }
+    });
+
+    test('replaces impulse counter numbers', () {
+      final state =
+          sanitised({
+                'counter': 987654,
+                'calculatedValue': 98.7654,
+                'impulsesPerUnit': 800,
+                'unit': 'kWh',
+                'totalCost': 0,
+                'pricePerUnit': 0.31,
+                'currency': 'EUR',
+              })['state']!
+              as Map;
+      expect(state, {
+        'counter': 1000,
+        'calculatedValue': 10.0,
+        'impulsesPerUnit': 1000,
+        'unit': 'kWh',
+        'totalCost': 0,
+        'pricePerUnit': 0.5,
+        'currency': 'EUR',
+      });
+    });
+
+    test('applies the currency and unit patterns', () {
+      Map state(Object? currency, Object? unit) =>
+          sanitised({'currency': currency, 'unit': unit})['state']! as Map;
+      expect(state(null, 'm³'), containsPair('currency', null));
+      expect(state('', 'm³')['currency'], '');
+      expect(state('EUR', 'm³')['currency'], 'EUR');
+      expect(state('pln', 'm³').containsKey('currency'), isFalse);
+      expect(state('PLNX', 'GJ').containsKey('currency'), isFalse);
+      expect(state('Jan Kowalski', 'GJ').containsKey('currency'), isFalse);
+      expect(state('PLN', 'm³')['unit'], 'm³');
+      expect(state('PLN', 'GJ')['unit'], 'GJ');
+      expect(state('PLN', 'kg/m²')['unit'], 'kg/m²');
+      expect(state('PLN', 'Jan Kowalski house')['unit'], 'unit');
+      expect(state('PLN', 'a@b.pl')['unit'], 'unit');
+    });
+
+    test('state items hide meter numbers too', () {
+      final out = Sanitiser().states({
+        'states': [
+          {
+            'id': 1,
+            'iodeviceId': 2,
+            'state': {
+              'phases': [
+                {'number': 1, 'voltage': 232.2},
+              ],
+              'counter': 5551,
+            },
+          },
+        ],
+        'devices': <Object?>[],
+      });
+      final state = ((out['states']! as List).single as Map)['state'] as Map;
+      expect(state['counter'], 1000);
+      expect(((state['phases']! as List).single as Map)['voltage'], 230.0);
+    });
   });
 }

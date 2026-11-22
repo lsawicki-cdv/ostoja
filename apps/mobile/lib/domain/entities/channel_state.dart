@@ -1,30 +1,222 @@
-/// Null fields mean the cloud reported no value: `on` null is "unknown",
-/// `targetTemperature` null is "no target set".
-class ChannelState {
-  const ChannelState({
-    this.on,
-    this.shutPercent,
-    this.temperature,
-    this.humidity,
-    this.targetTemperature,
-  });
+/// What a channel reports, by the kind of its function. Null fields mean the
+/// cloud reported no value. [batteryLevel] is 0–100 or null.
+sealed class ChannelState {
+  const ChannelState({this.batteryLevel});
 
-  final bool? on;
-  final int? shutPercent;
-  final double? temperature;
-  final double? humidity;
-  final double? targetTemperature;
+  final int? batteryLevel;
+
+  /// The fields that make two states equal, [batteryLevel] included.
+  List<Object?> get _fields;
 
   @override
   bool operator ==(Object other) =>
+      other.runtimeType == runtimeType &&
       other is ChannelState &&
-      other.on == on &&
-      other.shutPercent == shutPercent &&
-      other.temperature == temperature &&
-      other.humidity == humidity &&
-      other.targetTemperature == targetTemperature;
+      _listEquals(other._fields, _fields);
 
   @override
-  int get hashCode =>
-      Object.hash(on, shutPercent, temperature, humidity, targetTemperature);
+  int get hashCode => Object.hash(runtimeType, Object.hashAll(_fields));
+}
+
+bool _listEquals(List<Object?> a, List<Object?> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// `on` null is "unknown".
+final class SwitchState extends ChannelState {
+  const SwitchState({this.on, super.batteryLevel});
+
+  final bool? on;
+
+  @override
+  List<Object?> get _fields => [on, batteryLevel];
+}
+
+final class ShutterState extends ChannelState {
+  const ShutterState({this.shutPercent, super.batteryLevel});
+
+  final int? shutPercent;
+
+  @override
+  List<Object?> get _fields => [shutPercent, batteryLevel];
+}
+
+/// `targetTemperature` null is "no target set".
+final class ThermostatState extends ChannelState {
+  const ThermostatState({
+    this.temperature,
+    this.targetTemperature,
+    super.batteryLevel,
+  });
+
+  final double? temperature;
+  final double? targetTemperature;
+
+  @override
+  List<Object?> get _fields => [temperature, targetTemperature, batteryLevel];
+}
+
+final class ClimateState extends ChannelState {
+  const ClimateState({this.temperature, this.humidity, super.batteryLevel});
+
+  final double? temperature;
+  final double? humidity;
+
+  @override
+  List<Object?> get _fields => [temperature, humidity, batteryLevel];
+}
+
+final class ScalarState extends ChannelState {
+  const ScalarState({this.value, super.batteryLevel});
+
+  final double? value;
+
+  @override
+  List<Object?> get _fields => [value, batteryLevel];
+}
+
+final class BinaryState extends ChannelState {
+  const BinaryState({this.hi, super.batteryLevel});
+
+  final bool? hi;
+
+  @override
+  List<Object?> get _fields => [hi, batteryLevel];
+}
+
+final class TankState extends ChannelState {
+  const TankState({
+    this.fillLevel,
+    this.warning,
+    this.alarm,
+    this.invalidSensor,
+    super.batteryLevel,
+  });
+
+  final int? fillLevel;
+  final bool? warning;
+  final bool? alarm;
+  final bool? invalidSensor;
+
+  @override
+  List<Object?> get _fields => [
+    fillLevel,
+    warning,
+    alarm,
+    invalidSensor,
+    batteryLevel,
+  ];
+}
+
+final class ElectricityMeterPhase {
+  const ElectricityMeterPhase({
+    required this.number,
+    this.voltage,
+    this.current,
+    this.powerActive,
+    this.totalForwardActiveEnergy,
+  });
+
+  final int number;
+  final double? voltage;
+  final double? current;
+  final double? powerActive;
+  final double? totalForwardActiveEnergy;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ElectricityMeterPhase &&
+      other.number == number &&
+      other.voltage == voltage &&
+      other.current == current &&
+      other.powerActive == powerActive &&
+      other.totalForwardActiveEnergy == totalForwardActiveEnergy;
+
+  @override
+  int get hashCode => Object.hash(
+    number,
+    voltage,
+    current,
+    powerActive,
+    totalForwardActiveEnergy,
+  );
+}
+
+final class ElectricityMeterState extends ChannelState {
+  const ElectricityMeterState({
+    this.phases = const [],
+    this.totalCost,
+    this.pricePerUnit,
+    this.currency,
+    super.batteryLevel,
+  });
+
+  final List<ElectricityMeterPhase> phases;
+  final double? totalCost;
+  final double? pricePerUnit;
+  final String? currency;
+
+  /// Sum over the kept phases in kWh; null when no phase reports it.
+  double? get totalForwardActiveEnergy =>
+      _sum(phases.map((p) => p.totalForwardActiveEnergy));
+
+  /// Sum over the kept phases in W; null when no phase reports it.
+  double? get totalPowerActive => _sum(phases.map((p) => p.powerActive));
+
+  @override
+  List<Object?> get _fields => [
+    phases.length,
+    ...phases,
+    totalCost,
+    pricePerUnit,
+    currency,
+    batteryLevel,
+  ];
+}
+
+double? _sum(Iterable<double?> values) {
+  final reported = values.whereType<double>();
+  return reported.isEmpty ? null : reported.reduce((a, b) => a + b);
+}
+
+final class ImpulseCounterState extends ChannelState {
+  const ImpulseCounterState({
+    this.calculatedValue,
+    this.unit,
+    this.counter,
+    this.totalCost,
+    this.pricePerUnit,
+    this.currency,
+    super.batteryLevel,
+  });
+
+  final double? calculatedValue;
+  final String? unit;
+  final int? counter;
+  final double? totalCost;
+  final double? pricePerUnit;
+  final String? currency;
+
+  @override
+  List<Object?> get _fields => [
+    calculatedValue,
+    unit,
+    counter,
+    totalCost,
+    pricePerUnit,
+    currency,
+    batteryLevel,
+  ];
+}
+
+/// A function this version does not read; carries no values.
+final class UnsupportedState extends ChannelState {
+  const UnsupportedState({super.batteryLevel});
+
+  @override
+  List<Object?> get _fields => [batteryLevel];
 }

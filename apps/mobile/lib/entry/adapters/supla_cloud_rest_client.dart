@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -10,12 +11,16 @@ import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
 import '../../domain/entities/location.dart';
+import '../../domain/entities/state_kind.dart';
+import '../../domain/entities/user_icon.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/user_icon_repository.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
-class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
+class SuplaCloudRestClient
+    implements ChannelRepository, CloudAccountVerifier, UserIconRepository {
   SuplaCloudRestClient(
     this._account, {
     this.timeout = const Duration(seconds: 10),
@@ -49,7 +54,9 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
   }
 
   @override
-  Future<Map<int, ({ChannelState state, bool online})>> channelStates() async {
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
     return _read('channels/states', (json) {
       final reply = json as Map<String, dynamic>;
       final connected = {
@@ -58,10 +65,14 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
       };
       return {
         for (final s in (reply['states'] as List).cast<Map<String, dynamic>>())
-          s['id'] as int: (
-            state: _state(s['state'] as Map<String, dynamic>? ?? const {}),
-            online: connected[s['iodeviceId']] ?? false,
-          ),
+          if (functions[s['id'] as int] case final function?)
+            s['id'] as int: (
+              state: _state(
+                function,
+                s['state'] as Map<String, dynamic>? ?? const {},
+              ),
+              online: connected[s['iodeviceId']] ?? false,
+            ),
       };
     });
   }
@@ -82,8 +93,73 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
   }
 
+  static const _iconIdsPerRequest = 50;
+  static const _maxIconImages = 4;
+  static const _maxIconBytes = 256 * 1024;
+  static const _maxIconPixels = 1024;
+  static const _pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async {
+    final sorted = ids.toList()..sort();
+    final icons = <int, UserIcon>{};
+    for (var i = 0; i < sorted.length; i += _iconIdsPerRequest) {
+      final batch = sorted.skip(i).take(_iconIdsPerRequest).join(',');
+      icons.addAll(
+        await _read('user-icons?ids=$batch&include=images', (list) {
+          final found = <int, UserIcon>{};
+          for (final raw in (list as List)) {
+            final icon = _userIcon(raw);
+            if (icon != null) found[icon.id] = icon;
+          }
+          return found;
+        }),
+      );
+    }
+    return icons;
+  }
+
+  /// Null for an icon that is invalid or oversized; it is dropped.
+  UserIcon? _userIcon(Object? raw) {
+    if (raw is! Map || raw['id'] is! int) return null;
+    final images = raw['images'];
+    if (images is! List || images.isEmpty || images.length > _maxIconImages) {
+      return null;
+    }
+    final decoded = <Uint8List>[];
+    for (final image in images) {
+      final png = _pngImage(image);
+      if (png == null) return null;
+      decoded.add(png);
+    }
+    return UserIcon(id: raw['id'] as int, images: decoded);
+  }
+
+  Uint8List? _pngImage(Object? image) {
+    // Checked before decoding so a huge string is never decoded.
+    if (image is! String || image.length > _maxIconBytes * 4 ~/ 3 + 4) {
+      return null;
+    }
+    final Uint8List bytes;
+    try {
+      bytes = base64Decode(image);
+    } on FormatException {
+      return null;
+    }
+    if (bytes.length > _maxIconBytes || bytes.length < 24) return null;
+    for (var i = 0; i < _pngSignature.length; i++) {
+      if (bytes[i] != _pngSignature[i]) return null;
+    }
+    final header = ByteData.sublistView(bytes);
+    final width = header.getUint32(16);
+    final height = header.getUint32(20);
+    if (width > _maxIconPixels || height > _maxIconPixels) return null;
+    return bytes;
+  }
+
   Channel _channel(Map<String, dynamic> c) {
     final state = c['state'] as Map<String, dynamic>? ?? const {};
+    final function = ChannelFunction.fromId(c['functionId'] as int? ?? -1);
     final location = c['location'] as Map<String, dynamic>? ?? const {};
     return Channel(
       id: c['id'] as int,
@@ -92,10 +168,11 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
         id: location['id'] as int? ?? c['locationId'] as int? ?? 0,
         caption: location['caption'] as String? ?? '',
       ),
-      function: ChannelFunction.fromId(c['functionId'] as int? ?? -1),
-      state: _state(state),
+      function: function,
+      state: _state(function, state),
       online: state['connected'] as bool? ?? false,
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
+      userIconId: c['userIconId'] as int?,
     );
   }
 
@@ -111,14 +188,122 @@ class SuplaCloudRestClient implements ChannelRepository, CloudAccountVerifier {
     return (min: min.toDouble(), max: max.toDouble());
   }
 
-  ChannelState _state(Map<String, dynamic> s) => ChannelState(
-    on: s['on'] as bool?,
-    shutPercent: (s['shut'] as num?)?.toInt(),
-    temperature: ((s['temperatureMain'] ?? s['temperature']) as num?)
-        ?.toDouble(),
-    humidity: ((s['humidityMain'] ?? s['humidity']) as num?)?.toDouble(),
-    targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
-  );
+  ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
+    final battery = _battery(s['extendedState']);
+    return switch (function.kind) {
+      StateKind.switchKind => SwitchState(
+        on: s['on'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.shutter => ShutterState(
+        shutPercent: (s['shut'] as num?)?.toInt(),
+        batteryLevel: battery,
+      ),
+      StateKind.thermostat => ThermostatState(
+        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+        targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+        batteryLevel: battery,
+      ),
+      StateKind.climate => ClimateState(
+        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+        humidity: _humidity(s['humidityMain'] ?? s['humidity']),
+        batteryLevel: battery,
+      ),
+      StateKind.scalar => ScalarState(
+        value:
+            (s[switch (function) {
+                      ChannelFunction.depthSensor => 'depth',
+                      ChannelFunction.distanceSensor => 'distance',
+                      _ => 'value',
+                    }]
+                    as num?)
+                ?.toDouble(),
+        batteryLevel: battery,
+      ),
+      StateKind.binary => BinaryState(
+        hi: s['hi'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.tank => TankState(
+        fillLevel: (s['fillLevel'] as num?)?.toInt(),
+        warning: s['warningLevel'] as bool?,
+        alarm: s['alarmLevel'] as bool?,
+        invalidSensor: s['invalidSensorState'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.electricityMeter => ElectricityMeterState(
+        phases: _phases(s['phases'], kilowatts: _inKilowatts(s['support'])),
+        totalCost: (s['totalCost'] as num?)?.toDouble(),
+        pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
+        currency: _currency(s['currency']),
+        batteryLevel: battery,
+      ),
+      StateKind.impulseCounter => ImpulseCounterState(
+        calculatedValue: (s['calculatedValue'] as num?)?.toDouble(),
+        unit: s['unit'] as String?,
+        counter: (s['counter'] as num?)?.toInt(),
+        totalCost: (s['totalCost'] as num?)?.toDouble(),
+        pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
+        currency: _currency(s['currency']),
+        batteryLevel: battery,
+      ),
+      StateKind.unsupported => UnsupportedState(batteryLevel: battery),
+    };
+  }
+
+  /// The devices' "no reading" values come through as −273 °C or lower.
+  double? _temperature(Object? v) {
+    final t = (v as num?)?.toDouble();
+    return t == null || t <= -273 ? null : t;
+  }
+
+  double? _humidity(Object? v) {
+    final h = (v as num?)?.toDouble();
+    return h == null || h < 0 ? null : h;
+  }
+
+  /// Free-form device data: anything but an int 0-100 is null, never an error.
+  int? _battery(Object? extendedState) {
+    if (extendedState is! Map) return null;
+    final level = extendedState['batteryLevel'];
+    return level is int && level >= 0 && level <= 100 ? level : null;
+  }
+
+  static const _powerActiveKw = 0x100000;
+
+  bool _inKilowatts(Object? support) =>
+      ((support as int?) ?? 0) & _powerActiveKw != 0;
+
+  /// Keeps the phases with at least one non-zero value.
+  List<ElectricityMeterPhase> _phases(Object? list, {required bool kilowatts}) {
+    if (list == null) return const [];
+    final phases = <ElectricityMeterPhase>[];
+    for (final p in (list as List).cast<Map<String, dynamic>>()) {
+      final power = (p['powerActive'] as num?)?.toDouble();
+      final phase = ElectricityMeterPhase(
+        number: p['number'] as int,
+        voltage: (p['voltage'] as num?)?.toDouble(),
+        current: (p['current'] as num?)?.toDouble(),
+        powerActive: kilowatts && power != null ? power * 1000 : power,
+        totalForwardActiveEnergy: (p['totalForwardActiveEnergy'] as num?)
+            ?.toDouble(),
+      );
+      final values = [
+        phase.voltage,
+        phase.current,
+        phase.powerActive,
+        phase.totalForwardActiveEnergy,
+      ];
+      if (values.any((v) => v != null && v != 0)) phases.add(phase);
+    }
+    return phases;
+  }
+
+  /// An empty currency means no price is set.
+  String? _currency(Object? v) {
+    final currency = v as String?;
+    return currency == null || currency.isEmpty ? null : currency;
+  }
 
   /// GETs [path] and parses the JSON body; an unparseable or wrongly shaped
   /// answer becomes [ServerError].

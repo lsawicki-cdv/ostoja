@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/entities/channel_state.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../channels/channel_list_controller.dart';
@@ -73,7 +74,8 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
 
   Widget _content(Channel channel) {
     final range = channel.temperatureRange ?? _defaultRange;
-    final current = channel.state.targetTemperature;
+    final state = channel.state;
+    final current = state is ThermostatState ? state.targetTemperature : null;
     // A new target from the device or a schedule replaces the user's choice.
     if (current != _seenTarget) {
       _seenTarget = current;
@@ -92,7 +94,9 @@ class _ThermostatScreenState extends State<ThermostatScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Current ${formatTemperature(channel.state.temperature)}'),
+          Text(
+            'Current ${formatTemperature(state is ThermostatState ? state.temperature : null)}',
+          ),
           if (!channel.online) const Text('offline'),
           const SizedBox(height: 16),
           Opacity(
