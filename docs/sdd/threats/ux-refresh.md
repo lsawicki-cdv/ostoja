@@ -1,6 +1,8 @@
 # Threats — ux-refresh
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-22
+Risk-accepted-by: Łukasz Sawicki · 2026-11-22
 Reads: docs/sdd/design/ux-refresh.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/sensors-meters-icons.md, docs/sdd/threats/sensor-history.md,
 docs/adr/0010-ostoja-ui-kit-and-theme.md, docs/adr/0011-golden-tests-with-alchemist.md
