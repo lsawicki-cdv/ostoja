@@ -7,8 +7,8 @@
   shows lines and bars in the image.
 - Local: `just goldens` then `just check` twice; the PNG hashes were the same after each regeneration, and
   `git status` showed no change to the images after the second run.
-- CI (Linux runner): pending. The coordinator fills this in after the push: the CI job result and whether the images
-  matched without regeneration.
+- CI (Linux runner): the CI run for `d3af41c` passed (`just ci`, including both goldens, compared against the
+  committed images without regeneration), as reported by the engineer on 2026-11-22. A1 holds.
 
 ## A4: wall time of `just check`
 

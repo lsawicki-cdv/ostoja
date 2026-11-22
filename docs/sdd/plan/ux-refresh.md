@@ -24,7 +24,7 @@ task that changes how a widget with a golden looks runs `just goldens` and commi
 (ADR-0011); tests that find by semantics label call `tester.ensureSemantics()` (Patrol: `semanticsEnabled`). Commits
 follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
 
-- [ ] **T1: Golden tooling, the fixture guard and the A1 check**
+- [x] **T1: Golden tooling, the fixture guard and the A1 check**
   - Traces: design §5.7 Tests (goldens); §6 Architecture (Tooling); §12 A1, A4; ADR-0011; threats U1
   - Files: `apps/mobile/pubspec.yaml`, `pubspec.lock`, `apps/mobile/test/goldens/flutter_test_config.dart`,
     `apps/mobile/test/goldens/error_banner_golden_test.dart`, `apps/mobile/test/goldens/history_chart_golden_test.dart`,
