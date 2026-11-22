@@ -1,6 +1,7 @@
 # Design — sensor-history
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-22
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-17-sensors-and-history/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md,
 docs/sdd/threats/mobile-app-foundation.md, docs/sdd/threats/sensors-meters-icons.md,

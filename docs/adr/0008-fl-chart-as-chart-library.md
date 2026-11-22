@@ -1,7 +1,7 @@
 # 0008. fl_chart as the app's chart library
 
 Date: 2026-11-22
-Status: proposed
+Status: accepted
 Feature: sensor-history
 
 ## Context

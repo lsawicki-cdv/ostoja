@@ -207,6 +207,9 @@ with placeholders; the engineer reviews the diff before committing.
 
 > Superseded by sensors-meters-icons design §11 · 2026-11-17: it also serves `GET /user-icons` from hand-made icons
 > (sensors-meters-icons design §5.5).
+>
+> Superseded by sensor-history design §11 · 2026-11-22: it also serves `GET /channels/{id}/measurement-logs` from
+> synthetic rows, never recorded (sensor-history design §5.5).
 
 ### 5.5 Feedback loop
 

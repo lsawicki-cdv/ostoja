@@ -1,7 +1,7 @@
 # 0009. On-device history store as one file per channel
 
 Date: 2026-11-22
-Status: proposed
+Status: accepted
 Feature: sensor-history
 
 ## Context
