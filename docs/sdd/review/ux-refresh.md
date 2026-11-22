@@ -167,6 +167,9 @@ Reads: docs/sdd/plan/ux-refresh.md
 - feature review 1 · Minor 9 — commit subjects in the range are noun phrases rather than imperative — noted, not fixed: history is not rewritten
 - T18 code review 1 · Minor 1 — review.md: the T18 departure's `Files:` line is over 120 characters — noted, not fixed: the plan-sync hook needs the files on one line
 - T18 code review 1 · Minor 2 — CLAUDE.md UI kit bullet: a short line after the rewrap — noted, not fixed: cosmetic
+- feature review 2 · Minor 1 — channel_texts.dart:149: "primary and secondary text joined by a comma" holds only for kinds with a secondary line — noted, not fixed: the code is clear and the comment covers the joined case
+- feature review 2 · Minor 2 — T19's wrapped `Files:` line has no plan-sync departure bullet — noted, not fixed: the hook accepted the T19 commit, so none was needed
+- feature review 2 · Minor 3 — round-1 Minors 6, 8 and 9 carried over — noted, not fixed: as logged in round 1
 
 ## Summary
 

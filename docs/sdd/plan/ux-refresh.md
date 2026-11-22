@@ -325,3 +325,5 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
        branch.
     5. `iconBackdrop()` computes the light scheme once (a top-level `final`).
   - Done when: `just check` passes with no golden image changed.
+
+Feature review: PASS — b4cefd0
