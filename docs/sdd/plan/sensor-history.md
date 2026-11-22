@@ -103,7 +103,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
     2. Apply the H4 rule to the fetched samples in `SyncChannelHistory` before step 3 of design §5.2.
   - Done when: `just check` passes.
 
-- [ ] **T5: `FileHistoryStore`**
+- [x] **T5: `FileHistoryStore`**
   - Traces: design §5.3 `FileHistoryStore`, When the store is cleared or pruned; ADR-0009; threats H2, H5
   - Files: `apps/mobile/lib/entry/adapters/file_history_store.dart`,
     `apps/mobile/test/integration/file_history_store_test.dart`

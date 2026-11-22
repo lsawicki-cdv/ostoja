@@ -24,6 +24,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Planned: PruneHistory "rewrites each" stored history file.
   - Done: it writes only when samples were trimmed or the file empties.
   - Why: same stored result, fewer writes.
+- T5
+  - Planned: the `Files:` line of T5, which wraps over two lines.
+  - Done: the same two files, no other.
+  - Why: plan-sync did not match the wrapped line to T5 and asked for this entry; nothing departs.
+  - Files: `apps/mobile/lib/entry/adapters/file_history_store.dart`, `apps/mobile/test/integration/file_history_store_test.dart`
 
 ## Findings
 
@@ -35,6 +40,7 @@ Reads: docs/sdd/plan/sensor-history.md
 - T4 code review 1 · Minor 3 — prune_history.dart:24-29: writes only when samples were trimmed, while design §5.3 says it rewrites each file — fixed in T4
 - T4 code review 1 · Minor 4 — read_stored_history.dart:7,31: public `historyWindow` and `historyCutoff` live in the read use case and are imported by the other two — noted, not fixed: acceptable reuse
 - T4 code review 2 · Minor 1 — review.md has two separate T4 Departures bullets — noted, not fixed: each records a different point
+- T5 code review 1 · Minor 1 — file_history_store.dart write: a throwing `writeAsString` or `rename` leaves the `.tmp` file until the next `retain` or `clear` — noted, not fixed: bounded, removed on the next retain or clear
 
 ## Summary
 
