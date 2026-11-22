@@ -202,7 +202,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     1. Replace the stepper row's centre text with the dial in a card; keep the buttons, keys and Confirm below it.
   - Done when: `just check` passes.
 
-- [ ] **T11: Meter screen restyle**
+- [x] **T11: Meter screen restyle**
   - Traces: design §5.5 Meter, history and sign-in screens (meter)
   - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
   - Test first: one card per phase and one for price and cost; all texts unchanged; "History" is a full-width tonal

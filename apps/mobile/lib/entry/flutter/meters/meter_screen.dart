@@ -55,12 +55,9 @@ class _MeterScreenState extends State<MeterScreen>
                           if (!channel.online) const Text('offline'),
                           ..._lines(channel.state),
                           if (widget.onOpenHistory != null)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: OutlinedButton(
-                                onPressed: widget.onOpenHistory,
-                                child: const Text('History'),
-                              ),
+                            FilledButton.tonal(
+                              onPressed: widget.onOpenHistory,
+                              child: const Text('History'),
                             ),
                         ],
                       ),
@@ -74,36 +71,51 @@ class _MeterScreenState extends State<MeterScreen>
 
   List<Widget> _lines(ChannelState state) => switch (state) {
     ElectricityMeterState(:final phases) => [
-      for (final p in phases) ...[
-        Text(
-          'Phase ${p.number}',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        Text('Voltage ${formatMeasure(p.voltage, 'V', 1)}'),
-        Text('Current ${formatMeasure(p.current, 'A', 3)}'),
-        Text('Power ${formatMeasure(p.powerActive, 'W', 0)}'),
-        Text('Energy ${formatMeasure(p.totalForwardActiveEnergy, 'kWh', 2)}'),
-        const SizedBox(height: 12),
-      ],
+      for (final p in phases)
+        _card([
+          Text(
+            'Phase ${p.number}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text('Voltage ${formatMeasure(p.voltage, 'V', 1)}'),
+          Text('Current ${formatMeasure(p.current, 'A', 3)}'),
+          Text('Power ${formatMeasure(p.powerActive, 'W', 0)}'),
+          Text('Energy ${formatMeasure(p.totalForwardActiveEnergy, 'kWh', 2)}'),
+        ]),
       ..._price(state.pricePerUnit, state.totalCost, state.currency),
     ],
     final ImpulseCounterState s => [
-      Text('Value ${formatImpulseCounter(s)}'),
-      Text('Counter ${s.counter ?? noValue}'),
+      _card([
+        Text('Value ${formatImpulseCounter(s)}'),
+        Text('Counter ${s.counter ?? noValue}'),
+      ]),
       ..._price(s.pricePerUnit, s.totalCost, s.currency),
     ],
     _ => const [],
   };
 
+  Widget _card(List<Widget> lines) => Card(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: lines,
+      ),
+    ),
+  );
+
   List<Widget> _price(double? price, double? cost, String? currency) {
     // No currency means no price is set; the cloud then sends 0 for both.
     if (price == null || currency == null) return const [];
     return [
-      Text('Price per unit ${price.toStringAsFixed(4)} $currency'),
-      Text(
-        'Total cost ${cost == null ? noValue : cost.toStringAsFixed(2)} '
-        '$currency',
-      ),
+      _card([
+        Text('Price per unit ${price.toStringAsFixed(4)} $currency'),
+        Text(
+          'Total cost ${cost == null ? noValue : cost.toStringAsFixed(2)} '
+          '$currency',
+        ),
+      ]),
     ];
   }
 }

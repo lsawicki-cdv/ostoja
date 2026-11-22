@@ -58,6 +58,12 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
 
+- T11 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines
+  - Done: the files are the ones the task lists, on wrapped lines
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/test/widget/meter_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — golden_fixture_guard_test.dart:10: matches any quoted text containing "fixtures" (could flag a made-up caption) and misses a path built by concatenation — noted, not fixed: acceptable for U1 as the task states it
@@ -90,6 +96,8 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T10 code review 1 · Minor 1 — thermostat_screen_test.dart: no test that a dial tap followed by − / + steps from the dial's value — noted, not fixed: both paths write and read the same `_chosen` target
 - T10 code review 1 · Minor 2 — thermostat_screen_test.dart: the offline test checks only the dial's `enabled` flag, and the no-target dial is not tested at screen level — noted, not fixed: T9's dial tests cover the inactive dial
 - T10 code review 1 · Minor 3 — thermostat_screen.dart:~87: the tint-or-offline card colour logic duplicates `channel_card.dart:92` — noted, not fixed: small; left for the feature review to judge
+- T11 code review 1 · Minor 1 — meter_screen_test.dart: nothing asserts the card around the impulse counter's Value and Counter lines — noted, not fixed: the T15 meter golden shows it
+- T11 code review 1 · Minor 2 — review.md: the T11 Departures bullet was appended after the Summary — fixed in T11
 
 ## Summary
 
