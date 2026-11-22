@@ -15,6 +15,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same two files, no other.
   - Why: plan-sync did not match the wrapped line to T3 and asked for this entry; nothing departs.
   - Files: `apps/mobile/lib/use_cases/build_history_chart.dart`, `apps/mobile/test/unit/use_cases/build_history_chart_test.dart`
+- T4
+  - Planned: the `Files:` line of T4, which wraps over several lines.
+  - Done: the same seven files, no other.
+  - Why: plan-sync did not match the wrapped line to T4 and asked for this entry; nothing departs.
+  - Files: `apps/mobile/lib/use_cases/read_stored_history.dart`, `apps/mobile/lib/use_cases/sync_channel_history.dart`, `apps/mobile/lib/use_cases/prune_history.dart`, `apps/mobile/test/unit/use_cases/prune_history_test.dart`, `apps/mobile/test/unit/use_cases/fake_history.dart`, `apps/mobile/test/unit/use_cases/read_stored_history_test.dart`, `apps/mobile/test/unit/use_cases/sync_channel_history_test.dart`
 
 ## Findings
 
