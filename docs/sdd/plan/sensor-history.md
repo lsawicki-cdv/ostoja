@@ -198,7 +198,7 @@ Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters
        `channel_texts.dart`); no sample value is logged or put in a message (H10).
   - Done when: `just check` passes.
 
-- [ ] **T10: `HistoryScreen` and the fl_chart widget**
+- [x] **T10: `HistoryScreen` and the fl_chart widget**
   - Traces: design §5.4 Display; §2 G1, G2; §10 Climate tiles open a screen; ADR-0008
   - Files: `apps/mobile/pubspec.yaml`, `pubspec.lock`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`,
     `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`,

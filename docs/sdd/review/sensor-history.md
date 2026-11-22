@@ -49,6 +49,11 @@ Reads: docs/sdd/plan/sensor-history.md
   - Done: the same four files, no other.
   - Why: plan-sync does not match the wrapped line to T9; nothing departs.
   - Files: `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/unit/entry/history_controller_test.dart`
+- T10
+  - Planned: the `Files:` line of T10, which wraps over several lines.
+  - Done: the same six files, no other.
+  - Why: plan-sync does not match the wrapped line to T10; nothing departs.
+  - Files: `apps/mobile/pubspec.yaml`, `pubspec.lock`, `apps/mobile/lib/entry/flutter/history/history_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/history_screen_test.dart`
 
 ## Findings
 
@@ -71,6 +76,10 @@ Reads: docs/sdd/plan/sensor-history.md
 - T9 code review 1 · Minor 1 — history_controller.dart:80-88: only `DomainError` is caught around the sync, so another exception would leave `loading` true — noted, not fixed: the use cases swallow store failures and the adapter maps failures to domain errors
 - T9 code review 1 · Minor 2 — history_controller_test.dart:41-97,118-133: three tests repeat the full constructor because `make()` takes no gated log — noted, not fixed: test style only
 - T9 code review 1 · Minor 3 — history_controller_test.dart Unauthorized test checks call order but not notification after `onUnauthorized` — noted, not fixed: `_rebuild` guards with `_disposed`
+- T10 code review 1 · Minor 1 — history_chart.dart:23-24: `chart as HistoryLine` / `as HistoryBars` casts where pattern bindings would be simpler — noted, not fixed: style only
+- T10 code review 1 · Minor 2 — history_chart.dart:125: `pad2` is a public instance method instead of a private top-level helper — noted, not fixed: style only
+- T10 code review 1 · Minor 3 — history_screen.dart:148: the counter tooltip handles a null unit with `formatMeasure(...).trim()` while `historySummary` handles it explicitly — noted, not fixed: same output; can share a helper later
+- T10 code review 1 · Minor 4 — history_chart.dart `_line`: the x range spans only the data, not [now − range, now], so sparse data shows labels that do not match the range — noted, not fixed: cosmetic, left to the planned ux-refresh feature
 
 ## Summary
 
