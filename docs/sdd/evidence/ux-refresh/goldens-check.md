@@ -15,3 +15,8 @@
 - Before (HEAD edc6e09, no goldens): 11.5 s.
 - After (with two golden files and the guard test): 12.5 to 13.0 s.
 - The golden step adds about 1 to 1.5 s, well under the one-minute target.
+
+## A2: tint strength and text contrast
+
+- The strengths 22 % (light) and 28 % (dark) passed: `onSurface` over the tinted surface keeps at least 4.5:1 on
+  every stop (16, 19, 24, 27 °C) in both brightnesses (`temperature_tint_test.dart`). No strength was lowered.

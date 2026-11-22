@@ -18,6 +18,11 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; the helper avoids repeating the
     theme wrapper in each golden test
   - Files: `apps/mobile/lib/entry/flutter/ui/theme.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/meters/meter_screen.dart`, `apps/mobile/lib/entry/flutter/history/history_chart.dart`, `apps/mobile/test/unit/entry/theme_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/themed.dart`
+- T3
+  - Planned: `temperatureTint(double? celsius, ColorScheme)` (design §5.2)
+  - Done: `temperatureTint(double? celsius)` without the `ColorScheme` parameter (the plan's signature)
+  - Why: the stops are fixed constants, so the scheme is not needed
+  - Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart`, `apps/mobile/test/unit/entry/temperature_tint_test.dart`, `docs/sdd/evidence/ux-refresh/goldens-check.md`
 
 ## Findings
 
@@ -25,6 +30,7 @@ Reads: docs/sdd/plan/ux-refresh.md
 - T1 code review 1 · Minor 2 — goldens-check.md: the CI half of A1 was open at review time — fixed in T1
 - T2 code review 1 · Minor 1 — theme_test.dart:30-33: the segmented-button and chip test only checks `isNotNull` — noted, not fixed: the goldens show the themed controls
 - T2 code review 1 · Minor 2 — theme.dart:21: the chip shape's 8 dp corners are not in design §5.1 — noted, not fixed: a styling detail within "ChipThemeData"
+- T3 code review 1 · Minor 1 — temperature_tint_test.dart:41-56: each ramp is tested at one point and the edges at 20.9 and 21.1 °C are not pinned — noted, not fixed: the reviewer traced the branch edges and they are correct
 
 ## Summary
 

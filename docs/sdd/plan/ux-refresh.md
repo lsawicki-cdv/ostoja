@@ -71,7 +71,7 @@ follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git c
     4. Switch the T1 goldens to `ostojaTheme` (light and dark) and regenerate them with `just goldens`.
   - Done when: `just check` passes.
 
-- [ ] **T3: Temperature tint**
+- [x] **T3: Temperature tint**
   - Traces: design §5.2 Temperature tint; §2 G3; §12 A2; threats U3
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart`,
     `apps/mobile/test/unit/entry/temperature_tint_test.dart`, `docs/sdd/evidence/ux-refresh/goldens-check.md`
