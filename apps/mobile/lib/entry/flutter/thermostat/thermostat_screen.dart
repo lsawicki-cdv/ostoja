@@ -124,6 +124,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                         IconButton(
                           key: const Key('target-down'),
                           icon: const Icon(Icons.remove),
+                          tooltip: 'Lower target',
                           onPressed: canStep && target > range.min
                               ? () => stepBy(-_step)
                               : null,
@@ -131,6 +132,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                         IconButton(
                           key: const Key('target-up'),
                           icon: const Icon(Icons.add),
+                          tooltip: 'Raise target',
                           onPressed: canStep && target < range.max
                               ? () => stepBy(_step)
                               : null,

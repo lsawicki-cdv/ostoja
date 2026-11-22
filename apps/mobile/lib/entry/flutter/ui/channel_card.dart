@@ -104,6 +104,8 @@ class ChannelCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
+        // The caption node below carries the label and the tap action.
+        excludeFromSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: DefaultTextStyle.merge(
@@ -132,6 +134,8 @@ class ChannelCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Semantics(
                   container: true,
+                  button: onTap != null,
+                  onTap: onTap,
                   label: '${c.caption}, ${tileValueText(c)}',
                   excludeSemantics: true,
                   child: Column(

@@ -1,0 +1,381 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_action.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/history.dart';
+import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
+import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
+import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
+import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
+import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
+import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
+import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
+import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
+
+import '../unit/use_cases/fake_history.dart';
+
+class _Repo implements ChannelRepository, UserIconRepository {
+  _Repo(this.channels);
+
+  final List<Channel> channels;
+
+  @override
+  Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
+
+  @override
+  Future<List<Channel>> listChannels() async => channels;
+
+  @override
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async => {
+    for (final c in channels) c.id: (state: c.state, online: c.online),
+  };
+
+  @override
+  Future<void> execute(int channelId, ChannelAction action) async {}
+}
+
+class _NoSave implements SaveAccessToken {
+  @override
+  Future<void> call(account) async {}
+}
+
+const _home = Location(id: 1, caption: 'Home');
+
+Channel _ch(
+  int id,
+  String caption,
+  ChannelFunction f,
+  ChannelState state, {
+  bool online = true,
+  ({double min, double max})? range,
+}) => Channel(
+  id: id,
+  caption: caption,
+  location: _home,
+  function: f,
+  state: state,
+  online: online,
+  temperatureRange: range,
+);
+
+const _range = (min: 10.0, max: 25.0);
+
+final _listChannels = [
+  _ch(1, 'Lamp', ChannelFunction.powerSwitch, const SwitchState(on: true)),
+  _ch(
+    2,
+    'Pump room lamp',
+    ChannelFunction.lightSwitch,
+    const SwitchState(on: false),
+    online: false,
+  ),
+  _ch(
+    3,
+    'Blinds',
+    ChannelFunction.rollerShutter,
+    const ShutterState(shutPercent: 40),
+  ),
+  _ch(
+    4,
+    'Bedroom',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 19.5, targetTemperature: 21),
+    range: _range,
+  ),
+  _ch(
+    5,
+    'Attic',
+    ChannelFunction.thermostat,
+    const ThermostatState(temperature: 5),
+    online: false,
+    range: _range,
+  ),
+  _ch(
+    6,
+    'Garden',
+    ChannelFunction.humidityAndTemperature,
+    const ClimateState(temperature: 31, humidity: 40, batteryLevel: 80),
+  ),
+  _ch(7, 'Cellar', ChannelFunction.humidity, const ClimateState(humidity: 70)),
+  _ch(
+    8,
+    'Main meter',
+    ChannelFunction.electricityMeter,
+    const ElectricityMeterState(
+      phases: [
+        ElectricityMeterPhase(
+          number: 1,
+          powerActive: 150,
+          totalForwardActiveEnergy: 3.75,
+        ),
+      ],
+    ),
+  ),
+  _ch(
+    9,
+    'Gas',
+    ChannelFunction.icGasMeter,
+    const ImpulseCounterState(calculatedValue: 12.5, unit: 'm³'),
+  ),
+  _ch(
+    10,
+    'Front door',
+    ChannelFunction.doorSensor,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    11,
+    'Basement flood',
+    ChannelFunction.floodSensor,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    12,
+    'Offline flood',
+    ChannelFunction.floodSensor,
+    const BinaryState(hi: true),
+    online: false,
+  ),
+  _ch(
+    13,
+    'Rain tank',
+    ChannelFunction.waterTank,
+    const TankState(fillLevel: 20, warning: true),
+  ),
+  _ch(
+    14,
+    'Offline tank',
+    ChannelFunction.waterTank,
+    const TankState(fillLevel: 20, warning: true),
+    online: false,
+  ),
+  _ch(
+    15,
+    'Septic',
+    ChannelFunction.septicTank,
+    const TankState(fillLevel: 95, alarm: true),
+  ),
+  _ch(16, 'Wind', ChannelFunction.windSensor, const ScalarState(value: 4.5)),
+  _ch(17, 'Pump', ChannelFunction.pumpSwitch, const SwitchState()),
+];
+
+void main() {
+  final themes = {
+    'light': ostojaTheme(Brightness.light),
+    'dark': ostojaTheme(Brightness.dark),
+  };
+  final now = DateTime.fromMillisecondsSinceEpoch(2000000 * 1000);
+  final nowSecs = now.millisecondsSinceEpoch ~/ 1000;
+  late PendingTracker tracker;
+  ChannelListController? list;
+  HistoryController? history;
+
+  setUp(() => tracker = PendingTracker());
+
+  ChannelListController newList(List<Channel> channels) {
+    final repo = _Repo(channels);
+    return ChannelListController(
+      listChannels: ListChannels(repo),
+      refreshStates: RefreshChannelStates(repo),
+      loadUserIcons: LoadUserIcons(repo),
+      executeAction: ExecuteChannelAction(repo),
+      setTemperature: SetThermostatTemperature(repo),
+      tracker: tracker,
+      onUnauthorized: (_) {},
+    );
+  }
+
+  Future<void> guidelines(WidgetTester tester) async {
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
+
+  // Phone-sized screen, as A3 assumes: two columns at 360 dp.
+  void phone(WidgetTester tester) {
+    tester.view.physicalSize = const Size(360, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  void screenTest(
+    String name,
+    Future<void> Function(WidgetTester tester, ThemeData theme) body,
+  ) {
+    for (final MapEntry(key: mode, value: theme) in themes.entries) {
+      testWidgets('$name, $mode', (tester) async {
+        final semantics = tester.ensureSemantics();
+        phone(tester);
+        await body(tester, theme);
+        semantics.dispose();
+        await tester.pumpWidget(const SizedBox());
+        list?.dispose();
+        list = null;
+        history?.dispose();
+        history = null;
+        tracker.dispose();
+      });
+    }
+  }
+
+  Future<void> pumpControlled(
+    WidgetTester tester,
+    ThemeData theme,
+    List<Channel> channels,
+    Widget Function(ChannelListController) screen,
+  ) async {
+    list = newList(channels);
+    await list!.poll.refreshNow();
+    list!.poll.onCovered();
+    await tester.pumpWidget(MaterialApp(theme: theme, home: screen(list!)));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  screenTest('list with every card kind, offline and alarm cards', (
+    tester,
+    theme,
+  ) async {
+    list = newList(_listChannels);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ChannelListScreen(
+          controller: list!,
+          onOpenThermostat: (_) {},
+          onOpenMeter: (_) {},
+          onOpenHistory: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('thermostat screen', (tester, theme) async {
+    final channel = _ch(
+      4,
+      'Bedroom',
+      ChannelFunction.thermostat,
+      const ThermostatState(temperature: 19.5, targetTemperature: 21),
+      range: _range,
+    );
+    await pumpControlled(tester, theme, [
+      channel,
+    ], (c) => ThermostatScreen(controller: c, channelId: 4));
+    await guidelines(tester);
+  });
+
+  screenTest('meter screen', (tester, theme) async {
+    final channel = _channels8;
+    await pumpControlled(tester, theme, [
+      channel,
+    ], (c) => MeterScreen(controller: c, channelId: 8, onOpenHistory: () {}));
+    await guidelines(tester);
+  });
+
+  screenTest('history screen', (tester, theme) async {
+    final channel = _ch(
+      7,
+      'Garden',
+      ChannelFunction.humidityAndTemperature,
+      const ClimateState(temperature: 20, humidity: 40),
+    );
+    final store = FakeHistoryStore();
+    final logs = FakeMeasurementLogs();
+    store.files[7] = [
+      for (var i = 1; i <= 10; i++)
+        HistorySample(
+          at: nowSecs - i * 3600,
+          temperature: 15.0 + i,
+          humidity: 40.0 + i,
+        ),
+    ];
+    history = HistoryController(
+      channelId: 7,
+      function: channel.function,
+      read: ReadStoredHistory(store, () => now),
+      sync: SyncChannelHistory(logs, store, () => now),
+      build: const BuildHistoryChart(),
+      now: () => now,
+      onCovered: () {},
+      onUnauthorized: (_) {},
+    );
+    await pumpControlled(tester, theme, [
+      channel,
+    ], (c) => HistoryScreen(history: history!, list: c, channelId: 7));
+    await guidelines(tester);
+  });
+
+  Future<void> pumpSignIn(
+    WidgetTester tester,
+    ThemeData theme, {
+    required bool error,
+  }) async {
+    final controller = SignInController(
+      decodeCloudAccount: const DecodeCloudAccount(),
+      saveAccessToken: _NoSave(),
+      onSignedIn: (_) {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: SignInScreen(controller: controller),
+      ),
+    );
+    if (error) {
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      expect(find.text('Paste your access token first.'), findsOneWidget);
+    }
+  }
+
+  screenTest('sign-in screen', (tester, theme) async {
+    await pumpSignIn(tester, theme, error: false);
+    await guidelines(tester);
+  });
+
+  screenTest('sign-in screen with an inline error', (tester, theme) async {
+    await pumpSignIn(tester, theme, error: true);
+    await guidelines(tester);
+  });
+}
+
+final _channels8 = _ch(
+  8,
+  'Main meter',
+  ChannelFunction.electricityMeter,
+  const ElectricityMeterState(
+    phases: [
+      ElectricityMeterPhase(
+        number: 1,
+        voltage: 230.5,
+        current: 1.25,
+        powerActive: 288,
+        totalForwardActiveEnergy: 10.5,
+      ),
+    ],
+  ),
+);

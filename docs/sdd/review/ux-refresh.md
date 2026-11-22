@@ -76,6 +76,15 @@ Reads: docs/sdd/plan/ux-refresh.md
   - Done: the files are the ones the task lists, on wrapped lines; the golden image is `test/goldens/goldens/ci/error_banner.png`
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/error_banner.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/goldens/goldens/ci/error_banner.png`
+- T14 (wrapped `Files:`)
+  - Planned: the `Files:` line, which wraps over several lines; a fix goes in the widget concerned
+  - Done: the new test file, plus two widget fixes the guidelines forced: the card's caption node now carries the tap
+    action and a button flag (the `InkWell` is excluded from semantics) so the tappable card has a label, and the
+    thermostat stepper buttons got tooltips ("Lower target", "Raise target") as their labels
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line; `labeledTapTargetGuideline` failed
+    on the cards and the stepper. The offline alarm and tank-warning cards pass `textContrastGuideline`, so no colour
+    fix was needed
+  - Files: `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`
 
 ## Findings
 
