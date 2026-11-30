@@ -220,3 +220,17 @@ call).
        sliders, together with each slider's known-value rule.
     2. Remove the comment "Sends the released value unless it is the reported one.", which restates the code.
   - Done when: `just check` passes.
+
+- [ ] **T8: Keep three comments true**
+  - Traces: feature review
+  - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`,
+    `packages/supla_fake_cloud/lib/src/state.dart`
+  - Test first: none (comments only); `just check` must still pass.
+  - Steps:
+    1. `sanitiser.dart` `_covers()` comment "Cover functions no account channel has; always added, last." no longer
+       holds (the lights come after them): say they are always added, after the user-icon switch.
+    2. `pending_tracker.dart` class doc "shared by the channel list and the thermostat screen": say it is shared by
+       the channel list and every channel screen.
+    3. `state.dart` `_turn` comment "Off reports the brightness levels as 0; on restores the last ones." restates the
+       code: replace it with the constraint it leaves out (a level never above 0 is restored as 100), or drop it.
+  - Done when: `just check` passes.

@@ -47,10 +47,13 @@ Reads: docs/sdd/plan/lighting-controls.md
 - feature review 1 · Important 2 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code (T4 Minor 3) — added as T7
 - feature review 1 · Minor 1 — `_slider` and the pending/error tail are duplicated between `light_screen.dart` and `cover_screen.dart` — noted, not fixed: a shared labelled-slider widget is a refactor of cover-controls code beyond this design
 - feature review 1 · Minor 2 — `pending_tracker.dart` still reuses `_shutTolerance` and casts `c.state as LightState` (T2 Minors 1, 2) — noted, not fixed: naming and style only
-- feature review 1 · Minor 3 — `pending_tracker.dart` class doc says it is shared by the list and the thermostat screen only — noted, not fixed: stale since cover-controls, wording only
+- feature review 1 · Minor 3 — `pending_tracker.dart` class doc says it is shared by the list and the thermostat screen only — added as T8
 - feature review 1 · Minor 4 — `light_screen.dart` hue gradient looks the same when the colour slider is disabled — noted, not fixed: the thumb shows the disabled state; no design rule for the track
 - feature review 1 · Minor 5 — `state.dart` `_turn` creates an empty `_lastLevels` entry for every switch toggle — noted, not fixed: harmless, cleared on reset
 - feature review 1 · Minor 6 — Patrol "set a light's brightness" does not assert the body holds only `brightness` (see T6 Minor 2) — noted, not fixed: the widget and integration tests cover the body
+- feature review 2 · Important 1 — `sanitiser.dart:204` comment says the covers are added last, but the lights now follow them — added as T8
+- feature review 2 · Important 2 — `pending_tracker.dart:12` class doc still names only the list and the thermostat screen (feature review 1 Minor 3, raised again; engineer chose to fix) — added as T8
+- feature review 2 · Minor 1 — `state.dart` `_turn` comment restates the code and leaves out the 100 rule — added as T8
 
 ## Summary
 
