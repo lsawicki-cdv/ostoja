@@ -203,7 +203,9 @@ class ChannelCard extends StatelessWidget {
 
   Widget? _control() {
     final c = channel;
-    if (!c.offers(ActionKind.turnOn)) return null;
+    if (!c.offers(ActionKind.turnOn) || !c.offers(ActionKind.turnOff)) {
+      return null;
+    }
     return Semantics(
       label: c.caption,
       child: Switch(

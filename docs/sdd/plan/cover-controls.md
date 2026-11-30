@@ -217,7 +217,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids or captions).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
-- [ ] **T9: The switch control needs both `turnOn` and `turnOff`**
+- [x] **T9: The switch control needs both `turnOn` and `turnOff`**
   - Traces: feature review; design §11 (ux-refresh §5.3 Controls row); ADR-0012
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/channel_card_test.dart`
   - Test first: `channel_card_test.dart`: a power switch whose `actions` hold `turnOn` but not `turnOff` shows no

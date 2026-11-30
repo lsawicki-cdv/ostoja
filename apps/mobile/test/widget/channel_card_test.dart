@@ -180,6 +180,20 @@ void main() {
     expect(find.byType(Switch), findsNothing);
   });
 
+  testWidgets('a switch without turnOff in actions shows no Switch', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.powerSwitch,
+        const SwitchState(on: false),
+        actions: {ActionKind.turnOn},
+      ),
+    );
+    expect(find.byType(Switch), findsNothing);
+  });
+
   testWidgets('a shutter shows only the buttons its actions list', (
     tester,
   ) async {
