@@ -47,9 +47,6 @@ Future<List<Map<String, dynamic>>> _states() async => [
 Future<int> _countOn() async =>
     (await _states()).where((s) => s['state']['on'] == true).length;
 
-Switch _firstSwitch(PatrolIntegrationTester $) =>
-    $.tester.widget<Switch>(find.byType(Switch).first);
-
 /// Jumps down the home list until [target] is on screen. `scrollTo` drags
 /// and times out after 5 s, which the long list now exceeds.
 Future<void> _reveal(PatrolIntegrationTester $, Finder target) async {
@@ -120,11 +117,22 @@ void main() {
     await _launch($);
     await _signIn($);
 
+    // A hand-made light (on) may come first, so use a power switch that is off.
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final power = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'POWERSWITCH' && c['state']['on'] == false,
+    );
+    final card = find.byKey(Key('channel-card-${power['id']}'));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    Switch current() => $.tester.widget<Switch>(toggle);
+
     final onBefore = await _countOn();
-    await _reveal($, find.byType(Switch));
-    expect(_firstSwitch($).value, isFalse);
-    await $(Switch).tap();
-    await _until($, () => _firstSwitch($).value);
+    await _reveal($, toggle);
+    expect(current().value, isFalse);
+    await $.tester.tap(toggle);
+    await _until($, () => current().value);
 
     expect(await _countOn(), onBefore + 1);
   });

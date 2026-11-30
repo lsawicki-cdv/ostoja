@@ -297,8 +297,8 @@ void main() {
     });
 
     test('add the seven covers after the user-icon switch', () {
-      final covers = made.sublist(made.length - 7);
-      expect(made[made.length - 8]['userIconId'], 1);
+      final covers = made.sublist(made.length - 13, made.length - 6);
+      expect(made[made.length - 14]['userIconId'], 1);
       expect(covers.map((c) => c['functionId']), [
         115,
         900,
@@ -341,6 +341,66 @@ void main() {
       ]);
     });
 
+    test('add six lights after the covers', () {
+      final lights = made.sublist(made.length - 6);
+      expect(lights.map((c) => c['functionId']), [
+        180,
+        185,
+        190,
+        200,
+        205,
+        300,
+      ]);
+      expect(made[made.length - 7]['functionId'], 940);
+      expect(lights.map((c) => (c['function']! as Map)['name']), [
+        'DIMMER',
+        'DIMMER_CCT',
+        'RGBLIGHTING',
+        'DIMMERANDRGBLIGHTING',
+        'DIMMER_CCT_AND_RGB',
+        'STAIRCASETIMER',
+      ]);
+      const common = {'connected': true, 'connectedCode': 'CONNECTED'};
+      expect(lights.map((c) => c['state']), [
+        {...common, 'on': true, 'brightness': 60},
+        {...common, 'on': true, 'brightness': 60, 'white_temperature': 50},
+        {...common, 'on': true, 'hue': 120, 'color_brightness': 80},
+        {
+          ...common,
+          'on': true,
+          'brightness': 60,
+          'hue': 120,
+          'color_brightness': 80,
+        },
+        {
+          ...common,
+          'on': true,
+          'brightness': 60,
+          'white_temperature': 50,
+          'hue': 120,
+          'color_brightness': 80,
+        },
+        {...common, 'on': false},
+      ]);
+      for (final c in lights.take(5)) {
+        expect((c['possibleActions']! as List).map((a) => (a as Map)['name']), [
+          'SET_RGBW_PARAMETERS',
+          'TURN_ON',
+          'TURN_OFF',
+          'TOGGLE',
+          'COPY',
+        ]);
+        expect(c['type'], {'id': 4020, 'name': 'DIMMERANDRGBLED'});
+      }
+      expect(
+        (lights.last['possibleActions']! as List).map(
+          (a) => (a as Map)['name'],
+        ),
+        ['TURN_ON', 'TURN_OFF', 'TOGGLE', 'COPY'],
+      );
+      expect(lights.last['type'], {'id': 2900, 'name': 'RELAY'});
+    });
+
     test('add the covers even when the recording has the functions', () {
       final again = Sanitiser();
       final recorded = again.channels([
@@ -380,9 +440,14 @@ void main() {
       expect(inFiles, shapes(fileChannels, (c) => c['state']));
       // The recording may already have some functions; the covers are never
       // skipped, so the file holds all of them.
-      final covers = shapes(made.sublist(made.length - 7), (c) => c['state']);
+      final covers = shapes(
+        made.sublist(made.length - 13, made.length - 6),
+        (c) => c['state'],
+      );
       expect(inFiles, containsAll(covers));
       expect(inFiles.where(covers.contains), hasLength(covers.length));
+      final lights = shapes(made.sublist(made.length - 6), (c) => c['state']);
+      expect(inFiles, containsAll(lights));
       expect(shapes(made, (c) => c['state']), containsAll(inFiles));
     });
 
@@ -418,6 +483,30 @@ void main() {
       'shut': 40,
       'tiltPercent': 20,
       'notCalibrated': true,
+    });
+  });
+
+  test('the state allow-list keeps the light levels', () {
+    final out = Sanitiser().states({
+      'states': [
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'state': {
+            'brightness': 60,
+            'white_temperature': 50,
+            'hue': 120,
+            'color_brightness': 80,
+          },
+        },
+      ],
+      'devices': [],
+    });
+    expect(((out['states']! as List).single as Map)['state'], {
+      'brightness': 60,
+      'white_temperature': 50,
+      'hue': 120,
+      'color_brightness': 80,
     });
   });
 

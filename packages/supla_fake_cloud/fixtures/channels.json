@@ -3103,5 +3103,295 @@
       "shut": 0,
       "tiltPercent": 0
     }
+  },
+  {
+    "_handmade": true,
+    "id": 72,
+    "caption": "Channel 72",
+    "iodeviceId": 30,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 180,
+    "function": {
+      "id": 180,
+      "name": "DIMMER"
+    },
+    "type": {
+      "id": 4020,
+      "name": "DIMMERANDRGBLED"
+    },
+    "possibleActions": [
+      {
+        "id": 80,
+        "name": "SET_RGBW_PARAMETERS"
+      },
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true,
+      "brightness": 60
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 73,
+    "caption": "Channel 73",
+    "iodeviceId": 31,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 185,
+    "function": {
+      "id": 185,
+      "name": "DIMMER_CCT"
+    },
+    "type": {
+      "id": 4020,
+      "name": "DIMMERANDRGBLED"
+    },
+    "possibleActions": [
+      {
+        "id": 80,
+        "name": "SET_RGBW_PARAMETERS"
+      },
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true,
+      "brightness": 60,
+      "white_temperature": 50
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 74,
+    "caption": "Channel 74",
+    "iodeviceId": 32,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 190,
+    "function": {
+      "id": 190,
+      "name": "RGBLIGHTING"
+    },
+    "type": {
+      "id": 4020,
+      "name": "DIMMERANDRGBLED"
+    },
+    "possibleActions": [
+      {
+        "id": 80,
+        "name": "SET_RGBW_PARAMETERS"
+      },
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true,
+      "hue": 120,
+      "color_brightness": 80
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 75,
+    "caption": "Channel 75",
+    "iodeviceId": 33,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 200,
+    "function": {
+      "id": 200,
+      "name": "DIMMERANDRGBLIGHTING"
+    },
+    "type": {
+      "id": 4020,
+      "name": "DIMMERANDRGBLED"
+    },
+    "possibleActions": [
+      {
+        "id": 80,
+        "name": "SET_RGBW_PARAMETERS"
+      },
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true,
+      "brightness": 60,
+      "hue": 120,
+      "color_brightness": 80
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 76,
+    "caption": "Channel 76",
+    "iodeviceId": 34,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 205,
+    "function": {
+      "id": 205,
+      "name": "DIMMER_CCT_AND_RGB"
+    },
+    "type": {
+      "id": 4020,
+      "name": "DIMMERANDRGBLED"
+    },
+    "possibleActions": [
+      {
+        "id": 80,
+        "name": "SET_RGBW_PARAMETERS"
+      },
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": true,
+      "brightness": 60,
+      "white_temperature": 50,
+      "hue": 120,
+      "color_brightness": 80
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 77,
+    "caption": "Channel 77",
+    "iodeviceId": 35,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 300,
+    "function": {
+      "id": 300,
+      "name": "STAIRCASETIMER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      },
+      {
+        "id": 110,
+        "name": "TOGGLE"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
   }
 ]

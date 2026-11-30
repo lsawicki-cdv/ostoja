@@ -19,6 +19,10 @@ const _stateKeys = {
   'temperatureMain',
   'humidityMain',
   'on',
+  'brightness',
+  'white_temperature',
+  'hue',
+  'color_brightness',
   'temperature',
   'humidity',
   'shut',
@@ -146,9 +150,55 @@ class Sanitiser {
       if (!recorded.contains(h.id)) add(h);
     }
     add(handmade.first, userIconId: 1);
-    for (final h in _covers()) {
+    for (final h in [..._covers(), ..._lights()]) {
       add(h);
     }
+  }
+
+  // Light functions no account channel has; always added, after the covers.
+  List<_Handmade> _lights() {
+    const type = {'id': 4020, 'name': 'DIMMERANDRGBLED'};
+    const relay = {'id': 2900, 'name': 'RELAY'};
+    const switchActions = [
+      {'id': 60, 'name': 'TURN_ON'},
+      {'id': 70, 'name': 'TURN_OFF'},
+      {'id': 110, 'name': 'TOGGLE'},
+      {'id': 10100, 'name': 'COPY'},
+    ];
+    const lightActions = [
+      {'id': 80, 'name': 'SET_RGBW_PARAMETERS'},
+      ...switchActions,
+    ];
+    _Handmade light(int id, String name, Map<String, Object?> levels) =>
+        _Handmade(
+          id,
+          name,
+          type,
+          lightActions,
+          () => {
+            'connected': true,
+            'connectedCode': 'CONNECTED',
+            'on': true,
+            ...levels,
+          },
+        );
+    const brightness = {'brightness': 60};
+    const cct = {'white_temperature': 50};
+    const colour = {'hue': 120, 'color_brightness': 80};
+    return [
+      light(180, 'DIMMER', brightness),
+      light(185, 'DIMMER_CCT', {...brightness, ...cct}),
+      light(190, 'RGBLIGHTING', colour),
+      light(200, 'DIMMERANDRGBLIGHTING', {...brightness, ...colour}),
+      light(205, 'DIMMER_CCT_AND_RGB', {...brightness, ...cct, ...colour}),
+      _Handmade(
+        300,
+        'STAIRCASETIMER',
+        relay,
+        switchActions,
+        () => {'connected': true, 'connectedCode': 'CONNECTED', 'on': false},
+      ),
+    ];
   }
 
   // Cover functions no account channel has; always added, last.

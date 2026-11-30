@@ -101,7 +101,7 @@ call).
        `min(d, 360 - d) <= 2`.
   - Done when: `just check` passes; no UI sends `SetLight` yet.
 
-- [ ] **T3: Fake cloud and fixtures for lights**
+- [x] **T3: Fake cloud and fixtures for lights**
   - Traces: design §5.6 Fake cloud and fixtures; §8 (Fake cloud, Integration); §10 Hand-made fixture entries and the
     sanitiser, Switch card `Switch` (Patrol); §12; ADR-0003; threats L4, L5
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/state.dart`,

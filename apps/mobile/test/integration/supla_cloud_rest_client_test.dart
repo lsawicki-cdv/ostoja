@@ -195,6 +195,37 @@ void main() {
       }
     });
 
+    test('the five lights load as light-kind channels', () async {
+      final channels = await client.listChannels();
+      const parts = {
+        ChannelFunction.dimmer: (true, false, false),
+        ChannelFunction.dimmerCct: (true, true, false),
+        ChannelFunction.rgbLighting: (false, false, true),
+        ChannelFunction.dimmerAndRgb: (true, false, true),
+        ChannelFunction.dimmerCctAndRgb: (true, true, true),
+      };
+      for (final MapEntry(key: f, value: (dim, cct, rgb)) in parts.entries) {
+        final c = channels.singleWhere((c) => c.function == f);
+        expect(c.offers(ActionKind.setLight), isTrue, reason: '$f');
+        final state = c.state as LightState;
+        expect(state.on, isTrue, reason: '$f');
+        expect(state.brightness, dim ? 60 : isNull, reason: '$f');
+        expect(state.whiteTemperature, cct ? 50 : isNull, reason: '$f');
+        expect(state.hue, rgb ? 120 : isNull, reason: '$f');
+        expect(state.colorBrightness, rgb ? 80 : isNull, reason: '$f');
+      }
+    });
+
+    test('the staircase timer loads as a switch', () async {
+      final c = (await client.listChannels()).singleWhere(
+        (c) => c.function == ChannelFunction.staircaseTimer,
+      );
+      expect(c.state, isA<SwitchState>());
+      expect(c.offers(ActionKind.turnOn), isTrue);
+      expect(c.offers(ActionKind.turnOff), isTrue);
+      expect(c.offers(ActionKind.setLight), isFalse);
+    });
+
     test('an uncalibrated curtain has no position', () async {
       final curtains = (await client.listChannels())
           .where((c) => c.function == ChannelFunction.curtain)
@@ -297,6 +328,14 @@ void main() {
       await client.execute(c.id, a);
       return (await client.channelStates({c.id: f}))[c.id]!.state as T;
     }
+
+    test('SetLight sends SET_RGBW_PARAMETERS', () async {
+      final state = await after<LightState>(
+        ChannelFunction.dimmer,
+        SetLight(brightness: 40),
+      );
+      expect(state.brightness, 40);
+    });
 
     test('TurnOn sends TURN_ON', () async {
       expect(

@@ -236,6 +236,89 @@ void main() {
     });
   });
 
+  group('lights', () {
+    Future<(int, int)> set(String function, Map<String, Object?> body) async {
+      final c = await channelByFunction(function, handmade: true);
+      final id = c['id'] as int;
+      final (status, _) = await call(
+        'PATCH',
+        '/api/3/channels/$id',
+        body: {'action': 'SET_RGBW_PARAMETERS', ...body},
+      );
+      return (status, id);
+    }
+
+    Future<(int, int)> act(String function, String action) async {
+      final c = await channelByFunction(function, handmade: true);
+      final id = c['id'] as int;
+      final (status, _) = await call(
+        'PATCH',
+        '/api/3/channels/$id',
+        body: {'action': action},
+      );
+      return (status, id);
+    }
+
+    test('brightness is stored and turns the light on', () async {
+      final (status, id) = await set('DIMMER', {'brightness': 40});
+      expect(status, 202);
+      expect(await stateOf(id), containsPair('brightness', 40));
+      expect(await stateOf(id), containsPair('on', true));
+    });
+
+    test('hue alone is stored', () async {
+      final (status, id) = await set('RGBLIGHTING', {'hue': 200});
+      expect(status, 202);
+      expect(await stateOf(id), containsPair('hue', 200));
+    });
+
+    test('a key of an absent part is accepted and not stored', () async {
+      final (status, id) = await set('DIMMER', {'white_temperature': 30});
+      expect(status, 202);
+      expect((await stateOf(id)).containsKey('white_temperature'), isFalse);
+    });
+
+    test('refuses what the cloud refuses', () async {
+      for (final body in <Map<String, Object?>>[
+        {},
+        {'brightness': 101},
+        {'brightness': -1},
+        {'hue': 360},
+        {'brightness': 40.5},
+        {'brightness': 40, 'color': '#ff0000'},
+      ]) {
+        expect((await set('DIMMER', body)).$1, 400, reason: '$body');
+      }
+    });
+
+    test('brightness 0 turns the light off', () async {
+      final (_, id) = await set('DIMMER', {'brightness': 0});
+      expect(await stateOf(id), containsPair('on', false));
+    });
+
+    test('TURN_OFF zeroes the levels and TURN_ON restores them', () async {
+      final (status, id) = await act('DIMMER_CCT_AND_RGB', 'TURN_OFF');
+      expect(status, 202);
+      final off = await stateOf(id);
+      expect(off['on'], false);
+      expect(off['brightness'], 0);
+      expect(off['color_brightness'], 0);
+      expect(off['white_temperature'], 50);
+      expect(off['hue'], 120);
+      await act('DIMMER_CCT_AND_RGB', 'TURN_ON');
+      final on = await stateOf(id);
+      expect(on['on'], true);
+      expect(on['brightness'], 60);
+      expect(on['color_brightness'], 80);
+    });
+
+    test('TURN_ON on the staircase timer sets on', () async {
+      final (status, id) = await act('STAIRCASETIMER', 'TURN_ON');
+      expect(status, 202);
+      expect(await stateOf(id), containsPair('on', true));
+    });
+  });
+
   test('actions lists accepted actions until reset', () async {
     final s = await channelByFunction('CONTROLLINGTHEROLLERSHUTTER');
     final id = s['id'] as int;
