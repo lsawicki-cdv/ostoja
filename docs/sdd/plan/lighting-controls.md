@@ -209,3 +209,14 @@ call).
        the staircase timer (300) is a switch."
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids or captions).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
+
+- [ ] **T7: Light screen sliders ask `offers(setLight)`**
+  - Traces: feature review; design §5.4 Light screen; ADR-0012
+  - Files: `apps/mobile/lib/entry/flutter/lights/light_screen.dart`, `apps/mobile/test/widget/light_screen_test.dart`
+  - Test first: `light_screen_test.dart`: a 205 light whose `actions` hold `turnOn` and `turnOff` but not `setLight`
+    has all four sliders disabled (and its `Switch` still enabled); one with `setLight` keeps them enabled as today.
+  - Steps:
+    1. A shared `canSet` (`online` and `channel.offers(ActionKind.setLight)`) used by the `enabled:` of all four
+       sliders, together with each slider's known-value rule.
+    2. Remove the comment "Sends the released value unless it is the reported one.", which restates the code.
+  - Done when: `just check` passes.

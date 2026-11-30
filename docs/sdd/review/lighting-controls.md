@@ -43,6 +43,14 @@ Reads: docs/sdd/plan/lighting-controls.md
 - T4 code review 1 · Minor 4 — the hue-track tests were not run red first — noted, not fixed: process only; both tests check behaviour the code has
 - T6 code review 1 · Minor 1 — `screens_golden_test.dart` light golden canvas 760 high leaves about 60% of `light.png` empty — noted, not fixed: the images show every slider and nothing is clipped
 - T6 code review 1 · Minor 2 — `patrol_test/app_test.dart` "set a light's brightness" drags a fixed `Offset(-60, 0)` — noted, not fixed: the test asserts the recorded action and pending clearing, and passes on the project emulator
+- feature review 1 · Important 1 — `light_screen.dart` sliders never ask `channel.offers(ActionKind.setLight)` (ADR-0012), unlike `cover_screen.dart` — added as T7
+- feature review 1 · Important 2 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code (T4 Minor 3) — added as T7
+- feature review 1 · Minor 1 — `_slider` and the pending/error tail are duplicated between `light_screen.dart` and `cover_screen.dart` — noted, not fixed: a shared labelled-slider widget is a refactor of cover-controls code beyond this design
+- feature review 1 · Minor 2 — `pending_tracker.dart` still reuses `_shutTolerance` and casts `c.state as LightState` (T2 Minors 1, 2) — noted, not fixed: naming and style only
+- feature review 1 · Minor 3 — `pending_tracker.dart` class doc says it is shared by the list and the thermostat screen only — noted, not fixed: stale since cover-controls, wording only
+- feature review 1 · Minor 4 — `light_screen.dart` hue gradient looks the same when the colour slider is disabled — noted, not fixed: the thumb shows the disabled state; no design rule for the track
+- feature review 1 · Minor 5 — `state.dart` `_turn` creates an empty `_lastLevels` entry for every switch toggle — noted, not fixed: harmless, cleared on reset
+- feature review 1 · Minor 6 — Patrol "set a light's brightness" does not assert the body holds only `brightness` (see T6 Minor 2) — noted, not fixed: the widget and integration tests cover the body
 
 ## Summary
 
