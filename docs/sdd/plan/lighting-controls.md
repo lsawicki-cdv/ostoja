@@ -143,7 +143,7 @@ call).
        (design §10); run `just ux`.
   - Done when: `just check` and `just ux` pass; `git diff` of the fixtures shows only added entries.
 
-- [ ] **T4: Light screen**
+- [x] **T4: Light screen**
   - Traces: design §2 G2; §5.4 Light screen; §5.7 Errors; §6 (`ui/hue_track.dart`); threats L1, L9
   - Files: `apps/mobile/lib/entry/flutter/ui/hue_track.dart` (new),
     `apps/mobile/lib/entry/flutter/lights/light_screen.dart` (new),

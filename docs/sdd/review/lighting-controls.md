@@ -15,6 +15,11 @@ Reads: docs/sdd/plan/lighting-controls.md
   - Done: all listed files changed as planned; none outside the list
   - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/patrol_test/app_test.dart`
+- T4
+  - Planned: the `Files:` line of T4, wrapped over several lines
+  - Done: all listed files changed as planned; none outside the list
+  - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
+  - Files: `apps/mobile/lib/entry/flutter/lights/light_screen.dart`, `apps/mobile/test/unit/entry/hue_track_test.dart`, `apps/mobile/test/widget/light_screen_test.dart`
 
 ## Findings
 
@@ -22,6 +27,10 @@ Reads: docs/sdd/plan/lighting-controls.md
 - T1 code review 1 · Minor 2 — `formatLight` in `channel_texts.dart` guards on `hasDimmer`/`hasRgb` though `_light` already nulls absent parts — noted, not fixed: harmless, matches the design's "levels the function has"
 - T2 code review 1 · Minor 1 — `pending_tracker.dart` uses `_shutTolerance` for the light 2-point tolerance, a shutter-sounding name — noted, not fixed: same value by design §5.5, naming only
 - T2 code review 1 · Minor 2 — `pending_tracker.dart` `SetLight()` case casts `c.state as LightState` instead of binding the pattern — noted, not fixed: style only
+- T4 code review 1 · Minor 1 — `light_screen.dart` uses `Colors.transparent` for the hue slider track, a colour literal outside `ui/` (ADR-0010) — noted, not fixed: not a visible colour; the only visible non-theme colours are in `ui/hue_track.dart`
+- T4 code review 1 · Minor 2 — `light_screen.dart` gradient padding 24 and height 4 are hard-coded to line up with the Slider track — noted, not fixed: the T6 light-screen goldens show the alignment
+- T4 code review 1 · Minor 3 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code — noted, not fixed: wording only
+- T4 code review 1 · Minor 4 — the hue-track tests were not run red first — noted, not fixed: process only; both tests check behaviour the code has
 
 ## Summary
 

@@ -1,0 +1,22 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/hue_track.dart';
+
+void main() {
+  test('hue 0, 120 and 240 are full-saturation red, green and blue', () {
+    expect(hueColor(0), const Color(0xFFFF0000));
+    expect(hueColor(120), const Color(0xFF00FF00));
+    expect(hueColor(240), const Color(0xFF0000FF));
+  });
+
+  test('the gradient covers hue 0 to 359', () {
+    final g = hueTrack();
+    expect(g.stops!.first, 0);
+    expect(g.stops!.last, 1);
+    expect(g.colors.first, hueColor(0));
+    expect(g.colors.last, hueColor(359));
+    expect(g.colors, contains(hueColor(120)));
+    expect(g.colors, contains(hueColor(240)));
+  });
+}
