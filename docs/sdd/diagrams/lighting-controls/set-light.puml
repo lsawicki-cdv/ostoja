@@ -31,7 +31,7 @@ alt 202
     list -> pending : onRefresh(channels, startedAt:)
     note right of pending : confirmed when every sent value is within 2\n(hue within 2 degrees around 359-0)\nafter 30 s: "Not confirmed by the device",\na later match still clears it
   end
-else 400 / other 4xx
+else 400 / other 4xx except 401, 403
   cloud --> rest : 4xx
   rest --> uc : ActionRejected
   uc --> list : ActionRejected

@@ -117,9 +117,10 @@ LightState      on: bool?, brightness: int?, whiteTemperature: int?, hue: int?, 
 
 - `possibleActions` name `SET_RGBW_PARAMETERS` maps to `setLight`; `TOGGLE` and `COPY` stay ignored.
 - `_state` for the light kind reads `on`, and, by the function's parts, `brightness`, `white_temperature`, `hue` and
-  `color_brightness`, under the existing rules: a missing key gives null, a wrongly typed one makes the reply a
-  `ServerError`, a number outside its range (0–100, `hue` 0–359) becomes null. Keys of parts the function lacks are
-  not read. The staircase timer is parsed as a switch.
+  `color_brightness`, under the existing rules: a missing key gives null, a key that is not a number (or, for `on`,
+  not a bool) makes the reply a `ServerError`, and a number is read as `num` and rounded to `int`, as `shut` and
+  `fillLevel` are; a value outside its range (0–100, `hue` 0–359) becomes null. Keys of parts the function lacks are
+  not read; `color`, `hsv` and `rgb` are not read. The staircase timer is parsed as a switch.
 - `execute` sends `SetLight` as `{"action": "SET_RGBW_PARAMETERS", "brightness": b, "white_temperature": w, "hue": h,
   "color_brightness": c}`, leaving out null values. Failures map as today.
 - `RefreshChannelStates` and `ExecuteChannelAction` are unchanged.
@@ -127,9 +128,10 @@ LightState      on: bool?, brightness: int?, whiteTemperature: int?, hue: int?, 
 ### 5.3 Card and list
 
 - A light card shows the `Switch` (when the channel offers `turnOn` and `turnOff`, as switches do) and the value line
-  "off", or "on, 60 %" with `brightness` when the function `hasDimmer`, else `colorBrightness`; "unknown" when `on`
-  is null, and "on" alone when the level is null. A light card that offers `setLight` opens the light screen on tap
-  and shows the chevron.
+  "off", or "on" followed by the levels the function has: "on, 60 %" (`brightness`, 180 and 185), "on, colour 80 %"
+  (`colorBrightness`, 190), "on, 60 %, colour 80 %" (200 and 205, so a light lit only by its RGB part reads "on, 0 %,
+  colour 80 %"); a null level is left out, and "unknown" shows when `on` is null. A light card that offers `setLight`
+  opens the light screen on tap and shows the chevron.
 - The staircase timer card is a switch card ("on", "off", "unknown").
 - `ChannelCard` and `ChannelListScreen` gain an optional `onOpenLight`, as `onOpenCover`; `app.dart` wires it to push
   `LightScreen`.
@@ -142,9 +144,10 @@ LightState      on: bool?, brightness: int?, whiteTemperature: int?, hue: int?, 
 controller as the cover screen does:
 
 - An on/off `Switch` as on the card.
-- Sliders by the function's parts, each 0–100 in steps of 1 unless noted, labelled with the chosen value: "Brightness"
-  (`hasDimmer`), "White temperature" (`hasCct`, with "warm" and "cold" ends), "Colour" (hue 0–359, `hasRgb`, its track
-  a hue gradient) and "Colour brightness" (`hasRgb`). Each starts at the reported value; a null value disables the
+- Sliders by the function's parts, each in steps of 1 and labelled with the chosen value: "Brightness" (`hasDimmer`,
+  0–100, "60 %"), "White temperature" (`hasCct`, 0–100, "30 %", with "warm" at 0 and "cold" at 100), "Colour" (`hasRgb`,
+  hue 0–359, "120°", its track a hue gradient) and "Colour brightness" (`hasRgb`, 0–100, "80 %"). The semantics value
+  text is the same as the label. Each starts at the reported value; a null value disables the
   slider and shows "unknown". The two colour sliders are disabled unless both `hue` and `colorBrightness` are known.
 - Releasing a slider (`onChangeEnd`) sends one `SetLight` with that value only; a colour slider sends `hue` and
   `colorBrightness` together, the other taken from the screen. Nothing is sent while dragging, nor when the released
@@ -164,16 +167,18 @@ controller as the cover screen does:
 - `addHandmade` appends one channel each for 180, 185, 190, 200, 205 with `possibleActions` `SET_RGBW_PARAMETERS`,
   `TURN_ON`, `TURN_OFF`, `TOGGLE`, `COPY`, and one for 300 with `TURN_ON`, `TURN_OFF`, `TOGGLE`, `COPY` (research
   supla-source-control §3), after the cover entries, so earlier ids do not change. Light states start on, with
-  `brightness` 60, `white_temperature` 50, `hue` 120, `color_brightness` 80 and `color` for the parts each function
-  has; the staircase timer starts off. The sanitiser keeps `brightness`, `white_temperature`, `hue`,
-  `color_brightness` and `color`.
+  `brightness` 60, `white_temperature` 50, `hue` 120 and `color_brightness` 80 for the parts each function has (no
+  `color`, `hsv` or `rgb`: the app does not read them); the staircase timer starts off. The sanitiser keeps the number
+  keys `brightness`, `white_temperature`, `hue` and `color_brightness`.
 - The committed fixture files get the same entries by hand, marked `"_handmade": true`, as cover-controls did; the
   sanitiser test that compares `addHandmade` with the files covers them.
 - `CloudState.apply` accepts `SET_RGBW_PARAMETERS` with 1 to 4 keys from `brightness`, `white_temperature`, `hue`,
-  `color_brightness`, each an integer in range, `hue` and `color_brightness` only together, and only keys of the
-  function's parts; anything else gets 400. It stores the values and sets `on` as the cloud reports it (a level above
-  0). `TURN_OFF` on a light sets `on` false and the reported levels 0, keeping the last ones; `TURN_ON` sets `on` true
-  and restores them (100 for a level that was never above 0).
+  `color_brightness`, each an integer in range (`hue` 0–359, others 0–100); an out-of-range value gets 400, as in the
+  cloud. A key outside these four also gets 400: stricter than the cloud, which accepts other keys the app never sends
+  (§12). Pairing `hue` with `color_brightness` is an app rule (`SetLight`), not checked by the fake; a key of a part the
+  function lacks is accepted and not stored, as nothing shows the cloud rejecting it. It stores the values and sets `on`
+  as the cloud reports it (a level above 0). `TURN_OFF` on a light sets `on` false and the reported levels 0, keeping
+  the last ones; `TURN_ON` sets `on` true and restores them (100 for a level that was never above 0).
 
 ### 5.7 Errors
 
@@ -207,13 +212,13 @@ Approach B (Clean Architecture), as in ADR-0005:
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `fromId`, `kind`, `supports`, `hasDimmer`/`hasCct`/`hasRgb` for the six functions; `SetLight` refuses no values, out-of-range values and a lone `hue` or `colorBrightness`; `PendingTracker` confirms `SetLight` within 2 points (hue across 359–0) and not outside, and `TurnOn`/`TurnOff` on `LightState.on`; value line and icon index | `test/unit/` |
-| Integration | Adapter against the fake: the five lights load as the light kind with `setLight` offered and only their parts set; the staircase timer as a switch; `SET_RGBW_PARAMETERS` body; the fake answers 202 for `brightness` on 180, 400 for `hue` without `color_brightness`, for `white_temperature` on 180, for `brightness: 101`. `MockClient`: a string `brightness` gives `ServerError`, `hue` 360 gives null | `test/integration/` |
-| Widget | Card: Switch, value line, chevron and tap for a light offering `setLight`; staircase card as a switch. Light screen: sliders by function, a null value disables its slider, release sends one `SetLight` with the moved value (colour as a pair), no send while dragging or for an unchanged value, disabled offline, a new reported value resets the slider, semantics | `test/widget/` |
+| Unit | `fromId`, `kind`, `supports`, `hasDimmer`/`hasCct`/`hasRgb` for the six functions; `SetLight` refuses no values, out-of-range values and a lone `hue` or `colorBrightness`; `PendingTracker` confirms `SetLight` within 2 points (hue across 359–0) and not outside, and `TurnOn`/`TurnOff` on `LightState.on`; value line per function, including "on, 0 %, colour 80 %" for 200, and icon index | `test/unit/` |
+| Integration | Adapter against the fake: the five lights load as the light kind with `setLight` offered and only their parts set; the staircase timer as a switch; a `SetLight` on 180 is answered 202. `MockClient`: the `SET_RGBW_PARAMETERS` body leaves out null values; a string `brightness` gives `ServerError`; `hue` 360 gives null; `brightness` 60.0 reads as 60 | `test/integration/` |
+| Widget | Card: Switch, value line, chevron and tap for a light offering `setLight`; staircase card as a switch. Light screen: sliders by function, a null value disables its slider, release sends one `SetLight` with the moved value (colour as a pair), no send while dragging or for an unchanged value, the screen's `Switch` sends `TurnOn`/`TurnOff`, pending, "Not confirmed by the device" and the action error show, disabled offline, a new reported value resets the slider, value texts and semantics | `test/widget/` |
 | Golden | Light screen for 180 and 205, light and dark; list with a light card | `test/goldens/` |
-| Fake cloud | `apply` for `SET_RGBW_PARAMETERS`, `TURN_ON` and `TURN_OFF` on a light; hand-made entries match the fixture files | `packages/supla_fake_cloud/test/` |
+| Fake cloud | `apply`: `SET_RGBW_PARAMETERS` with `brightness` on 180 → 202 and stored; `hue` alone on 190 → 202; `white_temperature` on 180 → 202, not stored; `brightness: 101`, `hue: 360` and an extra key → 400; `TURN_OFF` then `TURN_ON` on a light restores its levels; hand-made entries match the fixture files | `packages/supla_fake_cloud/test/` |
 | Live | Unchanged (no light on the account) | `test/live/` |
-| UX | Patrol: open the CCT and RGB light (205), move brightness, see one `SET_RGBW_PARAMETERS` and pending clear; switch a light off from its card | `patrol_test/` |
+| UX | Patrol: open the CCT and RGB light (205), move brightness, see one `SET_RGBW_PARAMETERS` and pending clear; switch a light off from its card; "toggle a switch" finds the power switch by function | `patrol_test/` |
 
 ## 9. Open questions
 
@@ -223,15 +228,21 @@ None.
 
 - Dimmer, CCT dimmer, RGB lighting, dimmer and RGB, CCT dimmer and RGB, staircase timer: were "unsupported in this
   version"; now light cards (and a switch card for 300) with controls. No test relies on these being unsupported (the
-  unsupported-label tests use function 290); consequence: the list shows six more cards with the fake cloud.
+  unsupported-label tests use function 290); consequence: the list shows six more cards with the fake cloud; their
+  leading icon changes from the unsupported icon to `Icons.lightbulb` (lights) or the switch icon (300), and a user
+  icon shows image 1 when the light is on; the new `LightState` adds a case to every exhaustive switch over
+  `ChannelState` (adapter, card, texts, icon, pending) and the function id-count test changes.
 - Switch card `Switch`: shown for switches (130, 140); now also for the five lights and the staircase timer when they
-  offer `turnOn` and `turnOff`. Relied on by the card tests and goldens; consequence: tests added, existing goldens
-  unchanged (no light in them).
+  offer `turnOn` and `turnOff`. Relied on by the card tests, the goldens and Patrol "sign in, see list, toggle a
+  switch", which taps the first `Switch` on the list and expects it off; consequence: card tests added, existing
+  goldens unchanged (no light in them), and that Patrol test finds the power switch's card by function through
+  `/api/3/channels`, as "stop a shutter" does since cover-controls, because a hand-made light (on) may come first.
 - `PendingTracker` on/off matching: matched `SwitchState.on` only; now also `LightState.on`. Relied on by the card
   Switch; consequence: a light's Switch shows pending until the light reports the state.
-- Hand-made fixture entries: six more appended after the cover entries, added by hand and regenerated by the next
-  `just record-fixtures`, as in cover-controls; consequence: the existing hand-made ids are unchanged and the
-  sanitiser test keeps the files equal to `addHandmade`.
+- Hand-made fixture entries and the sanitiser: six more appended after the cover entries, added by hand and
+  regenerated by the next `just record-fixtures`, as in cover-controls; consequence: the existing hand-made ids are
+  unchanged, the sanitiser test keeps the files equal to `addHandmade`, and the sanitiser's state allow-list also
+  keeps `brightness`, `white_temperature`, `hue` and `color_brightness`.
 - Replies that fail: the six functions were unsupported, so none of their keys was checked; now a wrongly typed `on`,
   `brightness`, `white_temperature`, `hue` or `color_brightness` of a function's parts makes the reply a
   `ServerError`, as for any key of a channel's own kind. Relied on by the first load and the poll backoff;
@@ -243,12 +254,22 @@ None.
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/cover-controls.md | §5.1 Domain | "ActionKind turnOn \| turnOff \| reveal \| shut \| stop \| shutPartially \| setTemperature" (code block, alignment spaces collapsed) | stale | `ActionKind` also has `setLight`, and `ChannelAction` has `SetLight` (lighting-controls design §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | §5.2 Ports and domain types | "ChannelAction TurnOn \| TurnOff \| Reveal \| Shut \| Stop \| SetTemperature(celsius)" (code block, alignment spaces collapsed) | stale | `ChannelAction` also has `SetLight(brightness, whiteTemperature, hue, colorBrightness)` (lighting-controls design §5.1), besides `ShutPartially` from cover-controls |
+| docs/sdd/design/mobile-app-foundation.md | §5.3 Flows, Act | "`REVEAL` / `SHUT` / `STOP` for roller shutters" | stale | Lights also take `SET_RGBW_PARAMETERS` with `brightness`, `white_temperature`, `hue` and `color_brightness`, and the staircase timer takes `TURN_ON`/`TURN_OFF` (lighting-controls design §5.2) |
+| docs/sdd/design/mobile-app-foundation.md | §5.4 Fake Supla Cloud | "Fixtures are recorded from the engineer's account by `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token with placeholders; the engineer reviews the diff before committing." | stale | The lighting-controls hand-made entries are also added to the fixture files by hand, marked `"_handmade": true`, and regenerated by the next recording (lighting-controls design §5.6) |
+| docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`SwitchState` \| 130, 140, 960, 970 \| `on` (`on`)" | stale | `SwitchState` also serves the staircase timer 300, and a new `LightState` serves 180, 185, 190, 200, 205 with `on`, `brightness`, `whiteTemperature`, `hue`, `colorBrightness` (lighting-controls design §5.1) |
+| docs/sdd/design/sensors-meters-icons.md | §5.4 Pending, polling and actions | "`PendingTracker` matches on the state kind (`SwitchState.on`, `ThermostatState.targetTemperature`); its rules and timings are M1's." | stale | It also matches `LightState.on` for `TurnOn`/`TurnOff`, and every value of a `SetLight` within 2 points (hue within 2 degrees across 359–0); timings stay M1's (lighting-controls design §5.5) |
+| docs/sdd/design/sensors-meters-icons.md | §5.5 Fixtures, fake cloud and live checks | "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1." | stale | As the mobile-app-foundation §5.4 row: the light entries are added by hand, then regenerated by recording (lighting-controls design §5.6) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "Fixtures are refreshed by a recording command that strips identifiers and secrets; changes are reviewed before commit." | stale | Recording stays the way fixtures are refreshed; lighting-controls adds its hand-made entries by hand once, and recording regenerates them (lighting-controls design §5.6) (ADR, not annotated) |
+| docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "`ChannelState` (in `apps/mobile/lib/domain/entities/`) is a sealed class with one subtype per state kind: `SwitchState`, `ShutterState`, `ThermostatState`, `ClimateState`, `ScalarState`, `BinaryState`, `TankState`, `ElectricityMeterState`, `ImpulseCounterState` and `UnsupportedState`." | stale | The decision stands; `LightState` is a new subtype for the new light kind (lighting-controls design §4, §5.1) (ADR, not annotated) |
+| docs/sdd/design/cover-controls.md | §5.1 Domain | "ChannelAction TurnOn \| TurnOff \| Reveal \| Shut \| Stop \| SetTemperature(celsius) \| ShutPartially(percent: int?, tilt: int?)" (code block, line break, comment and alignment spaces collapsed) | stale | `ChannelAction` also has `SetLight` (lighting-controls design §5.1) |
+| docs/sdd/design/cover-controls.md | §5.1 Domain | "ActionKind turnOn \| turnOff \| reveal \| shut \| stop \| shutPartially \| setTemperature" (code block, alignment spaces collapsed) | stale | `ActionKind` also has `setLight` (lighting-controls design §5.1) |
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "`ChannelFunction.supports` lists what the app can draw per function: switches 130 and 140 `turnOn`/`turnOff`; the seven covers `reveal`, `shut`, `stop`, `shutPartially`; thermostat 420 `setTemperature`; nothing for every other function." | stale | Also the five lights `turnOn`, `turnOff`, `setLight`, and the staircase timer 300 `turnOn`, `turnOff` (lighting-controls design §5.1) |
 | docs/sdd/design/cover-controls.md | §5.2 Adapter and use cases | "maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`, `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored." | stale | `SET_RGBW_PARAMETERS` also maps, to `setLight` (lighting-controls design §5.2) |
 | docs/sdd/design/mobile-app-foundation.md | §5.3 Flows, Supported functions | "Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER` (110), `HVAC_THERMOSTAT` (420)" | stale | Also 180, 185, 190, 200, 205 and 300 (lighting-controls design §5.1), besides the covers cover-controls added |
 | docs/sdd/design/sensors-meters-icons.md | §5.3 User icons | "The index follows the cloud's visual-state order (research `cloudhist-user-icons.md` F2a): 1 when a `SwitchState` is on, a `BinaryState` is hi, or a `ShutterState` is fully shut" | stale | Also 1 when a `LightState` is on; the four visual states of 200 and 205 are not distinguished (lighting-controls design §5.3) |
-| docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "Controls: a `Switch` at the card's top right for switches" | stale | Also for lights and the staircase timer when they offer `turnOn` and `turnOff`; a light card offering `setLight` also shows the chevron and opens the light screen (lighting-controls design §5.3) |
+| docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "Controls: a `Switch` at the card's top right for switches" | stale | Also for lights and the staircase timer when they offer `turnOn` and `turnOff` (lighting-controls design §5.3) |
+| docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "every card that opens a screen on tap (thermostat, meter, and climate when `onOpenHistory` is set) shows a chevron" | stale | A light card that offers `setLight` also opens a screen (the light screen) and shows the chevron, besides the cover cards from cover-controls (lighting-controls design §5.3) |
 
 ## 12. Assumptions
 
@@ -257,6 +278,10 @@ None.
 - The cloud accepts `color_brightness` with `hue` despite the spec marking it deprecated, and `brightness` and
   `white_temperature` in `SET_RGBW_PARAMETERS` though the spec does not list them (research supla-api-spec §3).
 - A light reports a value within 2 points of the requested one once it has applied it.
+- The cloud sends the light levels, `hue` included, as numbers (integers or whole floats); `hue` is computed by the
+  cloud from the colour and its type is not documented.
+- The fake's 400 for a key other than the four the app sends does not hide a case the app needs: the app sends only
+  those four.
 - The hand-made `possibleActions` for the six functions match the real cloud's (research supla-source-control §3; no
   such channel on the account to check).
 - A staircase timer whose run time is shorter than the time to the next refresh may never report "on"; its `TurnOn`
