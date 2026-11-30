@@ -63,7 +63,7 @@ Non-goals:
 view are all in.
 
 **Schedule switch while off.** The selector is disabled while the thermostat is off: whether
-`SWITCH_TO_PROGRAM_MODE` also turns it on is not known (research open question 8), so the result would be a guess.
+`SWITCH_TO_PROGRAM_MODE` also turns it on is not known (§12), so the result would be a guess.
 
 **Where the controls live (engineer, 2026-11-30).** (a) On/off as a `Switch` on the card and the screen, schedule/manual
 on the screen (chosen); (b) everything on the screen only. (a) follows the card rule switches and lights already use
@@ -144,7 +144,8 @@ Channel          + schedule: WeeklySchedule?   // from config.weeklySchedule
 - `RefreshChannelStates` copies `schedule` and `heatCoolOffset` from the loaded channel, as it copies
   `temperatureRange`.
 - The 422 heat/cool gap comes from `config.temperatureConstraints.heatCoolOffsetMin` (the key the recorded config
-  carries); `Channel` gains `heatCoolOffset: double?`, read with `temperatureRange`, null when missing.
+  carries); `Channel` gains `heatCoolOffset: double?`, read with `temperatureRange`, null when missing or not a
+  number (as `temperatureRange` is).
 
 ### 5.3 Card and list
 
@@ -152,8 +153,9 @@ Channel          + schedule: WeeklySchedule?   // from config.weeklySchedule
   (false when unknown), as switches and lights do. It opens the thermostat screen on tap when it offers
   `setTemperature` or `setTemperatures`.
 - Secondary line: "off" when `isOn` is false (mode off or not set); otherwise today's "target 21.0 °C" (or "no
-  target set"), and for 422 "heat 20.0 °C, cool 24.0 °C" (a missing one is left out; "no target set" when both are
-  missing). "schedule, " goes in front while the schedule runs.
+  target set"), and for 422 the targets its mode uses, as on the screen: "heat 20.0 °C", "cool 24.0 °C" or "heat
+  20.0 °C, cool 24.0 °C" (both when the mode is unknown; a missing one is left out; "no target set" when none is
+  left). "schedule, " goes in front while the schedule runs.
 
 ### 5.4 Thermostat screen
 
@@ -164,18 +166,18 @@ Channel          + schedule: WeeklySchedule?   // from config.weeklySchedule
 - A two-choice selector "Schedule" | "Manual" (key `thermostat-mode`) when the channel offers `switchToProgram` and
   `switchToManual`; selecting the other choice sends `SwitchToProgram` or `SwitchToManual` at once. It is disabled
   while offline, while `isOn` is not true, and while `scheduleRunning` is null: whether a schedule switch also turns an
-  off thermostat on is not known (research open question 8), so the user turns it on first.
+  off thermostat on is not known (§12), so the user turns it on first.
 - Target controls (the 420 dial, stepper and Confirm; the 422 rows and Confirm) are disabled while offline and while
   `isOn` is not true: a target sent to an off thermostat may never be reported, so its pending could not clear.
 - 420: the dial, stepper and Confirm as today otherwise; usable in schedule mode too (§4).
 - 422: instead of the dial, a "Heat" row when the mode uses heat (`HEAT`, `HEAT_COOL`) and a "Cool" row when it uses
-  cool (`COOL`, `HEAT_COOL`); both rows when the mode is unknown. Keys `heat-down`, `heat-up`, `cool-down`, `cool-up`.
-  Each row steps 0.5 °C within `temperatureRange` (from the default constraint, `room`, which is also what
-  `HVAC_SET_TEMPERATURES` checks); a row whose reported target is null shows "no target set" and cannot step, as the
-  dial does today. One Confirm (key `targets-confirm`) sends one `SetTemperatures` with the changed values only. It is
-  disabled as above, when nothing changed, and, when both rows have values, while heat is more than cool minus
-  `heatCoolOffset` (0 when null); the screen then says "Heat must be at least N °C below cool". Each row drops the
-  user's value when its reported target changes, as the dial does.
+  cool (`COOL`, `HEAT_COOL`); both rows, disabled, while the thermostat is off, and both when the mode is unknown. Keys
+  `heat-down`, `heat-up`, `cool-down`, `cool-up`. Each row steps 0.5 °C within `temperatureRange` (from the default
+  constraint, `room`, which is also what `HVAC_SET_TEMPERATURES` checks); a row whose reported target is null shows "no
+  target set" and cannot step, as the dial does today. One Confirm (key `targets-confirm`) sends one `SetTemperatures`
+  with the changed values only. It is disabled as above, when nothing changed, and, when both rows have values, while
+  heat is more than cool minus `heatCoolOffset` (0 when null); the screen then says "Heat must be at least N °C below
+  cool". Each row drops the user's value when its reported target changes, as the dial does.
 - A "Schedule" button (key `thermostat-schedule`) opens the schedule screen when `channel.schedule` is not null.
 - Pending, "Not confirmed by the device", the action error and `ErrorBanner` as today.
 
@@ -184,8 +186,8 @@ Channel          + schedule: WeeklySchedule?   // from config.weeklySchedule
 `ScheduleScreen` (`entry/flutter/thermostat/schedule_screen.dart`), read-only, from `channel.schedule`: one section per
 day, Monday first, listing `WeeklySchedule.day` ranges as "06:00–08:00  Program 1 · 21.0 °C" (a heat program shows its
 heat setpoint, a cool program its cool setpoint, a heat-and-cool program "heat 20.0 °C, cool 24.0 °C"; a missing
-setpoint is left out) and "22:00–24:00  off". It shows no
-controls and does not refresh: it is the schedule as loaded at sign-in or app start.
+setpoint is left out) and "22:00–24:00  off". It shows no controls and does not refresh: it is the schedule as loaded at
+sign-in or app start.
 
 ### 5.6 Pending
 
@@ -200,9 +202,10 @@ controls and does not refresh: it is the schedule as loaded at sign-in or app st
 ### 5.7 Fake cloud and fixtures
 
 - The sanitiser keeps `weeklySchedule` only by replacing it: a recorded schedule (it shows when the household is home)
-  becomes one fixed made-up schedule (weekdays 06:00–08:00 and 16:00–22:00 program 1 at 21 °C, otherwise program 2 at
-  17 °C; weekends 08:00–23:00 program 1). The state allow-list adds `weeklyScheduleTemporalOverride`; `mode`, `manual`
-  and `temperatureCool` are kept already, and the config allow-list already keeps `heatCoolOffsetMin`.
+  becomes one fixed made-up schedule (weekdays 06:00–08:00 and 16:00–22:00 program 1 at 21 °C, otherwise program 2 at 17
+  °C; weekends 08:00–23:00 program 1, otherwise program 2; no quarter is off). The state allow-list adds
+  `weeklyScheduleTemporalOverride`; `mode`, `manual` and `temperatureCool` are kept already, and the config allow-list
+  already keeps `heatCoolOffsetMin`.
 - `addHandmade` appends a 422 (`HVAC_THERMOSTAT_HEAT_COOL`) after the lights, with `possibleActions` `TURN_ON` 60,
   `TURN_OFF` 70, `SWITCH_TO_PROGRAM_MODE` 231, `SWITCH_TO_MANUAL_MODE` 232, `HVAC_SET_TEMPERATURES` 233 (as research
   supla-api-spec §3 lists 422; `HVAC_SET_TEMPERATURE` is left out, and the app does not use it on 422); state mode
@@ -210,12 +213,13 @@ controls and does not refresh: it is the schedule as loaded at sign-in or app st
   `temperatureConstraints` (room 5–30, `heatCoolOffsetMin` 2) and the made-up schedule. The committed fixture files get
   the same entry by hand, as in cover-controls and lighting-controls. The recorded 420s get their schedule at the next
   `just record-fixtures`; until then they have none.
-- `CloudState.apply` on a thermostat: `TURN_OFF` stores the mode and sets `mode` `OFF`; `TURN_ON` restores the stored
-  mode (`HEAT` when none); `SWITCH_TO_PROGRAM_MODE` sets `manual` false; `SWITCH_TO_MANUAL_MODE` sets `manual` true
-  and `weeklyScheduleTemporalOverride` false; `HVAC_SET_TEMPERATURE` while `manual` is false also sets
-  `weeklyScheduleTemporalOverride` true; `HVAC_SET_TEMPERATURES` accepts 1 or 2 keys from `temperatureHeat`,
-  `temperatureCool`, numbers within `roomMin`–`roomMax`, and heat at most cool minus `heatCoolOffsetMin` only when
-  both are sent, as the cloud checks; anything else gets 400. All four new names are
+- `CloudState.apply` on a thermostat: `TURN_OFF` stores the mode and sets `mode` `OFF`; `TURN_ON` on an off thermostat
+  restores the stored mode (`HEAT` when none) and leaves an on one unchanged; neither sets an `on` key on a thermostat;
+  `SWITCH_TO_PROGRAM_MODE` sets `manual` false and `weeklyScheduleTemporalOverride` false; `SWITCH_TO_MANUAL_MODE` sets
+  `manual` true and `weeklyScheduleTemporalOverride` false; `HVAC_SET_TEMPERATURE` and `HVAC_SET_TEMPERATURES` while
+  `manual` is false also set `weeklyScheduleTemporalOverride` true; `HVAC_SET_TEMPERATURES` accepts 1 or 2 keys from
+  `temperatureHeat`, `temperatureCool`, numbers within `roomMin`–`roomMax`, and heat at most cool minus
+  `heatCoolOffsetMin` only when both are sent, as the cloud checks; anything else gets 400. All four new names are
   accepted only when the channel's `possibleActions` lists them, as today.
 
 ### 5.8 Errors
@@ -273,10 +277,14 @@ None.
   Relied on by the card tests, the list goldens and Patrol thermostat tests (they open the screen by tapping the
   card); consequence: list goldens change, and Patrol must tap the card body, not the `Switch`.
 - Thermostat secondary line: "target T" or "no target set"; now "off" when off and "schedule, " in front while the
-  schedule runs, and a 422 form. Relied on by `channel_texts_test` and goldens; consequence: tests and images change.
+  schedule runs, and a 422 form. Relied on by `channel_texts_test`, goldens, the card's semantics label and Patrol's
+  `', target '` finder (ux-refresh §5.7); consequence: tests and images change; the recorded 420s report `HEAT` and
+  manual, so their line keeps ", target " and the finder still works.
 - Thermostat target controls: were enabled whenever the channel was online; now also disabled while the thermostat is
   off (§5.4). Relied on by the thermostat screen tests and Patrol thermostat tests; consequence: none for the recorded
   thermostats, which report `HEAT`; a test with an off thermostat is added.
+- Heat/cool thermostat icon and tint: a 422 showed the unsupported icon; now the thermostat icon and the temperature
+  tint of other thermostat cards.
 - Thermostat screen: showed the dial, stepper and Confirm only; now also a state line, an on/off switch, a
   schedule/manual selector and a schedule button, and for 422 two target rows instead of the dial. Relied on by the
   thermostat screen tests, goldens and Patrol "change a thermostat target" and "set a thermostat target on the dial";
@@ -290,8 +298,8 @@ None.
   actions. Relied on by the card and screen pending lines; consequence: tests added.
 - Replies that fail: a wrongly typed `mode`, `manual`, `weeklyScheduleTemporalOverride` or `temperatureCool` on a
   thermostat now makes the reply a `ServerError`; these keys were not read before. A 422 was `UnsupportedState`, whose
-  keys were never checked; now a wrongly typed `temperatureMain`, `temperature`, `temperatureHeat` or battery key on a
-  422 also does. Relied on by the first load and the
+  keys were never checked; now a wrongly typed `temperatureMain`, `temperature` or `temperatureHeat` on a 422 also does
+  (the battery level stays the exception: an odd value gives null). Relied on by the first load and the
   poll backoff; consequence: such a reply shows the banner instead of a wrong state.
 - Sanitiser and fixtures: a recorded `weeklySchedule` was dropped; now replaced with a made-up schedule, and a
   hand-made 422 is appended (by hand in the fixture files, as before). Relied on by the fake-cloud tests and Patrol;
@@ -316,7 +324,7 @@ None.
 | docs/sdd/design/mobile-app-foundation.md | §5.3 Flows, Supported functions | "Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER` (110), `HVAC_THERMOSTAT` (420)" | stale | Also `HVAC_THERMOSTAT_HEAT_COOL` (422) (thermostat-modes design §5.1) |
 | docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`ThermostatState` \| 420 \| `temperature` (`temperatureMain`), `targetTemperature` (`temperatureHeat`)" | stale | `ThermostatState` serves 420 and 422 and also carries `mode`, `scheduleRunning` (`manual`), `temporaryChange` (`weeklyScheduleTemporalOverride`) and `targetCool` (`temperatureCool`) (thermostat-modes design §5.1) |
 | docs/sdd/design/sensors-meters-icons.md | §5.4 Pending, polling and actions | "`PendingTracker` matches on the state kind (`SwitchState.on`, `ThermostatState.targetTemperature`); its rules and timings are M1's." | stale | It also matches thermostat on/off, `scheduleRunning` and both targets of `SetTemperatures`; timings stay M1's (thermostat-modes design §5.6) |
-| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key `target-confirm`), unchanged in behaviour; then pending and error lines." | stale | Still for 420; the screen also has a state line, an on/off switch, a schedule/manual selector and a schedule button, and a 422 shows heat and cool rows instead of the dial (thermostat-modes design §5.4) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key `target-confirm`), unchanged in behaviour; then pending and error lines." | stale | Still for 420, except that −, + and Confirm are also disabled while the thermostat is off; the screen also has a state line, an on/off switch, a schedule/manual selector and a schedule button, and a 422 shows heat and cool rows instead of the dial (thermostat-modes design §5.4) |
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "`ChannelFunction.supports` lists what the app can draw per function: switches 130 and 140 `turnOn`/`turnOff`; the seven covers `reveal`, `shut`, `stop`, `shutPartially`; thermostat 420 `setTemperature`; nothing for every other function." | stale | Thermostat 420 also supports `turnOn`, `turnOff`, `switchToProgram`, `switchToManual`; 422 those four and `setTemperatures` (thermostat-modes design §5.1) |
 | docs/sdd/design/cover-controls.md | §5.2 Adapter and use cases | "maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`, `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored." | stale | `SWITCH_TO_PROGRAM_MODE`, `SWITCH_TO_MANUAL_MODE` and `HVAC_SET_TEMPERATURES` also map (thermostat-modes design §5.2) |
 | docs/sdd/design/mobile-app-foundation.md | §5.4 Fake Supla Cloud | "Fixtures are recorded from the engineer's account by `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token with placeholders; the engineer reviews the diff before committing." | stale | The sanitiser also replaces a recorded weekly schedule with a made-up one, and the hand-made 422 is added to the fixture files by hand (thermostat-modes design §5.7) |
@@ -332,6 +340,9 @@ None.
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "ActionKind turnOn \| turnOff \| reveal \| shut \| stop \| shutPartially \| setTemperature" (code block, alignment spaces collapsed) | stale | `ActionKind` also has `switchToProgram`, `switchToManual` and `setTemperatures` (thermostat-modes design §5.1) |
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "ChannelAction TurnOn \| TurnOff \| Reveal \| Shut \| Stop \| SetTemperature(celsius) \| ShutPartially(percent: int?, tilt: int?)" (code block, line break, comment and alignment spaces collapsed) | stale | `ChannelAction` also has `SwitchToProgram`, `SwitchToManual` and `SetTemperatures` (thermostat-modes design §5.1) |
 | docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "Fixtures are refreshed by a recording command that strips identifiers and secrets; changes are reviewed before commit." | stale | Recording stays the way fixtures are refreshed; thermostat-modes adds its hand-made 422 by hand once, and recording regenerates it (thermostat-modes design §5.7) (ADR, not annotated) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "The dial is disabled (drawn with reduced contrast, no gestures) when the channel is offline or has no target." | stale | It is also disabled while the thermostat is off (`isOn` not true) (thermostat-modes design §5.4) |
+| docs/sdd/design/mobile-app-foundation.md | §5.3 Flows, Act | "When the target is null the thermostat's list tile and detail screen show "no target set" and the stepper is disabled." | stale | Unless the thermostat is off, which shows "off" on the card and "Off" on the screen, with the stepper disabled (thermostat-modes design §5.3, §5.4) |
+| docs/sdd/design/sensors-meters-icons.md | §5.2 Display | "M1's texts stay ("unknown" for a switch without `on`, "no target set" for a thermostat without a target)" | stale | A thermostat that is off shows "off" instead (thermostat-modes design §5.3) |
 | docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "A new state shape is a new subtype; code that handles states uses exhaustive `switch` over the sealed type." | assumption | Still holds: 422 reports the same HVAC shape as 420, so it shares `ThermostatState` (thermostat-modes design §4) (ADR, not annotated) |
 
 ## 12. Assumptions
@@ -345,3 +356,6 @@ None.
 - The hand-made 422's `possibleActions` match a real 422's (research supla-source-hvac-rename §1; no such channel on
   the account).
 - A thermostat whose `masterThermostatChannelId` is set shows the schedule it reports, even if it follows the master's.
+- Whether `SWITCH_TO_PROGRAM_MODE` turns an off thermostat on is not known: the protocol comment says the command
+  enables the weekly schedule (research gaps-hvac-rename §2.3), but no source shows its effect on an off device. The
+  app does not send it while off (§5.4).
