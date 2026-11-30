@@ -1,6 +1,6 @@
 # Review — cover-controls
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/cover-controls.md
 
 ## Departures
@@ -83,4 +83,14 @@ Reads: docs/sdd/plan/cover-controls.md
 
 ## Summary
 
-—
+Built the first M3 feature: roof window (115), facade blind (900), terrace awning (910), projector screen (920),
+curtain (930) and vertical blind (940) join the roller shutter on the shutter kind, with tilt for 900/940 and a "Not
+calibrated" state. A new cover screen (`entry/flutter/covers/`) sets position and tilt with one `SHUT_PARTIALLY` per
+Set; pending clears when the position is within 2 points. Every control now needs the action in the channel's
+`possibleActions` (ADR-0012), including the switch, which needs both `TURN_ON` and `TURN_OFF`. The fake cloud has seven
+hand-made covers and the cloud's `SHUT_PARTIALLY` rules; Patrol, goldens and a read-only live check cover the rest.
+
+A pull request reviewer should look first at `Channel.offers` and the adapter's tolerant `possibleActions` parsing
+(`supla_cloud_rest_client.dart`), the cover screen's slider state and semantics (`cover_screen.dart`), the fake's
+`_shutPartially` (`packages/supla_fake_cloud/lib/src/state.dart`), and the hand-edited fixtures. Superseded notes were
+added to the mobile-app-foundation, sensors-meters-icons and ux-refresh designs.

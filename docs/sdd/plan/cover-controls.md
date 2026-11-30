@@ -238,3 +238,4 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
   - Done when: the note is committed below the statement; `just check` passes.
 
 Feature review: PASS — e0bc106
+Consistency review: PASS — a2dff5a
