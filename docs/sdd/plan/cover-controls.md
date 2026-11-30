@@ -109,7 +109,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
   - Steps: add the six enum values and their cases; add `hasTilt`.
   - Done when: `just check` passes.
 
-- [ ] **T4: `ShutterState` tilt and calibration, and the value line**
+- [x] **T4: `ShutterState` tilt and calibration, and the value line**
   - Traces: design §5.1 Domain (`ShutterState`); §5.2 Adapter and use cases (`_state`); §5.3 Card and list (value
     line); §10 Shutter value line, Out-of-range position, Replies that fail, Leading icon; threats C2
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`,

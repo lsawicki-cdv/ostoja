@@ -747,6 +747,13 @@ void main() {
         );
       });
 
+      test('a fractional shut is truncated', () async {
+        expect(
+          await parsed(ChannelFunction.rollerShutter, '{"shut":40.5}'),
+          const ShutterState(shutPercent: 40),
+        );
+      });
+
       test('shutter wrong types are ServerError', () {
         expect(
           parsed(ChannelFunction.rollerShutter, '{"shut":"a"}'),

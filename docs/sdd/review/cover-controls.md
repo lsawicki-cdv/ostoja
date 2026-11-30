@@ -28,6 +28,12 @@ Reads: docs/sdd/plan/cover-controls.md
 - T2 code review 1 · Minor 1 — `_shutterButtons` name is now slightly off: the row shows for any of reveal, shut, stop (`channel_card.dart`) — noted, not fixed: T7 reworks the card
 - T2 code review 1 · Minor 2 — import order of `../../support/channel_actions.dart` in `refresh_channel_states_test.dart` — noted, not fixed: analyzer passes
 - T3 code review 1 · Minor 1 — the seven cover functions are listed twice, in `kind` and `supports` (`channel_function.dart`) — noted, not fixed: small, matches the file's switch style
+- T4 code review 1 · Important 1 — the `_battery` doc comment ended up on the new `_shutter` (`supla_cloud_rest_client.dart`) — fixed in T4
+- T4 code review 1 · Minor 1 — no test pinned that a fractional `shut` (40.5) is truncated — fixed in T4
+- T4 code review 1 · Minor 2 — `_percent` and `_battery` repeat the 0–100 check — noted, not fixed: optional, kept separate
+- T4 code review 1 · Minor 3 — no tests for a wrongly typed tilt on a roller shutter or `notCalibrated` with a tilt — noted, not fixed: not required by the design
+- T4 code review 2 · Minor 1 — the 0–100 check is still repeated (round 1 Minor 2) — noted, not fixed: as round 1
+- T4 code review 2 · Minor 2 — no tests for tilt 0, 100 or above 100 (round 1 Minor 3) — noted, not fixed: as round 1
 
 ## Summary
 

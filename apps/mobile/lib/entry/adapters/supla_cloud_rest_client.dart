@@ -347,7 +347,6 @@ class SuplaCloudRestClient
     return h == null || h < 0 ? null : h;
   }
 
-  /// Free-form device data: anything but an int 0-100 is null, never an error.
   ShutterState _shutter(
     ChannelFunction function,
     Map<String, dynamic> s,
@@ -367,6 +366,7 @@ class SuplaCloudRestClient
   int? _percent(int? value) =>
       value != null && value >= 0 && value <= 100 ? value : null;
 
+  /// Free-form device data: anything but an int 0-100 is null, never an error.
   int? _battery(Object? extendedState) {
     if (extendedState is! Map) return null;
     final level = extendedState['batteryLevel'];
