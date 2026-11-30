@@ -153,6 +153,39 @@ void main() {
     expect($('pending'), findsNothing);
   });
 
+  patrolTest('set a cover\'s position', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final blind = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'CONTROLLINGTHEFACADEBLIND',
+    );
+    final card = Key('channel-card-${blind['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('position-slider')).waitUntilVisible();
+
+    await $.tester.drag(
+      find.byKey(const Key('position-slider')),
+      const Offset(120, 0),
+    );
+    await $.tester.drag(
+      find.byKey(const Key('tilt-slider')),
+      const Offset(60, 0),
+    );
+    await $.pump();
+    await $(const Key('cover-set')).tap();
+    await $.pump(const Duration(seconds: 2));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'SHUT_PARTIALLY');
+    expect(sent['channelId'], blind['id']);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+  });
+
   patrolTest('change a thermostat target', ($) async {
     await _launch($);
     await _signIn($);

@@ -15,6 +15,7 @@ import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
@@ -202,6 +203,27 @@ final _listChannels = [
   ),
   _ch(16, 'Wind', ChannelFunction.windSensor, const ScalarState(value: 4.5)),
   _ch(17, 'Pump', ChannelFunction.pumpSwitch, const SwitchState()),
+  _ch(
+    18,
+    'Terrace blind',
+    ChannelFunction.facadeBlind,
+    const ShutterState(shutPercent: 60, tiltPercent: 30),
+  ),
+];
+
+final _covers = [
+  _ch(
+    1,
+    'Terrace blind',
+    ChannelFunction.facadeBlind,
+    const ShutterState(shutPercent: 60, tiltPercent: 30),
+  ),
+  _ch(
+    2,
+    'Roof window',
+    ChannelFunction.roofWindow,
+    const ShutterState(shutPercent: 25),
+  ),
 ];
 
 final _thermostats = [
@@ -348,7 +370,7 @@ void _screens(
 }
 
 void main() {
-  _screens('list', _listChannels, 1600, {
+  _screens('list', _listChannels, 1800, {
     'channels': (c) => ChannelListScreen(
       controller: c,
       onOpenThermostat: (_) {},
@@ -356,6 +378,11 @@ void main() {
       onOpenHistory: (_) {},
       onOpenCover: (_) {},
     ),
+  });
+
+  _screens('cover', _covers, 560, {
+    'with tilt': (c) => CoverScreen(controller: c, channelId: 1),
+    'without tilt': (c) => CoverScreen(controller: c, channelId: 2),
   });
 
   _screens('thermostat', _thermostats, 760, {

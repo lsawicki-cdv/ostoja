@@ -198,7 +198,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     `ChannelListScreen` and regenerate the goldens for the chevron on shutter cards.
   - Done when: `just check` passes with the regenerated goldens committed.
 
-- [ ] **T8: Goldens, Patrol, live check and docs**
+- [x] **T8: Goldens, Patrol, live check and docs**
   - Traces: design §2 G6; §8 Testing approach (Golden, Live, UX); §10 CLAUDE.md line; threats C7
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/` (images),
     `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `CLAUDE.md`,

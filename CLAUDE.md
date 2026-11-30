@@ -109,7 +109,7 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   humidity of -1 means no reading.
 - The sanitiser replaces meter numbers with fixed values and clears `userIconId`.
 - Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
-- Shutters use `REVEAL`/`SHUT`/`STOP`. `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
+- Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
   (nullable) target.
 - `GET /channels/{id}/measurement-logs?afterTimestamp=&order=ASC&limit=10000` returns rows with `date_timestamp`.

@@ -39,6 +39,11 @@ Reads: docs/sdd/plan/cover-controls.md
   - Done: the same files, no others, plus the rename of `_shutterButtons` to `_coverButtons` (a T2 Minor); logged only because plan-sync may deny the commit for the later paths
   - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/list.png`
+- T8
+  - Planned: Files: the six entries of T8, listed over several lines
+  - Done: the same files, no others, plus the `cover.png` golden and a taller canvas (1800) for the list golden; logged only because plan-sync denied the commit for two of them
+  - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
+  - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/list.png`, `apps/mobile/test/goldens/goldens/ci/cover.png`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `CLAUDE.md`, `docs/sdd/evidence/cover-controls/ux-live.md`
 
 ## Findings
 
@@ -63,6 +68,7 @@ Reads: docs/sdd/plan/cover-controls.md
 - T6 code review 1 · Minor 6 — the commit carries the plan-sync departure entry — noted, not fixed: acceptable
 - T6 code review 2 · Minor 1 — a disabled slider with no reported value sits at 0 while the text says "unknown" — noted, not fixed: cosmetic, accepted by design §5.4
 - T7 code review 1 · Minor 1 — the T7 departure entry logs the `_coverButtons` rename and the plan-sync workaround — noted, not fixed: bookkeeping only
+- T8 code review 1 · Minor 1 — the edited shutter line in `CLAUDE.md:112` is about 125 characters — noted, not fixed: CLAUDE.md is not an SDD artifact; rewrap with the next CLAUDE.md edit
 
 ## Summary
 
