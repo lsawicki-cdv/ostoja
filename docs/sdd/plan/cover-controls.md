@@ -162,7 +162,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
        `/api/3/channels` and its card key), since the new covers also have Stop; run `just ux`.
   - Done when: `just check` and `just ux` pass; `git diff` of the fixtures shows only added entries.
 
-- [ ] **T6: Cover screen**
+- [x] **T6: Cover screen**
   - Traces: design §2 G2, G5; §5.4 Cover screen; §5.7 Errors; threats C1, C2
   - Files: `apps/mobile/lib/entry/flutter/covers/cover_screen.dart` (new),
     `apps/mobile/test/widget/cover_screen_test.dart` (new)

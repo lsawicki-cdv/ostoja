@@ -30,6 +30,10 @@ Reads: docs/sdd/plan/cover-controls.md
   - Done: the same two files, no others; logged only because plan-sync denied the commit for the second one
   - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
   - Files: `apps/mobile/lib/entry/flutter/covers/cover_screen.dart`, `apps/mobile/test/widget/cover_screen_test.dart`
+- T6 (sliders offline)
+  - Planned: design §5.4 names only Set as disabled while the cover is offline
+  - Done: the position and tilt sliders are disabled too while offline, not calibrated, or when `shutPartially` is not offered
+  - Why: same as the thermostat dial, which is disabled while offline; a slider that cannot be sent is misleading
 
 ## Findings
 
@@ -45,6 +49,14 @@ Reads: docs/sdd/plan/cover-controls.md
 - T4 code review 2 · Minor 1 — the 0–100 check is still repeated (round 1 Minor 2) — noted, not fixed: as round 1
 - T4 code review 2 · Minor 2 — no tests for tilt 0, 100 or above 100 (round 1 Minor 3) — noted, not fixed: as round 1
 - T5 code review 1 · Minor 1 — a re-wrapped doc comment at `sanitiser.dart:105` is 114 characters — noted, not fixed: format check passes; tidy in a later task touching the file
+- T6 code review 1 · Important 1 — sliders wrapped in `ExcludeSemantics` lost their increase and decrease actions and labels were read twice (`cover_screen.dart`) — fixed in T6
+- T6 code review 1 · Minor 1 — Set stayed enabled after a slider was moved back to the reported value — fixed in T6
+- T6 code review 1 · Minor 2 — sliders stayed enabled when `shutPartially` is not offered — fixed in T6
+- T6 code review 1 · Minor 3 — a null value shows the disabled slider at 0 beside "unknown" — noted, not fixed: accepted by design §5.4
+- T6 code review 1 · Minor 4 — per-slider reset runs in `build`, as the thermostat does — noted, not fixed: correct as is
+- T6 code review 1 · Minor 5 — theme-only styling and changed-values-only Set confirmed — noted, not fixed: no issue
+- T6 code review 1 · Minor 6 — the commit carries the plan-sync departure entry — noted, not fixed: acceptable
+- T6 code review 2 · Minor 1 — a disabled slider with no reported value sits at 0 while the text says "unknown" — noted, not fixed: cosmetic, accepted by design §5.4
 
 ## Summary
 

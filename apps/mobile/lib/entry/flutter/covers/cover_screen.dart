@@ -79,13 +79,14 @@ class _CoverScreenState extends State<CoverScreen>
     }
     final position = _chosenPosition ?? reportedPosition;
     final tilt = _chosenTilt ?? reportedTilt;
-    final movePosition = _chosenPosition != null;
-    final moveTilt = _chosenTilt != null;
-    final canSet =
+    final movePosition =
+        _chosenPosition != null && _chosenPosition != reportedPosition;
+    final moveTilt = _chosenTilt != null && _chosenTilt != reportedTilt;
+    final canMove =
         channel.online &&
         !notCalibrated &&
-        channel.offers(ActionKind.shutPartially) &&
-        (movePosition || moveTilt);
+        channel.offers(ActionKind.shutPartially);
+    final canSet = canMove && (movePosition || moveTilt);
     final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
     final error = list.actionError(channel.id);
     final theme = Theme.of(context);
@@ -103,8 +104,7 @@ class _CoverScreenState extends State<CoverScreen>
             key: const Key('position-slider'),
             label: 'Position',
             value: position,
-            enabled:
-                channel.online && !notCalibrated && reportedPosition != null,
+            enabled: canMove && reportedPosition != null,
             onChanged: (v) => setState(() => _chosenPosition = v),
           ),
           if (channel.function.hasTilt)
@@ -112,7 +112,7 @@ class _CoverScreenState extends State<CoverScreen>
               key: const Key('tilt-slider'),
               label: 'Tilt',
               value: tilt,
-              enabled: channel.online && !notCalibrated && reportedTilt != null,
+              enabled: canMove && reportedTilt != null,
               onChanged: (v) => setState(() => _chosenTilt = v),
             ),
           Wrap(
@@ -166,23 +166,26 @@ class _CoverScreenState extends State<CoverScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: Theme.of(context).textTheme.titleMedium),
-            Text(text, style: Theme.of(context).textTheme.titleMedium),
-          ],
+        // The slider's own node carries the label and value for screen readers.
+        ExcludeSemantics(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.titleMedium),
+              Text(text, style: Theme.of(context).textTheme.titleMedium),
+            ],
+          ),
         ),
-        Semantics(
-          label: label,
-          value: text,
-          child: ExcludeSemantics(
+        MergeSemantics(
+          child: Semantics(
+            label: label,
             child: Slider(
               key: key,
               value: (value ?? 0).toDouble(),
               min: 0,
               max: 100,
               divisions: 100,
+              semanticFormatterCallback: (_) => text,
               onChanged: enabled ? (v) => onChanged(v.round()) : null,
             ),
           ),

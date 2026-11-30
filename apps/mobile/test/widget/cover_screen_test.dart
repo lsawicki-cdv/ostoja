@@ -160,6 +160,24 @@ void main() {
     expect(tester.widget<FilledButton>(set).onPressed, isNull);
   });
 
+  screenTest('moving a slider back to the reported value disables set', (
+    tester,
+  ) async {
+    await pump(tester, cover(shut: 30));
+    await moveTo(tester, position, 80);
+    expect(tester.widget<FilledButton>(set).onPressed, isNotNull);
+    await moveTo(tester, position, 30);
+    expect(tester.widget<FilledButton>(set).onPressed, isNull);
+  });
+
+  screenTest('without shutPartially the sliders and set are disabled', (
+    tester,
+  ) async {
+    await pump(tester, cover(actions: {ActionKind.stop}));
+    expect(tester.widget<FilledButton>(set).onPressed, isNull);
+    expect(sliderOf(tester, position).onChanged, isNull);
+  });
+
   screenTest('set is disabled while offline', (tester) async {
     await pump(tester, cover(online: false));
     expect(find.text('offline'), findsOneWidget);
@@ -285,20 +303,25 @@ void main() {
       tester,
       cover(function: ChannelFunction.facadeBlind, shut: 40, tilt: 25),
     );
-    Finder labelled(Finder slider, String label) => find.ancestor(
-      of: slider,
-      matching: find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.label == label,
-      ),
-    );
-    expect(
-      tester.getSemantics(labelled(position, 'Position')),
-      matchesSemantics(label: 'Position', value: '40 %'),
-    );
-    expect(
-      tester.getSemantics(labelled(tilt, 'Tilt')),
-      matchesSemantics(label: 'Tilt', value: '25 %'),
-    );
+    for (final (slider, label, value) in [
+      (position, 'Position', '40 %'),
+      (tilt, 'Tilt', '25 %'),
+    ]) {
+      expect(
+        tester.getSemantics(slider),
+        matchesSemantics(
+          label: label,
+          value: value,
+          hasIncreaseAction: true,
+          hasDecreaseAction: true,
+          hasFocusAction: true,
+          isSlider: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+        ),
+      );
+    }
     handle.dispose();
   });
 }
