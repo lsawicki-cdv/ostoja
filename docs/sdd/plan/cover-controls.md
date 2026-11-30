@@ -225,7 +225,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
   - Steps: `_control()` returns the `Switch` only when the channel offers both `turnOn` and `turnOff`.
   - Done when: `just check` passes.
 
-- [ ] **T10: Annotate the ux-refresh Patrol finder rule**
+- [x] **T10: Annotate the ux-refresh Patrol finder rule**
   - Traces: consistency review
   - Files: `docs/sdd/design/ux-refresh.md`
   - Test first: none (documentation); the note is the change.

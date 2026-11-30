@@ -77,7 +77,7 @@ Reads: docs/sdd/plan/cover-controls.md
 - feature review 1 · Minor 5 — `isShutter` and its doc comment now mean "a cover that offers STOP" (`channel_card.dart:14`) — noted, not fixed: name kept to limit churn
 - feature review 1 · Minor 6 — CLAUDE.md's Architecture section does not mention `CoverScreen` or `Channel.actions` — noted, not fixed: design §6 scoped only the shutter line
 - feature review 1 · Minor 7 — `_percent` repeats `_battery`'s 0–100 check — noted, not fixed: as T4
-- branch check 1 · Important 1 — ux-refresh design §5.7 "Patrol never uses ids" no longer holds: Patrol finds cards by `Key('channel-card-<id>')` with the id read at runtime from the fake cloud by function — added as T10
+- branch check 1 · Important 1 — ux-refresh design §5.7 "Patrol never uses ids" no longer holds: Patrol finds cards by `Key('channel-card-<id>')` with the id read at runtime from the fake cloud by function — fixed in T10
 - branch check 1 · Minor 1 — the fake now checks and applies `SHUT_PARTIALLY` on recorded roller shutters, not listed in design §10 — noted, not fixed: covered by §5.6; no approved statement becomes untrue
 - branch check 1 · Minor 2 — the other logged departures (sliders disabled, subset fixture test, golden canvas, `_reveal`) need no annotation — noted, not fixed: no spec affected
 

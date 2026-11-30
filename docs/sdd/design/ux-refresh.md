@@ -229,6 +229,10 @@ ADRs:
     thermometer finder matches a semantics label ending in a single temperature
     (`RegExp(r', -?\d+\.\d °C$')`), which a thermostat's label (ending in its target text) does not match.
   - All other text and key finders stay.
+
+  > Superseded by cover-controls plan T10 · 2026-11-30: Patrol finds a card by `Key('channel-card-<id>')`, with the
+  > id read at runtime from the fake cloud's `GET /api/3/channels` by function name ("stop a shutter", "set a
+  > cover's position"); it still never uses a recorded id.
 - Accessibility: widget tests run `androidTapTargetGuideline`, `labeledTapTargetGuideline` and
   `textContrastGuideline` on the list, thermostat, meter, history and sign-in screens in light and dark; a dial test
   checks its semantics value and actions.
