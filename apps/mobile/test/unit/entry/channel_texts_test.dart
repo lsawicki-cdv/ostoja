@@ -6,6 +6,8 @@ import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 
+import '../../support/channel_actions.dart';
+
 Channel _channel(ChannelFunction function, ChannelState state) => Channel(
   id: 1,
   caption: 'C',
@@ -13,6 +15,7 @@ Channel _channel(ChannelFunction function, ChannelState state) => Channel(
   function: function,
   state: state,
   online: true,
+  actions: actionsFor(function),
 );
 
 void main() {
@@ -109,6 +112,22 @@ void main() {
         ),
         'Shut 40 %',
       );
+    });
+  });
+
+  group('shutter value line', () {
+    String line(ShutterState s) =>
+        tileValueText(_channel(ChannelFunction.facadeBlind, s));
+
+    test('position, tilt and calibration', () {
+      expect(line(const ShutterState(shutPercent: 40)), 'Shut 40 %');
+      expect(
+        line(const ShutterState(shutPercent: 40, tiltPercent: 20)),
+        'Shut 40 %, tilt 20 %',
+      );
+      expect(line(const ShutterState()), 'unknown');
+      expect(line(const ShutterState(tiltPercent: 20)), 'unknown, tilt 20 %');
+      expect(line(const ShutterState(notCalibrated: true)), 'Not calibrated');
     });
   });
 

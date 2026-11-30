@@ -37,12 +37,24 @@ final class SwitchState extends ChannelState {
 }
 
 final class ShutterState extends ChannelState {
-  const ShutterState({this.shutPercent, super.batteryLevel});
+  const ShutterState({
+    this.shutPercent,
+    this.tiltPercent,
+    this.notCalibrated = false,
+    super.batteryLevel,
+  });
 
   final int? shutPercent;
+  final int? tiltPercent;
+  final bool notCalibrated;
 
   @override
-  List<Object?> get _fields => [shutPercent, batteryLevel];
+  List<Object?> get _fields => [
+    shutPercent,
+    tiltPercent,
+    notCalibrated,
+    batteryLevel,
+  ];
 }
 
 /// `targetTemperature` null is "no target set".

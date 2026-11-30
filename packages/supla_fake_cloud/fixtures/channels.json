@@ -2743,5 +2743,365 @@
       "connectedCode": "CONNECTED",
       "on": false
     }
+  },
+  {
+    "_handmade": true,
+    "id": 65,
+    "caption": "Channel 65",
+    "iodeviceId": 23,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 115,
+    "function": {
+      "id": 115,
+      "name": "CONTROLLINGTHEROOFWINDOW"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 66,
+    "caption": "Channel 66",
+    "iodeviceId": 24,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 900,
+    "function": {
+      "id": 900,
+      "name": "CONTROLLINGTHEFACADEBLIND"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0,
+      "tiltPercent": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 67,
+    "caption": "Channel 67",
+    "iodeviceId": 25,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 910,
+    "function": {
+      "id": 910,
+      "name": "TERRACE_AWNING"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 68,
+    "caption": "Channel 68",
+    "iodeviceId": 26,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 920,
+    "function": {
+      "id": 920,
+      "name": "PROJECTOR_SCREEN"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 69,
+    "caption": "Channel 69",
+    "iodeviceId": 27,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 930,
+    "function": {
+      "id": 930,
+      "name": "CURTAIN"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 70,
+    "caption": "Channel 70",
+    "iodeviceId": 28,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 930,
+    "function": {
+      "id": 930,
+      "name": "CURTAIN"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0,
+      "notCalibrated": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 71,
+    "caption": "Channel 71",
+    "iodeviceId": 29,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 940,
+    "function": {
+      "id": 940,
+      "name": "VERTICAL_BLIND"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0,
+      "tiltPercent": 0
+    }
   }
 ]

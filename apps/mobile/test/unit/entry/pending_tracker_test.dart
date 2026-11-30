@@ -7,6 +7,8 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 
+import '../../support/channel_actions.dart';
+
 Channel channel(int id, ChannelFunction f, ChannelState s) => Channel(
   id: id,
   caption: 'c$id',
@@ -14,6 +16,7 @@ Channel channel(int id, ChannelFunction f, ChannelState s) => Channel(
   function: f,
   state: s,
   online: true,
+  actions: actionsFor(f),
 );
 
 void main() {
@@ -59,6 +62,40 @@ void main() {
 
   test('shutter pending clears at the first refresh after the action', () {
     final t = PendingTracker()..start(3, const Shut(), afterGeneration: 0);
+    t.onRefresh(startedAt: 1, [
+      channel(3, ChannelFunction.rollerShutter, const ShutterState()),
+    ]);
+    expect(t.statusOf(3), isNull);
+  });
+
+  test('ShutPartially with a percent clears within 2 points of it', () {
+    final t = PendingTracker()
+      ..start(3, ShutPartially(percent: 40), afterGeneration: 0);
+    for (final state in [
+      const ShutterState(shutPercent: 37),
+      const ShutterState(),
+    ]) {
+      t.onRefresh(startedAt: 1, [
+        channel(3, ChannelFunction.rollerShutter, state),
+      ]);
+      expect(t.statusOf(3), PendingStatus.pending);
+    }
+    for (final percent in [38, 42]) {
+      t.start(3, ShutPartially(percent: 40), afterGeneration: 0);
+      t.onRefresh(startedAt: 1, [
+        channel(
+          3,
+          ChannelFunction.rollerShutter,
+          ShutterState(shutPercent: percent),
+        ),
+      ]);
+      expect(t.statusOf(3), isNull);
+    }
+  });
+
+  test('tilt-only ShutPartially clears at the next refresh', () {
+    final t = PendingTracker()
+      ..start(3, ShutPartially(tilt: 20), afterGeneration: 0);
     t.onRefresh(startedAt: 1, [
       channel(3, ChannelFunction.rollerShutter, const ShutterState()),
     ]);

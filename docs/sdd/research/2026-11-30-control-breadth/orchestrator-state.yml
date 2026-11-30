@@ -1,0 +1,52 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-11-30T12:00:00+01:00
+  updated: 2026-11-30T16:00:00+01:00
+  task_path: docs/sdd/research/2026-11-30-control-breadth
+task:
+  title: Research for control-breadth (roadmap M3)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: control-breadth
+  research_type: mixed
+  research_question: >-
+    For each M3 function (dimmer, RGB/RGBW, CCT, gates, garage doors, locks, valves, other window types, staircase
+    timer, thermostat modes/heat-cool/weekly schedule, channel rename): Supla Cloud REST API v3 function ids,
+    actions and payloads, state keys, config, read-only cases; what fixtures and the live account contain; how the
+    app extends; live-test safety; and a recommended split of M3 into features.
+  scope:
+    included:
+      - apps/mobile, packages/supla_fake_cloud, docs/
+      - Supla Cloud OpenAPI spec and docs, public supla-cloud / supla-core / supla-android repos, Supla forum
+    excluded:
+      - design decisions, code, live actions other than reads, copying GPL-2.0 code
+    constraints:
+      - every finding cites a URL with access date or file:line
+      - no token, host, captions or ids; live findings as counts per function
+  methodology: [codebase analysis, documentation review, external web research, read-only live counts, cross-source verification]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [ostoja-app, ostoja-fixtures-live, supla-api-spec, supla-source-control, supla-source-hvac-rename, safety-and-split, gaps-core-android, gaps-hvac-rename]
+    count: 8
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for control-breadth (M3), five questions (API per function, existing data, app extension,
+      live safety, split). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 6 gathering categories (3 local, 3 web); 6 gatherers
+      launched in parallel.
+    gather: >-
+      All 6 gatherers completed; 6 findings files. Web gatherers read through WebFetch digests (mostly medium
+      confidence); supla-core and the forum were not read; live read was one GET with counts per function only.
+    gap_fill: >-
+      Engineer chose to fill gaps before merging; 2 more web gatherers (gaps-core-android, gaps-hvac-rename) read
+      supla-core, supla-android and supla-cloud raw files through the GitHub MCP tools, pinned to SHAs; both completed.
+    merge: >-
+      00-summary, 98-rejected (32 rows in 10 groups), 99-verification (4 local checks, 12 agreements, 9 contradictions)
+      written; scope check, hard-coded offers, valve unsupported and fake apply verified against local code.
+    report: >-
+      research.md written with 16 key findings, a 5-feature candidate split and 8 open questions for the design.

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -79,6 +80,114 @@ void main() {
       );
       expect(channels.any((c) => c.online), isTrue);
       expect(channels.every((c) => c.location.id > 0), isTrue);
+    });
+
+    test('a recorded roller shutter lists its possible actions', () async {
+      expect((await byFunction(ChannelFunction.rollerShutter)).actions, {
+        ActionKind.reveal,
+        ActionKind.shut,
+        ActionKind.stop,
+        ActionKind.shutPartially,
+      });
+    });
+
+    test('a thermostat keeps only the actions the app knows', () async {
+      final t = await byFunction(ChannelFunction.thermostat);
+      expect(t.actions, {
+        ActionKind.turnOn,
+        ActionKind.turnOff,
+        ActionKind.setTemperature,
+      });
+      expect(t.offers(ActionKind.turnOn), isFalse);
+      expect(t.offers(ActionKind.setTemperature), isTrue);
+    });
+
+    group('possibleActions of any shape', () {
+      Future<Set<ActionKind>> actionsOf(Object? possible) async {
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode([
+                {
+                  'id': 1,
+                  'functionId': 130,
+                  'state': {'connected': true, 'on': false},
+                  'possibleActions': ?possible,
+                },
+              ]),
+              200,
+            ),
+          ),
+        );
+        return (await mock.listChannels()).single.actions;
+      }
+
+      test('a missing list gives an empty set', () async {
+        expect(await actionsOf(null), isEmpty);
+      });
+
+      test('a non-list gives an empty set', () async {
+        expect(await actionsOf('TURN_ON'), isEmpty);
+        expect(await actionsOf({'name': 'TURN_ON'}), isEmpty);
+      });
+
+      test('an item without a string name is skipped', () async {
+        expect(
+          await actionsOf([
+            {'name': 5},
+            {'id': 10},
+            'TURN_ON',
+            {'name': 'TURN_OFF'},
+          ]),
+          {ActionKind.turnOff},
+        );
+      });
+
+      test('unknown names are ignored', () async {
+        expect(
+          await actionsOf([
+            {'name': 'TURN_ON'},
+            {'name': 'SWITCH_TO_MANUAL_MODE'},
+          ]),
+          {ActionKind.turnOn},
+        );
+      });
+    });
+
+    test('the six cover functions load as shutter-kind channels', () async {
+      final channels = await client.listChannels();
+      const tilted = {
+        ChannelFunction.facadeBlind,
+        ChannelFunction.verticalBlind,
+      };
+      for (final f in [
+        ChannelFunction.roofWindow,
+        ChannelFunction.facadeBlind,
+        ChannelFunction.terraceAwning,
+        ChannelFunction.projectorScreen,
+        ChannelFunction.curtain,
+        ChannelFunction.verticalBlind,
+      ]) {
+        final of = channels.where((c) => c.function == f).toList();
+        expect(of, isNotEmpty, reason: '$f');
+        for (final c in of) {
+          expect(c.state, isA<ShutterState>(), reason: '$f');
+          expect(c.offers(ActionKind.shutPartially), isTrue, reason: '$f');
+          final state = c.state as ShutterState;
+          expect(state.tiltPercent, tilted.contains(f) ? 0 : isNull);
+        }
+      }
+    });
+
+    test('an uncalibrated curtain has no position', () async {
+      final curtains = (await client.listChannels())
+          .where((c) => c.function == ChannelFunction.curtain)
+          .map((c) => c.state as ShutterState)
+          .toList();
+      expect(curtains, hasLength(2));
+      expect(curtains.where((s) => s.notCalibrated).single.shutPercent, isNull);
+      expect(curtains.where((s) => !s.notCalibrated).single.shutPercent, 0);
     });
 
     test('maps thermostat temperature, target and range', () async {
@@ -229,6 +338,28 @@ void main() {
           )).targetTemperature,
           21.5,
         );
+      },
+    );
+
+    test(
+      'ShutPartially sends SHUT_PARTIALLY with the given values only',
+      () async {
+        final bodies = <Object?>[];
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((r) async {
+            bodies.add(jsonDecode(r.body));
+            return http.Response('', 202);
+          }),
+        );
+        await mock.execute(1, ShutPartially(percent: 40));
+        await mock.execute(1, ShutPartially(percent: 40, tilt: 20));
+        await mock.execute(1, ShutPartially(tilt: 20));
+        expect(bodies, [
+          {'action': 'SHUT_PARTIALLY', 'percentage': 40},
+          {'action': 'SHUT_PARTIALLY', 'percentage': 40, 'tilt': 20},
+          {'action': 'SHUT_PARTIALLY', 'tilt': 20},
+        ]);
       },
     );
 
@@ -608,6 +739,67 @@ void main() {
         );
         expect(
           listed(ChannelFunction.powerSwitch, '"on"'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
+      test('shutter reads shut, tilt and notCalibrated', () async {
+        expect(
+          await parsed(ChannelFunction.rollerShutter, '{"shut":40}'),
+          const ShutterState(shutPercent: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.facadeBlind,
+            '{"shut":40,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 40, tiltPercent: 20),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.rollerShutter,
+            '{"shut":40,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.rollerShutter,
+            '{"shut":0,"notCalibrated":true}',
+          ),
+          const ShutterState(notCalibrated: true),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.facadeBlind,
+            '{"shut":150,"tiltPercent":-5}',
+          ),
+          const ShutterState(),
+        );
+        expect(
+          await parsed(ChannelFunction.facadeBlind, '{}'),
+          const ShutterState(),
+        );
+      });
+
+      test('a fractional shut is truncated', () async {
+        expect(
+          await parsed(ChannelFunction.rollerShutter, '{"shut":40.5}'),
+          const ShutterState(shutPercent: 40),
+        );
+      });
+
+      test('shutter wrong types are ServerError', () {
+        expect(
+          parsed(ChannelFunction.rollerShutter, '{"shut":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.facadeBlind, '{"tiltPercent":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.rollerShutter, '{"notCalibrated":1}'),
           throwsA(isA<ServerError>()),
         );
       });

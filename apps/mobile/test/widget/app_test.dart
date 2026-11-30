@@ -17,9 +17,11 @@ import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
   CloudAccount? account;
@@ -72,22 +74,33 @@ class FakeClient
   @override
   Future<List<Channel>> listChannels() async {
     if (listFailure != null) throw listFailure!;
-    return const [
+    return [
       Channel(
         id: 2,
         caption: 'Garden thermometer',
-        location: Location(id: 1, caption: 'Home'),
+        location: const Location(id: 1, caption: 'Home'),
         function: ChannelFunction.thermometer,
-        state: ClimateState(temperature: 20),
+        state: const ClimateState(temperature: 20),
         online: true,
+        actions: actionsFor(ChannelFunction.thermometer),
       ),
       Channel(
         id: 1,
         caption: 'Lamp',
-        location: Location(id: 1, caption: 'Home'),
+        location: const Location(id: 1, caption: 'Home'),
         function: ChannelFunction.lightSwitch,
-        state: SwitchState(on: false),
+        state: const SwitchState(on: false),
         online: true,
+        actions: actionsFor(ChannelFunction.lightSwitch),
+      ),
+      Channel(
+        id: 3,
+        caption: 'Terrace blind',
+        location: const Location(id: 1, caption: 'Home'),
+        function: ChannelFunction.rollerShutter,
+        state: const ShutterState(shutPercent: 40),
+        online: true,
+        actions: actionsFor(ChannelFunction.rollerShutter),
       ),
     ];
   }
@@ -204,6 +217,14 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  appTest('tapping a cover card opens the cover screen', (tester) async {
+    store.account = account;
+    await pump(tester);
+    await tester.tap(find.text('Terrace blind'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CoverScreen), findsOneWidget);
   });
 
   appTest('sign-out returns to sign-in and clears the store', (tester) async {

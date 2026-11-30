@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/entities/action_kind.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/channel_function.dart';
@@ -11,7 +12,7 @@ import '../pending_tracker.dart';
 import 'temperature_tint.dart';
 
 /// Whether the channel is a shutter (it offers STOP).
-bool isShutter(Channel channel) => channel.function.offers(const Stop());
+bool isShutter(Channel channel) => channel.offers(ActionKind.stop);
 
 enum _Attention { none, alarm, warning }
 
@@ -24,6 +25,7 @@ class ChannelCard extends StatelessWidget {
     required this.onOpenThermostat,
     required this.onOpenMeter,
     this.onOpenHistory,
+    this.onOpenCover,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -40,14 +42,21 @@ class ChannelCard extends StatelessWidget {
   /// Opens the history of a climate card, online or not.
   final VoidCallback? onOpenHistory;
 
+  /// Opens the cover screen of a cover that can be set to a position.
+  final VoidCallback? onOpenCover;
+
   VoidCallback? get _onTap => switch (channel.state) {
     ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
     ClimateState() => onOpenHistory,
-    _ =>
-      channel.function.offers(const SetTemperature(0))
-          ? onOpenThermostat
-          : null,
+    ShutterState() =>
+      channel.offers(ActionKind.shutPartially) ? onOpenCover : null,
+    _ => channel.offers(ActionKind.setTemperature) ? onOpenThermostat : null,
   };
+
+  bool get _hasCoverButtons =>
+      channel.offers(ActionKind.reveal) ||
+      channel.offers(ActionKind.shut) ||
+      channel.offers(ActionKind.stop);
 
   _Attention get _attention => switch (channel.state) {
     BinaryState(:final hi) when hi == true && _alarmSensor => _Attention.alarm,
@@ -171,7 +180,7 @@ class ChannelCard extends StatelessWidget {
                       Flexible(child: Text(actionError!)),
                     ],
                   ),
-                if (isShutter(c)) _shutterButtons(),
+                if (_hasCoverButtons) _coverButtons(),
               ],
             ),
           ),
@@ -194,7 +203,7 @@ class ChannelCard extends StatelessWidget {
 
   Widget? _control() {
     final c = channel;
-    if (!c.function.isControllable || !c.function.offers(const TurnOn())) {
+    if (!c.offers(ActionKind.turnOn) || !c.offers(ActionKind.turnOff)) {
       return null;
     }
     return Semantics(
@@ -211,14 +220,20 @@ class ChannelCard extends StatelessWidget {
     );
   }
 
-  Widget _shutterButtons() {
+  Widget _coverButtons() {
     VoidCallback? on(ChannelAction a) =>
         channel.online ? () => onAction(a) : null;
     return Wrap(
       children: [
-        TextButton(onPressed: on(const Reveal()), child: const Text('Reveal')),
-        TextButton(onPressed: on(const Shut()), child: const Text('Shut')),
-        TextButton(onPressed: on(const Stop()), child: const Text('Stop')),
+        if (channel.offers(ActionKind.reveal))
+          TextButton(
+            onPressed: on(const Reveal()),
+            child: const Text('Reveal'),
+          ),
+        if (channel.offers(ActionKind.shut))
+          TextButton(onPressed: on(const Shut()), child: const Text('Shut')),
+        if (channel.offers(ActionKind.stop))
+          TextButton(onPressed: on(const Stop()), child: const Text('Stop')),
       ],
     );
   }

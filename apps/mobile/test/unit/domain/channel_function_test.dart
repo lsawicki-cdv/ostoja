@@ -1,8 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ostoja_mobile/domain/entities/channel_action.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
+
+const covers = [
+  ChannelFunction.rollerShutter,
+  ChannelFunction.roofWindow,
+  ChannelFunction.facadeBlind,
+  ChannelFunction.terraceAwning,
+  ChannelFunction.projectorScreen,
+  ChannelFunction.curtain,
+  ChannelFunction.verticalBlind,
+];
 
 void main() {
   test('cloud function ids map to their functions', () {
@@ -27,6 +37,7 @@ void main() {
       80: (ChannelFunction.noLiquidSensor, StateKind.binary),
       100: (ChannelFunction.doorSensor, StateKind.binary),
       110: (ChannelFunction.rollerShutter, StateKind.shutter),
+      115: (ChannelFunction.roofWindow, StateKind.shutter),
       120: (ChannelFunction.rollerShutterSensor, StateKind.binary),
       125: (ChannelFunction.roofWindowSensor, StateKind.binary),
       130: (ChannelFunction.powerSwitch, StateKind.switchKind),
@@ -49,6 +60,11 @@ void main() {
       420: (ChannelFunction.thermostat, StateKind.thermostat),
       960: (ChannelFunction.pumpSwitch, StateKind.switchKind),
       970: (ChannelFunction.heatOrColdSourceSwitch, StateKind.switchKind),
+      900: (ChannelFunction.facadeBlind, StateKind.shutter),
+      910: (ChannelFunction.terraceAwning, StateKind.shutter),
+      920: (ChannelFunction.projectorScreen, StateKind.shutter),
+      930: (ChannelFunction.curtain, StateKind.shutter),
+      940: (ChannelFunction.verticalBlind, StateKind.shutter),
       980: (ChannelFunction.container, StateKind.tank),
       981: (ChannelFunction.septicTank, StateKind.tank),
       982: (ChannelFunction.waterTank, StateKind.tank),
@@ -64,6 +80,20 @@ void main() {
     expect(ChannelFunction.values.length, expected.length + 1);
   });
 
+  test('950 stays unsupported', () {
+    expect(ChannelFunction.fromId(950), ChannelFunction.unsupported);
+  });
+
+  test('hasTilt only for facade and vertical blinds', () {
+    for (final f in ChannelFunction.values) {
+      expect(
+        f.hasTilt,
+        f == ChannelFunction.facadeBlind || f == ChannelFunction.verticalBlind,
+        reason: f.name,
+      );
+    }
+  });
+
   test('unsupported has the unsupported kind', () {
     expect(ChannelFunction.fromId(290).kind, StateKind.unsupported);
   });
@@ -74,45 +104,38 @@ void main() {
     }
   });
 
-  test('controllable and read-only functions', () {
-    const controllable = {
-      ChannelFunction.powerSwitch,
-      ChannelFunction.lightSwitch,
-      ChannelFunction.rollerShutter,
-      ChannelFunction.thermostat,
+  test('actions supported per function', () {
+    Set<ActionKind> supported(ChannelFunction f) => {
+      for (final k in ActionKind.values)
+        if (f.supports(k)) k,
     };
-    for (final f in ChannelFunction.values) {
-      expect(f.isControllable, controllable.contains(f), reason: '$f');
+
+    expect(supported(ChannelFunction.powerSwitch), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+    });
+    expect(supported(ChannelFunction.lightSwitch), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+    });
+    for (final f in covers) {
+      expect(supported(f), {
+        ActionKind.reveal,
+        ActionKind.shut,
+        ActionKind.stop,
+        ActionKind.shutPartially,
+      }, reason: f.name);
     }
-    expect(ChannelFunction.thermometer.isControllable, isFalse);
-    expect(ChannelFunction.pumpSwitch.isControllable, isFalse);
-    expect(ChannelFunction.unsupported.isControllable, isFalse);
-  });
-
-  test('actions offered in the UI per function', () {
-    final actions = <ChannelAction>[
-      const TurnOn(),
-      const TurnOff(),
-      const Reveal(),
-      const Shut(),
-      const Stop(),
-      const SetTemperature(21),
-    ];
-    Set<Type> offered(ChannelFunction f) =>
-        actions.where(f.offers).map((a) => a.runtimeType).toSet();
-
-    expect(offered(ChannelFunction.powerSwitch), {TurnOn, TurnOff});
-    expect(offered(ChannelFunction.lightSwitch), {TurnOn, TurnOff});
-    expect(offered(ChannelFunction.rollerShutter), {Reveal, Shut, Stop});
-    expect(offered(ChannelFunction.thermostat), {SetTemperature});
-    for (final f in [
-      ChannelFunction.thermometer,
-      ChannelFunction.humidityAndTemperature,
-      ChannelFunction.pumpSwitch,
-      ChannelFunction.heatOrColdSourceSwitch,
-      ChannelFunction.unsupported,
-    ]) {
-      expect(offered(f), isEmpty, reason: '$f');
+    expect(supported(ChannelFunction.thermostat), {ActionKind.setTemperature});
+    for (final f in ChannelFunction.values.where(
+      (f) => !{
+        ChannelFunction.powerSwitch,
+        ChannelFunction.lightSwitch,
+        ChannelFunction.thermostat,
+        ...covers,
+      }.contains(f),
+    )) {
+      expect(supported(f), isEmpty, reason: '$f');
     }
   });
 

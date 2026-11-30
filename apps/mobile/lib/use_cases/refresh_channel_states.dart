@@ -23,6 +23,7 @@ class RefreshChannelStates {
             function: c.function,
             state: s.state,
             online: s.online,
+            actions: c.actions,
             temperatureRange: c.temperatureRange,
             userIconId: c.userIconId,
           )

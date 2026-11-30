@@ -19,6 +19,8 @@ import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+import '../support/channel_actions.dart';
+
 class FakeRepo implements ChannelRepository, UserIconRepository {
   @override
   Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
@@ -50,6 +52,7 @@ Channel meter(ChannelFunction function, ChannelState state) => Channel(
   function: function,
   state: state,
   online: true,
+  actions: actionsFor(function),
 );
 
 const electricity = ElectricityMeterState(

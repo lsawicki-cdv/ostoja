@@ -18,6 +18,7 @@ import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 import '../use_cases/fake_channel_repository.dart';
+import '../../support/channel_actions.dart';
 
 Channel channel(int id, int? iconId) => Channel(
   id: id,
@@ -26,6 +27,7 @@ Channel channel(int id, int? iconId) => Channel(
   function: ChannelFunction.powerSwitch,
   state: const SwitchState(on: true),
   online: true,
+  actions: actionsFor(ChannelFunction.powerSwitch),
   userIconId: iconId,
 );
 

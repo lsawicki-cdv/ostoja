@@ -146,6 +146,13 @@ String historySummary(
     'Total ${formatHistoryAmount(total, kind, unit: unit)}',
 };
 
+/// "Shut 40 %" or "unknown", plus ", tilt 20 %"; "Not calibrated" when so.
+String formatShutter(ShutterState s) {
+  if (s.notCalibrated) return 'Not calibrated';
+  final shut = s.shutPercent == null ? 'unknown' : 'Shut ${s.shutPercent} %';
+  return s.tiltPercent == null ? shut : '$shut, tilt ${s.tiltPercent} %';
+}
+
 /// The value line of a channel card (its semantics value): primary and secondary text joined by a comma.
 String tileValueText(Channel channel) => switch (channel.state) {
   ClimateState(:final temperature, :final humidity) =>
@@ -160,8 +167,7 @@ String tileValueText(Channel channel) => switch (channel.state) {
     false => 'off',
     null => 'unknown',
   },
-  ShutterState(:final shutPercent) =>
-    shutPercent == null ? 'unknown' : 'Shut $shutPercent %',
+  final ShutterState s => formatShutter(s),
   ThermostatState(:final temperature) =>
     '${formatTemperature(temperature)}, ${cardSecondary(channel)}',
   ScalarState(:final value) => formatScalar(channel.function, value),

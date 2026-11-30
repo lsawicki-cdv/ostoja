@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
@@ -110,6 +111,29 @@ void main() {
       markTestSkipped('the account has no thermometer or electricity meter');
     }
   });
+
+  test(
+    'the safe roller shutter offers reveal, shut, stop and shutPartially',
+    () async {
+      if (safeId == null) {
+        markTestSkipped('OSTOJA_LIVE_SAFE_CHANNEL_ID is not set');
+        return;
+      }
+      // Read-only: no action is sent.
+      final channels = await client.listChannels();
+      final safe = channels.where((c) => c.id == safeId).toList();
+      expect(safe.length, 1, reason: 'safe channel not found in the list');
+      expect(
+        safe.single.actions,
+        containsAll([
+          ActionKind.reveal,
+          ActionKind.shut,
+          ActionKind.stop,
+          ActionKind.shutPartially,
+        ]),
+      );
+    },
+  );
 
   test('STOP sent to the safe roller shutter is accepted', () async {
     if (safeId == null) {

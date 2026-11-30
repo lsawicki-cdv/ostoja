@@ -50,6 +50,20 @@ Future<int> _countOn() async =>
 Switch _firstSwitch(PatrolIntegrationTester $) =>
     $.tester.widget<Switch>(find.byType(Switch).first);
 
+/// Jumps down the home list until [target] is on screen. `scrollTo` drags
+/// and times out after 5 s, which the long list now exceeds.
+Future<void> _reveal(PatrolIntegrationTester $, Finder target) async {
+  final position = $.tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position;
+  for (var o = 0.0; o <= position.maxScrollExtent + 400; o += 400) {
+    position.jumpTo(o.clamp(0, position.maxScrollExtent));
+    await $.pump(const Duration(milliseconds: 300));
+    if (target.hitTestable().evaluate().isNotEmpty) return;
+  }
+  fail('not found in the list: $target');
+}
+
 /// Jumps the home list back to the top; `scrollTo` only scrolls down.
 Future<void> _toTop(PatrolIntegrationTester $) async {
   $.tester
@@ -107,7 +121,7 @@ void main() {
     await _signIn($);
 
     final onBefore = await _countOn();
-    await $(Switch).scrollTo(step: 300, maxScrolls: 60);
+    await _reveal($, find.byType(Switch));
     expect(_firstSwitch($).value, isFalse);
     await $(Switch).tap();
     await _until($, () => _firstSwitch($).value);
@@ -119,7 +133,14 @@ void main() {
     await _launch($);
     await _signIn($);
 
-    await $('Stop').scrollTo(step: 300, maxScrolls: 60).tap();
+    // Every cover has a Stop; tap the one on the roller shutter's card.
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final shutter = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'CONTROLLINGTHEROLLERSHUTTER',
+    );
+    final card = $(Key('channel-card-${shutter['id']}'));
+    await card.scrollTo(step: 300, maxScrolls: 60);
+    await card.$('Stop').tap();
     await $.pump(const Duration(seconds: 2));
 
     // STOP changes no state, so the cloud's record of accepted actions is
@@ -128,12 +149,41 @@ void main() {
     expect(actions, hasLength(1));
     final stop = actions.single as Map<String, dynamic>;
     expect(stop['action'], 'STOP');
-    final channels = await _call('GET', '/api/3/channels') as List;
-    final channel = channels.cast<Map<String, dynamic>>().firstWhere(
-      (c) => c['id'] == stop['channelId'],
-    );
-    expect(channel['function']['name'], 'CONTROLLINGTHEROLLERSHUTTER');
+    expect(stop['channelId'], shutter['id']);
     expect($('pending'), findsNothing);
+  });
+
+  patrolTest('set a cover\'s position', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final blind = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'CONTROLLINGTHEFACADEBLIND',
+    );
+    final card = Key('channel-card-${blind['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('position-slider')).waitUntilVisible();
+
+    await $.tester.drag(
+      find.byKey(const Key('position-slider')),
+      const Offset(120, 0),
+    );
+    await $.tester.drag(
+      find.byKey(const Key('tilt-slider')),
+      const Offset(60, 0),
+    );
+    await $.pump();
+    await $(const Key('cover-set')).tap();
+    await $.pump(const Duration(seconds: 2));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'SHUT_PARTIALLY');
+    expect(sent['channelId'], blind['id']);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
   });
 
   patrolTest('change a thermostat target', ($) async {
@@ -291,7 +341,7 @@ void main() {
       of: find.byType(ChannelCard),
       matching: find.byType(Image),
     );
-    await $(userIcon).scrollTo(step: 300, maxScrolls: 60);
+    await _reveal($, userIcon);
     await _until($, () => userIcon.evaluate().isNotEmpty);
   });
 

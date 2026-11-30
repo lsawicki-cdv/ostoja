@@ -13,6 +13,7 @@ enum PendingStatus { pending, notConfirmed }
 class PendingTracker extends ChangeNotifier {
   static const timeout = Duration(seconds: 30);
   static const _targetTolerance = 0.05;
+  static const _shutTolerance = 2;
 
   final _entries = <int, _Entry>{};
 
@@ -64,7 +65,12 @@ class PendingTracker extends ChangeNotifier {
         (targetTemperature - celsius).abs() <= _targetTolerance,
       _ => false,
     },
-    Reveal() || Shut() || Stop() => true,
+    ShutPartially(:final percent?) => switch (c.state) {
+      ShutterState(:final shutPercent?) =>
+        (shutPercent - percent).abs() <= _shutTolerance,
+      _ => false,
+    },
+    Reveal() || Shut() || Stop() || ShutPartially() => true,
   };
 
   bool _isOn(Channel c, bool expected) => switch (c.state) {

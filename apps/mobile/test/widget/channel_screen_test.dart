@@ -17,15 +17,18 @@ import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+import '../support/channel_actions.dart';
+
 class FakeRepo implements ChannelRepository, UserIconRepository {
   final channels = [
-    const Channel(
+    Channel(
       id: 5,
       caption: 'Main meter',
       location: Location(id: 1, caption: 'Home'),
       function: ChannelFunction.electricityMeter,
       state: ElectricityMeterState(phases: []),
       online: true,
+      actions: actionsFor(ChannelFunction.electricityMeter),
     ),
   ];
   int stateCalls = 0;

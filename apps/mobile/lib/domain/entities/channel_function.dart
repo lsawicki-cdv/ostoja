@@ -1,4 +1,4 @@
-import 'channel_action.dart';
+import 'action_kind.dart';
 import 'history.dart';
 import 'state_kind.dart';
 
@@ -13,6 +13,7 @@ enum ChannelFunction {
   noLiquidSensor(80),
   doorSensor(100),
   rollerShutter(110),
+  roofWindow(115),
   rollerShutterSensor(120),
   roofWindowSensor(125),
   powerSwitch(130),
@@ -42,6 +43,11 @@ enum ChannelFunction {
   motionSensor(1010),
   binarySensor(1020),
   heatOrColdSourceSwitch(970),
+  facadeBlind(900),
+  terraceAwning(910),
+  projectorScreen(920),
+  curtain(930),
+  verticalBlind(940),
   unsupported(-1);
 
   const ChannelFunction(this.id);
@@ -59,7 +65,13 @@ enum ChannelFunction {
     lightSwitch ||
     pumpSwitch ||
     heatOrColdSourceSwitch => StateKind.switchKind,
-    rollerShutter => StateKind.shutter,
+    rollerShutter ||
+    roofWindow ||
+    facadeBlind ||
+    terraceAwning ||
+    projectorScreen ||
+    curtain ||
+    verticalBlind => StateKind.shutter,
     thermostat => StateKind.thermostat,
     thermometer || humidity || humidityAndTemperature => StateKind.climate,
     depthSensor ||
@@ -105,16 +117,25 @@ enum ChannelFunction {
     _ => null,
   };
 
-  bool get isControllable => switch (this) {
-    powerSwitch || lightSwitch || rollerShutter || thermostat => true,
+  /// Whether the app can draw a control for [kind] on this function.
+  bool supports(ActionKind kind) => switch (this) {
+    powerSwitch ||
+    lightSwitch => kind == ActionKind.turnOn || kind == ActionKind.turnOff,
+    rollerShutter ||
+    roofWindow ||
+    facadeBlind ||
+    terraceAwning ||
+    projectorScreen ||
+    curtain ||
+    verticalBlind =>
+      kind == ActionKind.reveal ||
+          kind == ActionKind.shut ||
+          kind == ActionKind.stop ||
+          kind == ActionKind.shutPartially,
+    thermostat => kind == ActionKind.setTemperature,
     _ => false,
   };
 
-  /// Whether the UI offers [action] for this function.
-  bool offers(ChannelAction action) => switch (this) {
-    powerSwitch || lightSwitch => action is TurnOn || action is TurnOff,
-    rollerShutter => action is Reveal || action is Shut || action is Stop,
-    thermostat => action is SetTemperature,
-    _ => false,
-  };
+  /// Whether the cover has slats whose tilt can be set.
+  bool get hasTilt => this == facadeBlind || this == verticalBlind;
 }

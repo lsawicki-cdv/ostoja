@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
@@ -92,9 +93,14 @@ class SuplaCloudRestClient
         Reveal() => 'REVEAL',
         Shut() => 'SHUT',
         Stop() => 'STOP',
+        ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
       },
       if (action is SetTemperature) 'temperature': action.celsius,
+      if (action case ShutPartially(:final percent, :final tilt)) ...{
+        'percentage': ?percent,
+        'tilt': ?tilt,
+      },
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
   }
@@ -221,6 +227,23 @@ class SuplaCloudRestClient
     return bytes;
   }
 
+  static const _actionNames = {
+    'TURN_ON': ActionKind.turnOn,
+    'TURN_OFF': ActionKind.turnOff,
+    'REVEAL': ActionKind.reveal,
+    'SHUT': ActionKind.shut,
+    'STOP': ActionKind.stop,
+    'SHUT_PARTIALLY': ActionKind.shutPartially,
+    'HVAC_SET_TEMPERATURE': ActionKind.setTemperature,
+  };
+
+  /// Tolerant on purpose: a bad list means no controls, not a failed load.
+  Set<ActionKind> _actions(Object? raw) => {
+    if (raw is List)
+      for (final item in raw)
+        if (item is Map && item['name'] is String) ?_actionNames[item['name']],
+  };
+
   Channel _channel(Map<String, dynamic> c) {
     final state = c['state'] as Map<String, dynamic>? ?? const {};
     final function = ChannelFunction.fromId(c['functionId'] as int? ?? -1);
@@ -235,6 +258,7 @@ class SuplaCloudRestClient
       function: function,
       state: _state(function, state),
       online: state['connected'] as bool? ?? false,
+      actions: _actions(c['possibleActions']),
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
       userIconId: c['userIconId'] as int?,
     );
@@ -259,10 +283,7 @@ class SuplaCloudRestClient
         on: s['on'] as bool?,
         batteryLevel: battery,
       ),
-      StateKind.shutter => ShutterState(
-        shutPercent: (s['shut'] as num?)?.toInt(),
-        batteryLevel: battery,
-      ),
+      StateKind.shutter => _shutter(function, s, battery),
       StateKind.thermostat => ThermostatState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
@@ -325,6 +346,25 @@ class SuplaCloudRestClient
     final h = (v as num?)?.toDouble();
     return h == null || h < 0 ? null : h;
   }
+
+  ShutterState _shutter(
+    ChannelFunction function,
+    Map<String, dynamic> s,
+    int? battery,
+  ) {
+    final notCalibrated = s['notCalibrated'] as bool? ?? false;
+    final shut = (s['shut'] as num?)?.toInt();
+    final tilt = function.hasTilt ? (s['tiltPercent'] as num?)?.toInt() : null;
+    return ShutterState(
+      shutPercent: notCalibrated ? null : _percent(shut),
+      tiltPercent: _percent(tilt),
+      notCalibrated: notCalibrated,
+      batteryLevel: battery,
+    );
+  }
+
+  int? _percent(int? value) =>
+      value != null && value >= 0 && value <= 100 ? value : null;
 
   /// Free-form device data: anything but an int 0-100 is null, never an error.
   int? _battery(Object? extendedState) {

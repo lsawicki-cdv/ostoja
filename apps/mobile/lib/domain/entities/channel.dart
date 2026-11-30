@@ -1,3 +1,4 @@
+import 'action_kind.dart';
 import 'channel_function.dart';
 import 'channel_state.dart';
 import 'location.dart';
@@ -10,6 +11,7 @@ class Channel {
     required this.function,
     required this.state,
     required this.online,
+    required this.actions,
     this.temperatureRange,
     this.userIconId,
   });
@@ -20,6 +22,14 @@ class Channel {
   final ChannelFunction function;
   final ChannelState state;
   final bool online;
+
+  /// What the cloud lists in `possibleActions`, limited to the kinds we know.
+  final Set<ActionKind> actions;
   final ({double min, double max})? temperatureRange;
   final int? userIconId;
+
+  /// Whether the UI draws a control for [kind]: the function supports it and
+  /// the cloud lists it for this channel.
+  bool offers(ActionKind kind) =>
+      function.supports(kind) && actions.contains(kind);
 }

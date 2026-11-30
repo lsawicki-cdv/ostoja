@@ -21,6 +21,8 @@ import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+import '../support/channel_actions.dart';
+
 class FakeRepo implements ChannelRepository, UserIconRepository {
   @override
   Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
@@ -68,6 +70,7 @@ Channel thermostat({
   function: ChannelFunction.thermostat,
   state: ThermostatState(temperature: temperature, targetTemperature: target),
   online: online,
+  actions: actionsFor(ChannelFunction.thermostat),
   temperatureRange: range,
 );
 

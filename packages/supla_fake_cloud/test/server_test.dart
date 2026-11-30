@@ -162,6 +162,80 @@ void main() {
     expect((await stateOf(id))['shut'], 0);
   });
 
+  group('SHUT_PARTIALLY', () {
+    Future<(int, int)> move(String function, Map<String, Object?> body) async {
+      final c = await channelByFunction(function, handmade: true);
+      final id = c['id'] as int;
+      final (status, _) = await call(
+        'PATCH',
+        '/api/3/channels/$id',
+        body: {'action': 'SHUT_PARTIALLY', ...body},
+      );
+      return (status, id);
+    }
+
+    test('facade blind takes percentage and tilt', () async {
+      final (status, id) = await move('CONTROLLINGTHEFACADEBLIND', {
+        'percentage': 40,
+        'tilt': 20,
+      });
+      expect(status, 202);
+      expect(await stateOf(id), containsPair('shut', 40));
+      expect(await stateOf(id), containsPair('tiltPercent', 20));
+    });
+
+    test('facade blind takes tilt alone and keeps the position', () async {
+      final (status, id) = await move('CONTROLLINGTHEFACADEBLIND', {
+        'tilt': 30,
+      });
+      expect(status, 202);
+      expect(await stateOf(id), containsPair('shut', 0));
+      expect(await stateOf(id), containsPair('tiltPercent', 30));
+    });
+
+    test('SHUT on a facade blind sets the tilt to 100', () async {
+      final c = await channelByFunction(
+        'CONTROLLINGTHEFACADEBLIND',
+        handmade: true,
+      );
+      final id = c['id'] as int;
+      await call('PATCH', '/api/3/channels/$id', body: {'action': 'SHUT'});
+      expect(await stateOf(id), containsPair('shut', 100));
+      expect(await stateOf(id), containsPair('tiltPercent', 100));
+    });
+
+    test('roof window drops tilt', () async {
+      final (status, id) = await move('CONTROLLINGTHEROOFWINDOW', {
+        'percentage': 40,
+        'tilt': 20,
+      });
+      expect(status, 202);
+      final state = await stateOf(id);
+      expect(state['shut'], 40);
+      expect(state.containsKey('tiltPercent'), isFalse);
+    });
+
+    test('roof window refuses what the cloud refuses', () async {
+      expect((await move('CONTROLLINGTHEROOFWINDOW', {'tilt': 20})).$1, 400);
+      expect(
+        (await move('CONTROLLINGTHEROOFWINDOW', {'percentage': 101})).$1,
+        400,
+      );
+      expect(
+        (await move('CONTROLLINGTHEROOFWINDOW', {
+          'percentage': 40,
+          'speed': 1,
+        })).$1,
+        400,
+      );
+      expect((await move('CONTROLLINGTHEROOFWINDOW', {})).$1, 400);
+      expect(
+        (await move('CONTROLLINGTHEROOFWINDOW', {'percentage': 4.5})).$1,
+        400,
+      );
+    });
+  });
+
   test('actions lists accepted actions until reset', () async {
     final s = await channelByFunction('CONTROLLINGTHEROLLERSHUTTER');
     final id = s['id'] as int;

@@ -30,6 +30,7 @@ import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
 import '../flutter/meters/meter_screen.dart';
 import '../flutter/thermostat/thermostat_screen.dart';
+import '../flutter/covers/cover_screen.dart';
 import '../flutter/ui/theme.dart';
 
 /// What the app needs from the cloud for one account.
@@ -299,6 +300,12 @@ class _SignedInState extends State<_SignedIn> {
             channelId: channel.id,
             onOpenHistory: () => _openHistory(channel),
           ),
+        ),
+      ),
+      onOpenCover: (channel) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CoverScreen(controller: _controller, channelId: channel.id),
         ),
       ),
       onOpenHistory: _openHistory,

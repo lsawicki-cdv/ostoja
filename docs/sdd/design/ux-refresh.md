@@ -162,6 +162,16 @@ ADRs:
   muted (threats U3); only offline cards with no attention state get the muted style (revision 2).
 - Each card has `Key('channel-card-<id>')`; the controls keep their widget types.
 
+> Superseded by cover-controls design §11 · 2026-11-30: a switch (130, 140) shows the `Switch` only when the channel
+> offers `turnOn` and `turnOff` (cover-controls design §5.3, ADR-0012).
+>
+> Superseded by cover-controls design §11 · 2026-11-30: a card spans the row when the channel offers `stop`, which
+> covers all seven cover functions, and shows Reveal, Shut and Stop for the actions offered (cover-controls design
+> §5.3).
+>
+> Superseded by cover-controls design §11 · 2026-11-30: cover cards that offer `shutPartially` also open a screen and
+> show the chevron; a thermostat card does so only when it offers `setTemperature` (cover-controls design §5.3).
+
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 
 - `TemperatureDial` draws a 270° arc from the channel's range minimum to maximum (`temperatureRange`, else 5–30 °C), a
@@ -219,6 +229,10 @@ ADRs:
     thermometer finder matches a semantics label ending in a single temperature
     (`RegExp(r', -?\d+\.\d °C$')`), which a thermostat's label (ending in its target text) does not match.
   - All other text and key finders stay.
+
+  > Superseded by cover-controls plan T10 · 2026-11-30: Patrol finds a card by `Key('channel-card-<id>')`, with the
+  > id read at runtime from the fake cloud's `GET /api/3/channels` by function name ("stop a shutter", "set a
+  > cover's position"); it still never uses a recorded id.
 - Accessibility: widget tests run `androidTapTargetGuideline`, `labeledTapTargetGuideline` and
   `textContrastGuideline` on the list, thermostat, meter, history and sign-in screens in light and dark; a dial test
   checks its semantics value and actions.
