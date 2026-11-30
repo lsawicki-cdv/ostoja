@@ -70,3 +70,42 @@ class ShutPartially extends ChannelAction {
   @override
   ActionKind get kind => ActionKind.shutPartially;
 }
+
+/// Sets a light's levels. Refuses anything outside the cloud's ranges, and a
+/// hue without its colour brightness (or the reverse).
+class SetLight extends ChannelAction {
+  SetLight({
+    this.brightness,
+    this.whiteTemperature,
+    this.hue,
+    this.colorBrightness,
+  }) {
+    if (brightness == null &&
+        whiteTemperature == null &&
+        hue == null &&
+        colorBrightness == null) {
+      throw ArgumentError('a value is required');
+    }
+    if ((hue == null) != (colorBrightness == null)) {
+      throw ArgumentError('hue and colorBrightness go together');
+    }
+    for (final (name, v, max) in [
+      ('brightness', brightness, 100),
+      ('whiteTemperature', whiteTemperature, 100),
+      ('colorBrightness', colorBrightness, 100),
+      ('hue', hue, 359),
+    ]) {
+      if (v != null && (v < 0 || v > max)) {
+        throw ArgumentError.value(v, name, 'must be 0-$max');
+      }
+    }
+  }
+
+  final int? brightness;
+  final int? whiteTemperature;
+  final int? hue;
+  final int? colorBrightness;
+
+  @override
+  ActionKind get kind => ActionKind.setLight;
+}

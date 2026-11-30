@@ -110,6 +110,58 @@ void main() {
     }
   });
 
+  group('SetLight', () {
+    bool confirmed(SetLight action, ChannelState state) {
+      final t = PendingTracker()..start(3, action, afterGeneration: 0);
+      t.onRefresh(startedAt: 1, [
+        channel(3, ChannelFunction.dimmerCctAndRgb, state),
+      ]);
+      return t.statusOf(3) == null;
+    }
+
+    test('brightness is confirmed within 2 points', () {
+      final a = SetLight(brightness: 40);
+      expect(confirmed(a, const LightState(brightness: 38)), isTrue);
+      expect(confirmed(a, const LightState(brightness: 42)), isTrue);
+      expect(confirmed(a, const LightState(brightness: 37)), isFalse);
+      expect(confirmed(a, const LightState()), isFalse);
+    });
+
+    test('whiteTemperature is confirmed within 2 points', () {
+      final a = SetLight(whiteTemperature: 30);
+      expect(confirmed(a, const LightState(whiteTemperature: 28)), isTrue);
+      expect(confirmed(a, const LightState(whiteTemperature: 32)), isTrue);
+      expect(confirmed(a, const LightState(whiteTemperature: 33)), isFalse);
+      expect(confirmed(a, const LightState()), isFalse);
+    });
+
+    test('hue is compared around the circle', () {
+      final a = SetLight(hue: 1, colorBrightness: 80);
+      const cb = 80;
+      expect(
+        confirmed(a, const LightState(hue: 359, colorBrightness: cb)),
+        isTrue,
+      );
+      expect(
+        confirmed(a, const LightState(hue: 3, colorBrightness: cb)),
+        isTrue,
+      );
+      expect(
+        confirmed(a, const LightState(hue: 4, colorBrightness: cb)),
+        isFalse,
+      );
+      expect(
+        confirmed(a, const LightState(hue: 1, colorBrightness: 77)),
+        isFalse,
+      );
+      expect(confirmed(a, const LightState(hue: 1)), isFalse);
+    });
+
+    test('a non-light state never confirms it', () {
+      expect(confirmed(SetLight(brightness: 40), const SwitchState()), isFalse);
+    });
+  });
+
   test('tilt-only ShutPartially clears at the next refresh', () {
     final t = PendingTracker()
       ..start(3, ShutPartially(tilt: 20), afterGeneration: 0);

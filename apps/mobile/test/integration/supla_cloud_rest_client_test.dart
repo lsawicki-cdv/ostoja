@@ -378,6 +378,28 @@ void main() {
       },
     );
 
+    test(
+      'SetLight sends SET_RGBW_PARAMETERS with the given values only',
+      () async {
+        final bodies = <Object?>[];
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((r) async {
+            bodies.add(jsonDecode(r.body));
+            return http.Response('', 202);
+          }),
+        );
+        await mock.execute(1, SetLight(brightness: 40));
+        await mock.execute(1, SetLight(whiteTemperature: 30));
+        await mock.execute(1, SetLight(hue: 120, colorBrightness: 80));
+        expect(bodies, [
+          {'action': 'SET_RGBW_PARAMETERS', 'brightness': 40},
+          {'action': 'SET_RGBW_PARAMETERS', 'white_temperature': 30},
+          {'action': 'SET_RGBW_PARAMETERS', 'hue': 120, 'color_brightness': 80},
+        ]);
+      },
+    );
+
     test('an action the cloud refuses is ActionRejected', () async {
       final c = await byFunction(ChannelFunction.thermometer);
       expect(

@@ -75,7 +75,7 @@ call).
     6. Live suite `_isKind`: the `StateKind.light` case.
   - Done when: `just check` passes; goldens unchanged (no light in them).
 
-- [ ] **T2: `SetLight`, its wire body and its pending match**
+- [x] **T2: `SetLight`, its wire body and its pending match**
   - Traces: design §5.1 Domain (`SetLight`); §5.2 Adapter and use cases (`execute`); §5.5 Pending; §7; threats L1, L8
   - Files: `apps/mobile/lib/domain/entities/channel_action.dart`,
     `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`,

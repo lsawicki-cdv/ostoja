@@ -95,11 +95,18 @@ class SuplaCloudRestClient
         Stop() => 'STOP',
         ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
+        SetLight() => 'SET_RGBW_PARAMETERS',
       },
       if (action is SetTemperature) 'temperature': action.celsius,
       if (action case ShutPartially(:final percent, :final tilt)) ...{
         'percentage': ?percent,
         'tilt': ?tilt,
+      },
+      if (action is SetLight) ...{
+        'brightness': ?action.brightness,
+        'white_temperature': ?action.whiteTemperature,
+        'hue': ?action.hue,
+        'color_brightness': ?action.colorBrightness,
       },
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);

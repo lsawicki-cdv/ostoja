@@ -15,6 +15,8 @@ Reads: docs/sdd/plan/lighting-controls.md
 
 - T1 code review 1 · Minor 1 — `_light` in `supla_cloud_rest_client.dart` gets `ServerError` for non-numeric levels only through the generic TypeError catch around `_state` — noted, not fixed: the catch is the existing parsing rule and the planned `ServerError` tests pass
 - T1 code review 1 · Minor 2 — `formatLight` in `channel_texts.dart` guards on `hasDimmer`/`hasRgb` though `_light` already nulls absent parts — noted, not fixed: harmless, matches the design's "levels the function has"
+- T2 code review 1 · Minor 1 — `pending_tracker.dart` uses `_shutTolerance` for the light 2-point tolerance, a shutter-sounding name — noted, not fixed: same value by design §5.5, naming only
+- T2 code review 1 · Minor 2 — `pending_tracker.dart` `SetLight()` case casts `c.state as LightState` instead of binding the pattern — noted, not fixed: style only
 
 ## Summary
 
