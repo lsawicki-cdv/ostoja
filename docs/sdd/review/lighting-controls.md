@@ -54,6 +54,10 @@ Reads: docs/sdd/plan/lighting-controls.md
 - feature review 2 · Important 1 — `sanitiser.dart:204` comment says the covers are added last, but the lights now follow them — added as T8
 - feature review 2 · Important 2 — `pending_tracker.dart:12` class doc still names only the list and the thermostat screen (feature review 1 Minor 3, raised again; engineer chose to fix) — added as T8
 - feature review 2 · Minor 1 — `state.dart` `_turn` comment restates the code and leaves out the 100 rule — added as T8
+- branch check 1 · Important 1 — `light_screen.dart` sets `Colors.transparent` outside `ui/`, which makes ADR-0010's "no colour literal outside `ui/`" false (T4 Minor 1 raised again) — added as T9
+- branch check 1 · Important 2 — ADR-0010 Decision's list of `ui/` files lacks `hue_track.dart` — added as T10, not annotated: ADR
+- branch check 1 · Minor 1 — design §6 and the `hue_track.dart` comment call it the only non-theme colours while `light_screen.dart` holds `Colors.transparent` — added as T9
+- branch check 1 · Minor 2 — ADR-0003 Consequences "the live suite catches drift between the fake and the real cloud" does not reach the hand-made lights — noted, not fixed: stated in design §10 and §11's ADR-0003 row; the gap predates this feature
 
 ## Summary
 

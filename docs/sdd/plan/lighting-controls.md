@@ -235,4 +235,25 @@ call).
        code: replace it with the constraint it leaves out (a level never above 0 is restored as 100), or drop it.
   - Done when: `just check` passes.
 
-Feature review: PASS — fb713a1
+- [ ] **T9: Move the hue slider's transparent track colours into `ui/`**
+  - Traces: consistency review; design §5.4, §6 (`ui/hue_track.dart`); ADR-0010
+  - Files: `apps/mobile/lib/entry/flutter/ui/hue_track.dart`, `apps/mobile/lib/entry/flutter/lights/light_screen.dart`,
+    `apps/mobile/test/unit/entry/hue_track_test.dart`
+  - Test first: `hue_track_test.dart`: the hue slider theme helper in `ui/hue_track.dart`, given a base
+    `SliderThemeData`, returns one whose active and inactive track colours (and the other colours the screen now
+    sets) are transparent, and keeps the base thumb colour.
+  - Steps:
+    1. A helper in `ui/hue_track.dart` (for example `hueSliderTheme(SliderThemeData base)`) that holds the
+       `Colors.transparent` values `light_screen.dart` sets today.
+    2. `light_screen.dart` uses it, so no colour literal is left outside `ui/` (ADR-0010 Decision: "no colour literal
+       outside `ui/`").
+  - Done when: `just check` passes and `just goldens` shows no diff.
+
+- [x] **T10: ADR-0010's list of `ui/` files** — not annotated: ADR
+  - Traces: consistency review
+  - Files: none
+  - Test first: none
+  - Steps: ADR-0010 Decision says "The app's look lives in `apps/mobile/lib/entry/flutter/ui/`: `theme.dart` (…),
+    `temperature_tint.dart` (…), `channel_card.dart` (…), `temperature_dial.dart` (…) and `channel_screen.dart` (…)."
+    What holds now: `ui/` also holds `hue_track.dart`, the hue gradient and slider theme for the light screen's colour
+    slider (lighting-controls design §6). An accepted ADR is not annotated; this task is the record.
