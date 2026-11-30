@@ -1,6 +1,7 @@
 # Design — thermostat-modes
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-30
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-30-control-breadth/research.md, docs/roadmap.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
 docs/sdd/design/cover-controls.md, docs/sdd/design/lighting-controls.md,
