@@ -234,3 +234,5 @@ call).
     3. `state.dart` `_turn` comment "Off reports the brightness levels as 0; on restores the last ones." restates the
        code: replace it with the constraint it leaves out (a level never above 0 is restored as 100), or drop it.
   - Done when: `just check` passes.
+
+Feature review: PASS — fb713a1
