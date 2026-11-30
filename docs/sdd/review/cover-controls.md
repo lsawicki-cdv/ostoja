@@ -69,6 +69,14 @@ Reads: docs/sdd/plan/cover-controls.md
 - T6 code review 2 · Minor 1 — a disabled slider with no reported value sits at 0 while the text says "unknown" — noted, not fixed: cosmetic, accepted by design §5.4
 - T7 code review 1 · Minor 1 — the T7 departure entry logs the `_coverButtons` rename and the plan-sync workaround — noted, not fixed: bookkeeping only
 - T8 code review 1 · Minor 1 — the edited shutter line in `CLAUDE.md:112` is about 125 characters — noted, not fixed: CLAUDE.md is not an SDD artifact; rewrap with the next CLAUDE.md edit
+- feature review 1 · Important 1 — the card shows the `Switch` when the channel offers `turnOn` alone, so a switch without `TURN_OFF` sends a `TurnOff` the cloud rejects (`channel_card.dart:206`) — added as T9
+- feature review 1 · Minor 1 — the Reveal/Shut/Stop row is built twice, in the card and the cover screen — noted, not fixed: two small builders; a shared widget can come with the next cover change
+- feature review 1 · Minor 2 — `ChannelAction.kind` is read only in tests; the card and screen pair actions and kinds by hand — noted, not fixed: the getter is part of the ADR-0012 model for later features
+- feature review 1 · Minor 3 — the `addHandmade` doc line in `sanitiser.dart:105` is still 114 characters — noted, not fixed: format check passes
+- feature review 1 · Minor 4 — the `CLAUDE.md:112` shutter line is about 125 characters — noted, not fixed: as T8 Minor 1
+- feature review 1 · Minor 5 — `isShutter` and its doc comment now mean "a cover that offers STOP" (`channel_card.dart:14`) — noted, not fixed: name kept to limit churn
+- feature review 1 · Minor 6 — CLAUDE.md's Architecture section does not mention `CoverScreen` or `Channel.actions` — noted, not fixed: design §6 scoped only the shutter line
+- feature review 1 · Minor 7 — `_percent` repeats `_battery`'s 0–100 check — noted, not fixed: as T4
 
 ## Summary
 
