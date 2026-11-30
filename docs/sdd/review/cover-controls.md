@@ -10,11 +10,18 @@ Reads: docs/sdd/plan/cover-controls.md
   - Done: the same seven files, no others; logged only because plan-sync denied the commit for six of them
   - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
   - Files: `apps/mobile/lib/domain/entities/action_kind.dart`, `apps/mobile/lib/domain/entities/channel_action.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/test/unit/domain/channel_action_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+- T2
+  - Planned: Files: the 25 files of T2, listed over several lines; test helpers per file
+  - Done: the same files, plus one new shared test helper `apps/mobile/test/support/channel_actions.dart` (`actionsFor`, the actions a function supports) that the in-memory channels use; the rest is not a real change, the files are listed because plan-sync reads only the first path of a wrapped `Files:` list
+  - Why: the plan allows "a shared test helper"; 18 channel builders would otherwise each spell out their actions
+  - Files: `apps/mobile/lib/domain/entities/channel.dart`, `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/unit/domain/channel_test.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/unit/entry/channel_icon_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/unit/use_cases/list_channels_test.dart`, `apps/mobile/test/unit/use_cases/load_user_icons_test.dart`, `apps/mobile/test/unit/use_cases/prune_history_test.dart`, `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/channel_screen_test.dart`, `apps/mobile/test/widget/history_screen_test.dart`, `apps/mobile/test/widget/meter_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/support/channel_actions.dart`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 departure's Files line left out `action_kind.dart` — fixed in T1
 - T1 code review 1 · Minor 2 — the tilt-only pending test uses a roller shutter, which has no tilt — noted, not fixed: `_confirms` does not look at the function
+- T2 code review 1 · Minor 1 — `_shutterButtons` name is now slightly off: the row shows for any of reveal, shut, stop (`channel_card.dart`) — noted, not fixed: T7 reworks the card
+- T2 code review 1 · Minor 2 — import order of `../../support/channel_actions.dart` in `refresh_channel_states_test.dart` — noted, not fixed: analyzer passes
 
 ## Summary
 

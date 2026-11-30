@@ -6,6 +6,8 @@ import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 
+import '../../support/channel_actions.dart';
+
 Channel _channel(ChannelFunction function, ChannelState state) => Channel(
   id: 1,
   caption: 'C',
@@ -13,6 +15,7 @@ Channel _channel(ChannelFunction function, ChannelState state) => Channel(
   function: function,
   state: state,
   online: true,
+  actions: actionsFor(function),
 );
 
 void main() {

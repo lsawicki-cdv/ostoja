@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -12,11 +13,14 @@ import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
+import '../support/channel_actions.dart';
+
 Channel _ch(
   ChannelFunction f,
   ChannelState state, {
   bool online = true,
   String caption = 'Cap',
+  Set<ActionKind>? actions,
 }) => Channel(
   id: 7,
   caption: caption,
@@ -24,6 +28,7 @@ Channel _ch(
   function: f,
   state: state,
   online: online,
+  actions: actions ?? actionsFor(f),
 );
 
 const _modes = [Brightness.light, Brightness.dark];
@@ -157,6 +162,48 @@ void main() {
     );
     await tester.tap(find.byType(Switch));
     expect(actions.single, isA<TurnOn>());
+  });
+
+  testWidgets('a switch without turnOn in actions shows no Switch', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.powerSwitch,
+        const SwitchState(on: false),
+        actions: {ActionKind.turnOff},
+      ),
+    );
+    expect(find.byType(Switch), findsNothing);
+  });
+
+  testWidgets('a shutter shows only the buttons its actions list', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.rollerShutter,
+        const ShutterState(),
+        actions: {ActionKind.reveal, ActionKind.shut},
+      ),
+    );
+    expect(find.widgetWithText(TextButton, 'Reveal'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Shut'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Stop'), findsNothing);
+  });
+
+  testWidgets('a thermostat without setTemperature has no tap or chevron', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.thermostat, _tempState, actions: {}),
+      onOpenThermostat: () => fail('must not open'),
+    );
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
   });
 
   testWidgets('pending and action error lines', (tester) async {

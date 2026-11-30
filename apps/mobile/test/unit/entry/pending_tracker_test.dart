@@ -7,6 +7,8 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 
+import '../../support/channel_actions.dart';
+
 Channel channel(int id, ChannelFunction f, ChannelState s) => Channel(
   id: id,
   caption: 'c$id',
@@ -14,6 +16,7 @@ Channel channel(int id, ChannelFunction f, ChannelState s) => Channel(
   function: f,
   state: s,
   online: true,
+  actions: actionsFor(f),
 );
 
 void main() {

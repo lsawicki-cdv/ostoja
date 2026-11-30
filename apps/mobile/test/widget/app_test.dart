@@ -20,6 +20,7 @@ import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
   CloudAccount? account;
@@ -72,22 +73,24 @@ class FakeClient
   @override
   Future<List<Channel>> listChannels() async {
     if (listFailure != null) throw listFailure!;
-    return const [
+    return [
       Channel(
         id: 2,
         caption: 'Garden thermometer',
-        location: Location(id: 1, caption: 'Home'),
+        location: const Location(id: 1, caption: 'Home'),
         function: ChannelFunction.thermometer,
-        state: ClimateState(temperature: 20),
+        state: const ClimateState(temperature: 20),
         online: true,
+        actions: actionsFor(ChannelFunction.thermometer),
       ),
       Channel(
         id: 1,
         caption: 'Lamp',
-        location: Location(id: 1, caption: 'Home'),
+        location: const Location(id: 1, caption: 'Home'),
         function: ChannelFunction.lightSwitch,
-        state: SwitchState(on: false),
+        state: const SwitchState(on: false),
         online: true,
+        actions: actionsFor(ChannelFunction.lightSwitch),
       ),
     ];
   }

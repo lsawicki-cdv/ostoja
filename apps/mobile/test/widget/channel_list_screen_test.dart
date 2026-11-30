@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -24,6 +25,8 @@ import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+import '../support/channel_actions.dart';
+
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
 );
@@ -39,6 +42,7 @@ Channel ch(
   ChannelState? state,
   bool online = true,
   int? userIconId,
+  Set<ActionKind>? actions,
 }) => Channel(
   id: id,
   caption: caption,
@@ -46,6 +50,7 @@ Channel ch(
   function: f,
   state: state ?? _emptyState(f),
   online: online,
+  actions: actions ?? actionsFor(f),
   userIconId: userIconId,
 );
 
@@ -320,6 +325,21 @@ void main() {
       lessThan(y(find.byKey(const Key('channel-card-3'))).dy),
     );
     expect(tester.getSize(blind).width, 360 - 2 * 16);
+  });
+
+  screenTest('a shutter without stop is not row-wide', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Blind',
+        ChannelFunction.rollerShutter,
+        actions: {ActionKind.reveal, ActionKind.shut},
+      ),
+    ], width: 360);
+    expect(
+      tester.getSize(find.byKey(const Key('channel-card-1'))).width,
+      lessThan(360 - 2 * 16),
+    );
   });
 
   screenTest('unsupported function is listed with a label', (tester) async {

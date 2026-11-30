@@ -1,4 +1,4 @@
-import 'channel_action.dart';
+import 'action_kind.dart';
 import 'history.dart';
 import 'state_kind.dart';
 
@@ -105,16 +105,16 @@ enum ChannelFunction {
     _ => null,
   };
 
-  bool get isControllable => switch (this) {
-    powerSwitch || lightSwitch || rollerShutter || thermostat => true,
-    _ => false,
-  };
-
-  /// Whether the UI offers [action] for this function.
-  bool offers(ChannelAction action) => switch (this) {
-    powerSwitch || lightSwitch => action is TurnOn || action is TurnOff,
-    rollerShutter => action is Reveal || action is Shut || action is Stop,
-    thermostat => action is SetTemperature,
+  /// Whether the app can draw a control for [kind] on this function.
+  bool supports(ActionKind kind) => switch (this) {
+    powerSwitch ||
+    lightSwitch => kind == ActionKind.turnOn || kind == ActionKind.turnOff,
+    rollerShutter =>
+      kind == ActionKind.reveal ||
+          kind == ActionKind.shut ||
+          kind == ActionKind.stop ||
+          kind == ActionKind.shutPartially,
+    thermostat => kind == ActionKind.setTemperature,
     _ => false,
   };
 }

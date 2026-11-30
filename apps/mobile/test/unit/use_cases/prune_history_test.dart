@@ -7,6 +7,7 @@ import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/use_cases/prune_history.dart';
 
 import 'fake_history.dart';
+import '../../support/channel_actions.dart';
 
 void main() {
   final now = DateTime.utc(2026, 6, 15, 12);
@@ -20,6 +21,7 @@ void main() {
     function: f,
     state: const SwitchState(),
     online: true,
+    actions: actionsFor(f),
   );
 
   HistorySample s(int at) => HistorySample(at: at, temperature: 1);

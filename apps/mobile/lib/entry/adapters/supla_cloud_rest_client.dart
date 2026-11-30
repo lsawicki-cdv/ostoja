@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
@@ -226,6 +227,23 @@ class SuplaCloudRestClient
     return bytes;
   }
 
+  static const _actionNames = {
+    'TURN_ON': ActionKind.turnOn,
+    'TURN_OFF': ActionKind.turnOff,
+    'REVEAL': ActionKind.reveal,
+    'SHUT': ActionKind.shut,
+    'STOP': ActionKind.stop,
+    'SHUT_PARTIALLY': ActionKind.shutPartially,
+    'HVAC_SET_TEMPERATURE': ActionKind.setTemperature,
+  };
+
+  /// Tolerant on purpose: a bad list means no controls, not a failed load.
+  Set<ActionKind> _actions(Object? raw) => {
+    if (raw is List)
+      for (final item in raw)
+        if (item is Map && item['name'] is String) ?_actionNames[item['name']],
+  };
+
   Channel _channel(Map<String, dynamic> c) {
     final state = c['state'] as Map<String, dynamic>? ?? const {};
     final function = ChannelFunction.fromId(c['functionId'] as int? ?? -1);
@@ -240,6 +258,7 @@ class SuplaCloudRestClient
       function: function,
       state: _state(function, state),
       online: state['connected'] as bool? ?? false,
+      actions: _actions(c['possibleActions']),
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
       userIconId: c['userIconId'] as int?,
     );

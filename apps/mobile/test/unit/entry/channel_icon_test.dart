@@ -11,6 +11,8 @@ import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/entry/flutter/icons/channel_icon.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
+import '../../support/channel_actions.dart';
+
 Channel ch(ChannelFunction f, ChannelState s) => Channel(
   id: 1,
   caption: 'c',
@@ -18,6 +20,7 @@ Channel ch(ChannelFunction f, ChannelState s) => Channel(
   function: f,
   state: s,
   online: true,
+  actions: actionsFor(f),
 );
 
 void main() {

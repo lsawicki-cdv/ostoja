@@ -29,6 +29,7 @@ import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../support/channel_actions.dart';
 
 class FakeRepo implements ChannelRepository, UserIconRepository {
   @override
@@ -125,6 +126,7 @@ void main() {
         function: function,
         state: state,
         online: true,
+        actions: actionsFor(function),
       ),
     ];
     list = newList();

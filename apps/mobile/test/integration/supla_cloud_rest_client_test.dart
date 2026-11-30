@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -79,6 +80,79 @@ void main() {
       );
       expect(channels.any((c) => c.online), isTrue);
       expect(channels.every((c) => c.location.id > 0), isTrue);
+    });
+
+    test('a recorded roller shutter lists its possible actions', () async {
+      expect((await byFunction(ChannelFunction.rollerShutter)).actions, {
+        ActionKind.reveal,
+        ActionKind.shut,
+        ActionKind.stop,
+        ActionKind.shutPartially,
+      });
+    });
+
+    test('a thermostat keeps only the actions the app knows', () async {
+      final t = await byFunction(ChannelFunction.thermostat);
+      expect(t.actions, {
+        ActionKind.turnOn,
+        ActionKind.turnOff,
+        ActionKind.setTemperature,
+      });
+      expect(t.offers(ActionKind.turnOn), isFalse);
+      expect(t.offers(ActionKind.setTemperature), isTrue);
+    });
+
+    group('possibleActions of any shape', () {
+      Future<Set<ActionKind>> actionsOf(Object? possible) async {
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode([
+                {
+                  'id': 1,
+                  'functionId': 130,
+                  'state': {'connected': true, 'on': false},
+                  'possibleActions': ?possible,
+                },
+              ]),
+              200,
+            ),
+          ),
+        );
+        return (await mock.listChannels()).single.actions;
+      }
+
+      test('a missing list gives an empty set', () async {
+        expect(await actionsOf(null), isEmpty);
+      });
+
+      test('a non-list gives an empty set', () async {
+        expect(await actionsOf('TURN_ON'), isEmpty);
+        expect(await actionsOf({'name': 'TURN_ON'}), isEmpty);
+      });
+
+      test('an item without a string name is skipped', () async {
+        expect(
+          await actionsOf([
+            {'name': 5},
+            {'id': 10},
+            'TURN_ON',
+            {'name': 'TURN_OFF'},
+          ]),
+          {ActionKind.turnOff},
+        );
+      });
+
+      test('unknown names are ignored', () async {
+        expect(
+          await actionsOf([
+            {'name': 'TURN_ON'},
+            {'name': 'SWITCH_TO_MANUAL_MODE'},
+          ]),
+          {ActionKind.turnOn},
+        );
+      });
     });
 
     test('maps thermostat temperature, target and range', () async {

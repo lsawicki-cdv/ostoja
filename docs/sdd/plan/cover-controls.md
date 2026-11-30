@@ -51,7 +51,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
        tilt-only → true.
   - Done when: `just check` passes; no UI offers `ShutPartially` yet.
 
-- [ ] **T2: Controls offered from `possibleActions` (ADR-0012)**
+- [x] **T2: Controls offered from `possibleActions` (ADR-0012)**
   - Traces: design §5.1 Domain (`Channel.actions`, `Channel.offers`, `ChannelFunction.supports`); §5.2 Adapter and use
     cases (`possibleActions`, `RefreshChannelStates`); §5.3 Card and list (first, second and last bullets); §10
     Controls offered, `ChannelFunction.offers` and `isControllable`; ADR-0012; threats C4, C8

@@ -31,6 +31,7 @@ import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
   _Repo(this.channels);
@@ -75,6 +76,7 @@ Channel _ch(
   function: f,
   state: state,
   online: online,
+  actions: actionsFor(f),
   temperatureRange: range,
 );
 

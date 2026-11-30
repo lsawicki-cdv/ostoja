@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ostoja_mobile/domain/entities/channel_action.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
@@ -74,45 +74,36 @@ void main() {
     }
   });
 
-  test('controllable and read-only functions', () {
-    const controllable = {
-      ChannelFunction.powerSwitch,
-      ChannelFunction.lightSwitch,
-      ChannelFunction.rollerShutter,
-      ChannelFunction.thermostat,
+  test('actions supported per function', () {
+    Set<ActionKind> supported(ChannelFunction f) => {
+      for (final k in ActionKind.values)
+        if (f.supports(k)) k,
     };
-    for (final f in ChannelFunction.values) {
-      expect(f.isControllable, controllable.contains(f), reason: '$f');
-    }
-    expect(ChannelFunction.thermometer.isControllable, isFalse);
-    expect(ChannelFunction.pumpSwitch.isControllable, isFalse);
-    expect(ChannelFunction.unsupported.isControllable, isFalse);
-  });
 
-  test('actions offered in the UI per function', () {
-    final actions = <ChannelAction>[
-      const TurnOn(),
-      const TurnOff(),
-      const Reveal(),
-      const Shut(),
-      const Stop(),
-      const SetTemperature(21),
-    ];
-    Set<Type> offered(ChannelFunction f) =>
-        actions.where(f.offers).map((a) => a.runtimeType).toSet();
-
-    expect(offered(ChannelFunction.powerSwitch), {TurnOn, TurnOff});
-    expect(offered(ChannelFunction.lightSwitch), {TurnOn, TurnOff});
-    expect(offered(ChannelFunction.rollerShutter), {Reveal, Shut, Stop});
-    expect(offered(ChannelFunction.thermostat), {SetTemperature});
-    for (final f in [
-      ChannelFunction.thermometer,
-      ChannelFunction.humidityAndTemperature,
-      ChannelFunction.pumpSwitch,
-      ChannelFunction.heatOrColdSourceSwitch,
-      ChannelFunction.unsupported,
-    ]) {
-      expect(offered(f), isEmpty, reason: '$f');
+    expect(supported(ChannelFunction.powerSwitch), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+    });
+    expect(supported(ChannelFunction.lightSwitch), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+    });
+    expect(supported(ChannelFunction.rollerShutter), {
+      ActionKind.reveal,
+      ActionKind.shut,
+      ActionKind.stop,
+      ActionKind.shutPartially,
+    });
+    expect(supported(ChannelFunction.thermostat), {ActionKind.setTemperature});
+    for (final f in ChannelFunction.values.where(
+      (f) => !{
+        ChannelFunction.powerSwitch,
+        ChannelFunction.lightSwitch,
+        ChannelFunction.rollerShutter,
+        ChannelFunction.thermostat,
+      }.contains(f),
+    )) {
+      expect(supported(f), isEmpty, reason: '$f');
     }
   });
 

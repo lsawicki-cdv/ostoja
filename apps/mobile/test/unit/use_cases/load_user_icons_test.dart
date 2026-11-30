@@ -10,6 +10,8 @@ import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 
+import '../../support/channel_actions.dart';
+
 class FakeIcons implements UserIconRepository {
   final asked = <Set<int>>[];
   Object? error;
@@ -31,6 +33,7 @@ Channel channel(int id, int? iconId) => Channel(
   function: ChannelFunction.powerSwitch,
   state: const SwitchState(on: true),
   online: true,
+  actions: actionsFor(ChannelFunction.powerSwitch),
   userIconId: iconId,
 );
 
