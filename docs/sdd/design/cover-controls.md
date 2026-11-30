@@ -1,6 +1,7 @@
 # Design — cover-controls
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-30
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-30-control-breadth/research.md, docs/roadmap.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
 docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
@@ -24,7 +25,7 @@ Goals:
 - G2 Move any of these covers, and the roller shutter, to a chosen position on a cover screen, and set the slat tilt
   of facade and vertical blinds (900, 940).
 - G3 Offer a control only when the cloud lists the action in the channel's `possibleActions` and the app supports it
-  for the function (ADR-0012, proposed).
+  for the function (ADR-0012).
 - G4 "Pending" after a position change clears only when the cover reports the requested position.
 - G5 Show a cover that is not calibrated as such instead of a position.
 - G6 Fake cloud, fixtures, Patrol and goldens cover the new covers, the cover screen and partial moves.
@@ -91,7 +92,7 @@ unless it is fully shut, and one with `CHANGES_POSITION_WHILE_TILTING` moves whi
 Diagram source: [set-cover-position.puml](../diagrams/cover-controls/set-cover-position.puml).
 ADRs:
 [0012. Controls offered from the cloud's possibleActions](../../adr/0012-controls-offered-from-possible-actions.md)
-(proposed).
+(accepted).
 
 ### 5.1 Domain
 

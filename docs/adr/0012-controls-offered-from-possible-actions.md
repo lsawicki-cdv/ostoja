@@ -1,7 +1,7 @@
 # 0012. Controls offered from the cloud's possibleActions
 
 Date: 2026-11-30
-Status: proposed
+Status: accepted
 Feature: cover-controls
 
 ## Context
