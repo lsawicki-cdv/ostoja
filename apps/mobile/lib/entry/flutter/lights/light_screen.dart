@@ -93,6 +93,7 @@ class _LightScreenState extends State<LightScreen>
     final hue = _chosenHue ?? _seenHue;
     final colour = _chosenColour ?? _seenColour;
     final online = channel.online;
+    final canSet = online && channel.offers(ActionKind.setLight);
     final colourKnown = _seenHue != null && _seenColour != null;
     final function = channel.function;
     final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
@@ -101,7 +102,6 @@ class _LightScreenState extends State<LightScreen>
 
     void send(ChannelAction action) => list.act(channel, action);
 
-    // Sends the released value unless it is the reported one.
     void release(int value, int? reported, ChannelAction Function() action) {
       if (value != reported) send(action());
     }
@@ -133,7 +133,7 @@ class _LightScreenState extends State<LightScreen>
               label: 'Brightness',
               value: brightness,
               max: 100,
-              enabled: online && _seenBrightness != null,
+              enabled: canSet && _seenBrightness != null,
               onChanged: (v) => setState(() => _chosenBrightness = v),
               onEnd: (v) =>
                   release(v, _seenBrightness, () => SetLight(brightness: v)),
@@ -145,7 +145,7 @@ class _LightScreenState extends State<LightScreen>
               value: white,
               max: 100,
               ends: ('warm', 'cold'),
-              enabled: online && _seenWhite != null,
+              enabled: canSet && _seenWhite != null,
               onChanged: (v) => setState(() => _chosenWhite = v),
               onEnd: (v) =>
                   release(v, _seenWhite, () => SetLight(whiteTemperature: v)),
@@ -158,7 +158,7 @@ class _LightScreenState extends State<LightScreen>
               max: 359,
               unit: '°',
               track: hueTrack(),
-              enabled: online && colourKnown,
+              enabled: canSet && colourKnown,
               onChanged: (v) => setState(() => _chosenHue = v),
               onEnd: (v) => release(
                 v,
@@ -171,7 +171,7 @@ class _LightScreenState extends State<LightScreen>
               label: 'Colour brightness',
               value: colour,
               max: 100,
-              enabled: online && colourKnown,
+              enabled: canSet && colourKnown,
               onChanged: (v) => setState(() => _chosenColour = v),
               onEnd: (v) => release(
                 v,

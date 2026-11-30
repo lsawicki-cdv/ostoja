@@ -337,6 +337,16 @@ void main() {
     }
   });
 
+  screenTest('without setLight every slider is disabled, the switch is not', (
+    tester,
+  ) async {
+    await pump(tester, light(actions: {ActionKind.turnOn, ActionKind.turnOff}));
+    for (final s in [brightness, white, hue, colour]) {
+      expect(sliderOf(tester, s).onChanged, isNull);
+    }
+    expect(tester.widget<Switch>(lightSwitch).onChanged, isNotNull);
+  });
+
   screenTest('sliders have semantics labels and value texts', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, light());

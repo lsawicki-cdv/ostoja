@@ -210,7 +210,7 @@ call).
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids or captions).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
-- [ ] **T7: Light screen sliders ask `offers(setLight)`**
+- [x] **T7: Light screen sliders ask `offers(setLight)`**
   - Traces: feature review; design §5.4 Light screen; ADR-0012
   - Files: `apps/mobile/lib/entry/flutter/lights/light_screen.dart`, `apps/mobile/test/widget/light_screen_test.dart`
   - Test first: `light_screen_test.dart`: a 205 light whose `actions` hold `turnOn` and `turnOff` but not `setLight`

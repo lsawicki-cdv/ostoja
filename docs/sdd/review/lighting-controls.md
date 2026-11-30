@@ -39,7 +39,7 @@ Reads: docs/sdd/plan/lighting-controls.md
 - T2 code review 1 · Minor 2 — `pending_tracker.dart` `SetLight()` case casts `c.state as LightState` instead of binding the pattern — noted, not fixed: style only
 - T4 code review 1 · Minor 1 — `light_screen.dart` uses `Colors.transparent` for the hue slider track, a colour literal outside `ui/` (ADR-0010) — noted, not fixed: not a visible colour; the only visible non-theme colours are in `ui/hue_track.dart`
 - T4 code review 1 · Minor 2 — `light_screen.dart` gradient padding 24 and height 4 are hard-coded to line up with the Slider track — noted, not fixed: the T6 light-screen goldens show the alignment
-- T4 code review 1 · Minor 3 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code — noted, not fixed: wording only
+- T4 code review 1 · Minor 3 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code — fixed in T7
 - T4 code review 1 · Minor 4 — the hue-track tests were not run red first — noted, not fixed: process only; both tests check behaviour the code has
 - T6 code review 1 · Minor 1 — `screens_golden_test.dart` light golden canvas 760 high leaves about 60% of `light.png` empty — noted, not fixed: the images show every slider and nothing is clipped
 - T6 code review 1 · Minor 2 — `patrol_test/app_test.dart` "set a light's brightness" drags a fixed `Offset(-60, 0)` — noted, not fixed: the test asserts the recorded action and pending clearing, and passes on the project emulator
