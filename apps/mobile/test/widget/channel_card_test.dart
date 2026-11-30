@@ -44,6 +44,7 @@ Future<void> _pump(
   VoidCallback? onOpenThermostat,
   VoidCallback? onOpenMeter,
   VoidCallback? onOpenCover,
+  VoidCallback? onOpenLight,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: ostojaTheme(brightness),
@@ -58,6 +59,7 @@ Future<void> _pump(
           onOpenMeter: onOpenMeter ?? () {},
           onOpenHistory: onOpenHistory,
           onOpenCover: onOpenCover ?? () {},
+          onOpenLight: onOpenLight ?? () {},
         ),
       ),
     ),
@@ -364,6 +366,56 @@ void main() {
           home: Scaffold(
             body: ChannelCard(
               channel: _ch(ChannelFunction.rollerShutter, const ShutterState()),
+              onAction: (_) {},
+              onOpenThermostat: () {},
+              onOpenMeter: () {},
+            ),
+          ),
+        ),
+      );
+      expect(chevron(tester), isFalse);
+    });
+
+    testWidgets('light with setLight opens the light screen', (tester) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.dimmer, const LightState(on: true)),
+        onOpenLight: () => opened++,
+      );
+      expect(chevron(tester), isTrue);
+      expect(find.byType(Switch), findsOneWidget);
+      await tester.tap(find.byKey(const Key('channel-card-7')));
+      expect(opened, 1);
+    });
+
+    testWidgets('light without setLight has no tap or chevron', (tester) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.dimmer,
+          const LightState(on: true),
+          actions: {ActionKind.turnOn, ActionKind.turnOff},
+        ),
+      );
+      expect(chevron(tester), isFalse);
+      final card = find.byKey(const Key('channel-card-7'));
+      expect(
+        tester
+            .widget<InkWell>(
+              find.descendant(of: card, matching: find.byType(InkWell)).first,
+            )
+            .onTap,
+        isNull,
+      );
+    });
+
+    testWidgets('light card without onOpenLight has no tap', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ChannelCard(
+              channel: _ch(ChannelFunction.dimmer, const LightState(on: true)),
               onAction: (_) {},
               onOpenThermostat: () {},
               onOpenMeter: () {},

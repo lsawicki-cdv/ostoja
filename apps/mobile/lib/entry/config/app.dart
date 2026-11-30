@@ -25,6 +25,7 @@ import '../flutter/channels/channel_list_controller.dart';
 import '../flutter/channels/channel_list_screen.dart';
 import '../flutter/history/history_controller.dart';
 import '../flutter/history/history_screen.dart';
+import '../flutter/lights/light_screen.dart';
 import '../flutter/pending_tracker.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
@@ -306,6 +307,12 @@ class _SignedInState extends State<_SignedIn> {
         MaterialPageRoute<void>(
           builder: (_) =>
               CoverScreen(controller: _controller, channelId: channel.id),
+        ),
+      ),
+      onOpenLight: (channel) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              LightScreen(controller: _controller, channelId: channel.id),
         ),
       ),
       onOpenHistory: _openHistory,

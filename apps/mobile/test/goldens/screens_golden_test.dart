@@ -377,6 +377,7 @@ void main() {
       onOpenMeter: (_) {},
       onOpenHistory: (_) {},
       onOpenCover: (_) {},
+      onOpenLight: (_) {},
     ),
   });
 

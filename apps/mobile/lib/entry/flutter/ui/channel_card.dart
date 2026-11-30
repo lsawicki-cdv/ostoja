@@ -26,6 +26,7 @@ class ChannelCard extends StatelessWidget {
     required this.onOpenMeter,
     this.onOpenHistory,
     this.onOpenCover,
+    this.onOpenLight,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -45,11 +46,15 @@ class ChannelCard extends StatelessWidget {
   /// Opens the cover screen of a cover that can be set to a position.
   final VoidCallback? onOpenCover;
 
+  /// Opens the light screen of a light that can be set.
+  final VoidCallback? onOpenLight;
+
   VoidCallback? get _onTap => switch (channel.state) {
     ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
     ClimateState() => onOpenHistory,
     ShutterState() =>
       channel.offers(ActionKind.shutPartially) ? onOpenCover : null,
+    LightState() => channel.offers(ActionKind.setLight) ? onOpenLight : null,
     _ => channel.offers(ActionKind.setTemperature) ? onOpenThermostat : null,
   };
 

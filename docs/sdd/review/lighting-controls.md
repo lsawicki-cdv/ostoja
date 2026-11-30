@@ -20,6 +20,11 @@ Reads: docs/sdd/plan/lighting-controls.md
   - Done: all listed files changed as planned; none outside the list
   - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
   - Files: `apps/mobile/lib/entry/flutter/lights/light_screen.dart`, `apps/mobile/test/unit/entry/hue_track_test.dart`, `apps/mobile/test/widget/light_screen_test.dart`
+- T5
+  - Planned: the `Files:` line of T5, wrapped over several lines
+  - Done: all listed files changed as planned; none outside the list
+  - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
+  - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`
 
 ## Findings
 

@@ -108,6 +108,7 @@ void main() {
   late List<Channel> openedMeters;
   late List<Channel> openedHistory;
   late List<Channel> openedCovers;
+  late List<Channel> openedLights;
 
   Future<void> pump(
     WidgetTester tester,
@@ -136,6 +137,7 @@ void main() {
           onOpenMeter: openedMeters.add,
           onOpenHistory: openedHistory.add,
           onOpenCover: openedCovers.add,
+          onOpenLight: openedLights.add,
         ),
       ),
     );
@@ -153,6 +155,7 @@ void main() {
     openedMeters = [];
     openedHistory = [];
     openedCovers = [];
+    openedLights = [];
   });
 
   // Disposes before the test ends: pending poll timers fail the test otherwise.
@@ -628,6 +631,19 @@ void main() {
     await pump(tester, [ch(1, 'Blind', ChannelFunction.rollerShutter)]);
     await tester.tap(find.text('Blind'));
     expect(openedCovers.single.id, 1);
+  });
+
+  screenTest('tapping a light card opens the light screen', (tester) async {
+    await pump(tester, [
+      ch(
+        1,
+        'Hall',
+        ChannelFunction.dimmer,
+        state: const LightState(on: true, brightness: 60),
+      ),
+    ]);
+    await tester.tap(find.text('Hall'));
+    expect(openedLights.single.id, 1);
   });
 
   screenTest('thermostat tile shows current and target and opens detail', (

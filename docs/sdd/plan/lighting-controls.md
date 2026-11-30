@@ -169,7 +169,7 @@ call).
        `light-switch`.
   - Done when: `just check` passes.
 
-- [ ] **T5: Open the light screen from the card**
+- [x] **T5: Open the light screen from the card**
   - Traces: design §5.3 Card and list (`onOpenLight`, tap, chevron); §6 Entry / Config
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/config/app.dart`,
