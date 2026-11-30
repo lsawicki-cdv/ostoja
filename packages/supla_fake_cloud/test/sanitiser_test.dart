@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:supla_fake_cloud/src/sanitiser.dart';
 import 'package:test/test.dart';
@@ -295,6 +296,96 @@ void main() {
       expect(withIcon.single['userIconId'], 1);
     });
 
+    test('add the seven covers after the user-icon switch', () {
+      final covers = made.sublist(made.length - 7);
+      expect(made[made.length - 8]['userIconId'], 1);
+      expect(covers.map((c) => c['functionId']), [
+        115,
+        900,
+        910,
+        920,
+        930,
+        930,
+        940,
+      ]);
+      for (final c in covers) {
+        expect((c['possibleActions']! as List).map((a) => (a as Map)['name']), [
+          'REVEAL',
+          'SHUT',
+          'REVEAL_PARTIALLY',
+          'SHUT_PARTIALLY',
+          'STOP',
+          'COPY',
+        ]);
+        expect(c['type'], {'id': 2900, 'name': 'RELAY'});
+        expect(c['locationId'], made.first['locationId']);
+        expect(c['caption'], 'Channel ${c['id']}');
+      }
+      expect(covers.map((c) => (c['function']! as Map)['name']), [
+        'CONTROLLINGTHEROOFWINDOW',
+        'CONTROLLINGTHEFACADEBLIND',
+        'TERRACE_AWNING',
+        'PROJECTOR_SCREEN',
+        'CURTAIN',
+        'CURTAIN',
+        'VERTICAL_BLIND',
+      ]);
+      expect(covers.map((c) => c['state']), [
+        containsPair('shut', 0),
+        allOf(containsPair('shut', 0), containsPair('tiltPercent', 0)),
+        containsPair('shut', 0),
+        containsPair('shut', 0),
+        containsPair('shut', 0),
+        allOf(containsPair('shut', 0), containsPair('notCalibrated', true)),
+        allOf(containsPair('shut', 0), containsPair('tiltPercent', 0)),
+      ]);
+    });
+
+    test('add the covers even when the recording has the functions', () {
+      final again = Sanitiser();
+      final recorded = again.channels([
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'locationId': 1,
+          'functionId': 900,
+          'function': {'id': 900, 'name': 'CONTROLLINGTHEFACADEBLIND'},
+        },
+      ]);
+      again.addHandmade(recorded, {'states': [], 'devices': []});
+      expect(recorded.where((c) => c['functionId'] == 900), hasLength(2));
+    });
+
+    test('the committed fixtures hold the same hand-made entries', () {
+      // Ids differ; the tests find channels by function.
+      Object? read(String name) =>
+          jsonDecode(File('fixtures/$name').readAsStringSync());
+      final fileChannels = (read('channels.json')! as List)
+          .cast<Map<String, Object?>>()
+          .where((c) => c['_handmade'] == true)
+          .toList();
+      final fileStates = {
+        for (final s in (read('states.json')! as Map)['states'] as List)
+          (s as Map)['id']: s['state'],
+      };
+      List<String> shapes(
+        List<Map<String, Object?>> list,
+        Object? Function(Map<String, Object?>) stateOf,
+      ) => [
+        for (final c in list)
+          jsonEncode([c['functionId'], c['possibleActions'], stateOf(c)]),
+      ];
+      final inFiles = shapes(fileChannels, (c) => fileStates[c['id']]);
+      // The channel list's own state equals the states file's.
+      expect(inFiles, shapes(fileChannels, (c) => c['state']));
+      // The recording may already have some functions; the covers are never
+      // skipped, so the file holds all of them.
+      final covers = shapes(made.sublist(made.length - 7), (c) => c['state']);
+      expect(inFiles, containsAll(covers));
+      expect(inFiles.where(covers.contains), hasLength(covers.length));
+      expect(shapes(made, (c) => c['state']), containsAll(inFiles));
+    });
+
     test('skip functions the recording already has', () {
       final again = Sanitiser();
       final recorded = again.channels([
@@ -309,6 +400,24 @@ void main() {
       ]);
       again.addHandmade(recorded, {'states': [], 'devices': []});
       expect(recorded.where((c) => c['functionId'] == 310), hasLength(1));
+    });
+  });
+
+  test('the state allow-list keeps tiltPercent and notCalibrated', () {
+    final out = Sanitiser().states({
+      'states': [
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'state': {'shut': 40, 'tiltPercent': 20, 'notCalibrated': true},
+        },
+      ],
+      'devices': [],
+    });
+    expect(((out['states']! as List).single as Map)['state'], {
+      'shut': 40,
+      'tiltPercent': 20,
+      'notCalibrated': true,
     });
   });
 

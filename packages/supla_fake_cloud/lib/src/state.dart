@@ -98,6 +98,9 @@ class CloudState {
         state?['shut'] = 0;
       case 'SHUT':
         state?['shut'] = 100;
+        if (_hasTilt(channel)) state?['tiltPercent'] = 100;
+      case 'SHUT_PARTIALLY':
+        _shutPartially(channel, state, body);
       case 'HVAC_SET_TEMPERATURE':
         final t = body['temperature'];
         final c = (channel['config']?['temperatureConstraints']) as Map?;
@@ -108,5 +111,30 @@ class CloudState {
         state?['temperatureHeat'] = t;
     }
     actions.add({'channelId': id, 'action': action});
+  }
+
+  bool _hasTilt(Map<String, dynamic> channel) =>
+      channel['functionId'] == 900 || channel['functionId'] == 940;
+
+  // As the cloud: tilt counts only on 900 and 940; a lone dropped tilt is 400.
+  void _shutPartially(
+    Map<String, dynamic> channel,
+    Map<String, dynamic>? state,
+    Map<String, dynamic> body,
+  ) {
+    final keys = body.keys.where((k) => k != 'action').toSet();
+    if (keys.isEmpty || !{'percentage', 'tilt'}.containsAll(keys)) {
+      throw Rejected(400);
+    }
+    for (final k in keys) {
+      final v = body[k];
+      if (v is! int || v < 0 || v > 100) throw Rejected(400);
+    }
+    final tilt = _hasTilt(channel);
+    if (!tilt && keys.length == 1 && keys.single == 'tilt') {
+      throw Rejected(400);
+    }
+    if (keys.contains('percentage')) state?['shut'] = body['percentage'];
+    if (tilt && keys.contains('tilt')) state?['tiltPercent'] = body['tilt'];
   }
 }

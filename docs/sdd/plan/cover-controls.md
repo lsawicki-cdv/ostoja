@@ -129,7 +129,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     3. Texts per design §5.3.
   - Done when: `just check` passes; goldens unchanged (no golden has these values yet).
 
-- [ ] **T5: Fake cloud and fixtures for covers**
+- [x] **T5: Fake cloud and fixtures for covers**
   - Traces: design §5.6 Fake cloud and fixtures; §3 (cloud tilt rule); §10 Hand-made fixture entries; §12; ADR-0003;
     threats C5, C6
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/state.dart`,

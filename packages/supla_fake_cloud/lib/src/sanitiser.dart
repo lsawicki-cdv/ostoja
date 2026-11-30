@@ -22,6 +22,8 @@ const _stateKeys = {
   'temperature',
   'humidity',
   'shut',
+  'tiltPercent',
+  'notCalibrated',
   'closed',
   'hi',
   'value',
@@ -99,8 +101,8 @@ class Sanitiser {
     ],
   };
 
-  /// Appends one channel per function the recording lacks, and one switch
-  /// with a user icon. Meter values equal the sanitiser's fixed values.
+  /// Appends one channel per function the recording lacks, one switch with a
+  /// user icon, and the cover functions the account has none of. Meter values equal the sanitiser's fixed values.
   void addHandmade(
     List<Map<String, Object?>> channels,
     Map<String, Object?> states,
@@ -144,6 +146,45 @@ class Sanitiser {
       if (!recorded.contains(h.id)) add(h);
     }
     add(handmade.first, userIconId: 1);
+    for (final h in _covers()) {
+      add(h);
+    }
+  }
+
+  // Cover functions no account channel has; always added, last.
+  List<_Handmade> _covers() {
+    const relay = {'id': 2900, 'name': 'RELAY'};
+    const actions = [
+      {'id': 40, 'name': 'REVEAL'},
+      {'id': 30, 'name': 'SHUT'},
+      {'id': 50, 'name': 'REVEAL_PARTIALLY'},
+      {'id': 51, 'name': 'SHUT_PARTIALLY'},
+      {'id': 100, 'name': 'STOP'},
+      {'id': 10100, 'name': 'COPY'},
+    ];
+    _Handmade cover(int id, String name, {Map<String, Object?>? extra}) =>
+        _Handmade(
+          id,
+          name,
+          relay,
+          actions,
+          () => {
+            'connected': true,
+            'connectedCode': 'CONNECTED',
+            'shut': 0,
+            ...?extra,
+          },
+        );
+    const tilt = {'tiltPercent': 0};
+    return [
+      cover(115, 'CONTROLLINGTHEROOFWINDOW'),
+      cover(900, 'CONTROLLINGTHEFACADEBLIND', extra: tilt),
+      cover(910, 'TERRACE_AWNING'),
+      cover(920, 'PROJECTOR_SCREEN'),
+      cover(930, 'CURTAIN'),
+      cover(930, 'CURTAIN', extra: {'notCalibrated': true}),
+      cover(940, 'VERTICAL_BLIND', extra: tilt),
+    ];
   }
 
   List<_Handmade> _handmade() {

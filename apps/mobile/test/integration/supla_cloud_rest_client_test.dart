@@ -155,6 +155,41 @@ void main() {
       });
     });
 
+    test('the six cover functions load as shutter-kind channels', () async {
+      final channels = await client.listChannels();
+      const tilted = {
+        ChannelFunction.facadeBlind,
+        ChannelFunction.verticalBlind,
+      };
+      for (final f in [
+        ChannelFunction.roofWindow,
+        ChannelFunction.facadeBlind,
+        ChannelFunction.terraceAwning,
+        ChannelFunction.projectorScreen,
+        ChannelFunction.curtain,
+        ChannelFunction.verticalBlind,
+      ]) {
+        final of = channels.where((c) => c.function == f).toList();
+        expect(of, isNotEmpty, reason: '$f');
+        for (final c in of) {
+          expect(c.state, isA<ShutterState>(), reason: '$f');
+          expect(c.offers(ActionKind.shutPartially), isTrue, reason: '$f');
+          final state = c.state as ShutterState;
+          expect(state.tiltPercent, tilted.contains(f) ? 0 : isNull);
+        }
+      }
+    });
+
+    test('an uncalibrated curtain has no position', () async {
+      final curtains = (await client.listChannels())
+          .where((c) => c.function == ChannelFunction.curtain)
+          .map((c) => c.state as ShutterState)
+          .toList();
+      expect(curtains, hasLength(2));
+      expect(curtains.where((s) => s.notCalibrated).single.shutPercent, isNull);
+      expect(curtains.where((s) => !s.notCalibrated).single.shutPercent, 0);
+    });
+
     test('maps thermostat temperature, target and range', () async {
       final t = (await client.listChannels())
           .where((c) => c.function == ChannelFunction.thermostat)

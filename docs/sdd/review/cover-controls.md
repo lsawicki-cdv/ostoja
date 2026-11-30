@@ -20,6 +20,11 @@ Reads: docs/sdd/plan/cover-controls.md
   - Done: the same six files, no others; logged only because plan-sync denied the commit for two of them
   - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`
+- T5
+  - Planned: Patrol change only in "stop a shutter"
+  - Done: also the two Patrol tests "toggle a switch" and "hand-made user icon" reach their widget with a new `_reveal` helper (jumps the list) instead of `scrollTo`; the rest is the plan's wrapped `Files:` list, which plan-sync reads only up to its first path
+  - Why: with the taller cover cards from T3 and the seven new covers, `scrollTo` times out after 5 s before it reaches the switches and the icon
+  - Files: `apps/mobile/patrol_test/app_test.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
 ## Findings
 
@@ -34,6 +39,7 @@ Reads: docs/sdd/plan/cover-controls.md
 - T4 code review 1 · Minor 3 — no tests for a wrongly typed tilt on a roller shutter or `notCalibrated` with a tilt — noted, not fixed: not required by the design
 - T4 code review 2 · Minor 1 — the 0–100 check is still repeated (round 1 Minor 2) — noted, not fixed: as round 1
 - T4 code review 2 · Minor 2 — no tests for tilt 0, 100 or above 100 (round 1 Minor 3) — noted, not fixed: as round 1
+- T5 code review 1 · Minor 1 — a re-wrapped doc comment at `sanitiser.dart:105` is 114 characters — noted, not fixed: format check passes; tidy in a later task touching the file
 
 ## Summary
 
