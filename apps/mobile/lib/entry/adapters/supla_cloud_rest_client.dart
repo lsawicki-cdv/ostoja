@@ -92,9 +92,14 @@ class SuplaCloudRestClient
         Reveal() => 'REVEAL',
         Shut() => 'SHUT',
         Stop() => 'STOP',
+        ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
       },
       if (action is SetTemperature) 'temperature': action.celsius,
+      if (action case ShutPartially(:final percent, :final tilt)) ...{
+        'percentage': ?percent,
+        'tilt': ?tilt,
+      },
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
   }

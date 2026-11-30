@@ -232,6 +232,28 @@ void main() {
       },
     );
 
+    test(
+      'ShutPartially sends SHUT_PARTIALLY with the given values only',
+      () async {
+        final bodies = <Object?>[];
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient((r) async {
+            bodies.add(jsonDecode(r.body));
+            return http.Response('', 202);
+          }),
+        );
+        await mock.execute(1, ShutPartially(percent: 40));
+        await mock.execute(1, ShutPartially(percent: 40, tilt: 20));
+        await mock.execute(1, ShutPartially(tilt: 20));
+        expect(bodies, [
+          {'action': 'SHUT_PARTIALLY', 'percentage': 40},
+          {'action': 'SHUT_PARTIALLY', 'percentage': 40, 'tilt': 20},
+          {'action': 'SHUT_PARTIALLY', 'tilt': 20},
+        ]);
+      },
+    );
+
     test('an action the cloud refuses is ActionRejected', () async {
       final c = await byFunction(ChannelFunction.thermometer);
       expect(

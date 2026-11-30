@@ -26,7 +26,7 @@ looks runs `just goldens` and commits the images in `apps/mobile/test/goldens/go
 colours and text styles come only from the theme (ADR-0010). Commits follow CLAUDE.md (subject starts with
 `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
 
-- [ ] **T1: `ActionKind`, `ShutPartially` and its wire body**
+- [x] **T1: `ActionKind`, `ShutPartially` and its wire body**
   - Traces: design §5.1 Domain (`ActionKind`, `ChannelAction`, `ShutPartially`); §5.2 Adapter and use cases
     (`execute`); §5.5 Pending; §7; threats C1, C3
   - Files: `apps/mobile/lib/domain/entities/action_kind.dart` (new),
