@@ -259,3 +259,4 @@ call).
     slider (lighting-controls design §6). An accepted ADR is not annotated; this task is the record.
 
 Feature review: PASS — e8ff5e0
+Consistency review: PASS — 08f097b

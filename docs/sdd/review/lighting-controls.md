@@ -1,6 +1,6 @@
 # Review — lighting-controls
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/lighting-controls.md
 
 ## Departures
@@ -58,7 +58,17 @@ Reads: docs/sdd/plan/lighting-controls.md
 - branch check 1 · Important 2 — ADR-0010 Decision's list of `ui/` files lacks `hue_track.dart` — added as T10, not annotated: ADR
 - branch check 1 · Minor 1 — design §6 and the `hue_track.dart` comment call it the only non-theme colours while `light_screen.dart` holds `Colors.transparent` — added as T9
 - branch check 1 · Minor 2 — ADR-0003 Consequences "the live suite catches drift between the fake and the real cloud" does not reach the hand-made lights — noted, not fixed: stated in design §10 and §11's ADR-0003 row; the gap predates this feature
+- branch check 2 · Minor 1 — `ui/hue_track.dart` `hueColor` doc says its colours are the only ones outside the theme besides the temperature scale, while `hueSliderTheme` in the same file adds transparent ones — noted, not fixed: every literal is inside `ui/`, so ADR-0010 holds; wording only
 
 ## Summary
 
-—
+Built the lighting controls: dimmer (180), CCT dimmer (185), RGB (190), dimmer and RGB (200) and CCT dimmer and RGB
+(205) as a new light kind with `LightState`, and the staircase timer (300) as a switch. Light cards keep their on/off
+`Switch`, show "on, 60 %, colour 80 %"-style value lines and open a light screen with brightness, white temperature,
+colour (hue) and colour brightness sliders that send one `SET_RGBW_PARAMETERS` on release. Pending clears within 2
+points (hue wrapping at 359–0). The fake cloud gained six hand-made channels and the light rules; Patrol gained two
+light tests and "toggle a switch" now finds the power switch by function. Feature review needed T7 (sliders ask
+`offers(setLight)`) and T8 (stale comments); the branch check needed T9 (transparent slider colours moved into `ui/`)
+and T10 (ADR-0010's `ui/` list, recorded only). A reviewer should look first at `lights/light_screen.dart` (send on
+release, slider reset), `supla_cloud_rest_client.dart` `_light` (parsing and ranges) and the fake's
+`SET_RGBW_PARAMETERS` rules in `state.dart`, which rest on research only (threat L4).
