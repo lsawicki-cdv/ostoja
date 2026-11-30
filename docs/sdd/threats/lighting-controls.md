@@ -1,6 +1,8 @@
 # Threats — lighting-controls
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-11-30
+Risk-accepted-by: Łukasz Sawicki · 2026-11-30
 Reads: docs/sdd/design/lighting-controls.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/sensors-meters-icons.md, docs/sdd/threats/ux-refresh.md, docs/sdd/threats/cover-controls.md,
 docs/adr/0012-controls-offered-from-possible-actions.md,
