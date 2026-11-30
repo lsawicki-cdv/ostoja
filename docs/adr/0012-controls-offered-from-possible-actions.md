@@ -27,5 +27,6 @@ the user pressed a button. The options were to keep the hard-coded map, or to re
   `SHUT_PARTIALLY` gets no Set button.
 - Every M3 feature adds its actions in three places: `ActionKind`, `supports` and the adapter's name map.
 - Channels built in memory (widget tests, goldens) must carry their actions.
-- `possibleActions` is read only with the channel list; a change in the cloud shows after the next load.
+- `possibleActions` is read only with the channel list, once per session; a change in the cloud shows after the next
+  sign-in or app start.
 - If the cloud ever omitted `possibleActions`, the app would show no controls rather than guessed ones.

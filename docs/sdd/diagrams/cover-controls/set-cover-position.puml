@@ -4,10 +4,10 @@ actor User
 participant "CoverScreen" as screen
 participant "ChannelListController" as list
 participant "ExecuteChannelAction" as uc
+participant "RefreshChannelStates" as refresh
 participant "SuplaCloudRestClient" as rest
 participant "Supla Cloud" as cloud
 participant "PendingTracker" as pending
-participant "PollController" as poll
 
 User -> screen : move position / tilt sliders
 User -> screen : Set
@@ -18,13 +18,16 @@ rest -> cloud : PATCH /channels/{id}\n{"action":"SHUT_PARTIALLY","percentage":p,
 alt 202
   cloud --> rest : 202
   rest --> list : ok
-  list -> pending : start(channelId, action)
-  list -> poll : refreshNow()
-  loop every 10 s until match or 30 s
-    poll -> rest : GET /channels/states
-    rest --> list : ShutterState(shutPercent, tiltPercent)
-    list -> pending : update(channels)
-    note right of pending : confirmed when |shut - p| <= 2\nand |tilt - t| <= 2 (when sent)
+  list -> pending : start(channelId, action, afterGeneration:)
+  loop refresh now, then every 10 s while the route is on top
+    list -> refresh : call(channels)
+    refresh -> rest : channelStates(functions)
+    rest -> cloud : GET /channels/states
+    cloud --> rest : states
+    rest --> refresh : ShutterState(shutPercent, tiltPercent)
+    refresh --> list : channels (actions kept)
+    list -> pending : onRefresh(channels, startedAt:)
+    note right of pending : position sent: confirmed when |shut - p| <= 2\ntilt only: confirmed by this refresh\nafter 30 s: "Not confirmed by the device",\na later match still clears it
   end
 else 400 / other 4xx
   cloud --> rest : 4xx
