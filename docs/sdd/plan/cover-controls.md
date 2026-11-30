@@ -236,3 +236,5 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     cover's position"); it still never uses a recorded id." If the claim guard refuses the write, stop and report it
     without retrying or working around it.
   - Done when: the note is committed below the statement; `just check` passes.
+
+Feature review: PASS — e0bc106
