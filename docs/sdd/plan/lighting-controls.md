@@ -235,7 +235,7 @@ call).
        code: replace it with the constraint it leaves out (a level never above 0 is restored as 100), or drop it.
   - Done when: `just check` passes.
 
-- [ ] **T9: Move the hue slider's transparent track colours into `ui/`**
+- [x] **T9: Move the hue slider's transparent track colours into `ui/`**
   - Traces: consistency review; design §5.4, §6 (`ui/hue_track.dart`); ADR-0010
   - Files: `apps/mobile/lib/entry/flutter/ui/hue_track.dart`, `apps/mobile/lib/entry/flutter/lights/light_screen.dart`,
     `apps/mobile/test/unit/entry/hue_track_test.dart`

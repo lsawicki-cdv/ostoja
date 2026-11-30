@@ -12,3 +12,16 @@ LinearGradient hueTrack() => LinearGradient(
   colors: [for (final h in _hueStops) hueColor(h)],
   stops: [for (final h in _hueStops) h / _hueMax],
 );
+
+/// [base] with the track and tick marks transparent, so the gradient behind
+/// the slider shows through. The thumb colour stays.
+SliderThemeData hueSliderTheme(SliderThemeData base) => base.copyWith(
+  activeTrackColor: Colors.transparent,
+  inactiveTrackColor: Colors.transparent,
+  disabledActiveTrackColor: Colors.transparent,
+  disabledInactiveTrackColor: Colors.transparent,
+  activeTickMarkColor: Colors.transparent,
+  inactiveTickMarkColor: Colors.transparent,
+  disabledActiveTickMarkColor: Colors.transparent,
+  disabledInactiveTickMarkColor: Colors.transparent,
+);

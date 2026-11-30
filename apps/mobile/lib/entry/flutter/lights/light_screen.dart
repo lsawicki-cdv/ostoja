@@ -233,16 +233,7 @@ class _LightScreenState extends State<LightScreen>
             ),
           ),
           SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: Colors.transparent,
-              inactiveTrackColor: Colors.transparent,
-              disabledActiveTrackColor: Colors.transparent,
-              disabledInactiveTrackColor: Colors.transparent,
-              activeTickMarkColor: Colors.transparent,
-              inactiveTickMarkColor: Colors.transparent,
-              disabledActiveTickMarkColor: Colors.transparent,
-              disabledInactiveTickMarkColor: Colors.transparent,
-            ),
+            data: hueSliderTheme(SliderTheme.of(context)),
             child: slider,
           ),
         ],
