@@ -120,9 +120,10 @@ ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
 ### 5.2 Adapter and use cases
 
 - `SuplaCloudRestClient._channel` maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`,
-  `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing list gives an
-  empty set; a list of the wrong shape (not a list, or an item without a string `name`) makes the reply a
-  `ServerError`, as for any wrongly typed key (sensors-meters-icons design §5.1 Parsing rules).
+  `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing list, or one of
+  the wrong shape (not a list, or an item without a string `name`), gives an empty set. This is deliberately tolerant,
+  as `batteryLevel` is: `possibleActions` is not a state key, it is on every channel, and the safe result of a bad
+  list is a channel without controls, not a failed channel list.
 - `RefreshChannelStates` copies `actions` from the loaded channel when it builds a channel with the polled state, as it
   copies the other fields today.
 - `_state` for the shutter kind reads `shut`, `tiltPercent` (only when the function `hasTilt`) and `notCalibrated`
@@ -223,7 +224,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `ActionKind` mapping and `kind` of every action; `supports` per function; `Channel.offers`; `ShutPartially` refuses no values and values outside 0–100; `RefreshChannelStates` keeps `actions`; `PendingTracker` confirms a move within 2 points and not outside, and a tilt-only move on the next refresh | `test/unit/` |
-| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115 and for `percentage: 101`. `MockClient`: missing `possibleActions` gives no controls, a wrongly shaped one, a string `shut` or `tiltPercent` and a non-bool `notCalibrated` give `ServerError`, `shut` 150 and `tiltPercent` −5 give null; the fake answers 400 for an extra key in `SHUT_PARTIALLY` | `test/integration/` |
+| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115 and for `percentage: 101`. `MockClient`: a missing or wrongly shaped `possibleActions` gives no controls; a string `shut` or `tiltPercent` and a non-bool `notCalibrated` give `ServerError`, `shut` 150 and `tiltPercent` −5 give null; the fake answers 400 for an extra key in `SHUT_PARTIALLY` | `test/integration/` |
 | Widget | Card: buttons only for offered actions, value line with tilt and "Not calibrated", chevron and tap for covers; cover screen: sliders, tilt only for 900/940, a null value disables its slider, Set disabled offline, unchanged and uncalibrated, Set sends one action with changed values only, a new reported value resets the slider; semantics labels | `test/widget/` |
 | Golden | Cover screen with and without tilt, light and dark; list with a facade blind card | `test/goldens/` |
 | Fake cloud | `apply` for `SHUT_PARTIALLY` and `SHUT` on 900; hand-made covers in `addHandmade` match the fixture files | `packages/supla_fake_cloud/test/` |
@@ -253,6 +254,11 @@ None.
   and ", tilt N %" for 900/940. Relied on by `channel_texts_test`; consequence: tests added, existing ones unchanged.
 - Out-of-range position: a `shut` outside 0–100 was shown as reported; now it is null and shows "unknown". Relied on
   by no spec or test; consequence: the slider never gets a value it cannot show.
+- Replies that fail: the six new functions were unsupported, so none of their keys was checked; now a wrongly typed
+  `shut`, `notCalibrated` or (900/940) `tiltPercent` on one of them, or a wrongly typed `notCalibrated` on a roller
+  shutter, makes the reply a `ServerError`, as for any key of a channel's own kind. Relied on by the first load and
+  the poll backoff (mobile-app-foundation design §5.3 Errors, threats T8/T9); consequence: such a reply shows the
+  banner and backs off instead of showing a wrong position. `possibleActions` never fails a reply (§5.2).
 - Hand-made fixture entries: were written only by `just record-fixtures` through `addHandmade`; this feature adds the
   cover entries to the committed fixture files by hand, and the next recording regenerates them. Relied on by the
   fake-cloud tests, the integration tests and Patrol; consequence: the files and `addHandmade` could drift, which the
@@ -280,7 +286,8 @@ None.
 | docs/sdd/design/mobile-app-foundation.md | §5.4 Fake Supla Cloud | "Fixtures are recorded from the engineer's account by `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token with placeholders; the engineer reviews the diff before committing." | stale | The cover-controls hand-made entries are added to the fixture files by hand, marked `"_handmade": true`, and regenerated by the next recording; a sanitiser test keeps them equal to `addHandmade` (cover-controls design §5.6) |
 | docs/sdd/design/sensors-meters-icons.md | §5.5 Fixtures, fake cloud and live checks | "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1." | stale | As the row above: the cover entries are added by hand in cover-controls, then regenerated by recording (cover-controls design §5.6) |
 | docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "Fixtures are refreshed by a recording command that strips identifiers and secrets; changes are reviewed before commit." | stale | Recording stays the way fixtures are refreshed; cover-controls adds its hand-made entries by hand once, and recording regenerates them (cover-controls design §5.6) (ADR, not annotated) |
-| docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "A new state shape is a new subtype" | assumption | Still holds: the six new covers share the shutter shape, and the optional `tiltPercent` and `notCalibrated` are fields of that kind, as the nullable `shutPercent` already is (cover-controls design §4) (ADR, not annotated) |
+| docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "Controls: a `Switch` at the card's top right for switches" | stale | A switch (130, 140) shows the `Switch` only when the channel offers `turnOn` and `turnOff` (cover-controls design §5.3, ADR-0012) |
+| docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "A new state shape is a new subtype; code that handles states uses exhaustive `switch` over the sealed type." | assumption | Still holds: the six new covers share the shutter shape, and the optional `tiltPercent` and `notCalibrated` are fields of that kind, as the nullable `shutPercent` already is (cover-controls design §4) (ADR, not annotated) |
 
 ## 12. Assumptions
 
