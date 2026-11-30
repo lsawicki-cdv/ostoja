@@ -354,6 +354,7 @@ void main() {
       onOpenThermostat: (_) {},
       onOpenMeter: (_) {},
       onOpenHistory: (_) {},
+      onOpenCover: (_) {},
     ),
   });
 

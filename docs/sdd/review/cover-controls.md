@@ -34,12 +34,17 @@ Reads: docs/sdd/plan/cover-controls.md
   - Planned: design §5.4 names only Set as disabled while the cover is offline
   - Done: the position and tilt sliders are disabled too while offline, not calibrated, or when `shutPartially` is not offered
   - Why: same as the thermostat dial, which is disabled while offline; a slider that cannot be sent is misleading
+- T7
+  - Planned: Files: the eight entries of T7, listed over several lines
+  - Done: the same files, no others, plus the rename of `_shutterButtons` to `_coverButtons` (a T2 Minor); logged only because plan-sync may deny the commit for the later paths
+  - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/list.png`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 departure's Files line left out `action_kind.dart` — fixed in T1
 - T1 code review 1 · Minor 2 — the tilt-only pending test uses a roller shutter, which has no tilt — noted, not fixed: `_confirms` does not look at the function
-- T2 code review 1 · Minor 1 — `_shutterButtons` name is now slightly off: the row shows for any of reveal, shut, stop (`channel_card.dart`) — noted, not fixed: T7 reworks the card
+- T2 code review 1 · Minor 1 — `_shutterButtons` name is now slightly off: the row shows for any of reveal, shut, stop (`channel_card.dart`) — fixed in T7
 - T2 code review 1 · Minor 2 — import order of `../../support/channel_actions.dart` in `refresh_channel_states_test.dart` — noted, not fixed: analyzer passes
 - T3 code review 1 · Minor 1 — the seven cover functions are listed twice, in `kind` and `supports` (`channel_function.dart`) — noted, not fixed: small, matches the file's switch style
 - T4 code review 1 · Important 1 — the `_battery` doc comment ended up on the new `_shutter` (`supla_cloud_rest_client.dart`) — fixed in T4
@@ -57,6 +62,7 @@ Reads: docs/sdd/plan/cover-controls.md
 - T6 code review 1 · Minor 5 — theme-only styling and changed-values-only Set confirmed — noted, not fixed: no issue
 - T6 code review 1 · Minor 6 — the commit carries the plan-sync departure entry — noted, not fixed: acceptable
 - T6 code review 2 · Minor 1 — a disabled slider with no reported value sits at 0 while the text says "unknown" — noted, not fixed: cosmetic, accepted by design §5.4
+- T7 code review 1 · Minor 1 — the T7 departure entry logs the `_coverButtons` rename and the plan-sync workaround — noted, not fixed: bookkeeping only
 
 ## Summary
 

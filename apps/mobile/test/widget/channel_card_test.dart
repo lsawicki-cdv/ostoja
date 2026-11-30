@@ -43,6 +43,7 @@ Future<void> _pump(
   void Function(ChannelAction)? onAction,
   VoidCallback? onOpenThermostat,
   VoidCallback? onOpenMeter,
+  VoidCallback? onOpenCover,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: ostojaTheme(brightness),
@@ -56,6 +57,7 @@ Future<void> _pump(
           onOpenThermostat: onOpenThermostat ?? () {},
           onOpenMeter: onOpenMeter ?? () {},
           onOpenHistory: onOpenHistory,
+          onOpenCover: onOpenCover ?? () {},
         ),
       ),
     ),
@@ -263,10 +265,60 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('switch, shutter and sensors have none', (tester) async {
+    testWidgets('cover with shutPartially opens the cover screen', (
+      tester,
+    ) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.rollerShutter, const ShutterState()),
+        onOpenCover: () => opened++,
+      );
+      expect(chevron(tester), isTrue);
+      await tester.tap(find.byKey(const Key('channel-card-7')));
+      expect(opened, 1);
+    });
+
+    testWidgets('cover without shutPartially has no tap', (tester) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.rollerShutter,
+          const ShutterState(),
+          actions: {ActionKind.reveal, ActionKind.shut, ActionKind.stop},
+        ),
+      );
+      expect(chevron(tester), isFalse);
+      final card = find.byKey(const Key('channel-card-7'));
+      expect(
+        tester
+            .widget<InkWell>(
+              find.descendant(of: card, matching: find.byType(InkWell)).first,
+            )
+            .onTap,
+        isNull,
+      );
+    });
+
+    testWidgets('cover card without onOpenCover has no tap', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ChannelCard(
+              channel: _ch(ChannelFunction.rollerShutter, const ShutterState()),
+              onAction: (_) {},
+              onOpenThermostat: () {},
+              onOpenMeter: () {},
+            ),
+          ),
+        ),
+      );
+      expect(chevron(tester), isFalse);
+    });
+
+    testWidgets('switch and sensors have none', (tester) async {
       for (final (f, s) in [
         (ChannelFunction.powerSwitch, const SwitchState()),
-        (ChannelFunction.rollerShutter, const ShutterState()),
         (ChannelFunction.floodSensor, const BinaryState(hi: false)),
       ]) {
         await _pump(tester, _ch(f, s));

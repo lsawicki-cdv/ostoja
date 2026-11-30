@@ -178,7 +178,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     pattern per slider), sending through `list.act`.
   - Done when: `just check` passes.
 
-- [ ] **T7: Open the cover screen from the card**
+- [x] **T7: Open the cover screen from the card**
   - Traces: design §5.3 Card and list (`onOpenCover`, tap, chevron, row-wide cover cards); §6 Entry / Config; §10
     Shutter card tap
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`,

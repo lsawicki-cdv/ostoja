@@ -25,6 +25,7 @@ class ChannelCard extends StatelessWidget {
     required this.onOpenThermostat,
     required this.onOpenMeter,
     this.onOpenHistory,
+    this.onOpenCover,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -41,9 +42,14 @@ class ChannelCard extends StatelessWidget {
   /// Opens the history of a climate card, online or not.
   final VoidCallback? onOpenHistory;
 
+  /// Opens the cover screen of a cover that can be set to a position.
+  final VoidCallback? onOpenCover;
+
   VoidCallback? get _onTap => switch (channel.state) {
     ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
     ClimateState() => onOpenHistory,
+    ShutterState() =>
+      channel.offers(ActionKind.shutPartially) ? onOpenCover : null,
     _ => channel.offers(ActionKind.setTemperature) ? onOpenThermostat : null,
   };
 
@@ -174,7 +180,7 @@ class ChannelCard extends StatelessWidget {
                       Flexible(child: Text(actionError!)),
                     ],
                   ),
-                if (_hasCoverButtons) _shutterButtons(),
+                if (_hasCoverButtons) _coverButtons(),
               ],
             ),
           ),
@@ -212,7 +218,7 @@ class ChannelCard extends StatelessWidget {
     );
   }
 
-  Widget _shutterButtons() {
+  Widget _coverButtons() {
     VoidCallback? on(ChannelAction a) =>
         channel.online ? () => onAction(a) : null;
     return Wrap(
