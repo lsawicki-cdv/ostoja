@@ -188,7 +188,7 @@ call).
        images do not change).
   - Done when: `just check` passes and `just goldens` shows no diff.
 
-- [ ] **T6: Goldens, Patrol and docs**
+- [x] **T6: Goldens, Patrol and docs**
   - Traces: design §2 G4, G5; §8 Testing approach (Golden, UX, Live); §10 CLAUDE.md line; threats L6
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/` (images),
     `apps/mobile/patrol_test/app_test.dart`, `CLAUDE.md`, `docs/sdd/evidence/lighting-controls/ux-live.md` (new)

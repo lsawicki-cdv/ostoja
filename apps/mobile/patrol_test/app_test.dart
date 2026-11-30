@@ -194,6 +194,59 @@ void main() {
     await _until($, () => find.text('pending').evaluate().isEmpty);
   });
 
+  patrolTest('set a light\'s brightness', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final light = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'DIMMER_CCT_AND_RGB',
+    );
+    final card = Key('channel-card-${light['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('brightness-slider')).waitUntilVisible();
+
+    await $.tester.drag(
+      find.byKey(const Key('brightness-slider')),
+      const Offset(-60, 0),
+    );
+    await $.pump(const Duration(seconds: 2));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'SET_RGBW_PARAMETERS');
+    expect(sent['channelId'], light['id']);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+  });
+
+  patrolTest('switch a light off from its card', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final light = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'DIMMER',
+    );
+    final card = find.byKey(Key('channel-card-${light['id']}'));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    Switch current() => $.tester.widget<Switch>(toggle);
+
+    await _reveal($, toggle);
+    expect(current().value, isTrue);
+    await $.tester.tap(toggle);
+    await _until($, () => !current().value);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'TURN_OFF');
+    expect(sent['channelId'], light['id']);
+    final state = (await _states()).firstWhere((s) => s['id'] == light['id']);
+    expect(state['state']['on'], isFalse);
+  });
+
   patrolTest('change a thermostat target', ($) async {
     await _launch($);
     await _signIn($);

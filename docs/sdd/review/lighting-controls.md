@@ -25,6 +25,11 @@ Reads: docs/sdd/plan/lighting-controls.md
   - Done: all listed files changed as planned; none outside the list
   - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`
+- T6
+  - Planned: the `Files:` line of T6, wrapped over several lines
+  - Done: all listed files changed as planned; none outside the list
+  - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
+  - Files: `CLAUDE.md`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/goldens/goldens/ci/light.png`, `apps/mobile/test/goldens/goldens/ci/list.png`, `docs/sdd/evidence/lighting-controls/ux-live.md`
 
 ## Findings
 
@@ -36,6 +41,8 @@ Reads: docs/sdd/plan/lighting-controls.md
 - T4 code review 1 · Minor 2 — `light_screen.dart` gradient padding 24 and height 4 are hard-coded to line up with the Slider track — noted, not fixed: the T6 light-screen goldens show the alignment
 - T4 code review 1 · Minor 3 — `light_screen.dart` comment "Sends the released value unless it is the reported one." restates the code — noted, not fixed: wording only
 - T4 code review 1 · Minor 4 — the hue-track tests were not run red first — noted, not fixed: process only; both tests check behaviour the code has
+- T6 code review 1 · Minor 1 — `screens_golden_test.dart` light golden canvas 760 high leaves about 60% of `light.png` empty — noted, not fixed: the images show every slider and nothing is clipped
+- T6 code review 1 · Minor 2 — `patrol_test/app_test.dart` "set a light's brightness" drags a fixed `Offset(-60, 0)` — noted, not fixed: the test asserts the recorded action and pending clearing, and passes on the project emulator
 
 ## Summary
 
