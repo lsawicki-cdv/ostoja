@@ -16,8 +16,8 @@ the user pressed a button. The options were to keep the hard-coded map, or to re
 
 - The domain has an `ActionKind` enum, one value per action the app can send; each `ChannelAction` has a `kind`.
 - `ChannelFunction.supports(ActionKind)` states what the app can draw for a function.
-- The REST adapter maps `possibleActions[].name` to `ActionKind` (unknown names ignored, a missing list gives none)
-  and stores the set on `Channel`.
+- The REST adapter maps `possibleActions[].name` to `ActionKind` (unknown names ignored, a missing or malformed list
+  gives none) and stores the set on `Channel`.
 - `Channel.offers(kind)` is true only when the function supports the kind and the cloud lists it. Every control in
   the UI asks `Channel.offers`.
 

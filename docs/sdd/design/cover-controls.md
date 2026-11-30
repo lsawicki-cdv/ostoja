@@ -106,7 +106,7 @@ ChannelFunction + roofWindow(115), facadeBlind(900), terraceAwning(910), project
                   curtain(930), verticalBlind(940); kind = shutter for these and 110
                 + supports(ActionKind)  // replaces offers(ChannelAction) and isControllable
                 + hasTilt               // facadeBlind, verticalBlind
-ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
+ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: int?, notCalibrated: bool
 ```
 
 - `ChannelFunction.supports` lists what the app can draw per function: switches 130 and 140 `turnOn`/`turnOff`; the
@@ -123,7 +123,8 @@ ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
   `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing list, or one of
   the wrong shape (not a list, or an item without a string `name`), gives an empty set. This is deliberately tolerant,
   as `batteryLevel` is: `possibleActions` is not a state key, it is on every channel, and the safe result of a bad
-  list is a channel without controls, not a failed channel list.
+  list is a channel without controls, not a failed channel list. The wrong-type rules (mobile-app-foundation design
+  §5.3 Errors, sensors-meters-icons design §5.1) cover the state keys the app parses; `possibleActions` was never one.
 - `RefreshChannelStates` copies `actions` from the loaded channel when it builds a channel with the polled state, as it
   copies the other fields today.
 - `_state` for the shutter kind reads `shut`, `tiltPercent` (only when the function `hasTilt`) and `notCalibrated`
@@ -140,8 +141,7 @@ ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
   layout (`isShutter`: the channel offers `stop`), and the thermostat tap.
 - A cover card spans the row, as the shutter card does, and shows Reveal, Shut and Stop for the actions offered. Its
   value line is "Shut 40 %" ("unknown" without a position), plus ", tilt 20 %" when the state has a tilt, or "Not
-  calibrated". A cover card that
-  offers `shutPartially` opens the cover screen on tap and shows the chevron.
+  calibrated". A cover card that offers `shutPartially` opens the cover screen on tap and shows the chevron.
 - `ChannelCard` and `ChannelListScreen` gain an `onOpenCover` callback next to `onOpenThermostat` and `onOpenMeter`;
   `app.dart` wires it to push `CoverScreen`.
 - A channel whose cloud lists none of the supported actions shows its value with no controls.
@@ -224,7 +224,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `ActionKind` mapping and `kind` of every action; `supports` per function; `Channel.offers`; `ShutPartially` refuses no values and values outside 0–100; `RefreshChannelStates` keeps `actions`; `PendingTracker` confirms a move within 2 points and not outside, and a tilt-only move on the next refresh | `test/unit/` |
-| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115 and for `percentage: 101`. `MockClient`: a missing or wrongly shaped `possibleActions` gives no controls; a string `shut` or `tiltPercent` and a non-bool `notCalibrated` give `ServerError`, `shut` 150 and `tiltPercent` −5 give null; the fake answers 400 for an extra key in `SHUT_PARTIALLY` | `test/integration/` |
+| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115, for `percentage: 101` and for an extra key in `SHUT_PARTIALLY`. `MockClient`: a missing or wrongly shaped `possibleActions` gives no controls; a string `shut` or `tiltPercent` and a non-bool `notCalibrated` give `ServerError`, `shut` 150 and `tiltPercent` −5 give null | `test/integration/` |
 | Widget | Card: buttons only for offered actions, value line with tilt and "Not calibrated", chevron and tap for covers; cover screen: sliders, tilt only for 900/940, a null value disables its slider, Set disabled offline, unchanged and uncalibrated, Set sends one action with changed values only, a new reported value resets the slider; semantics labels | `test/widget/` |
 | Golden | Cover screen with and without tilt, light and dark; list with a facade blind card | `test/goldens/` |
 | Fake cloud | `apply` for `SHUT_PARTIALLY` and `SHUT` on 900; hand-made covers in `addHandmade` match the fixture files | `packages/supla_fake_cloud/test/` |
