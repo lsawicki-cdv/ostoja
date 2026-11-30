@@ -25,6 +25,11 @@ Reads: docs/sdd/plan/cover-controls.md
   - Done: also the two Patrol tests "toggle a switch" and "hand-made user icon" reach their widget with a new `_reveal` helper (jumps the list) instead of `scrollTo`; the rest is the plan's wrapped `Files:` list, which plan-sync reads only up to its first path
   - Why: with the taller cover cards from T3 and the seven new covers, `scrollTo` times out after 5 s before it reaches the switches and the icon
   - Files: `apps/mobile/patrol_test/app_test.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+- T6
+  - Planned: Files: the two files of T6, listed over two lines
+  - Done: the same two files, no others; logged only because plan-sync denied the commit for the second one
+  - Why: the plan-sync hook seems to read only the first file of a wrapped `Files:` list
+  - Files: `apps/mobile/lib/entry/flutter/covers/cover_screen.dart`, `apps/mobile/test/widget/cover_screen_test.dart`
 
 ## Findings
 
