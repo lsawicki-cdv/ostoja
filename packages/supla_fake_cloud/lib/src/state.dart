@@ -128,7 +128,7 @@ class CloudState {
 
   static const _brightnessKeys = ['brightness', 'color_brightness'];
 
-  // Off reports the brightness levels as 0; on restores the last ones.
+  // A level that was never above 0 is restored as 100.
   void _turn(int id, Map<String, dynamic> state, bool on) {
     final last = _lastLevels.putIfAbsent(id, () => {});
     for (final k in _brightnessKeys.where(state.containsKey)) {

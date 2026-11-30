@@ -9,7 +9,7 @@ import '../../domain/entities/channel_state.dart';
 enum PendingStatus { pending, notConfirmed }
 
 /// Tracks actions the cloud accepted (202) until a refresh confirms them.
-/// One app-wide instance, shared by the channel list and the thermostat screen.
+/// One app-wide instance, shared by the channel list and every channel screen.
 class PendingTracker extends ChangeNotifier {
   static const timeout = Duration(seconds: 30);
   static const _targetTolerance = 0.05;

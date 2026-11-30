@@ -221,7 +221,7 @@ call).
     2. Remove the comment "Sends the released value unless it is the reported one.", which restates the code.
   - Done when: `just check` passes.
 
-- [ ] **T8: Keep three comments true**
+- [x] **T8: Keep three comments true**
   - Traces: feature review
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`,
     `packages/supla_fake_cloud/lib/src/state.dart`

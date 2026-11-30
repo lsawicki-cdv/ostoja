@@ -201,7 +201,8 @@ class Sanitiser {
     ];
   }
 
-  // Cover functions no account channel has; always added, last.
+  // Cover functions no account channel has; always added, after the
+  // user-icon switch.
   List<_Handmade> _covers() {
     const relay = {'id': 2900, 'name': 'RELAY'};
     const actions = [
