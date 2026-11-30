@@ -708,6 +708,60 @@ void main() {
         );
       });
 
+      test('shutter reads shut, tilt and notCalibrated', () async {
+        expect(
+          await parsed(ChannelFunction.rollerShutter, '{"shut":40}'),
+          const ShutterState(shutPercent: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.facadeBlind,
+            '{"shut":40,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 40, tiltPercent: 20),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.rollerShutter,
+            '{"shut":40,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 40),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.rollerShutter,
+            '{"shut":0,"notCalibrated":true}',
+          ),
+          const ShutterState(notCalibrated: true),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.facadeBlind,
+            '{"shut":150,"tiltPercent":-5}',
+          ),
+          const ShutterState(),
+        );
+        expect(
+          await parsed(ChannelFunction.facadeBlind, '{}'),
+          const ShutterState(),
+        );
+      });
+
+      test('shutter wrong types are ServerError', () {
+        expect(
+          parsed(ChannelFunction.rollerShutter, '{"shut":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.facadeBlind, '{"tiltPercent":"a"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.rollerShutter, '{"notCalibrated":1}'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
       test('wrong type of another kind is ignored', () async {
         expect(
           await parsed(ChannelFunction.doorSensor, '{"hi":true,"on":3}'),

@@ -52,6 +52,17 @@ void main() {
     expect((states[8] as ImpulseCounterState).unit, 'm3');
   });
 
+  test('shutter states differing in tilt or calibration are not equal', () {
+    expect(
+      const ShutterState(shutPercent: 1, tiltPercent: 2),
+      isNot(const ShutterState(shutPercent: 1, tiltPercent: 3)),
+    );
+    expect(
+      const ShutterState(notCalibrated: true),
+      isNot(const ShutterState()),
+    );
+  });
+
   test('equal fields mean equal states, and hash alike', () {
     expect(const SwitchState(on: true), const SwitchState(on: true));
     expect(

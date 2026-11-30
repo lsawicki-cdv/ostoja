@@ -283,10 +283,7 @@ class SuplaCloudRestClient
         on: s['on'] as bool?,
         batteryLevel: battery,
       ),
-      StateKind.shutter => ShutterState(
-        shutPercent: (s['shut'] as num?)?.toInt(),
-        batteryLevel: battery,
-      ),
+      StateKind.shutter => _shutter(function, s, battery),
       StateKind.thermostat => ThermostatState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
@@ -351,6 +348,25 @@ class SuplaCloudRestClient
   }
 
   /// Free-form device data: anything but an int 0-100 is null, never an error.
+  ShutterState _shutter(
+    ChannelFunction function,
+    Map<String, dynamic> s,
+    int? battery,
+  ) {
+    final notCalibrated = s['notCalibrated'] as bool? ?? false;
+    final shut = (s['shut'] as num?)?.toInt();
+    final tilt = function.hasTilt ? (s['tiltPercent'] as num?)?.toInt() : null;
+    return ShutterState(
+      shutPercent: notCalibrated ? null : _percent(shut),
+      tiltPercent: _percent(tilt),
+      notCalibrated: notCalibrated,
+      batteryLevel: battery,
+    );
+  }
+
+  int? _percent(int? value) =>
+      value != null && value >= 0 && value <= 100 ? value : null;
+
   int? _battery(Object? extendedState) {
     if (extendedState is! Map) return null;
     final level = extendedState['batteryLevel'];
