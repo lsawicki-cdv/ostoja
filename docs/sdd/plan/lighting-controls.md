@@ -257,3 +257,5 @@ call).
     `temperature_tint.dart` (…), `channel_card.dart` (…), `temperature_dial.dart` (…) and `channel_screen.dart` (…)."
     What holds now: `ui/` also holds `hue_track.dart`, the hue gradient and slider theme for the light screen's colour
     slider (lighting-controls design §6). An accepted ADR is not annotated; this task is the record.
+
+Feature review: PASS — e8ff5e0
