@@ -1,0 +1,238 @@
+# Design — cover-controls
+
+Status: draft
+Reads: docs/sdd/psp.md, docs/sdd/research/2026-11-30-control-breadth/research.md, docs/roadmap.md,
+docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
+docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
+docs/adr/0007-channel-state-sealed-per-kind.md, docs/adr/0010-ostoja-ui-kit-and-theme.md,
+docs/adr/0011-golden-tests-with-alchemist.md
+
+## 1. Problem
+
+The app controls one kind of cover: the roller shutter (110), with Reveal, Shut and Stop only. Roof windows, facade
+blinds, awnings, projector screens, curtains and vertical blinds are listed as "unsupported in this version", no cover
+can be moved to a position, and slats cannot be tilted. Roadmap M3 ("Control breadth") closes these gaps; the
+engineer split M3 into five features (research "Recommended split", 2026-11-30) and chose this one first.
+
+## 2. Goals and non-goals
+
+Goals:
+
+- G1 Support the covers the cloud treats like a roller shutter (research K4): roof window (115), facade blind (900),
+  terrace awning (910), projector screen (920), curtain (930) and vertical blind (940), with the same card and
+  Reveal/Shut/Stop controls as the roller shutter (110).
+- G2 Move any of these covers, and the roller shutter, to a chosen position on a cover screen, and set the slat tilt
+  of facade and vertical blinds (900, 940).
+- G3 Offer a control only when the cloud lists the action in the channel's `possibleActions` and the app supports it
+  for the function (ADR-0012, proposed).
+- G4 "Pending" after a position or tilt change clears only when the cover reports the requested values.
+- G5 Show a cover that is not calibrated as such instead of a position.
+- G6 Fake cloud, fixtures, Patrol and goldens cover the new covers, the cover screen and partial moves.
+
+Non-goals:
+
+- Roller garage door (950): it moves to the open-close feature with gates, garage doors and locks (engineer,
+  2026-11-30); it stays "unsupported in this version".
+- Relative moves (deltas), `REVEAL_PARTIALLY` as a separate control, `UP_OR_STOP`/`DOWN_OR_STOP`/`STEP_BY_STEP`,
+  `COPY`, hold-to-move and recalibration.
+- Cover configuration (opening and closing times, tilt angles and control type) and showing `tiltAngle`.
+- Calibration, motor and lost-calibration flags beyond "not calibrated".
+- Per-function built-in icons; every cover keeps the shutter icon.
+- Any live action other than today's `STOP` on the safe shutter.
+
+## 3. Constraints
+
+- Supla Cloud REST API v3 only (ADR-0002). Moves are `PATCH /channels/{id}` with `SHUT_PARTIALLY` and `percentage`
+  and/or `tilt` (absolute 0–100; 0 open, 100 shut; tilt only for 900 and 940), scope `channels_ea` (research K1,
+  K4). Token scopes stay `channels_r`, `channels_ea`, `locations_r`.
+- `possibleActions` comes with `GET /channels`; `GET /channels/states` does not carry it (research 00-summary,
+  supla-api-spec §2). It is read once per channel load.
+- Clean Architecture approach B (ADR-0005); sealed state per kind (ADR-0007); controls extend `ChannelCard`
+  (ADR-0010); goldens from in-memory fakes only (ADR-0011); the fake rejects what the cloud would reject (ADR-0003).
+- The account has 4 roller shutters and none of the new covers (research K12, K13): the new functions are covered by
+  hand-made fake-cloud entries only.
+- Live tests send only `STOP` to the safe roller shutter (CLAUDE.md "Safety rules").
+- Supla code is GPL-2.0; nothing is copied. Tier L1.
+
+## 4. Options considered
+
+**Partial control (engineer, 2026-11-30).** (a) A cover screen opened from the card, with sliders and a Set button
+(chosen); (b) sliders on the card, sending on release as the official app does; (c) no partial control. (a) keeps
+the card small, sends one action per decision, as the thermostat's Confirm does, and leaves room for tilt.
+
+**Which controls to offer (engineer, 2026-11-30).** (a) Keep `ChannelFunction.offers` hard-coded; (b) read the
+cloud's `possibleActions` and offer an action only when both the app and the cloud support it (chosen, ADR-0012).
+(a) is simpler; (b) avoids buttons the device cannot perform (the cloud would answer 400) and is decided once for all
+M3 features.
+
+**State model (engineer, 2026-11-30).**
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A. Extend `ShutterState` with `tiltPercent` and `notCalibrated`; all covers use the shutter kind (chosen)** | One adapter branch, one card layout, one screen | Tilt is null for covers without slats, so the field does not apply to five of seven functions |
+| B. New `FacadeBlindState` kind for 900 and 940 | Strict one shape per kind | Every exhaustive switch gains a case; card and screen code duplicated or shared through a helper |
+
+**Pending for a move (engineer, 2026-11-30).** (a) Clear when the reported position and tilt match the request
+(chosen); (b) clear on the next refresh, as Reveal/Shut/Stop do. (b) would say nothing about whether the cover moved.
+
+## 5. Chosen design
+
+![Set a cover's position](../diagrams/cover-controls/set-cover-position.svg)
+
+Diagram source: [set-cover-position.puml](../diagrams/cover-controls/set-cover-position.puml).
+ADRs:
+[0012. Controls offered from the cloud's possibleActions](../../adr/0012-controls-offered-from-possible-actions.md)
+(proposed).
+
+### 5.1 Domain
+
+```text
+ActionKind      turnOn | turnOff | reveal | shut | stop | shutPartially | setTemperature
+ChannelAction   TurnOn | TurnOff | Reveal | Shut | Stop | SetTemperature(celsius)
+                | ShutPartially(percent: int?, tilt: int?)   // at least one; each 0–100
+                every action has `kind`
+Channel         + actions: Set<ActionKind>                   // from possibleActions
+                + offers(ActionKind) = function.supports(kind) && actions.contains(kind)
+ChannelFunction + roofWindow(115), facadeBlind(900), terraceAwning(910), projectorScreen(920),
+                  curtain(930), verticalBlind(940); kind = shutter for these and 110
+                + supports(ActionKind)  // replaces offers(ChannelAction) and isControllable
+                + hasTilt               // facadeBlind, verticalBlind
+ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
+```
+
+- `ChannelFunction.supports` lists what the app can draw per function: switches 130 and 140 `turnOn`/`turnOff`; the
+  seven covers `reveal`, `shut`, `stop`, `shutPartially`; thermostat 420 `setTemperature`; nothing for every other
+  function. `isControllable` is removed: a channel is controllable when it offers any action.
+- `ShutPartially` takes absolute values only. `tilt` is sent only when the function `hasTilt`.
+
+### 5.2 Adapter
+
+- `SuplaCloudRestClient._channel` maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`,
+  `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing or malformed list
+  gives an empty set. The set is kept on the channel when polled states are merged.
+- `_state` for the shutter kind reads `shut`, `tiltPercent` (only when the function `hasTilt`) and `notCalibrated`
+  (`true` only when the key is `true`). When `notCalibrated` is true, `shutPercent` is null: the cloud reports 0 for
+  an uncalibrated cover (research supla-source-control §6).
+- `execute` sends `ShutPartially` as `{"action": "SHUT_PARTIALLY", "percentage": p, "tilt": t}`, leaving out a null
+  value. Failures map as today (400 and other 4xx to `ActionRejected`).
+
+### 5.3 Card and list
+
+- Every card asks `channel.offers(...)` instead of `channel.function.offers(...)`: the switch control, the shutter
+  layout (`isShutter`: the channel offers `stop`), and the thermostat tap.
+- A cover card spans the row, as the shutter card does, and shows Reveal, Shut and Stop for the actions offered. Its
+  value line is "Shut 40 %", plus ", tilt 20 %" when the state has a tilt, or "Not calibrated". A cover card that
+  offers `shutPartially` opens the cover screen on tap and shows the chevron.
+- A channel whose cloud lists none of the supported actions shows its value with no controls.
+
+### 5.4 Cover screen
+
+`CoverScreen` (`entry/flutter/covers/cover_screen.dart`), with the `ChannelScreenState` mixin, shares the list's
+controller as the thermostat screen does:
+
+- A position slider, 0–100 % shut in steps of 1, labelled with the chosen value; a tilt slider 0–100 % when the
+  function `hasTilt`. Each starts at the reported value and follows it until the user moves it; a new reported value
+  after a Set resets it, as the thermostat's chosen target does.
+- Reveal, Shut, Stop as on the card, and a Set button that sends one `ShutPartially` with the values the user
+  changed. Set is disabled while offline, while nothing has changed, and when the cover is not calibrated (the screen
+  says "Not calibrated").
+- Pending, "Not confirmed by the device" and the action error show as on the card; `ErrorBanner` as on other screens.
+- Both sliders have semantics labels ("Position", "Tilt") and value texts.
+
+### 5.5 Pending
+
+`PendingTracker._confirms` gains `ShutPartially`: confirmed when the state's `shutPercent` is within 2 points of
+`percent` (when given) and `tiltPercent` within 2 points of `tilt` (when given). The 30 s timeout is unchanged, so a
+longer move shows "Not confirmed by the device" until a refresh matches (§12). Reveal, Shut and Stop still clear on
+the next refresh.
+
+### 5.6 Fake cloud
+
+- `addHandmade` adds one channel each for 115, 900, 910, 920, 930 and 940 with `possibleActions` `REVEAL`, `SHUT`,
+  `REVEAL_PARTIALLY`, `SHUT_PARTIALLY`, `STOP`, `COPY` (research K4), state `shut` 0 and, for 900 and 940,
+  `tiltPercent` 0. The sanitiser keeps the state keys `tiltPercent` and `notCalibrated`.
+- `CloudState.apply` accepts `SHUT_PARTIALLY` with 1 or 2 keys from `percentage`, `tilt`, each an integer 0–100;
+  `tilt` only for 900 and 940, otherwise 400; it sets `shut` and `tiltPercent`. Other bodies stay as today.
+
+### 5.7 Errors
+
+No new error type. A 400 for an action the device does not perform, or for out-of-range values, shows as the action
+error on the card and the screen, as today.
+
+## 6. Architecture
+
+Approach B (Clean Architecture), as in ADR-0005:
+
+| Layer | Directory | Elements |
+| --- | --- | --- |
+| Domain | `lib/domain/entities/` | `action_kind.dart` (new), `channel_action.dart` (`ShutPartially`, `kind`), `channel.dart` (`actions`, `offers`), `channel_function.dart` (six functions, `supports`, `hasTilt`; `offers` and `isControllable` removed), `channel_state.dart` (`ShutterState` fields) |
+| Use cases | `lib/use_cases/` | unchanged: `ExecuteChannelAction` sends `ShutPartially` |
+| Entry / Adapter | `lib/entry/adapters/supla_cloud_rest_client.dart` | `possibleActions`, shutter state keys, `SHUT_PARTIALLY` body |
+| Entry / Framework | `lib/entry/flutter/` | `covers/cover_screen.dart` (new), `ui/channel_card.dart`, `channels/channel_list_screen.dart`, `channels/channel_list_controller.dart` (keeps `actions` when merging states), `pending_tracker.dart`, `channel_texts.dart` |
+| Entry / Config | `lib/entry/config/app.dart` | route to `CoverScreen` |
+| Fake cloud | `packages/supla_fake_cloud/lib/src/` | `sanitiser.dart`, `state.dart` |
+
+`architecture_test.dart` still applies; `ActionKind` is a plain domain enum with no wire names.
+
+## 7. Security-relevant surface
+
+- Inputs: `possibleActions` names and the new state keys from the cloud, parsed by the existing adapter; unknown names
+  are ignored, a malformed list gives no controls. Slider values are bounded to 0–100 by the UI and checked by the
+  cloud.
+- Physical effect: the app can now move six more kinds of cover to any position. Risk class medium (research K14:
+  moving parts, crushing on close); covers receive no new safeguard beyond the cloud's checks, as the roller shutter
+  today. One Set sends one action.
+- No new endpoint, scope, secret, storage or network exposure. PSP §3 data and the §2 security context are unchanged.
+
+## 8. Testing approach
+
+| Level | What | Where |
+| --- | --- | --- |
+| Unit | `ActionKind` mapping and `kind` of every action; `supports` per function; `Channel.offers`; `ShutPartially` rejects no values and values outside 0–100; `PendingTracker` confirms a move within 2 points and not outside, tilt only when sent | `test/unit/` |
+| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, `notCalibrated` nulls the position, `SHUT_PARTIALLY` body; fake answers 400 for tilt on 115 and for 101; `MockClient` cases for missing or malformed `possibleActions` | `test/integration/` |
+| Widget | Card: buttons only for offered actions, value line with tilt and "Not calibrated", chevron and tap for covers; cover screen: sliders, tilt only for 900/940, Set disabled offline, unchanged and uncalibrated, Set sends one action with changed values only, reset after a new reported value; semantics labels | `test/widget/` |
+| Golden | Cover screen with and without tilt, light and dark; list with a facade blind card | `test/goldens/` |
+| Fake cloud | `apply` for `SHUT_PARTIALLY`; hand-made covers present | `packages/supla_fake_cloud/test/` |
+| Live | Unchanged: `STOP` on the safe shutter; plus a read-only check that the safe shutter's `possibleActions` parse to `reveal`, `shut`, `stop`, `shutPartially` | `test/live/` |
+| UX | Patrol: open a facade blind, set position and tilt, see pending clear | `patrol_test/` |
+
+## 9. Open questions
+
+None.
+
+## 10. Behaviour changes and consequences
+
+- Controls offered: were hard-coded per function; now also need the action in the channel's `possibleActions`.
+  Relied on by every card, the thermostat tap and tests that build channels in memory; consequence: in-memory fakes
+  and goldens must give channels their actions, and a channel whose cloud omits an action loses that control.
+- `ChannelFunction.offers` and `isControllable`: removed, replaced by `ChannelFunction.supports` and
+  `Channel.offers`. Relied on by `channel_card.dart`, `channel_list_screen.dart` and `channel_function_test.dart`;
+  consequence: these change in this feature.
+- Roof window, facade blind, terrace awning, projector screen, curtain, vertical blind: were "unsupported in this
+  version"; now cover cards with controls. Relied on by no test of the fake's unsupported function (290);
+  consequence: the list shows six more row-wide cards with the fake cloud.
+- Shutter card tap: did nothing; now opens the cover screen and shows a chevron. Relied on by Patrol "stop a shutter"
+  (taps the button, not the card); consequence: none beyond the chevron in goldens.
+- Shutter value line: "Shut N %" always; now "Not calibrated" when the cloud says so, and ", tilt N %" for 900/940.
+  Relied on by `channel_texts_test`; consequence: tests added, existing ones unchanged.
+- CLAUDE.md "Shutters use `REVEAL`/`SHUT`/`STOP`": now also `SHUT_PARTIALLY`; updated in this feature (not an
+  approved artifact).
+
+## 11. Effect on existing specs
+
+| Artifact | Section | Statement | Kind | What holds now |
+| --- | --- | --- | --- | --- |
+| docs/sdd/design/mobile-app-foundation.md | §5.2 Ports and domain types | "ChannelAction TurnOn \| TurnOff \| Reveal \| Shut \| Stop \| SetTemperature(celsius)"; `Channel` fields | stale | `ChannelAction` also has `ShutPartially(percent, tilt)`; `Channel` carries `actions` from `possibleActions` (cover-controls design §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | §5 Supported functions | "Controllable: `POWERSWITCH` (130), `LIGHTSWITCH` (140), `CONTROLLINGTHEROLLERSHUTTER` (110), `HVAC_THERMOSTAT` (420)" | stale | Also 115, 900, 910, 920, 930, 940; a control shows only when the channel's `possibleActions` lists it (cover-controls design §5.1, ADR-0012) |
+| docs/sdd/design/mobile-app-foundation.md | §5 Act | "`REVEAL` / `SHUT` / `STOP` for roller shutters" | stale | Covers also take `SHUT_PARTIALLY` with `percentage` and, for 900/940, `tilt` (cover-controls design §5.2) |
+| docs/sdd/design/mobile-app-foundation.md | §5 Pending | "for shutters it clears at the first refresh after the action" | stale | Still for Reveal/Shut/Stop; a `ShutPartially` clears when position and tilt are within 2 points (cover-controls design §5.5) |
+| docs/sdd/design/sensors-meters-icons.md | §5 kind table | "`ShutterState` \| 110 \| `shutPercent` (`shut`)" | stale | `ShutterState` serves 110, 115, 900, 910, 920, 930, 940 with `shutPercent`, `tiltPercent` (900/940) and `notCalibrated` (cover-controls design §5.1) |
+| docs/sdd/design/ux-refresh.md | §5 Controls | "every card that opens a screen on tap (thermostat, meter, and climate when `onOpenHistory` is set) shows a chevron" | stale | Cover cards that offer `shutPartially` also open a screen and show the chevron (cover-controls design §5.3) |
+
+## 12. Assumptions
+
+- The hand-made `possibleActions` for 115 and 900–940 match the real cloud's (research K4 from `ChannelFunction.php`;
+  no such channel on the account to check).
+- A cover reports a position within 2 points of the requested one when it stops there (rounding in the device).
+- Most partial moves finish within the 30 s pending timeout; a longer one shows "Not confirmed by the device" until a
+  refresh matches, which then clears it.

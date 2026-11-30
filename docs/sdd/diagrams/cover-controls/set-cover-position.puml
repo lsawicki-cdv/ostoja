@@ -1,0 +1,34 @@
+@startuml
+title cover-controls: set a cover's position and tilt
+actor User
+participant "CoverScreen" as screen
+participant "ChannelListController" as list
+participant "ExecuteChannelAction" as uc
+participant "SuplaCloudRestClient" as rest
+participant "Supla Cloud" as cloud
+participant "PendingTracker" as pending
+participant "PollController" as poll
+
+User -> screen : move position / tilt sliders
+User -> screen : Set
+screen -> list : act(channel, ShutPartially(percent, tilt))
+list -> uc : call(channelId, action)
+uc -> rest : execute(channelId, action)
+rest -> cloud : PATCH /channels/{id}\n{"action":"SHUT_PARTIALLY","percentage":p,"tilt":t}
+alt 202
+  cloud --> rest : 202
+  rest --> list : ok
+  list -> pending : start(channelId, action)
+  list -> poll : refreshNow()
+  loop every 10 s until match or 30 s
+    poll -> rest : GET /channels/states
+    rest --> list : ShutterState(shutPercent, tiltPercent)
+    list -> pending : update(channels)
+    note right of pending : confirmed when |shut - p| <= 2\nand |tilt - t| <= 2 (when sent)
+  end
+else 400 / other 4xx
+  cloud --> rest : 4xx
+  rest --> list : ActionRejected
+  list --> screen : action error
+end
+@enduml
