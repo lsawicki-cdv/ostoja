@@ -22,6 +22,7 @@ Reads: docs/sdd/plan/cover-controls.md
 - T1 code review 1 · Minor 2 — the tilt-only pending test uses a roller shutter, which has no tilt — noted, not fixed: `_confirms` does not look at the function
 - T2 code review 1 · Minor 1 — `_shutterButtons` name is now slightly off: the row shows for any of reveal, shut, stop (`channel_card.dart`) — noted, not fixed: T7 reworks the card
 - T2 code review 1 · Minor 2 — import order of `../../support/channel_actions.dart` in `refresh_channel_states_test.dart` — noted, not fixed: analyzer passes
+- T3 code review 1 · Minor 1 — the seven cover functions are listed twice, in `kind` and `supports` (`channel_function.dart`) — noted, not fixed: small, matches the file's switch style
 
 ## Summary
 

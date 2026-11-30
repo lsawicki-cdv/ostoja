@@ -97,7 +97,7 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
        helper is fine); goldens must not change (`just goldens` shows no diff).
   - Done when: `just check` passes and the goldens are unchanged.
 
-- [ ] **T3: Six cover functions on the shutter kind**
+- [x] **T3: Six cover functions on the shutter kind**
   - Traces: design §2 G1; §5.1 Domain (`ChannelFunction` new values, `kind`, `supports`, `hasTilt`); §10 Roof window,
     facade blind, terrace awning, projector screen, curtain, vertical blind
   - Files: `apps/mobile/lib/domain/entities/channel_function.dart`,

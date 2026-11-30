@@ -4,6 +4,16 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 
+const covers = [
+  ChannelFunction.rollerShutter,
+  ChannelFunction.roofWindow,
+  ChannelFunction.facadeBlind,
+  ChannelFunction.terraceAwning,
+  ChannelFunction.projectorScreen,
+  ChannelFunction.curtain,
+  ChannelFunction.verticalBlind,
+];
+
 void main() {
   test('cloud function ids map to their functions', () {
     expect(ChannelFunction.fromId(40), ChannelFunction.thermometer);
@@ -27,6 +37,7 @@ void main() {
       80: (ChannelFunction.noLiquidSensor, StateKind.binary),
       100: (ChannelFunction.doorSensor, StateKind.binary),
       110: (ChannelFunction.rollerShutter, StateKind.shutter),
+      115: (ChannelFunction.roofWindow, StateKind.shutter),
       120: (ChannelFunction.rollerShutterSensor, StateKind.binary),
       125: (ChannelFunction.roofWindowSensor, StateKind.binary),
       130: (ChannelFunction.powerSwitch, StateKind.switchKind),
@@ -49,6 +60,11 @@ void main() {
       420: (ChannelFunction.thermostat, StateKind.thermostat),
       960: (ChannelFunction.pumpSwitch, StateKind.switchKind),
       970: (ChannelFunction.heatOrColdSourceSwitch, StateKind.switchKind),
+      900: (ChannelFunction.facadeBlind, StateKind.shutter),
+      910: (ChannelFunction.terraceAwning, StateKind.shutter),
+      920: (ChannelFunction.projectorScreen, StateKind.shutter),
+      930: (ChannelFunction.curtain, StateKind.shutter),
+      940: (ChannelFunction.verticalBlind, StateKind.shutter),
       980: (ChannelFunction.container, StateKind.tank),
       981: (ChannelFunction.septicTank, StateKind.tank),
       982: (ChannelFunction.waterTank, StateKind.tank),
@@ -62,6 +78,20 @@ void main() {
       expect(e.$1.kind, e.$2, reason: '$id');
     });
     expect(ChannelFunction.values.length, expected.length + 1);
+  });
+
+  test('950 stays unsupported', () {
+    expect(ChannelFunction.fromId(950), ChannelFunction.unsupported);
+  });
+
+  test('hasTilt only for facade and vertical blinds', () {
+    for (final f in ChannelFunction.values) {
+      expect(
+        f.hasTilt,
+        f == ChannelFunction.facadeBlind || f == ChannelFunction.verticalBlind,
+        reason: f.name,
+      );
+    }
   });
 
   test('unsupported has the unsupported kind', () {
@@ -88,19 +118,21 @@ void main() {
       ActionKind.turnOn,
       ActionKind.turnOff,
     });
-    expect(supported(ChannelFunction.rollerShutter), {
-      ActionKind.reveal,
-      ActionKind.shut,
-      ActionKind.stop,
-      ActionKind.shutPartially,
-    });
+    for (final f in covers) {
+      expect(supported(f), {
+        ActionKind.reveal,
+        ActionKind.shut,
+        ActionKind.stop,
+        ActionKind.shutPartially,
+      }, reason: f.name);
+    }
     expect(supported(ChannelFunction.thermostat), {ActionKind.setTemperature});
     for (final f in ChannelFunction.values.where(
       (f) => !{
         ChannelFunction.powerSwitch,
         ChannelFunction.lightSwitch,
-        ChannelFunction.rollerShutter,
         ChannelFunction.thermostat,
+        ...covers,
       }.contains(f),
     )) {
       expect(supported(f), isEmpty, reason: '$f');

@@ -13,6 +13,7 @@ enum ChannelFunction {
   noLiquidSensor(80),
   doorSensor(100),
   rollerShutter(110),
+  roofWindow(115),
   rollerShutterSensor(120),
   roofWindowSensor(125),
   powerSwitch(130),
@@ -42,6 +43,11 @@ enum ChannelFunction {
   motionSensor(1010),
   binarySensor(1020),
   heatOrColdSourceSwitch(970),
+  facadeBlind(900),
+  terraceAwning(910),
+  projectorScreen(920),
+  curtain(930),
+  verticalBlind(940),
   unsupported(-1);
 
   const ChannelFunction(this.id);
@@ -59,7 +65,13 @@ enum ChannelFunction {
     lightSwitch ||
     pumpSwitch ||
     heatOrColdSourceSwitch => StateKind.switchKind,
-    rollerShutter => StateKind.shutter,
+    rollerShutter ||
+    roofWindow ||
+    facadeBlind ||
+    terraceAwning ||
+    projectorScreen ||
+    curtain ||
+    verticalBlind => StateKind.shutter,
     thermostat => StateKind.thermostat,
     thermometer || humidity || humidityAndTemperature => StateKind.climate,
     depthSensor ||
@@ -109,7 +121,13 @@ enum ChannelFunction {
   bool supports(ActionKind kind) => switch (this) {
     powerSwitch ||
     lightSwitch => kind == ActionKind.turnOn || kind == ActionKind.turnOff,
-    rollerShutter =>
+    rollerShutter ||
+    roofWindow ||
+    facadeBlind ||
+    terraceAwning ||
+    projectorScreen ||
+    curtain ||
+    verticalBlind =>
       kind == ActionKind.reveal ||
           kind == ActionKind.shut ||
           kind == ActionKind.stop ||
@@ -117,4 +135,7 @@ enum ChannelFunction {
     thermostat => kind == ActionKind.setTemperature,
     _ => false,
   };
+
+  /// Whether the cover has slats whose tilt can be set.
+  bool get hasTilt => this == facadeBlind || this == verticalBlind;
 }
