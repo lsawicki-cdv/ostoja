@@ -74,7 +74,7 @@ class PendingTracker extends ChangeNotifier {
   };
 
   bool _isOn(Channel c, bool expected) => switch (c.state) {
-    SwitchState(:final on) => on == expected,
+    SwitchState(:final on) || LightState(:final on) => on == expected,
     _ => false,
   };
 

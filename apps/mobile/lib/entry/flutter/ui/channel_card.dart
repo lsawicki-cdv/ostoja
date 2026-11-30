@@ -210,7 +210,7 @@ class ChannelCard extends StatelessWidget {
       label: c.caption,
       child: Switch(
         value: switch (c.state) {
-          SwitchState(:final on) => on ?? false,
+          SwitchState(:final on) || LightState(:final on) => on ?? false,
           _ => false,
         },
         onChanged: c.online

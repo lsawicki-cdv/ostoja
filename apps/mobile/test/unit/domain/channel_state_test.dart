@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 
 void main() {
+  lightStateTests();
+
   test('every subtype carries its fields and batteryLevel', () {
     const phase = ElectricityMeterPhase(
       number: 1,
@@ -89,5 +91,66 @@ void main() {
     expect(a, b);
     expect(a.hashCode, b.hashCode);
     expect(a, isNot(c));
+  });
+}
+
+void lightStateTests() {
+  test('LightStates differing in one field are not equal', () {
+    const base = LightState(
+      on: true,
+      brightness: 60,
+      whiteTemperature: 50,
+      hue: 120,
+      colorBrightness: 80,
+    );
+    expect(
+      base,
+      const LightState(
+        on: true,
+        brightness: 60,
+        whiteTemperature: 50,
+        hue: 120,
+        colorBrightness: 80,
+      ),
+    );
+    for (final other in const [
+      LightState(
+        on: false,
+        brightness: 60,
+        whiteTemperature: 50,
+        hue: 120,
+        colorBrightness: 80,
+      ),
+      LightState(
+        on: true,
+        brightness: 61,
+        whiteTemperature: 50,
+        hue: 120,
+        colorBrightness: 80,
+      ),
+      LightState(
+        on: true,
+        brightness: 60,
+        whiteTemperature: 51,
+        hue: 120,
+        colorBrightness: 80,
+      ),
+      LightState(
+        on: true,
+        brightness: 60,
+        whiteTemperature: 50,
+        hue: 121,
+        colorBrightness: 80,
+      ),
+      LightState(
+        on: true,
+        brightness: 60,
+        whiteTemperature: 50,
+        hue: 120,
+        colorBrightness: 81,
+      ),
+    ]) {
+      expect(other, isNot(base));
+    }
   });
 }

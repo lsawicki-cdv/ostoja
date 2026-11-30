@@ -5,11 +5,16 @@ Reads: docs/sdd/plan/lighting-controls.md
 
 ## Departures
 
-none
+- T1
+  - Planned: the `Files:` line of T1, wrapped over several lines
+  - Done: all listed files changed as planned; none outside the list
+  - Why: the plan-sync hook reads only the first path of the wrapped `Files:` line and denies the others
+  - Files: `apps/mobile/lib/domain/entities/channel_function.dart`, `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`, `apps/mobile/test/unit/entry/channel_icon_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_card_test.dart`
 
 ## Findings
 
-none
+- T1 code review 1 · Minor 1 — `_light` in `supla_cloud_rest_client.dart` gets `ServerError` for non-numeric levels only through the generic TypeError catch around `_state` — noted, not fixed: the catch is the existing parsing rule and the planned `ServerError` tests pass
+- T1 code review 1 · Minor 2 — `formatLight` in `channel_texts.dart` guards on `hasDimmer`/`hasRgb` though `_light` already nulls absent parts — noted, not fixed: harmless, matches the design's "levels the function has"
 
 ## Summary
 

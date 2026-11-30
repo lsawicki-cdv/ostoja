@@ -171,6 +171,7 @@ bool _isPng(List<int> b) =>
 
 bool _isKind(ChannelState s, StateKind kind) => switch (kind) {
   StateKind.switchKind => s is SwitchState,
+  StateKind.light => s is LightState,
   StateKind.shutter => s is ShutterState,
   StateKind.thermostat => s is ThermostatState,
   StateKind.climate => s is ClimateState,

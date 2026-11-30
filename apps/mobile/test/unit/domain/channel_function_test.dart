@@ -4,6 +4,14 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 
+const lights = [
+  ChannelFunction.dimmer,
+  ChannelFunction.dimmerCct,
+  ChannelFunction.rgbLighting,
+  ChannelFunction.dimmerAndRgb,
+  ChannelFunction.dimmerCctAndRgb,
+];
+
 const covers = [
   ChannelFunction.rollerShutter,
   ChannelFunction.roofWindow,
@@ -72,6 +80,12 @@ void main() {
       1000: (ChannelFunction.floodSensor, StateKind.binary),
       1010: (ChannelFunction.motionSensor, StateKind.binary),
       1020: (ChannelFunction.binarySensor, StateKind.binary),
+      180: (ChannelFunction.dimmer, StateKind.light),
+      185: (ChannelFunction.dimmerCct, StateKind.light),
+      190: (ChannelFunction.rgbLighting, StateKind.light),
+      200: (ChannelFunction.dimmerAndRgb, StateKind.light),
+      205: (ChannelFunction.dimmerCctAndRgb, StateKind.light),
+      300: (ChannelFunction.staircaseTimer, StateKind.switchKind),
     };
     expected.forEach((id, e) {
       expect(ChannelFunction.fromId(id), e.$1, reason: '$id');
@@ -89,6 +103,35 @@ void main() {
       expect(
         f.hasTilt,
         f == ChannelFunction.facadeBlind || f == ChannelFunction.verticalBlind,
+        reason: f.name,
+      );
+    }
+  });
+
+  test('light parts by function', () {
+    for (final f in ChannelFunction.values) {
+      expect(
+        f.hasDimmer,
+        const {
+          ChannelFunction.dimmer,
+          ChannelFunction.dimmerCct,
+          ChannelFunction.dimmerAndRgb,
+          ChannelFunction.dimmerCctAndRgb,
+        }.contains(f),
+        reason: f.name,
+      );
+      expect(
+        f.hasCct,
+        f == ChannelFunction.dimmerCct || f == ChannelFunction.dimmerCctAndRgb,
+        reason: f.name,
+      );
+      expect(
+        f.hasRgb,
+        const {
+          ChannelFunction.rgbLighting,
+          ChannelFunction.dimmerAndRgb,
+          ChannelFunction.dimmerCctAndRgb,
+        }.contains(f),
         reason: f.name,
       );
     }
@@ -127,11 +170,24 @@ void main() {
       }, reason: f.name);
     }
     expect(supported(ChannelFunction.thermostat), {ActionKind.setTemperature});
+    for (final f in lights) {
+      expect(supported(f), {
+        ActionKind.turnOn,
+        ActionKind.turnOff,
+        ActionKind.setLight,
+      }, reason: f.name);
+    }
+    expect(supported(ChannelFunction.staircaseTimer), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+    });
     for (final f in ChannelFunction.values.where(
       (f) => !{
         ChannelFunction.powerSwitch,
         ChannelFunction.lightSwitch,
         ChannelFunction.thermostat,
+        ChannelFunction.staircaseTimer,
+        ...lights,
         ...covers,
       }.contains(f),
     )) {

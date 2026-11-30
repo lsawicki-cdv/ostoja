@@ -144,6 +144,21 @@ void main() {
         );
       });
 
+      test(
+        'SET_RGBW_PARAMETERS gives setLight; TOGGLE and COPY are ignored',
+        () async {
+          expect(
+            await actionsOf([
+              {'name': 'TURN_ON'},
+              {'name': 'SET_RGBW_PARAMETERS'},
+              {'name': 'TOGGLE'},
+              {'name': 'COPY'},
+            ]),
+            {ActionKind.turnOn, ActionKind.setLight},
+          );
+        },
+      );
+
       test('unknown names are ignored', () async {
         expect(
           await actionsOf([
@@ -909,6 +924,83 @@ void main() {
           await listed(ChannelFunction.floodSensor, '{"hi":false}'),
           const BinaryState(hi: false),
         );
+      });
+
+      group('lights', () {
+        test('a 205 state gives all five values', () async {
+          expect(
+            await parsed(
+              ChannelFunction.dimmerCctAndRgb,
+              '{"on":true,"brightness":60,"white_temperature":50,'
+              '"hue":120,"color_brightness":80}',
+            ),
+            const LightState(
+              on: true,
+              brightness: 60,
+              whiteTemperature: 50,
+              hue: 120,
+              colorBrightness: 80,
+            ),
+          );
+        });
+
+        test('keys of parts the function lacks are not read', () async {
+          expect(
+            await parsed(
+              ChannelFunction.dimmer,
+              '{"on":true,"brightness":60,"hue":"x","white_temperature":"x",'
+              '"color_brightness":"x"}',
+            ),
+            const LightState(on: true, brightness: 60),
+          );
+          expect(
+            await listed(
+              ChannelFunction.rgbLighting,
+              '{"on":true,"hue":10,"color_brightness":20,"brightness":"x"}',
+            ),
+            const LightState(on: true, hue: 10, colorBrightness: 20),
+          );
+        });
+
+        test('numbers are truncated, bad ranges become null', () async {
+          expect(
+            await parsed(ChannelFunction.dimmer, '{"brightness":60.0}'),
+            const LightState(brightness: 60),
+          );
+          expect(
+            await parsed(ChannelFunction.dimmer, '{"brightness":101}'),
+            const LightState(),
+          );
+          expect(
+            await parsed(
+              ChannelFunction.dimmerAndRgb,
+              '{"hue":360,"color_brightness":-1}',
+            ),
+            const LightState(),
+          );
+        });
+
+        test('wrong types are ServerError', () {
+          expect(
+            parsed(ChannelFunction.dimmer, '{"brightness":"60"}'),
+            throwsA(isA<ServerError>()),
+          );
+          expect(
+            parsed(ChannelFunction.rgbLighting, '{"hue":"1"}'),
+            throwsA(isA<ServerError>()),
+          );
+          expect(
+            parsed(ChannelFunction.dimmer, '{"on":"yes"}'),
+            throwsA(isA<ServerError>()),
+          );
+        });
+
+        test('a staircase timer is a switch', () async {
+          expect(
+            await parsed(ChannelFunction.staircaseTimer, '{"on":true}'),
+            const SwitchState(on: true),
+          );
+        });
       });
 
       test('meter phases drop all-zero ones', () async {

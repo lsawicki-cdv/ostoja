@@ -36,6 +36,36 @@ final class SwitchState extends ChannelState {
   List<Object?> get _fields => [on, batteryLevel];
 }
 
+/// `on` null is "unknown". A level the function lacks, or the cloud did not
+/// report, is null: brightness, whiteTemperature and colorBrightness 0-100,
+/// hue 0-359.
+final class LightState extends ChannelState {
+  const LightState({
+    this.on,
+    this.brightness,
+    this.whiteTemperature,
+    this.hue,
+    this.colorBrightness,
+    super.batteryLevel,
+  });
+
+  final bool? on;
+  final int? brightness;
+  final int? whiteTemperature;
+  final int? hue;
+  final int? colorBrightness;
+
+  @override
+  List<Object?> get _fields => [
+    on,
+    brightness,
+    whiteTemperature,
+    hue,
+    colorBrightness,
+    batteryLevel,
+  ];
+}
+
 final class ShutterState extends ChannelState {
   const ShutterState({
     this.shutPercent,

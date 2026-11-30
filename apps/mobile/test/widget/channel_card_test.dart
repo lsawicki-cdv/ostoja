@@ -166,6 +166,50 @@ void main() {
     expect(actions.single, isA<TurnOn>());
   });
 
+  testWidgets('a light card has a Switch on LightState.on', (tester) async {
+    final actions = <ChannelAction>[];
+    await _pump(
+      tester,
+      _ch(ChannelFunction.dimmer, const LightState(on: true)),
+      onAction: actions.add,
+    );
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    await tester.tap(find.byType(Switch));
+    expect(actions.single, isA<TurnOff>());
+
+    actions.clear();
+    await _pump(
+      tester,
+      _ch(ChannelFunction.dimmer, const LightState(on: false)),
+      onAction: actions.add,
+    );
+    await tester.tap(find.byType(Switch));
+    expect(actions.single, isA<TurnOn>());
+  });
+
+  testWidgets('a light without turnOff shows no Switch', (tester) async {
+    await _pump(
+      tester,
+      _ch(
+        ChannelFunction.dimmer,
+        const LightState(on: true),
+        actions: {ActionKind.turnOn, ActionKind.setLight},
+      ),
+    );
+    expect(find.byType(Switch), findsNothing);
+  });
+
+  testWidgets('a staircase timer shows the Switch and no chevron', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.staircaseTimer, const SwitchState(on: true)),
+    );
+    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+  });
+
   testWidgets('a switch without turnOn in actions shows no Switch', (
     tester,
   ) async {

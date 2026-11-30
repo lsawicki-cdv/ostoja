@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -111,6 +112,80 @@ void main() {
           ),
         ),
         'Shut 40 %',
+      );
+    });
+  });
+
+  group('light value line', () {
+    String line(ChannelFunction f, LightState s) =>
+        tileValueText(_channel(f, s));
+
+    test('off, unknown and levels', () {
+      const dimmer = ChannelFunction.dimmer;
+      expect(line(dimmer, const LightState(on: false)), 'off');
+      expect(line(dimmer, const LightState()), 'unknown');
+      expect(line(dimmer, const LightState(on: true)), 'on');
+      expect(
+        line(dimmer, const LightState(on: true, brightness: 60)),
+        'on, 60 %',
+      );
+      expect(
+        line(
+          ChannelFunction.dimmerCct,
+          const LightState(on: true, brightness: 60),
+        ),
+        'on, 60 %',
+      );
+      expect(
+        line(
+          ChannelFunction.rgbLighting,
+          const LightState(on: true, colorBrightness: 80),
+        ),
+        'on, colour 80 %',
+      );
+      expect(
+        line(
+          ChannelFunction.dimmerAndRgb,
+          const LightState(on: true, brightness: 60, colorBrightness: 80),
+        ),
+        'on, 60 %, colour 80 %',
+      );
+      expect(
+        line(
+          ChannelFunction.dimmerCctAndRgb,
+          const LightState(on: true, brightness: 60, colorBrightness: 80),
+        ),
+        'on, 60 %, colour 80 %',
+      );
+      expect(
+        line(
+          ChannelFunction.dimmerAndRgb,
+          const LightState(on: true, brightness: 0, colorBrightness: 80),
+        ),
+        'on, 0 %, colour 80 %',
+      );
+    });
+
+    test('staircase timer and icons', () {
+      String timer(bool? on) => tileValueText(
+        _channel(ChannelFunction.staircaseTimer, SwitchState(on: on)),
+      );
+      expect(
+        (timer(true), timer(false), timer(null)),
+        ('on', 'off', 'unknown'),
+      );
+      for (final f in [
+        ChannelFunction.dimmer,
+        ChannelFunction.dimmerCct,
+        ChannelFunction.rgbLighting,
+        ChannelFunction.dimmerAndRgb,
+        ChannelFunction.dimmerCctAndRgb,
+      ]) {
+        expect(builtInIcon(f), Icons.lightbulb, reason: f.name);
+      }
+      expect(
+        builtInIcon(ChannelFunction.staircaseTimer),
+        Icons.power_settings_new,
       );
     });
   });

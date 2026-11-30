@@ -27,7 +27,7 @@ and text styles come only from the theme, except the hue gradient in `ui/hue_tra
 Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72 characters, `git commit` in its own shell
 call).
 
-- [ ] **T1: Lights and the staircase timer on the list**
+- [x] **T1: Lights and the staircase timer on the list**
   - Traces: design §2 G1, G3; §5.1 Domain (`StateKind`, `ActionKind`, `ChannelFunction`, `LightState`); §5.2 Adapter
     and use cases (`possibleActions` name, `_state`); §5.3 Card and list (value line, staircase card, icon, user
     icon image); §10 newly supported functions, Switch card `Switch`, `PendingTracker` on/off matching, Replies that

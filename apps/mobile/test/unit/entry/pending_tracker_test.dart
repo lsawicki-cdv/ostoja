@@ -35,6 +35,23 @@ void main() {
     expect(t.statusOf(1), isNull);
   });
 
+  test('light pending clears only on a matching on', () {
+    for (final (action, on) in [
+      (const TurnOn(), true),
+      (const TurnOff(), false),
+    ]) {
+      final t = PendingTracker()..start(1, action, afterGeneration: 0);
+      t.onRefresh(startedAt: 1, [
+        channel(1, ChannelFunction.dimmer, LightState(on: !on)),
+      ]);
+      expect(t.statusOf(1), PendingStatus.pending);
+      t.onRefresh(startedAt: 1, [
+        channel(1, ChannelFunction.dimmer, LightState(on: on)),
+      ]);
+      expect(t.statusOf(1), isNull);
+    }
+  });
+
   test('thermostat pending clears when target matches within 0.05 C', () {
     final t = PendingTracker()
       ..start(2, const SetTemperature(21.5), afterGeneration: 0);
