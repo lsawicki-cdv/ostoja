@@ -17,7 +17,8 @@ uc -> rest : execute(channelId, action)
 rest -> cloud : PATCH /channels/{id}\n{"action":"SHUT_PARTIALLY","percentage":p,"tilt":t}
 alt 202
   cloud --> rest : 202
-  rest --> list : ok
+  rest --> uc : ok
+  uc --> list : ok
   list -> pending : start(channelId, action, afterGeneration:)
   loop refresh now, then every 10 s while the route is on top
     list -> refresh : call(channels)
@@ -31,7 +32,8 @@ alt 202
   end
 else 400 / other 4xx
   cloud --> rest : 4xx
-  rest --> list : ActionRejected
+  rest --> uc : ActionRejected
+  uc --> list : ActionRejected
   list --> screen : action error
 end
 @enduml

@@ -120,14 +120,16 @@ ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
 ### 5.2 Adapter and use cases
 
 - `SuplaCloudRestClient._channel` maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`,
-  `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing or malformed list
-  gives an empty set.
+  `SHUT`, `STOP`, `SHUT_PARTIALLY`, `HVAC_SET_TEMPERATURE`; every other name is ignored. A missing list gives an
+  empty set; a list of the wrong shape (not a list, or an item without a string `name`) makes the reply a
+  `ServerError`, as for any wrongly typed key (sensors-meters-icons design §5.1 Parsing rules).
 - `RefreshChannelStates` copies `actions` from the loaded channel when it builds a channel with the polled state, as it
   copies the other fields today.
 - `_state` for the shutter kind reads `shut`, `tiltPercent` (only when the function `hasTilt`) and `notCalibrated`
-  (`true` only when the key is `true`). A `shut` or `tiltPercent` that is not an integer from 0 to 100 becomes null
-  (the cloud does not clamp the tilt). When `notCalibrated` is true, `shutPercent` is null: the cloud reports 0 for an
-  uncalibrated cover (research supla-source-control §6).
+  under the existing parsing rules: a missing key gives null (false for `notCalibrated`), a wrongly typed one makes
+  the reply a `ServerError`. A number outside 0–100 becomes null (the cloud does not clamp the tilt). When
+  `notCalibrated` is true, `shutPercent` is null: the cloud reports 0 for an uncalibrated cover (research
+  supla-source-control §6).
 - `execute` sends `ShutPartially` as `{"action": "SHUT_PARTIALLY", "percentage": p, "tilt": t}`, leaving out a null
   value. Failures map as today (400 and other 4xx to `ActionRejected`).
 
@@ -136,7 +138,8 @@ ShutterState    shutPercent: int?, tiltPercent: int?, notCalibrated: bool
 - Every card asks `channel.offers(...)` instead of `channel.function.offers(...)`: the switch control, the row-wide
   layout (`isShutter`: the channel offers `stop`), and the thermostat tap.
 - A cover card spans the row, as the shutter card does, and shows Reveal, Shut and Stop for the actions offered. Its
-  value line is "Shut 40 %", plus ", tilt 20 %" when the state has a tilt, or "Not calibrated". A cover card that
+  value line is "Shut 40 %" ("unknown" without a position), plus ", tilt 20 %" when the state has a tilt, or "Not
+  calibrated". A cover card that
   offers `shutPartially` opens the cover screen on tap and shows the chevron.
 - `ChannelCard` and `ChannelListScreen` gain an `onOpenCover` callback next to `onOpenThermostat` and `onOpenMeter`;
   `app.dart` wires it to push `CoverScreen`.
@@ -150,9 +153,9 @@ controller as the thermostat screen does:
 - A position slider, 0–100 % shut in steps of 1, labelled with the chosen value; a tilt slider 0–100 % when the
   function `hasTilt`. Each starts at the reported value. A slider whose reported value is null (no reading yet, no
   tilt reported, or not calibrated) is disabled and shows "unknown".
-- The user's unsent choice is dropped whenever the reported value changes, as the thermostat drops its chosen target
-  on a new reported target: a cover that is moving (after Reveal or Shut, or from a wall switch) resets the slider at
-  each refresh.
+- Each slider drops the user's unsent choice when its own reported value changes, as the thermostat drops its chosen
+  target on a new reported target: a cover that is moving (after Reveal or Shut, or from a wall switch) resets the
+  position slider at each refresh; the tilt slider resets only when the tilt changes.
 - Reveal, Shut, Stop as on the card, and a Set button that sends one `ShutPartially` with only the values the user
   changed. Set is disabled while offline, while nothing has changed, and when the cover is not calibrated (the screen
   says "Not calibrated").
@@ -174,11 +177,14 @@ after it the card shows "Not confirmed by the device", and a later matching refr
   keys `tiltPercent` and `notCalibrated`.
 - The committed `fixtures/channels.json` and `fixtures/states.json` get the same entries, marked `"_handmade": true`,
   added by hand in this feature (recording needs the live token); a later `just record-fixtures` regenerates them
-  through `addHandmade`. A sanitiser test checks that `addHandmade` produces the entries the fixture files contain.
+  through `addHandmade`. The new entries are appended after the existing hand-made ones, so the ids of those do not
+  change. A sanitiser test runs `addHandmade` and checks that each hand-made function, its `possibleActions` and its
+  state keys equal those in the fixture files, ignoring ids (tests find channels by function).
 - `CloudState.apply` accepts `SHUT_PARTIALLY` with 1 or 2 keys from `percentage`, `tilt`, each an integer 0–100, as
-  the cloud does for absolute values: `tilt` is dropped for functions other than 900 and 940, and a body whose only
-  key is a dropped `tilt` gets 400. It sets `shut` and, for 900/940, `tiltPercent`. `SHUT` on 900/940 also sets
-  `tiltPercent` to 100, as the cloud's SHUT does (research supla-source-control §6). Other bodies stay as today.
+  the cloud does for absolute values: `tilt` is dropped for functions other than 900 and 940, a body whose only key is
+  a dropped `tilt` gets 400, and any other key gets 400. It sets `shut` and, for 900/940, `tiltPercent`. `SHUT` on
+  900/940 also sets `tiltPercent` to 100, as the cloud's SHUT does (research supla-source-control §6). Other bodies
+  stay as today.
 
 ### 5.7 Errors
 
@@ -217,7 +223,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `ActionKind` mapping and `kind` of every action; `supports` per function; `Channel.offers`; `ShutPartially` refuses no values and values outside 0–100; `RefreshChannelStates` keeps `actions`; `PendingTracker` confirms a move within 2 points and not outside, and a tilt-only move on the next refresh | `test/unit/` |
-| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115 and for `percentage: 101`. `MockClient`: missing or malformed `possibleActions`, `tiltPercent` outside 0–100 | `test/integration/` |
+| Integration | Adapter against the fake cloud: six new functions map to the shutter kind, `possibleActions` parsed, `tiltPercent` only for 900/940, the uncalibrated curtain has a null position, `SHUT_PARTIALLY` body; the fake answers 202 for `percentage` plus `tilt` on 115, 400 for `tilt` alone on 115 and for `percentage: 101`. `MockClient`: missing `possibleActions` gives no controls, a wrongly shaped one, a string `shut` or `tiltPercent` and a non-bool `notCalibrated` give `ServerError`, `shut` 150 and `tiltPercent` −5 give null; the fake answers 400 for an extra key in `SHUT_PARTIALLY` | `test/integration/` |
 | Widget | Card: buttons only for offered actions, value line with tilt and "Not calibrated", chevron and tap for covers; cover screen: sliders, tilt only for 900/940, a null value disables its slider, Set disabled offline, unchanged and uncalibrated, Set sends one action with changed values only, a new reported value resets the slider; semantics labels | `test/widget/` |
 | Golden | Cover screen with and without tilt, light and dark; list with a facade blind card | `test/goldens/` |
 | Fake cloud | `apply` for `SHUT_PARTIALLY` and `SHUT` on 900; hand-made covers in `addHandmade` match the fixture files | `packages/supla_fake_cloud/test/` |
@@ -239,11 +245,18 @@ None.
   consequence: these change in this feature.
 - Roof window, facade blind, terrace awning, projector screen, curtain, vertical blind: were "unsupported in this
   version"; now cover cards with controls. No test relies on these functions being unsupported (the unsupported-label
-  tests use function 290); consequence: the list shows seven more row-wide cards with the fake cloud.
+  tests use function 290); consequence: the list shows seven more row-wide cards with the fake cloud (the six
+  functions and the uncalibrated curtain).
 - Shutter card tap: did nothing; now opens the cover screen and shows a chevron. Relied on by Patrol "stop a shutter"
   (taps the button, not the card); consequence: none beyond the chevron in goldens.
-- Shutter value line: "Shut N %" always; now "Not calibrated" when the cloud says so, and ", tilt N %" for 900/940.
-  Relied on by `channel_texts_test`; consequence: tests added, existing ones unchanged.
+- Shutter value line: "Shut N %", or "unknown" without a position; now also "Not calibrated" when the cloud says so,
+  and ", tilt N %" for 900/940. Relied on by `channel_texts_test`; consequence: tests added, existing ones unchanged.
+- Out-of-range position: a `shut` outside 0–100 was shown as reported; now it is null and shows "unknown". Relied on
+  by no spec or test; consequence: the slider never gets a value it cannot show.
+- Hand-made fixture entries: were written only by `just record-fixtures` through `addHandmade`; this feature adds the
+  cover entries to the committed fixture files by hand, and the next recording regenerates them. Relied on by the
+  fake-cloud tests, the integration tests and Patrol; consequence: the files and `addHandmade` could drift, which the
+  sanitiser test catches.
 - Leading icon of an uncalibrated cover: its position is null, so the icon index rule (sensors-meters-icons §5.3,
   index 1 only when fully shut) always picks the open image. Relied on by user icons with a shut variant;
   consequence: accepted, the value line says "Not calibrated".
@@ -263,6 +276,10 @@ None.
 | docs/sdd/design/sensors-meters-icons.md | §5.4 Pending, polling and actions | "`PendingTracker` matches on the state kind (`SwitchState.on`, `ThermostatState.targetTemperature`); its rules and timings are M1's." | stale | It also matches `ShutterState.shutPercent` within 2 points for a `ShutPartially` with a position; timings stay M1's (cover-controls design §5.5) |
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "for roller shutters the card spans the full row and shows the "Reveal", "Shut", "Stop" buttons as today" | stale | A card spans the row when the channel offers `stop`, which covers all seven cover functions, and shows Reveal, Shut and Stop for the actions offered (cover-controls design §5.3) |
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "every card that opens a screen on tap (thermostat, meter, and climate when `onOpenHistory` is set) shows a chevron" | stale | Cover cards that offer `shutPartially` also open a screen and show the chevron; a thermostat card does so only when it offers `setTemperature` (cover-controls design §5.3) |
+| docs/sdd/design/sensors-meters-icons.md | §10 "No reading" temperatures and humidity | ""unknown" stays for a switch without `on` and a shutter without a position." | stale | Still for a shutter without a position, except a cover the cloud marks not calibrated, which shows "Not calibrated" (cover-controls design §5.3) |
+| docs/sdd/design/mobile-app-foundation.md | §5.4 Fake Supla Cloud | "Fixtures are recorded from the engineer's account by `just record-fixtures` (reads `OSTOJA_LIVE_TOKEN`), which replaces captions, e-mails, GUIDs, auth keys and any token with placeholders; the engineer reviews the diff before committing." | stale | The cover-controls hand-made entries are added to the fixture files by hand, marked `"_handmade": true`, and regenerated by the next recording; a sanitiser test keeps them equal to `addHandmade` (cover-controls design §5.6) |
+| docs/sdd/design/sensors-meters-icons.md | §5.5 Fixtures, fake cloud and live checks | "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1." | stale | As the row above: the cover entries are added by hand in cover-controls, then regenerated by recording (cover-controls design §5.6) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "Fixtures are refreshed by a recording command that strips identifiers and secrets; changes are reviewed before commit." | stale | Recording stays the way fixtures are refreshed; cover-controls adds its hand-made entries by hand once, and recording regenerates them (cover-controls design §5.6) (ADR, not annotated) |
 | docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "A new state shape is a new subtype" | assumption | Still holds: the six new covers share the shutter shape, and the optional `tiltPercent` and `notCalibrated` are fields of that kind, as the nullable `shutPercent` already is (cover-controls design §4) (ADR, not annotated) |
 
 ## 12. Assumptions
