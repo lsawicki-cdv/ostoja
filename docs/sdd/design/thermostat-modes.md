@@ -260,7 +260,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | --- | --- | --- |
 | Unit | `fromId(422)`, `supports` for 420 and 422; `SetTemperatures` refuses no values; `ThermostatState.isOn` per mode; `WeeklySchedule.day` merges runs, ends at 1440, keeps off ranges; `PendingTracker` for on/off, program/manual and `SetTemperatures`; card secondary and screen state lines; schedule range text | `test/unit/` |
 | Integration | `MockClient`: mode strings, an unknown mode gives null, a non-string `mode` / non-bool `manual` / non-bool `weeklyScheduleTemporalOverride` / string `temperatureCool` give `ServerError`; `weeklySchedule` parsed, and null for a missing key, 671 quarters, a quarter naming no program; the three action bodies. Adapter against the fake: the 422 loads with both targets, the offset and a schedule | `test/integration/` |
-| Widget | Card `Switch` on a thermostat; screen state line, switch, selector (sends at once, disabled while off or offline), 420 dial unchanged, 422 rows with Confirm and the gap rule, schedule button; schedule screen sections and lines | `test/widget/` |
+| Widget | Card `Switch` on a thermostat; screen state line, switch, selector (sends at once, disabled while off or offline), target controls (420 dial, stepper and Confirm; 422 rows and Confirm) disabled while off, 420 dial otherwise unchanged, 422 rows with Confirm and the gap rule, schedule button; schedule screen sections and lines | `test/widget/` |
 | Golden | Thermostat screen for 420 in schedule mode and for 422, light and dark; schedule screen; list with thermostat cards now showing their `Switch` | `test/goldens/` |
 | Fake cloud | `apply` for the four actions and `HVAC_SET_TEMPERATURES` limits; sanitiser replaces a recorded schedule with the made-up one; hand-made 422 matches the fixture files | `packages/supla_fake_cloud/test/` |
 | Live | Read-only: a thermostat's state parses with a mode and `scheduleRunning`, and, when present, its schedule parses; prints no caption, id, host or schedule content; no action on any thermostat | `test/live/` |
@@ -305,11 +305,12 @@ None.
   hand-made 422 is appended (by hand in the fixture files, as before). Relied on by the fake-cloud tests and Patrol;
   consequence: the next recording adds the made-up schedule to the recorded thermostats.
 - Fake cloud thermostat actions: `TURN_ON`/`TURN_OFF` on a thermostat set its state's `on` key and
-  `SWITCH_TO_PROGRAM_MODE`/`SWITCH_TO_MANUAL_MODE` were accepted but changed nothing; now `TURN_OFF`/`TURN_ON` store
-  and restore `mode`, the two `SWITCH_TO_*` set `manual`, and `HVAC_SET_TEMPERATURE` while `manual` is false also sets
-  `weeklyScheduleTemporalOverride` (§5.7). Relied on by the fake-cloud tests, the adapter integration tests and Patrol
-  "change a thermostat target" and "set a thermostat target on the dial"; consequence: `HVAC_SET_TEMPERATURE` keeps
-  its effect on `temperatureHeat`, so those tests keep passing, and the new tests cover the rest.
+  `SWITCH_TO_PROGRAM_MODE`/`SWITCH_TO_MANUAL_MODE` were accepted but changed nothing; now `TURN_OFF`/`TURN_ON` store and
+  restore `mode`, the two `SWITCH_TO_*` set `manual` and clear `weeklyScheduleTemporalOverride`, and
+  `HVAC_SET_TEMPERATURE` and `HVAC_SET_TEMPERATURES` while `manual` is false set it (§5.7). Relied on by the fake-cloud
+  tests, the adapter integration tests and Patrol "change a thermostat target" and "set a thermostat target on the
+  dial"; consequence: `HVAC_SET_TEMPERATURE` keeps its effect on `temperatureHeat`, so those tests keep passing, and the
+  new tests cover the rest.
 - Live suite: now also reads thermostat state and schedules, read-only; it still sends only `STOP` to the safe
   shutter.
 - CLAUDE.md "Supla Cloud facts": the thermostat line gains the mode actions, `HVAC_SET_TEMPERATURES` and the schedule
@@ -336,7 +337,7 @@ None.
 | docs/sdd/design/ux-refresh.md | §2 Goals and non-goals | "Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3)" | stale | Thermostat mode, on/off and the schedule (read-only) are now shown and controlled (thermostat-modes design §2) |
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "Controls: a `Switch` at the card's top right for switches" | stale | Also for thermostats (420, 422) when they offer `turnOn` and `turnOff` (thermostat-modes design §5.3) |
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen, Controls | "every card that opens a screen on tap (thermostat, meter, and climate when `onOpenHistory` is set) shows a chevron" | stale | A thermostat card opens its screen, with the chevron, when it offers `setTemperature` or `setTemperatures` (thermostat-modes design §5.3) |
-| docs/sdd/design/ux-refresh.md | §5.3 Home screen | "\| Thermostat \| measured temperature (`formatTemperature`) \| "target T" or "no target set" \|" (table row) | stale | The secondary line is "off" when off, has "schedule, " in front while the schedule runs, and for 422 reads "heat T, cool T" (thermostat-modes design §5.3) |
+| docs/sdd/design/ux-refresh.md | §5.3 Home screen | "\| Thermostat \| measured temperature (`formatTemperature`) \| "target T" or "no target set" \|" (table row) | stale | The secondary line is "off" when off, has "schedule, " in front while the schedule runs, and for 422 shows the targets its mode uses ("heat T", "cool T" or "heat T, cool T") (thermostat-modes design §5.3) |
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "ActionKind turnOn \| turnOff \| reveal \| shut \| stop \| shutPartially \| setTemperature" (code block, alignment spaces collapsed) | stale | `ActionKind` also has `switchToProgram`, `switchToManual` and `setTemperatures` (thermostat-modes design §5.1) |
 | docs/sdd/design/cover-controls.md | §5.1 Domain | "ChannelAction TurnOn \| TurnOff \| Reveal \| Shut \| Stop \| SetTemperature(celsius) \| ShutPartially(percent: int?, tilt: int?)" (code block, line break, comment and alignment spaces collapsed) | stale | `ChannelAction` also has `SwitchToProgram`, `SwitchToManual` and `SetTemperatures` (thermostat-modes design §5.1) |
 | docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "Fixtures are refreshed by a recording command that strips identifiers and secrets; changes are reviewed before commit." | stale | Recording stays the way fixtures are refreshed; thermostat-modes adds its hand-made 422 by hand once, and recording regenerates it (thermostat-modes design §5.7) (ADR, not annotated) |
