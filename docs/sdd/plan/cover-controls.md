@@ -224,3 +224,5 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
     `Switch`, and one with `turnOff` but not `turnOn` shows none either; one with both still shows it.
   - Steps: `_control()` returns the `Switch` only when the channel offers both `turnOn` and `turnOff`.
   - Done when: `just check` passes.
+
+Feature review: PASS — 80a0aa0
