@@ -225,4 +225,14 @@ colours and text styles come only from the theme (ADR-0010). Commits follow CLAU
   - Steps: `_control()` returns the `Switch` only when the channel offers both `turnOn` and `turnOff`.
   - Done when: `just check` passes.
 
-Feature review: PASS — 80a0aa0
+- [ ] **T10: Annotate the ux-refresh Patrol finder rule**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/ux-refresh.md`
+  - Test first: none (documentation); the note is the change.
+  - Steps: under the list in ux-refresh design §5.7 Tests that holds "Patrol never uses ids: its `ListTile` scope for
+    the user-icon check moves to `find.byType(ChannelCard)`", add, with the Edit tool (never a shell command):
+    "> Superseded by cover-controls plan T10 · 2026-11-30: Patrol finds a card by `Key('channel-card-<id>')`, with
+    the id read at runtime from the fake cloud's `GET /api/3/channels` by function name ("stop a shutter", "set a
+    cover's position"); it still never uses a recorded id." If the claim guard refuses the write, stop and report it
+    without retrying or working around it.
+  - Done when: the note is committed below the statement; `just check` passes.
