@@ -8,6 +8,25 @@ const _guid = '3f2a9c1e-77b0-4d5e-9a41-0c8d2b6e5f13';
 const _email = 'jan.kowalski@example.com';
 const _authKey = 'not-a-real-key-0000';
 
+// The made-up schedule of design 5.7: program 1 on weekdays 06:00-08:00 and
+// 16:00-22:00 and weekends 08:00-23:00, otherwise program 2.
+Map<String, Object?> get _madeUpSchedule {
+  final quarters = <int>[];
+  for (var day = 0; day < 7; day++) {
+    final ranges = day < 5 ? [(24, 32), (64, 88)] : [(32, 92)];
+    for (var q = 0; q < 96; q++) {
+      quarters.add(ranges.any((r) => q >= r.$1 && q < r.$2) ? 1 : 2);
+    }
+  }
+  return {
+    'quarters': quarters,
+    'programSettings': {
+      '1': {'mode': 'HEAT', 'setpointTemperatureHeat': 21},
+      '2': {'mode': 'HEAT', 'setpointTemperatureHeat': 17},
+    },
+  };
+}
+
 List<Object?> _rawChannels() => [
   {
     'id': 4711,
@@ -181,6 +200,71 @@ void main() {
     });
   });
 
+  group('weekly schedule', () {
+    Map<String, Object?> configOf(Map<String, Object?> config) =>
+        Sanitiser().channels([
+              {
+                'id': 1,
+                'iodeviceId': 1,
+                'locationId': 1,
+                'functionId': 420,
+                'config': config,
+              },
+            ]).single['config']!
+            as Map<String, Object?>;
+
+    test('a recorded schedule becomes the made-up one', () {
+      final out = configOf({
+        'temperatureConstraints': {'roomMin': 5, 'roomMax': 35},
+        'weeklySchedule': {
+          'quarters': List.filled(672, 3),
+          'programSettings': {
+            '3': {'mode': 'COOL', 'setpointTemperatureCool': 99},
+          },
+          'note': _email,
+        },
+      });
+      expect(out['weeklySchedule'], _madeUpSchedule);
+      expect(jsonEncode(out), isNot(contains(_email)));
+    });
+
+    test('the made-up schedule has 672 quarters of programs 1 and 2', () {
+      final s = _madeUpSchedule;
+      final quarters = (s['quarters']! as List).cast<int>();
+      expect(quarters, hasLength(672));
+      expect(quarters.toSet(), {1, 2});
+      // Monday 06:00-08:00 and 16:00-22:00; Saturday 08:00-23:00.
+      expect(quarters.sublist(24, 32), everyElement(1));
+      expect(quarters.sublist(32, 64), everyElement(2));
+      expect(quarters.sublist(64, 88), everyElement(1));
+      expect(quarters.sublist(5 * 96 + 32, 5 * 96 + 92), everyElement(1));
+      expect(quarters.sublist(5 * 96, 5 * 96 + 32), everyElement(2));
+    });
+
+    test('a config without a schedule gets none', () {
+      final out = configOf({
+        'temperatureConstraints': {'roomMin': 5, 'roomMax': 35},
+      });
+      expect(out.containsKey('weeklySchedule'), isFalse);
+    });
+  });
+
+  test('the state allow-list keeps weeklyScheduleTemporalOverride', () {
+    final out = Sanitiser().states({
+      'states': [
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'state': {'weeklyScheduleTemporalOverride': true, 'zzz': 1},
+        },
+      ],
+      'devices': [],
+    });
+    expect(((out['states']! as List).single as Map)['state'], {
+      'weeklyScheduleTemporalOverride': true,
+    });
+  });
+
   group('hand-made entries', () {
     late List<Map<String, Object?>> made;
     Map<String, Object?> byFunction(int id) =>
@@ -297,8 +381,8 @@ void main() {
     });
 
     test('add the seven covers after the user-icon switch', () {
-      final covers = made.sublist(made.length - 13, made.length - 6);
-      expect(made[made.length - 14]['userIconId'], 1);
+      final covers = made.sublist(made.length - 14, made.length - 7);
+      expect(made[made.length - 15]['userIconId'], 1);
       expect(covers.map((c) => c['functionId']), [
         115,
         900,
@@ -342,7 +426,7 @@ void main() {
     });
 
     test('add six lights after the covers', () {
-      final lights = made.sublist(made.length - 6);
+      final lights = made.sublist(made.length - 7, made.length - 1);
       expect(lights.map((c) => c['functionId']), [
         180,
         185,
@@ -351,7 +435,7 @@ void main() {
         205,
         300,
       ]);
-      expect(made[made.length - 7]['functionId'], 940);
+      expect(made[made.length - 8]['functionId'], 940);
       expect(lights.map((c) => (c['function']! as Map)['name']), [
         'DIMMER',
         'DIMMER_CCT',
@@ -401,6 +485,38 @@ void main() {
       expect(lights.last['type'], {'id': 2900, 'name': 'RELAY'});
     });
 
+    test('add the heat/cool thermostat after the lights', () {
+      final t = made.last;
+      expect(t['functionId'], 422);
+      expect(t['function'], {'id': 422, 'name': 'HVAC_THERMOSTAT_HEAT_COOL'});
+      expect(t['type'], {'id': 6100, 'name': 'HVAC'});
+      expect(made[made.length - 2]['functionId'], 300);
+      expect(t['possibleActions'], [
+        {'id': 60, 'name': 'TURN_ON'},
+        {'id': 70, 'name': 'TURN_OFF'},
+        {'id': 231, 'name': 'SWITCH_TO_PROGRAM_MODE'},
+        {'id': 232, 'name': 'SWITCH_TO_MANUAL_MODE'},
+        {'id': 233, 'name': 'HVAC_SET_TEMPERATURES'},
+      ]);
+      expect(t['state'], {
+        'connected': true,
+        'connectedCode': 'CONNECTED',
+        'mode': 'HEAT_COOL',
+        'manual': true,
+        'temperatureHeat': 20,
+        'temperatureCool': 24,
+        'temperatureMain': 22,
+      });
+      final config = t['config']! as Map;
+      expect(config['temperatureConstraints'], {
+        'roomMin': 5,
+        'roomMax': 30,
+        'heatCoolOffsetMin': 2,
+      });
+      expect(config['defaultTemperatureConstraintName'], 'room');
+      expect(config['weeklySchedule'], _madeUpSchedule);
+    });
+
     test('add the covers even when the recording has the functions', () {
       final again = Sanitiser();
       final recorded = again.channels([
@@ -441,13 +557,24 @@ void main() {
       // The recording may already have some functions; the covers are never
       // skipped, so the file holds all of them.
       final covers = shapes(
-        made.sublist(made.length - 13, made.length - 6),
+        made.sublist(made.length - 14, made.length - 7),
         (c) => c['state'],
       );
       expect(inFiles, containsAll(covers));
       expect(inFiles.where(covers.contains), hasLength(covers.length));
-      final lights = shapes(made.sublist(made.length - 6), (c) => c['state']);
+      final lights = shapes(
+        made.sublist(made.length - 7, made.length - 1),
+        (c) => c['state'],
+      );
       expect(inFiles, containsAll(lights));
+      final thermostat = shapes(
+        made.sublist(made.length - 1),
+        (c) => c['state'],
+      );
+      expect(inFiles, containsAll(thermostat));
+      final fileThermostat = fileChannels.where((c) => c['functionId'] == 422);
+      expect(fileThermostat, hasLength(1));
+      expect(fileThermostat.single['config'], made.last['config']);
       expect(shapes(made, (c) => c['state']), containsAll(inFiles));
     });
 

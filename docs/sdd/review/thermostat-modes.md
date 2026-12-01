@@ -23,6 +23,12 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
 - Files: `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `apps/mobile/test/unit/domain/weekly_schedule_test.dart`
 
+- T4 (hook)
+  - Planned: the T4 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+- Files: `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only

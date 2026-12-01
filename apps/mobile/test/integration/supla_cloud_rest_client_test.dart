@@ -105,6 +105,35 @@ void main() {
       expect(t.offers(ActionKind.setTemperature), isTrue);
     });
 
+    test(
+      'the heat/cool thermostat loads with targets and a schedule',
+      () async {
+        final t = await byFunction(ChannelFunction.thermostatHeatCool);
+        final state = t.state as ThermostatState;
+        expect(state.mode, ThermostatMode.heatCool);
+        expect(state.targetTemperature, 20);
+        expect(state.targetCool, 24);
+        expect(state.temperature, 22);
+        expect(t.heatCoolOffset, 2);
+        expect(t.temperatureRange, (min: 5.0, max: 30.0));
+        expect(t.actions, {
+          ActionKind.turnOn,
+          ActionKind.turnOff,
+          ActionKind.switchToProgram,
+          ActionKind.switchToManual,
+          ActionKind.setTemperatures,
+        });
+        final monday = t.schedule!.day(DateTime.monday);
+        expect(monday, const [
+          ScheduleRange(start: 0, end: 360, program: 2),
+          ScheduleRange(start: 360, end: 480, program: 1),
+          ScheduleRange(start: 480, end: 960, program: 2),
+          ScheduleRange(start: 960, end: 1320, program: 1),
+          ScheduleRange(start: 1320, end: 1440, program: 2),
+        ]);
+      },
+    );
+
     group('possibleActions of any shape', () {
       Future<Set<ActionKind>> actionsOf(Object? possible) async {
         final mock = SuplaCloudRestClient(

@@ -1082,6 +1082,21 @@
         "on": false
       },
       "checksum": "checksum-77"
+    },
+    {
+      "_handmade": true,
+      "id": 78,
+      "iodeviceId": 36,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "mode": "HEAT_COOL",
+        "manual": true,
+        "temperatureHeat": 20,
+        "temperatureCool": 24,
+        "temperatureMain": 22
+      },
+      "checksum": "checksum-78"
     }
   ],
   "devices": [
@@ -1293,6 +1308,12 @@
       "id": 35,
       "connected": true,
       "checksum": "checksum-35"
+    },
+    {
+      "_handmade": true,
+      "id": 36,
+      "connected": true,
+      "checksum": "checksum-36"
     }
   ]
 }
