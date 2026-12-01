@@ -11,7 +11,8 @@ import '../ui/temperature_dial.dart';
 import '../ui/temperature_tint.dart';
 import '../channel_texts.dart';
 
-/// Target temperature dial and stepper for one thermostat. It shares the list's
+/// State line, on/off switch, schedule/manual selector and target dial for one
+/// thermostat. It shares the list's
 /// [controller] (poll, pending tracker, action handling), which the caller owns.
 class ThermostatScreen extends StatefulWidget {
   const ThermostatScreen({
@@ -130,12 +131,15 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                 ],
                 selected: {?scheduleRunning},
                 onSelectionChanged: canSwitchMode
-                    ? (v) => list.act(
-                        channel,
-                        v.single
-                            ? const SwitchToProgram()
-                            : const SwitchToManual(),
-                      )
+                    ? (v) {
+                        if (v.isEmpty) return;
+                        list.act(
+                          channel,
+                          v.single
+                              ? const SwitchToProgram()
+                              : const SwitchToManual(),
+                        );
+                      }
                     : null,
               ),
             ),

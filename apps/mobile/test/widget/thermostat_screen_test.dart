@@ -434,6 +434,16 @@ void main() {
     expect(repo.executed.single.$2, isA<SwitchToManual>());
   });
 
+  screenTest('tapping the selected segment sends nothing', (tester) async {
+    await pump(tester, thermostat());
+    await tester.tap(
+      find.descendant(of: modeSelector, matching: find.text('Manual')),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(repo.executed, isEmpty);
+  });
+
   screenTest('the selector is enabled when online, on and known', (
     tester,
   ) async {

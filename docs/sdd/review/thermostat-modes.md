@@ -53,6 +53,10 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - T4 code review 1 · Minor 1 — `server_test.dart` skipped the `HVAC_SET_TEMPERATURE` case for the 422 — fixed in T4
 - T4 code review 1 · Minor 2 — `sanitiser.dart` `_madeUpSchedule` is an instance method that uses no state — noted, not fixed: style only
 - T4 code review 2 · Minor 2 — `patrol_test/app_test.dart` shutter tests still use `scrollTo` and could time out as the list grows — noted, not fixed: they pass today
+- T5 code review 1 · Important 1 — `thermostat_screen.dart` tapping the already selected `SegmentedButton` segment threw a `StateError` (`v.single` on an empty set) — fixed in T5
+- T5 code review 1 · Minor 1 — `thermostat_screen.dart` class doc still said "Target temperature dial and stepper" — fixed in T5
+- T5 code review 1 · Minor 2 — the screen `Switch` uses the channel caption as its semantics label — noted, not fixed: same labelling as the card
+- T5 code review 2 · Minor 1 — `thermostat_screen.dart` class doc wraps with a short line — noted, not fixed: cosmetic
 
 ## Summary
 

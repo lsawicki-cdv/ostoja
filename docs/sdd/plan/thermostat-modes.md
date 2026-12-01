@@ -154,7 +154,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     4. Run `just ux` (the existing thermostat Patrol tests must still pass).
   - Done when: `just check` and `just ux` pass; `git diff` of the fixtures shows only added entries.
 
-- [ ] **T5: 420 screen: state line, on/off, schedule/manual, off rules**
+- [x] **T5: 420 screen: state line, on/off, schedule/manual, off rules**
   - Traces: design §2 G1, G2, G3; §5.4 Thermostat screen (state line, `Switch`, selector, target controls while off,
     420); §10 Thermostat target controls, Thermostat screen; threats M1, M2, M9
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,
