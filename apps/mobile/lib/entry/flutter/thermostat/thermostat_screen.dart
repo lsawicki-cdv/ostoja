@@ -13,9 +13,9 @@ import '../ui/temperature_tint.dart';
 import '../channel_texts.dart';
 import 'schedule_screen.dart';
 
-/// State line, on/off switch, schedule/manual selector and target dial for one
-/// thermostat. It shares the list's
-/// [controller] (poll, pending tracker, action handling), which the caller owns.
+/// State line, on/off switch, schedule/manual selector, target controls and
+/// schedule button for one thermostat. It shares the list's [controller] (poll,
+/// pending tracker, action handling), which the caller owns.
 class ThermostatScreen extends StatefulWidget {
   const ThermostatScreen({
     super.key,

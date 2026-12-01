@@ -249,7 +249,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or schedule).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
-- [ ] **T9: Keep the thermostat screen doc and the CLAUDE.md line true**
+- [x] **T9: Keep the thermostat screen doc and the CLAUDE.md line true**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `CLAUDE.md`
   - Test first: none (comment and documentation only); `just check` must still pass.
