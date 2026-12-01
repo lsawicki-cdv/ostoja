@@ -90,6 +90,8 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - feature review 1 · Minor 5 — Patrol "switch a thermostat to schedule and back" finds "Schedule" by text, which the schedule button will also match once recorded 420s have a schedule — noted, not fixed: holds with today's fixtures
 - feature review 1 · Minor 6 — `state.dart` `_setTemperatures` throws (500) when `roomMin`/`roomMax` are missing — noted, not fixed: only the hand-made 422 reaches it and it has both
 - feature review 1 · Minor 7 — five departures in review.md had their `Files:` line at list level — fixed in the record commit that adds T9
+- branch check 1 · Important 1 — sensors-meters-icons design §5.2 says a missing temperature shows "Current —" on the thermostat screen; a 422 screen has no dial and shows no measured temperature — added as T10
+- branch check 1 · Minor 1 — ADR-0012 "Every control in the UI asks `Channel.offers`": the 422 Confirm (as the 420 dial before it) relies on the screen opening only from a card that offers the action — noted, not fixed: the ADR holds in practice; accepted ADRs are not annotated
 
 ## Summary
 

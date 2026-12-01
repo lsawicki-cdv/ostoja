@@ -262,4 +262,15 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
        recorded `weeklySchedule` is replaced with a made-up one.
   - Done when: `just check` passes.
 
-Feature review: PASS — d29be6d
+- [ ] **T10: Annotate the sensors-meters-icons thermostat screen text**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/sensors-meters-icons.md`
+  - Test first: none (documentation); the note is the change.
+  - Steps: in sensors-meters-icons design §5.2 Display, under the bullet that says "`ClimateState` and
+    `ThermostatState`: as in M1, except that a missing temperature or humidity shows "—" (tile) and "Current —"
+    (thermostat screen) (§10)", add with the Edit tool (never a shell command) the plan-task note
+    `> Superseded by thermostat-modes plan T10 · 2026-12-01: the tile still shows "—" for a missing temperature on any
+    thermostat; the thermostat screen shows "Current T" or "Current —" only for a 420, in the dial; a 422 screen shows
+    the state line and the heat and cool rows, with no measured temperature (thermostat-modes design §5.4).`
+    If the claim guard refuses the write, stop and report it without retrying or getting around it.
+  - Done when: the note is committed.
