@@ -55,7 +55,11 @@ class ChannelCard extends StatelessWidget {
     ShutterState() =>
       channel.offers(ActionKind.shutPartially) ? onOpenCover : null,
     LightState() => channel.offers(ActionKind.setLight) ? onOpenLight : null,
-    _ => channel.offers(ActionKind.setTemperature) ? onOpenThermostat : null,
+    _ =>
+      channel.offers(ActionKind.setTemperature) ||
+              channel.offers(ActionKind.setTemperatures)
+          ? onOpenThermostat
+          : null,
   };
 
   bool get _hasCoverButtons =>
@@ -216,6 +220,7 @@ class ChannelCard extends StatelessWidget {
       child: Switch(
         value: switch (c.state) {
           SwitchState(:final on) || LightState(:final on) => on ?? false,
+          ThermostatState(:final isOn) => isOn ?? false,
           _ => false,
         },
         onChanged: c.online

@@ -5,11 +5,22 @@ Reads: docs/sdd/plan/thermostat-modes.md
 
 ## Departures
 
-none
+- T1 (hook)
+  - Planned: the T1 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+- Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`, `apps/mobile/test/unit/domain/channel_function_test.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/widget/channel_card_test.dart` 
+- T1
+  - Planned: the `Files:` line, which does not list `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`
+  - Done: that test's expectation of the thermostat's actions changed from `{setTemperature}` to
+    `actionsFor(ChannelFunction.thermostat)`
+  - Why: 420 now supports five actions (design §5.1), so the old expectation failed
+  - Files: `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`
 
 ## Findings
 
-none
+- T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
+- T1 code review 1 · Minor 2 — `channel_texts.dart` builds the 422 targets with a list-join inside a ternary chain — noted, not fixed: style only, behaviour matches §5.3
 
 ## Summary
 

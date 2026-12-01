@@ -209,10 +209,7 @@ String cardPrimary(Channel channel) => switch (channel.state) {
 
 /// The small line under the primary value; null when the card has none.
 String? cardSecondary(Channel channel) => switch (channel.state) {
-  ThermostatState(:final targetTemperature) =>
-    targetTemperature == null
-        ? 'no target set'
-        : 'target ${formatTemperature(targetTemperature)}',
+  final ThermostatState s => _thermostatLine(channel.function, s),
   ClimateState(:final humidity)
       when channel.function == ChannelFunction.humidityAndTemperature =>
     formatHumidity(humidity),
@@ -223,3 +220,21 @@ String? cardSecondary(Channel channel) => switch (channel.state) {
   ),
   _ => null,
 };
+
+String _thermostatLine(ChannelFunction function, ThermostatState s) {
+  if (s.isOn == false) return 'off';
+  final heat = s.targetTemperature;
+  final cool = s.targetCool;
+  final targets = function == ChannelFunction.thermostatHeatCool
+      ? [
+          if (s.mode != ThermostatMode.cool && heat != null)
+            'heat ${formatTemperature(heat)}',
+          if (s.mode != ThermostatMode.heat && cool != null)
+            'cool ${formatTemperature(cool)}',
+        ].join(', ')
+      : heat == null
+      ? ''
+      : 'target ${formatTemperature(heat)}';
+  return '${s.scheduleRunning == true ? 'schedule, ' : ''}'
+      '${targets.isEmpty ? 'no target set' : targets}';
+}

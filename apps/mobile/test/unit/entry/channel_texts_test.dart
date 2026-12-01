@@ -68,6 +68,95 @@ void main() {
       expect(cardSecondary(noTarget), 'no target set');
     });
 
+    test('thermostat off, schedule and heat/cool lines', () {
+      String? line(ChannelFunction f, ThermostatState s) =>
+          cardSecondary(_channel(f, s));
+      const t = ChannelFunction.thermostat;
+      const hc = ChannelFunction.thermostatHeatCool;
+      for (final m in [ThermostatMode.off, ThermostatMode.notSet]) {
+        expect(line(t, ThermostatState(mode: m, targetTemperature: 21)), 'off');
+      }
+      expect(
+        line(
+          t,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            targetTemperature: 21,
+          ),
+        ),
+        'target 21.0 °C',
+      );
+      expect(
+        line(
+          t,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            targetTemperature: 21,
+          ),
+        ),
+        'schedule, target 21.0 °C',
+      );
+      const heat20 = 20.0;
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            targetTemperature: heat20,
+            targetCool: 24,
+          ),
+        ),
+        'heat 20.0 °C',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.cool,
+            targetTemperature: heat20,
+            targetCool: 24,
+          ),
+        ),
+        'cool 24.0 °C',
+      );
+      for (final m in [ThermostatMode.heatCool, null]) {
+        expect(
+          line(
+            hc,
+            ThermostatState(mode: m, targetTemperature: heat20, targetCool: 24),
+          ),
+          'heat 20.0 °C, cool 24.0 °C',
+        );
+      }
+      expect(
+        line(hc, const ThermostatState(mode: ThermostatMode.heatCool)),
+        'no target set',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(mode: ThermostatMode.heatCool, targetCool: 24),
+        ),
+        'cool 24.0 °C',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            targetTemperature: heat20,
+          ),
+        ),
+        'schedule, heat 20.0 °C',
+      );
+    });
+
+    test('a 422 has the thermostat icon', () {
+      expect(builtInIcon(ChannelFunction.thermostatHeatCool), Icons.thermostat);
+    });
+
     test('climate', () {
       expect(cardPrimary(both), '20.5 °C');
       expect(cardSecondary(both), '45 %');

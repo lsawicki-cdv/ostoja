@@ -24,7 +24,7 @@ and commits the images in `apps/mobile/test/goldens/goldens/ci/` with the code (
 only from the theme (ADR-0010). No test sends an action to a real thermostat. Commits follow CLAUDE.md (subject starts
 with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
 
-- [ ] **T1: Thermostat state, 422 and on/off on the list**
+- [x] **T1: Thermostat state, 422 and on/off on the list**
   - Traces: design §2 G1, G3, G4; §5.1 Domain (`ActionKind`, `ChannelFunction`, `ThermostatMode`, `ThermostatState`);
     §5.2 Adapter and use cases (names, `_state`); §5.3 Card and list (`Switch`, secondary line); §5.6 Pending (on/off);
     §10 Thermostat card, Thermostat secondary line, Heat/cool thermostat (422), Heat/cool thermostat icon and tint,

@@ -66,6 +66,7 @@ void main() {
       330: (ChannelFunction.icWaterMeter, StateKind.impulseCounter),
       340: (ChannelFunction.icHeatMeter, StateKind.impulseCounter),
       420: (ChannelFunction.thermostat, StateKind.thermostat),
+      422: (ChannelFunction.thermostatHeatCool, StateKind.thermostat),
       960: (ChannelFunction.pumpSwitch, StateKind.switchKind),
       970: (ChannelFunction.heatOrColdSourceSwitch, StateKind.switchKind),
       900: (ChannelFunction.facadeBlind, StateKind.shutter),
@@ -169,7 +170,20 @@ void main() {
         ActionKind.shutPartially,
       }, reason: f.name);
     }
-    expect(supported(ChannelFunction.thermostat), {ActionKind.setTemperature});
+    expect(supported(ChannelFunction.thermostat), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+      ActionKind.switchToProgram,
+      ActionKind.switchToManual,
+      ActionKind.setTemperature,
+    });
+    expect(supported(ChannelFunction.thermostatHeatCool), {
+      ActionKind.turnOn,
+      ActionKind.turnOff,
+      ActionKind.switchToProgram,
+      ActionKind.switchToManual,
+      ActionKind.setTemperatures,
+    });
     for (final f in lights) {
       expect(supported(f), {
         ActionKind.turnOn,
@@ -186,6 +200,7 @@ void main() {
         ChannelFunction.powerSwitch,
         ChannelFunction.lightSwitch,
         ChannelFunction.thermostat,
+        ChannelFunction.thermostatHeatCool,
         ChannelFunction.staircaseTimer,
         ...lights,
         ...covers,

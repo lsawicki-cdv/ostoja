@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
@@ -36,7 +35,7 @@ void main() {
     expect(result[0].caption, 'Ch 1');
     expect(result[0].temperatureRange, (min: 5.0, max: 30.0));
     expect(result[0].userIconId, 7);
-    expect(result[0].actions, {ActionKind.setTemperature});
+    expect(result[0].actions, actionsFor(ChannelFunction.thermostat));
   });
 
   test('passes the function of every loaded channel', () async {

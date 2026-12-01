@@ -77,6 +77,25 @@ void main() {
     expect(t.statusOf(2), isNull);
   });
 
+  test('thermostat on/off pending clears on isOn', () {
+    for (final (action, on) in [
+      (const TurnOn(), true),
+      (const TurnOff(), false),
+    ]) {
+      final wrong = on ? ThermostatMode.off : ThermostatMode.heat;
+      final right = on ? ThermostatMode.heat : ThermostatMode.off;
+      final t = PendingTracker()..start(2, action, afterGeneration: 0);
+      for (final s in [ThermostatState(mode: wrong), const ThermostatState()]) {
+        t.onRefresh(startedAt: 1, [channel(2, ChannelFunction.thermostat, s)]);
+        expect(t.statusOf(2), PendingStatus.pending);
+      }
+      t.onRefresh(startedAt: 1, [
+        channel(2, ChannelFunction.thermostat, ThermostatState(mode: right)),
+      ]);
+      expect(t.statusOf(2), isNull);
+    }
+  });
+
   test('shutter pending clears at the first refresh after the action', () {
     final t = PendingTracker()..start(3, const Shut(), afterGeneration: 0);
     t.onRefresh(startedAt: 1, [

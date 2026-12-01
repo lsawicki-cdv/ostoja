@@ -96,9 +96,11 @@ void main() {
       expect(t.actions, {
         ActionKind.turnOn,
         ActionKind.turnOff,
+        ActionKind.switchToProgram,
+        ActionKind.switchToManual,
         ActionKind.setTemperature,
       });
-      expect(t.offers(ActionKind.turnOn), isFalse);
+      expect(t.offers(ActionKind.turnOn), isTrue);
       expect(t.offers(ActionKind.setTemperature), isTrue);
     });
 
@@ -163,9 +165,24 @@ void main() {
         expect(
           await actionsOf([
             {'name': 'TURN_ON'},
-            {'name': 'SWITCH_TO_MANUAL_MODE'},
+            {'name': 'TOGGLE'},
           ]),
           {ActionKind.turnOn},
+        );
+      });
+
+      test('the three thermostat action names map to their kinds', () async {
+        expect(
+          await actionsOf([
+            {'name': 'SWITCH_TO_PROGRAM_MODE'},
+            {'name': 'SWITCH_TO_MANUAL_MODE'},
+            {'name': 'HVAC_SET_TEMPERATURES'},
+          ]),
+          {
+            ActionKind.switchToProgram,
+            ActionKind.switchToManual,
+            ActionKind.setTemperatures,
+          },
         );
       });
     });
@@ -909,6 +926,102 @@ void main() {
         expect(
           await parsed(ChannelFunction.thermostat, '{"temperature":19}'),
           const ThermostatState(temperature: 19),
+        );
+      });
+
+      test('a thermostat reads mode, schedule flag and override', () async {
+        expect(
+          await parsed(
+            ChannelFunction.thermostat,
+            '{"mode":"HEAT","manual":false,'
+            '"weeklyScheduleTemporalOverride":true,"temperatureHeat":21}',
+          ),
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            temporaryChange: true,
+            targetTemperature: 21,
+          ),
+        );
+      });
+
+      test('thermostat mode strings, unknown and missing keys', () async {
+        for (final (name, mode) in [
+          ('OFF', ThermostatMode.off),
+          ('HEAT', ThermostatMode.heat),
+          ('COOL', ThermostatMode.cool),
+          ('HEAT_COOL', ThermostatMode.heatCool),
+          ('NOT_SET', ThermostatMode.notSet),
+        ]) {
+          expect(
+            (await parsed(ChannelFunction.thermostat, '{"mode":"$name"}')),
+            ThermostatState(mode: mode),
+            reason: name,
+          );
+        }
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"mode":"FAN_ONLY"}'),
+          const ThermostatState(),
+        );
+        final s = await parsed(
+          ChannelFunction.thermostat,
+          '{"mode":"HEAT"}',
+        ) as ThermostatState;
+        expect(s.scheduleRunning, isNull);
+        expect(s.temporaryChange, isFalse);
+        expect(
+          (await parsed(
+            ChannelFunction.thermostat,
+            '{"manual":true}',
+          ) as ThermostatState).scheduleRunning,
+          isFalse,
+        );
+      });
+
+      test('a 422 reads the cool target; a 420 does not', () async {
+        expect(
+          await parsed(
+            ChannelFunction.thermostatHeatCool,
+            '{"mode":"HEAT_COOL","temperatureHeat":20,"temperatureCool":24}',
+          ),
+          const ThermostatState(
+            mode: ThermostatMode.heatCool,
+            targetTemperature: 20,
+            targetCool: 24,
+          ),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.thermostat,
+            '{"temperatureHeat":20,"temperatureCool":24}',
+          ),
+          const ThermostatState(targetTemperature: 20),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.thermostatHeatCool,
+            '{"temperatureCool":null}',
+          ),
+          const ThermostatState(),
+        );
+      });
+
+      test('thermostat wrong types are ServerError', () {
+        for (final body in [
+          '{"mode":1}',
+          '{"manual":"yes"}',
+          '{"weeklyScheduleTemporalOverride":"yes"}',
+          '{"temperatureMain":"a"}',
+        ]) {
+          expect(
+            parsed(ChannelFunction.thermostatHeatCool, body),
+            throwsA(isA<ServerError>()),
+            reason: body,
+          );
+        }
+        expect(
+          parsed(ChannelFunction.thermostatHeatCool, '{"temperatureCool":"a"}'),
+          throwsA(isA<ServerError>()),
         );
       });
 

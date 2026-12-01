@@ -242,6 +242,9 @@ class SuplaCloudRestClient
     'STOP': ActionKind.stop,
     'SHUT_PARTIALLY': ActionKind.shutPartially,
     'HVAC_SET_TEMPERATURE': ActionKind.setTemperature,
+    'HVAC_SET_TEMPERATURES': ActionKind.setTemperatures,
+    'SWITCH_TO_PROGRAM_MODE': ActionKind.switchToProgram,
+    'SWITCH_TO_MANUAL_MODE': ActionKind.switchToManual,
     'SET_RGBW_PARAMETERS': ActionKind.setLight,
   };
 
@@ -293,11 +296,7 @@ class SuplaCloudRestClient
       ),
       StateKind.light => _light(function, s, battery),
       StateKind.shutter => _shutter(function, s, battery),
-      StateKind.thermostat => ThermostatState(
-        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
-        targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
-        batteryLevel: battery,
-      ),
+      StateKind.thermostat => _thermostat(function, s, battery),
       StateKind.climate => ClimateState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         humidity: _humidity(s['humidityMain'] ?? s['humidity']),
@@ -374,6 +373,33 @@ class SuplaCloudRestClient
           : null,
       hue: function.hasRgb ? level('hue', 359) : null,
       colorBrightness: function.hasRgb ? level('color_brightness', 100) : null,
+      batteryLevel: battery,
+    );
+  }
+
+  static const _modes = {
+    'OFF': ThermostatMode.off,
+    'HEAT': ThermostatMode.heat,
+    'COOL': ThermostatMode.cool,
+    'HEAT_COOL': ThermostatMode.heatCool,
+    'NOT_SET': ThermostatMode.notSet,
+  };
+
+  ThermostatState _thermostat(
+    ChannelFunction function,
+    Map<String, dynamic> s,
+    int? battery,
+  ) {
+    final manual = s['manual'] as bool?;
+    return ThermostatState(
+      temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+      targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+      mode: _modes[s['mode'] as String?],
+      scheduleRunning: manual == null ? null : !manual,
+      temporaryChange: s['weeklyScheduleTemporalOverride'] as bool? ?? false,
+      targetCool: function == ChannelFunction.thermostatHeatCool
+          ? (s['temperatureCool'] as num?)?.toDouble()
+          : null,
       batteryLevel: battery,
     );
   }

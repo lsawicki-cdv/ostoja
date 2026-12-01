@@ -34,6 +34,7 @@ enum ChannelFunction {
   icWaterMeter(330),
   icHeatMeter(340),
   thermostat(420),
+  thermostatHeatCool(422),
   pumpSwitch(960),
   container(980),
   septicTank(981),
@@ -84,7 +85,7 @@ enum ChannelFunction {
     projectorScreen ||
     curtain ||
     verticalBlind => StateKind.shutter,
-    thermostat => StateKind.thermostat,
+    thermostat || thermostatHeatCool => StateKind.thermostat,
     thermometer || humidity || humidityAndTemperature => StateKind.climate,
     depthSensor ||
     distanceSensor ||
@@ -149,7 +150,15 @@ enum ChannelFunction {
           kind == ActionKind.shut ||
           kind == ActionKind.stop ||
           kind == ActionKind.shutPartially,
-    thermostat => kind == ActionKind.setTemperature,
+    thermostat || thermostatHeatCool =>
+      kind == ActionKind.turnOn ||
+          kind == ActionKind.turnOff ||
+          kind == ActionKind.switchToProgram ||
+          kind == ActionKind.switchToManual ||
+          kind ==
+              (this == thermostat
+                  ? ActionKind.setTemperature
+                  : ActionKind.setTemperatures),
     _ => false,
   };
 
