@@ -11,6 +11,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
@@ -23,6 +24,7 @@ import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
@@ -89,6 +91,8 @@ Channel _ch(
   String room = 'Home',
   ({double min, double max})? range,
   int? userIconId,
+  WeeklySchedule? schedule,
+  double? heatCoolOffset,
 }) => Channel(
   id: id,
   caption: caption,
@@ -99,6 +103,19 @@ Channel _ch(
   actions: actionsFor(f),
   temperatureRange: range,
   userIconId: userIconId,
+  schedule: schedule,
+  heatCoolOffset: heatCoolOffset,
+);
+
+// Made up: program 1 (21 °C) 06:00-22:00 on every day, program 2 (17 °C) else.
+final _schedule = WeeklySchedule(
+  quarters: [
+    for (var i = 0; i < 672; i++) (i % 96 >= 24 && i % 96 < 88) ? 1 : 2,
+  ],
+  programs: const {
+    1: Program(mode: ThermostatMode.heat, heat: 21),
+    2: Program(mode: ThermostatMode.heat, heat: 17),
+  },
 );
 
 final _listChannels = [
@@ -306,6 +323,34 @@ final _thermostats = [
     online: false,
     range: _range,
   ),
+  _ch(
+    4,
+    'Hall',
+    ChannelFunction.thermostat,
+    const ThermostatState(
+      mode: ThermostatMode.heat,
+      scheduleRunning: true,
+      temperature: 19.5,
+      targetTemperature: 21,
+    ),
+    range: _range,
+    schedule: _schedule,
+  ),
+  _ch(
+    5,
+    'Loft',
+    ChannelFunction.thermostatHeatCool,
+    const ThermostatState(
+      mode: ThermostatMode.heatCool,
+      scheduleRunning: false,
+      temperature: 22,
+      targetTemperature: 20,
+      targetCool: 24,
+    ),
+    range: _range,
+    schedule: _schedule,
+    heatCoolOffset: 2,
+  ),
 ];
 
 final _meters = [
@@ -448,11 +493,29 @@ void main() {
     'CCT and RGB': (c) => LightScreen(controller: c, channelId: 2),
   });
 
-  _screens('thermostat', _thermostats, 760, {
+  _screens('thermostat', _thermostats, 900, {
     'target set': (c) => ThermostatScreen(controller: c, channelId: 1),
     'no target': (c) => ThermostatScreen(controller: c, channelId: 2),
     'offline': (c) => ThermostatScreen(controller: c, channelId: 3),
+    'schedule mode': (c) => ThermostatScreen(controller: c, channelId: 4),
+    'heat and cool': (c) => ThermostatScreen(controller: c, channelId: 5),
   });
+
+  goldenTest(
+    'schedule',
+    fileName: 'schedule',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _phone(b, 900, ScheduleScreen(schedule: _schedule)),
+          ),
+      ],
+    ),
+  );
 
   _screens('meter', _meters, 640, {
     'electricity': (c) =>

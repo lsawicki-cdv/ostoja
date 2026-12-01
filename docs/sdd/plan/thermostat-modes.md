@@ -220,7 +220,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     3. Button on the thermostat screen, pushing the schedule screen.
   - Done when: `just check` passes.
 
-- [ ] **T8: Goldens, Patrol, live check and docs**
+- [x] **T8: Goldens, Patrol, live check and docs**
   - Traces: design §2 G6, G7; §8 Testing approach (Golden, UX, Live); §10 Live suite, CLAUDE.md; threats M4, M6
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/` (images),
     `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `CLAUDE.md`,

@@ -67,6 +67,38 @@ void main() {
     );
   });
 
+  test(
+    'thermostats parse with a mode and a schedule; no action sent',
+    () async {
+      // Read-only: a thermostat heats a real home, so nothing is sent to one.
+      final channels = await client.listChannels();
+      final thermostats = channels
+          .where(
+            (c) =>
+                c.function == ChannelFunction.thermostat ||
+                c.function == ChannelFunction.thermostatHeatCool,
+          )
+          .toList();
+      if (thermostats.isEmpty) {
+        markTestSkipped('the account has no thermostat');
+        return;
+      }
+      final states = await client.channelStates({
+        for (final c in thermostats) c.id: c.function,
+      });
+      final parsed = states.values
+          .map((s) => s.state)
+          .whereType<ThermostatState>()
+          .where((s) => s.mode != null && s.scheduleRunning != null);
+      expect(parsed.length, greaterThan(0), reason: 'no state with mode');
+      expect(
+        thermostats.where((c) => c.schedule != null).length,
+        greaterThan(0),
+        reason: 'no thermostat with a parsed schedule',
+      );
+    },
+  );
+
   test('user icons of the account pass validation', () async {
     final channels = await client.listChannels();
     final ids = {

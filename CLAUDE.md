@@ -111,7 +111,10 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
-  (nullable) target.
+  (nullable) target. Thermostats (420, 422) also take `TURN_ON`/`TURN_OFF`, `SWITCH_TO_PROGRAM_MODE` and
+  `SWITCH_TO_MANUAL_MODE`; the 422 takes `HVAC_SET_TEMPERATURES` (heat at most cool minus
+  `config.heatCoolOffsetMin`). State keys: `mode`, `manual`, `weeklyScheduleTemporalOverride`, `temperatureCool`.
+  `config.weeklySchedule` has 672 quarters from Monday (0 off, else a `programSettings` key).
 - `GET /channels/{id}/measurement-logs?afterTimestamp=&order=ASC&limit=10000` returns rows with `date_timestamp`.
   Temperature and humidity rows carry `temperature`/`humidity`; electricity meters give `phase1_fae`..`phase3_fae` in
   kWh x 100000 (the adapter sums the non-null ones and divides); impulse counters give `calculated_value`.

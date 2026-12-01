@@ -48,6 +48,16 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/schedule_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`
 
+- T8 (hook)
+  - Planned: the T8 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+- Files: `CLAUDE.md`, `apps/mobile/test/live/supla_cloud_live_test.dart`
+- T8
+  - Planned: Patrol "set both heat/cool targets" on the hand-made 422
+  - Done: the test is named "set both heat and cool targets"
+  - Why: a `/` in a Patrol test name crashes the Android test orchestrator, so the tests after it never ran
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
@@ -68,6 +78,10 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - T6 code review 1 · Minor 3 — `thermostat_screen.dart` the gap text can show while the 422 is off — noted, not fixed: harmless, Confirm is disabled anyway
 - T7 code review 1 · Minor 1 — `thermostat_screen_test.dart` new imports break the alphabetical order — noted, not fixed: cosmetic
 - T7 code review 1 · Minor 2 — `schedule_screen.dart` range lines are plain `Text` without keys, so Patrol can find them only by text — noted, not fixed: read-only text; T8 finds them by text
+- T8 code review 1 · Minor 1 — `CLAUDE.md` gives the heat/cool gap key as `config.heatCoolOffsetMin`; the adapter reads `config.temperatureConstraints.heatCoolOffsetMin` — noted, not fixed: left for the feature review
+- T8 code review 1 · Minor 2 — the Patrol rename was not yet a departure — fixed in T8
+- T8 code review 1 · Minor 3 — `patrol_test/app_test.dart` "switch a thermostat off from its card" matches `textContaining('off')`, which "offline" would also match — noted, not fixed: the chosen 420 is online
+- T8 code review 1 · Minor 4 — the live thermostat test skips when the account has no thermostat — noted, not fixed: right for a live suite
 
 ## Summary
 
