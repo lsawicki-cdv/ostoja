@@ -322,6 +322,118 @@ void main() {
     expect(find.text('pending'), findsNothing);
   });
 
+  patrolTest('switch a thermostat to schedule and back', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final thermostat = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'HVAC_THERMOSTAT' &&
+          c['state']['manual'] == true,
+    );
+    final card = Key('channel-card-${thermostat['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    final mode = find.byKey(const Key('thermostat-mode'));
+    bool? selected() =>
+        $.tester.widget<SegmentedButton<bool>>(mode).selected.singleOrNull;
+    await $(mode).waitUntilVisible();
+    expect(selected(), isFalse);
+
+    await $('Schedule').first.tap();
+    await _until($, () => selected() == true);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+    await $('Manual').tap();
+    await _until($, () => selected() == false);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions.map((a) => (a as Map)['action']).toList(), [
+      'SWITCH_TO_PROGRAM_MODE',
+      'SWITCH_TO_MANUAL_MODE',
+    ]);
+    expect(
+      actions.every((a) => (a as Map)['channelId'] == thermostat['id']),
+      isTrue,
+    );
+  });
+
+  patrolTest('set both heat and cool targets', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final heatCool = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'HVAC_THERMOSTAT_HEAT_COOL',
+    );
+    final card = Key('channel-card-${heatCool['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('heat-up')).waitUntilVisible();
+
+    await $(const Key('heat-down')).tap();
+    await $(const Key('cool-up')).tap();
+    await $(const Key('targets-confirm')).tap();
+    await $.pump(const Duration(seconds: 2));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'HVAC_SET_TEMPERATURES');
+    expect(sent['channelId'], heatCool['id']);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+  });
+
+  patrolTest('open a thermostat\'s schedule', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final heatCool = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'HVAC_THERMOSTAT_HEAT_COOL',
+    );
+    final card = Key('channel-card-${heatCool['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('thermostat-schedule')).tap();
+    await $('Monday').waitUntilVisible();
+    expect(find.text('00:00–06:00  Program 2 · 17.0 °C'), findsWidgets);
+  });
+
+  patrolTest('switch a thermostat off from its card', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final thermostat = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'HVAC_THERMOSTAT' &&
+          c['state']['connected'] == true &&
+          c['state']['mode'] == 'HEAT',
+    );
+    final card = find.byKey(Key('channel-card-${thermostat['id']}'));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    Switch current() => $.tester.widget<Switch>(toggle);
+
+    await _reveal($, toggle);
+    expect(current().value, isTrue);
+    await $.tester.tap(toggle);
+    await _until($, () => !current().value);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'TURN_OFF');
+    expect(sent['channelId'], thermostat['id']);
+    expect(
+      find.descendant(of: card, matching: find.textContaining('off')),
+      findsWidgets,
+    );
+  });
+
   patrolTest('offline device disables its controls only', ($) async {
     await _launch($);
     await _signIn($);
@@ -377,15 +489,16 @@ void main() {
 
     // A flood sensor reads "OK" or "Alarm"; a tank shows its fill level.
     await _toTop($);
-    await $(find.textContaining(RegExp(r'^(OK|Alarm)$')))
-        .scrollTo(step: 300, maxScrolls: 60);
+    await _reveal($, find.textContaining(RegExp(r'^(OK|Alarm)$')));
     await _toTop($);
-    await $(find.textContaining(RegExp(r'^\d+ %'), findRichText: true))
-        .scrollTo(step: 300, maxScrolls: 60);
+    await _reveal(
+      $,
+      find.textContaining(RegExp(r'^\d+ %'), findRichText: true),
+    );
 
     await _toTop($);
-    final meter = await $(find.bySemanticsLabel(RegExp(r' kWh, ')))
-        .scrollTo(step: 300, maxScrolls: 60);
+    final meter = $(find.bySemanticsLabel(RegExp(r' kWh, ')));
+    await _reveal($, meter);
     expect(meter, findsWidgets);
     await meter.first.tap();
     await $(find.textContaining('Phase 1')).waitUntilVisible();

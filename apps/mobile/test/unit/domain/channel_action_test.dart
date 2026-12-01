@@ -12,6 +12,20 @@ void main() {
     expect(ShutPartially(percent: 1).kind, ActionKind.shutPartially);
     expect(const SetTemperature(20).kind, ActionKind.setTemperature);
     expect(SetLight(brightness: 1).kind, ActionKind.setLight);
+    expect(const SwitchToProgram().kind, ActionKind.switchToProgram);
+    expect(const SwitchToManual().kind, ActionKind.switchToManual);
+    expect(SetTemperatures(heat: 20).kind, ActionKind.setTemperatures);
+  });
+
+  group('SetTemperatures', () {
+    test('refuses no value', () {
+      expect(() => SetTemperatures(), throwsArgumentError);
+    });
+
+    test('accepts one value', () {
+      expect(SetTemperatures(heat: 20).cool, isNull);
+      expect(SetTemperatures(cool: 24).heat, isNull);
+    });
   });
 
   group('SetLight', () {

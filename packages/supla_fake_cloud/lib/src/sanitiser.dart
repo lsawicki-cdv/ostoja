@@ -12,6 +12,7 @@ const _stateKeys = {
   'connectedCode',
   'mode',
   'manual',
+  'weeklyScheduleTemporalOverride',
   'heating',
   'cooling',
   'temperatureHeat',
@@ -73,13 +74,21 @@ final _constraintKey = RegExp(r'^[a-zA-Z]{1,24}(Min|Max)$');
 final _constraintName = RegExp(r'^[a-z]{1,16}$');
 
 class _Handmade {
-  const _Handmade(this.id, this.name, this.type, this.actions, this.state);
+  const _Handmade(
+    this.id,
+    this.name,
+    this.type,
+    this.actions,
+    this.state, {
+    this.config,
+  });
 
   final int id;
   final String name;
   final Map<String, Object?> type;
   final List<Map<String, Object?>> actions;
   final Map<String, Object?> Function() state;
+  final Map<String, Object?> Function()? config;
 }
 
 class Sanitiser {
@@ -128,6 +137,7 @@ class Sanitiser {
         'type': h.type,
         'possibleActions': h.actions,
         if (userIconId != null) 'userIconId': userIconId,
+        if (h.config != null) 'config': h.config!(),
         'state': h.state(),
       });
       (states['states']! as List).add({
@@ -150,9 +160,63 @@ class Sanitiser {
       if (!recorded.contains(h.id)) add(h);
     }
     add(handmade.first, userIconId: 1);
-    for (final h in [..._covers(), ..._lights()]) {
+    for (final h in [..._covers(), ..._lights(), ..._thermostats()]) {
       add(h);
     }
+  }
+
+  // The heat/cool thermostat; always added, after the lights.
+  List<_Handmade> _thermostats() => [
+    _Handmade(
+      422,
+      'HVAC_THERMOSTAT_HEAT_COOL',
+      const {'id': 6100, 'name': 'HVAC'},
+      const [
+        {'id': 60, 'name': 'TURN_ON'},
+        {'id': 70, 'name': 'TURN_OFF'},
+        {'id': 231, 'name': 'SWITCH_TO_PROGRAM_MODE'},
+        {'id': 232, 'name': 'SWITCH_TO_MANUAL_MODE'},
+        {'id': 233, 'name': 'HVAC_SET_TEMPERATURES'},
+      ],
+      () => {
+        'connected': true,
+        'connectedCode': 'CONNECTED',
+        'mode': 'HEAT_COOL',
+        'manual': true,
+        'temperatureHeat': 20,
+        'temperatureCool': 24,
+        'temperatureMain': 22,
+      },
+      config: () => {
+        'temperatureConstraints': {
+          'roomMin': 5,
+          'roomMax': 30,
+          'heatCoolOffsetMin': 2,
+        },
+        'defaultTemperatureConstraintName': 'room',
+        'weeklySchedule': _madeUpSchedule(),
+      },
+    ),
+  ];
+
+  // A recorded schedule shows when the household is home, so it is replaced
+  // by this one: program 1 (21 °C) on weekdays 06:00-08:00 and 16:00-22:00
+  // and weekends 08:00-23:00, otherwise program 2 (17 °C).
+  Map<String, Object?> _madeUpSchedule() {
+    final quarters = <int>[];
+    for (var day = 0; day < 7; day++) {
+      final ranges = day < 5 ? const [(24, 32), (64, 88)] : const [(32, 92)];
+      for (var q = 0; q < 96; q++) {
+        quarters.add(ranges.any((r) => q >= r.$1 && q < r.$2) ? 1 : 2);
+      }
+    }
+    return {
+      'quarters': quarters,
+      'programSettings': {
+        '1': {'mode': 'HEAT', 'setpointTemperatureHeat': 21},
+        '2': {'mode': 'HEAT', 'setpointTemperatureHeat': 17},
+      },
+    };
   }
 
   // Light functions no account channel has; always added, after the covers.
@@ -459,6 +523,9 @@ class Sanitiser {
     final name = raw['defaultTemperatureConstraintName'];
     if (name is String && _constraintName.hasMatch(name)) {
       out['defaultTemperatureConstraintName'] = name;
+    }
+    if (raw['weeklySchedule'] is Map) {
+      out['weeklySchedule'] = _madeUpSchedule();
     }
     return out.isEmpty ? null : out;
   }

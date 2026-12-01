@@ -5,6 +5,7 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 
 import '../../support/channel_actions.dart';
@@ -66,6 +67,95 @@ void main() {
       expect(cardPrimary(thermostat), '21.0 °C');
       expect(cardSecondary(thermostat), 'target 21.5 °C');
       expect(cardSecondary(noTarget), 'no target set');
+    });
+
+    test('thermostat off, schedule and heat/cool lines', () {
+      String? line(ChannelFunction f, ThermostatState s) =>
+          cardSecondary(_channel(f, s));
+      const t = ChannelFunction.thermostat;
+      const hc = ChannelFunction.thermostatHeatCool;
+      for (final m in [ThermostatMode.off, ThermostatMode.notSet]) {
+        expect(line(t, ThermostatState(mode: m, targetTemperature: 21)), 'off');
+      }
+      expect(
+        line(
+          t,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            targetTemperature: 21,
+          ),
+        ),
+        'target 21.0 °C',
+      );
+      expect(
+        line(
+          t,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            targetTemperature: 21,
+          ),
+        ),
+        'schedule, target 21.0 °C',
+      );
+      const heat20 = 20.0;
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            targetTemperature: heat20,
+            targetCool: 24,
+          ),
+        ),
+        'heat 20.0 °C',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.cool,
+            targetTemperature: heat20,
+            targetCool: 24,
+          ),
+        ),
+        'cool 24.0 °C',
+      );
+      for (final m in [ThermostatMode.heatCool, null]) {
+        expect(
+          line(
+            hc,
+            ThermostatState(mode: m, targetTemperature: heat20, targetCool: 24),
+          ),
+          'heat 20.0 °C, cool 24.0 °C',
+        );
+      }
+      expect(
+        line(hc, const ThermostatState(mode: ThermostatMode.heatCool)),
+        'no target set',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(mode: ThermostatMode.heatCool, targetCool: 24),
+        ),
+        'cool 24.0 °C',
+      );
+      expect(
+        line(
+          hc,
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            targetTemperature: heat20,
+          ),
+        ),
+        'schedule, heat 20.0 °C',
+      );
+    });
+
+    test('a 422 has the thermostat icon', () {
+      expect(builtInIcon(ChannelFunction.thermostatHeatCool), Icons.thermostat);
     });
 
     test('climate', () {
@@ -232,6 +322,94 @@ void main() {
         ),
         'Total 2.250 m³',
       );
+    });
+  });
+
+  group('thermostatStateLine', () {
+    String line(ThermostatState s, [ChannelFunction? f]) =>
+        thermostatStateLine(f ?? ChannelFunction.thermostat, s);
+
+    test('420 reads off, schedule, manual or unknown', () {
+      for (final m in [ThermostatMode.off, ThermostatMode.notSet]) {
+        expect(line(ThermostatState(mode: m)), 'Off');
+      }
+      const heat = ThermostatMode.heat;
+      expect(
+        line(const ThermostatState(mode: heat, scheduleRunning: true)),
+        'Schedule',
+      );
+      expect(
+        line(
+          const ThermostatState(
+            mode: heat,
+            scheduleRunning: true,
+            temporaryChange: true,
+          ),
+        ),
+        'Schedule, temporary change',
+      );
+      expect(
+        line(const ThermostatState(mode: heat, scheduleRunning: false)),
+        'Manual',
+      );
+      expect(line(const ThermostatState(scheduleRunning: false)), 'unknown');
+      expect(line(const ThermostatState(mode: heat)), 'unknown');
+    });
+
+    test('422 adds its mode, except when off or unknown', () {
+      const hc = ChannelFunction.thermostatHeatCool;
+      ThermostatState s(ThermostatMode? m, bool? sched) =>
+          ThermostatState(mode: m, scheduleRunning: sched);
+      expect(line(s(ThermostatMode.heat, false), hc), 'Manual, heat');
+      expect(line(s(ThermostatMode.cool, true), hc), 'Schedule, cool');
+      expect(
+        line(s(ThermostatMode.heatCool, false), hc),
+        'Manual, heat and cool',
+      );
+      expect(line(s(ThermostatMode.off, false), hc), 'Off');
+      expect(line(s(ThermostatMode.notSet, true), hc), 'Off');
+      expect(line(s(ThermostatMode.heat, null), hc), 'unknown');
+      expect(line(s(null, false), hc), 'unknown');
+    });
+  });
+
+  group('scheduleRangeText', () {
+    const schedule = WeeklySchedule(
+      quarters: [],
+      programs: {
+        1: Program(mode: ThermostatMode.heat, heat: 21.0, cool: 25.0),
+        2: Program(mode: ThermostatMode.cool, heat: 18.0, cool: 26.0),
+        3: Program(mode: ThermostatMode.heatCool, heat: 20.0, cool: 24.0),
+        4: Program(mode: ThermostatMode.heat),
+        5: Program(mode: ThermostatMode.heatCool, heat: 20.0),
+      },
+    );
+    String text(int program, [int start = 360, int end = 480]) =>
+        scheduleRangeText(
+          ScheduleRange(start: start, end: end, program: program),
+          schedule,
+        );
+
+    test('a heat program shows its heat setpoint', () {
+      expect(text(1), '06:00–08:00  Program 1 · 21.0 °C');
+    });
+
+    test('a cool program shows its cool setpoint', () {
+      expect(text(2), '06:00–08:00  Program 2 · 26.0 °C');
+    });
+
+    test('a heat-and-cool program shows both', () {
+      expect(text(3), '06:00–08:00  Program 3 · heat 20.0 °C, cool 24.0 °C');
+    });
+
+    test('a missing setpoint is left out', () {
+      expect(text(4), '06:00–08:00  Program 4');
+      expect(text(5), '06:00–08:00  Program 5 · heat 20.0 °C');
+      expect(text(9), '06:00–08:00  Program 9');
+    });
+
+    test('program 0 is off and the day ends at 24:00', () {
+      expect(text(0, 1320, 1440), '22:00–24:00  off');
     });
   });
 }

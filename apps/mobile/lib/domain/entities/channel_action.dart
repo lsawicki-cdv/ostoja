@@ -50,6 +50,35 @@ class SetTemperature extends ChannelAction {
   ActionKind get kind => ActionKind.setTemperature;
 }
 
+class SwitchToProgram extends ChannelAction {
+  const SwitchToProgram();
+
+  @override
+  ActionKind get kind => ActionKind.switchToProgram;
+}
+
+class SwitchToManual extends ChannelAction {
+  const SwitchToManual();
+
+  @override
+  ActionKind get kind => ActionKind.switchToManual;
+}
+
+/// Sets a heat/cool thermostat's targets; at least one is required.
+class SetTemperatures extends ChannelAction {
+  SetTemperatures({this.heat, this.cool}) {
+    if (heat == null && cool == null) {
+      throw ArgumentError('heat or cool is required');
+    }
+  }
+
+  final double? heat;
+  final double? cool;
+
+  @override
+  ActionKind get kind => ActionKind.setTemperatures;
+}
+
 /// Moves a cover to an absolute position. Refuses anything outside 0-100, so
 /// the app never sends a relative move.
 class ShutPartially extends ChannelAction {

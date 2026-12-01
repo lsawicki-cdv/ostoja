@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:supla_fake_cloud/src/history.dart';
+import 'package:supla_fake_cloud/src/state.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
 import 'package:test/test.dart';
 
@@ -317,6 +318,147 @@ void main() {
       expect(status, 202);
       expect(await stateOf(id), containsPair('on', true));
     });
+  });
+
+  group('thermostats', () {
+    // The hand-made 422 and a recorded 420.
+    final cases = {'HVAC_THERMOSTAT_HEAT_COOL': true, 'HVAC_THERMOSTAT': false};
+
+    for (final MapEntry(key: function, value: handmade) in cases.entries) {
+      group(function, () {
+        late int id;
+
+        setUp(() async {
+          id =
+              (await channelByFunction(function, handmade: handmade))['id']
+                  as int;
+        });
+
+        Future<int> send(String action, [Map<String, Object?>? extra]) async =>
+            (await call(
+              'PATCH',
+              '/api/3/channels/$id',
+              body: {'action': action, ...?extra},
+            )).$1;
+
+        test('TURN_OFF sets mode OFF and TURN_ON restores it', () async {
+          final before = (await stateOf(id))['mode'];
+          expect(await send('TURN_OFF'), 202);
+          expect((await stateOf(id))['mode'], 'OFF');
+          expect(await send('TURN_ON'), 202);
+          expect((await stateOf(id))['mode'], before);
+          expect((await stateOf(id)).containsKey('on'), isFalse);
+        });
+
+        test('TURN_ON on an on thermostat leaves its mode', () async {
+          final before = (await stateOf(id))['mode'];
+          expect(await send('TURN_ON'), 202);
+          expect((await stateOf(id))['mode'], before);
+          expect((await stateOf(id)).containsKey('on'), isFalse);
+        });
+
+        test('SWITCH_TO_PROGRAM_MODE and SWITCH_TO_MANUAL_MODE', () async {
+          expect(await send('SWITCH_TO_PROGRAM_MODE'), 202);
+          var state = await stateOf(id);
+          expect(state['manual'], false);
+          expect(state['weeklyScheduleTemporalOverride'], false);
+          expect(await send('SWITCH_TO_MANUAL_MODE'), 202);
+          state = await stateOf(id);
+          expect(state['manual'], true);
+          expect(state['weeklyScheduleTemporalOverride'], false);
+        });
+
+        // The 422 does not list HVAC_SET_TEMPERATURE.
+        if (!handmade) {
+          test(
+            'HVAC_SET_TEMPERATURE with manual false sets the override',
+            () async {
+              await send('SWITCH_TO_PROGRAM_MODE');
+              expect(
+                await send('HVAC_SET_TEMPERATURE', {'temperature': 21}),
+                202,
+              );
+              final state = await stateOf(id);
+              expect(state['temperatureHeat'], 21);
+              expect(state['weeklyScheduleTemporalOverride'], true);
+            },
+          );
+        }
+      });
+    }
+
+    group('HVAC_SET_TEMPERATURES', () {
+      late int id;
+
+      setUp(() async {
+        id =
+            (await channelByFunction(
+                  'HVAC_THERMOSTAT_HEAT_COOL',
+                  handmade: true,
+                ))['id']
+                as int;
+      });
+
+      Future<int> set(Map<String, Object?> body) async => (await call(
+        'PATCH',
+        '/api/3/channels/$id',
+        body: {'action': 'HVAC_SET_TEMPERATURES', ...body},
+      )).$1;
+
+      test('heat alone is stored and cool is unchanged', () async {
+        expect(await set({'temperatureHeat': 19}), 202);
+        final state = await stateOf(id);
+        expect(state['temperatureHeat'], 19);
+        expect(state['temperatureCool'], 24);
+      });
+
+      test('both are checked against the gap', () async {
+        expect(await set({'temperatureHeat': 23, 'temperatureCool': 24}), 400);
+        expect(await set({'temperatureHeat': 22, 'temperatureCool': 24}), 202);
+        final state = await stateOf(id);
+        expect(state['temperatureHeat'], 22);
+        expect(state['temperatureCool'], 24);
+      });
+
+      test('one value has no gap check', () async {
+        expect(await set({'temperatureHeat': 23}), 202);
+        expect(await set({'temperatureCool': 21}), 202);
+      });
+
+      test('refuses what the cloud refuses', () async {
+        expect(await set({'temperatureHeat': 50}), 400);
+        expect(await set({'temperatureCool': 4}), 400);
+        expect(await set({'mode': 'HEAT'}), 400);
+        expect(await set({}), 400);
+        expect(await set({'temperatureHeat': '19'}), 400);
+        expect(await set({'temperatureHeat': 19, 'mode': 'HEAT'}), 400);
+        expect((await stateOf(id))['temperatureHeat'], 20);
+      });
+
+      test('with manual false it sets the override', () async {
+        await call(
+          'PATCH',
+          '/api/3/channels/$id',
+          body: {'action': 'SWITCH_TO_PROGRAM_MODE'},
+        );
+        expect(await set({'temperatureCool': 26}), 202);
+        expect((await stateOf(id))['weeklyScheduleTemporalOverride'], true);
+      });
+    });
+  });
+
+  test('TURN_ON on an off thermostat with no stored mode gives HEAT', () {
+    final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    for (final f in Directory('fixtures').listSync().whereType<File>()) {
+      f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+    }
+    final cloud = CloudState(dir.path);
+    final channel = cloud.channels.firstWhere((c) => c['functionId'] == 420);
+    final id = channel['id'] as int;
+    (cloud.states[id]!['state'] as Map)['mode'] = 'OFF';
+    cloud.apply(id, {'action': 'TURN_ON'});
+    expect((cloud.states[id]!['state'] as Map)['mode'], 'HEAT');
   });
 
   test('actions lists accepted actions until reset', () async {

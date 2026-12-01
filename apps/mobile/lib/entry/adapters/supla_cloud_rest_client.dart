@@ -15,6 +15,7 @@ import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
+import '../../domain/entities/weekly_schedule.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
@@ -95,7 +96,14 @@ class SuplaCloudRestClient
         Stop() => 'STOP',
         ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
+        SwitchToProgram() => 'SWITCH_TO_PROGRAM_MODE',
+        SwitchToManual() => 'SWITCH_TO_MANUAL_MODE',
+        SetTemperatures() => 'HVAC_SET_TEMPERATURES',
         SetLight() => 'SET_RGBW_PARAMETERS',
+      },
+      if (action is SetTemperatures) ...{
+        'temperatureHeat': ?action.heat,
+        'temperatureCool': ?action.cool,
       },
       if (action is SetTemperature) 'temperature': action.celsius,
       if (action case ShutPartially(:final percent, :final tilt)) ...{
@@ -242,6 +250,9 @@ class SuplaCloudRestClient
     'STOP': ActionKind.stop,
     'SHUT_PARTIALLY': ActionKind.shutPartially,
     'HVAC_SET_TEMPERATURE': ActionKind.setTemperature,
+    'HVAC_SET_TEMPERATURES': ActionKind.setTemperatures,
+    'SWITCH_TO_PROGRAM_MODE': ActionKind.switchToProgram,
+    'SWITCH_TO_MANUAL_MODE': ActionKind.switchToManual,
     'SET_RGBW_PARAMETERS': ActionKind.setLight,
   };
 
@@ -268,6 +279,10 @@ class SuplaCloudRestClient
       online: state['connected'] as bool? ?? false,
       actions: _actions(c['possibleActions']),
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
+      schedule: _schedule(
+        (c['config'] as Map<String, dynamic>?)?['weeklySchedule'],
+      ),
+      heatCoolOffset: _heatCoolOffset(c['config'] as Map<String, dynamic>?),
       userIconId: c['userIconId'] as int?,
     );
   }
@@ -284,6 +299,47 @@ class SuplaCloudRestClient
     return (min: min.toDouble(), max: max.toDouble());
   }
 
+  double? _heatCoolOffset(Map<String, dynamic>? config) {
+    final constraints = config?['temperatureConstraints'];
+    final offset = constraints is Map ? constraints['heatCoolOffsetMin'] : null;
+    return offset is num ? offset.toDouble() : null;
+  }
+
+  /// Tolerant on purpose: a bad schedule means none is shown, not a failed
+  /// load.
+  WeeklySchedule? _schedule(Object? raw) {
+    if (raw is! Map) return null;
+    final quarters = raw['quarters'];
+    final settings = raw['programSettings'];
+    if (quarters is! List || quarters.length != 672 || settings is! Map) {
+      return null;
+    }
+    final programs = <int, Program>{};
+    for (final MapEntry(:key, :value) in settings.entries) {
+      final id = key is String ? int.tryParse(key) : null;
+      final mode = value is Map && value['mode'] is String
+          ? _modes[value['mode']]
+          : null;
+      if (id == null || mode == null) return null;
+      double? setpoint(String name) {
+        final v = (value as Map)[name];
+        return v is num ? v.toDouble() : null;
+      }
+
+      programs[id] = Program(
+        mode: mode,
+        heat: setpoint('setpointTemperatureHeat'),
+        cool: setpoint('setpointTemperatureCool'),
+      );
+    }
+    final ints = <int>[];
+    for (final q in quarters) {
+      if (q is! int || (q != 0 && !programs.containsKey(q))) return null;
+      ints.add(q);
+    }
+    return WeeklySchedule(quarters: ints, programs: programs);
+  }
+
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
     final battery = _battery(s['extendedState']);
     return switch (function.kind) {
@@ -293,11 +349,7 @@ class SuplaCloudRestClient
       ),
       StateKind.light => _light(function, s, battery),
       StateKind.shutter => _shutter(function, s, battery),
-      StateKind.thermostat => ThermostatState(
-        temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
-        targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
-        batteryLevel: battery,
-      ),
+      StateKind.thermostat => _thermostat(function, s, battery),
       StateKind.climate => ClimateState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         humidity: _humidity(s['humidityMain'] ?? s['humidity']),
@@ -374,6 +426,33 @@ class SuplaCloudRestClient
           : null,
       hue: function.hasRgb ? level('hue', 359) : null,
       colorBrightness: function.hasRgb ? level('color_brightness', 100) : null,
+      batteryLevel: battery,
+    );
+  }
+
+  static const _modes = {
+    'OFF': ThermostatMode.off,
+    'HEAT': ThermostatMode.heat,
+    'COOL': ThermostatMode.cool,
+    'HEAT_COOL': ThermostatMode.heatCool,
+    'NOT_SET': ThermostatMode.notSet,
+  };
+
+  ThermostatState _thermostat(
+    ChannelFunction function,
+    Map<String, dynamic> s,
+    int? battery,
+  ) {
+    final manual = s['manual'] as bool?;
+    return ThermostatState(
+      temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
+      targetTemperature: (s['temperatureHeat'] as num?)?.toDouble(),
+      mode: _modes[s['mode'] as String?],
+      scheduleRunning: manual == null ? null : !manual,
+      temporaryChange: s['weeklyScheduleTemporalOverride'] as bool? ?? false,
+      targetCool: function == ChannelFunction.thermostatHeatCool
+          ? (s['temperatureCool'] as num?)?.toDouble()
+          : null,
       batteryLevel: battery,
     );
   }

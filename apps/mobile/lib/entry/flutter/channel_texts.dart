@@ -5,6 +5,7 @@ import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/state_kind.dart';
+import '../../domain/entities/weekly_schedule.dart';
 import 'pending_tracker.dart';
 
 /// Banners for a failed refresh or history sync.
@@ -209,10 +210,7 @@ String cardPrimary(Channel channel) => switch (channel.state) {
 
 /// The small line under the primary value; null when the card has none.
 String? cardSecondary(Channel channel) => switch (channel.state) {
-  ThermostatState(:final targetTemperature) =>
-    targetTemperature == null
-        ? 'no target set'
-        : 'target ${formatTemperature(targetTemperature)}',
+  final ThermostatState s => _thermostatLine(channel.function, s),
   ClimateState(:final humidity)
       when channel.function == ChannelFunction.humidityAndTemperature =>
     formatHumidity(humidity),
@@ -223,3 +221,64 @@ String? cardSecondary(Channel channel) => switch (channel.state) {
   ),
   _ => null,
 };
+
+String _thermostatLine(ChannelFunction function, ThermostatState s) {
+  if (s.isOn == false) return 'off';
+  final heat = s.targetTemperature;
+  final cool = s.targetCool;
+  final targets = function == ChannelFunction.thermostatHeatCool
+      ? [
+          if (s.mode != ThermostatMode.cool && heat != null)
+            'heat ${formatTemperature(heat)}',
+          if (s.mode != ThermostatMode.heat && cool != null)
+            'cool ${formatTemperature(cool)}',
+        ].join(', ')
+      : heat == null
+      ? ''
+      : 'target ${formatTemperature(heat)}';
+  return '${s.scheduleRunning == true ? 'schedule, ' : ''}'
+      '${targets.isEmpty ? 'no target set' : targets}';
+}
+
+/// The thermostat screen's state line; a 422 adds its mode.
+String thermostatStateLine(ChannelFunction function, ThermostatState s) {
+  if (s.isOn == false) return 'Off';
+  final running = s.scheduleRunning;
+  if (s.mode == null || running == null) return 'unknown';
+  final base = !running
+      ? 'Manual'
+      : s.temporaryChange
+      ? 'Schedule, temporary change'
+      : 'Schedule';
+  if (function != ChannelFunction.thermostatHeatCool) return base;
+  final mode = switch (s.mode!) {
+    ThermostatMode.heat => 'heat',
+    ThermostatMode.cool => 'cool',
+    _ => 'heat and cool',
+  };
+  return '$base, $mode';
+}
+
+String _clock(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutes % 60).toString().padLeft(2, '0')}';
+
+/// "06:00–08:00  Program 1 · 21.0 °C"; program 0 is "off".
+String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
+  final time = '${_clock(range.start)}–${_clock(range.end)}';
+  if (range.program == 0) return '$time  off';
+  final program = schedule.programs[range.program];
+  final heat = program?.heat;
+  final cool = program?.cool;
+  final setpoints = switch (program?.mode) {
+    ThermostatMode.heat => [if (heat != null) formatTemperature(heat)],
+    ThermostatMode.cool => [if (cool != null) formatTemperature(cool)],
+    ThermostatMode.heatCool => [
+      if (heat != null) 'heat ${formatTemperature(heat)}',
+      if (cool != null) 'cool ${formatTemperature(cool)}',
+    ],
+    _ => <String>[],
+  };
+  return '$time  Program ${range.program}'
+      '${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
+}

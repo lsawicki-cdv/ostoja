@@ -268,6 +268,67 @@ void main() {
     expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
   });
 
+  group('thermostat switch', () {
+    testWidgets('its value is isOn, false when unknown; toggling sends', (
+      tester,
+    ) async {
+      final sent = <ChannelAction>[];
+      for (final (mode, value) in [
+        (ThermostatMode.heat, true),
+        (ThermostatMode.off, false),
+        (null, false),
+      ]) {
+        await _pump(
+          tester,
+          _ch(ChannelFunction.thermostat, ThermostatState(mode: mode)),
+          onAction: sent.add,
+        );
+        expect(tester.widget<Switch>(find.byType(Switch)).value, value);
+        await tester.tap(find.byType(Switch));
+      }
+      expect(sent.map((a) => a.runtimeType), [TurnOff, TurnOn, TurnOn]);
+    });
+
+    testWidgets('a thermostat without turnOff shows no switch', (tester) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.thermostat,
+          _tempState,
+          actions: {ActionKind.turnOn, ActionKind.setTemperature},
+        ),
+      );
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('a 422 without setTemperatures has no tap or chevron', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.thermostatHeatCool,
+          const ThermostatState(),
+          actions: {},
+        ),
+        onOpenThermostat: () => fail('must not open'),
+      );
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
+    testWidgets('a 422 with setTemperatures opens the screen', (tester) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.thermostatHeatCool, const ThermostatState()),
+        onOpenThermostat: () => opened++,
+      );
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      await tester.tap(find.byKey(const Key('channel-card-7')));
+      expect(opened, 1);
+    });
+  });
+
   testWidgets('pending and action error lines', (tester) async {
     await _pump(
       tester,

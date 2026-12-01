@@ -77,6 +77,73 @@ void main() {
     expect(t.statusOf(2), isNull);
   });
 
+  bool clears(ChannelAction a, ThermostatState s) {
+    final t = PendingTracker()..start(2, a, afterGeneration: 0);
+    t.onRefresh(startedAt: 1, [channel(2, ChannelFunction.thermostat, s)]);
+    return t.statusOf(2) == null;
+  }
+
+  test('schedule and manual pending clear on scheduleRunning', () {
+    for (final (action, running) in [
+      (const SwitchToProgram(), true),
+      (const SwitchToManual(), false),
+    ]) {
+      expect(clears(action, ThermostatState(scheduleRunning: running)), isTrue);
+      expect(
+        clears(action, ThermostatState(scheduleRunning: !running)),
+        isFalse,
+      );
+      expect(clears(action, const ThermostatState()), isFalse);
+    }
+  });
+
+  test('heat/cool pending clears when each sent target matches', () {
+    final both = SetTemperatures(heat: 20, cool: 24);
+    expect(
+      clears(
+        both,
+        const ThermostatState(targetTemperature: 20.02, targetCool: 24),
+      ),
+      isTrue,
+    );
+    expect(
+      clears(
+        both,
+        const ThermostatState(targetTemperature: 20, targetCool: 25),
+      ),
+      isFalse,
+    );
+    expect(
+      clears(
+        both,
+        const ThermostatState(targetTemperature: 19, targetCool: 24),
+      ),
+      isFalse,
+    );
+    final cool = SetTemperatures(cool: 24);
+    expect(clears(cool, const ThermostatState(targetCool: 24)), isTrue);
+    expect(clears(cool, const ThermostatState(targetTemperature: 24)), isFalse);
+  });
+
+  test('thermostat on/off pending clears on isOn', () {
+    for (final (action, on) in [
+      (const TurnOn(), true),
+      (const TurnOff(), false),
+    ]) {
+      final wrong = on ? ThermostatMode.off : ThermostatMode.heat;
+      final right = on ? ThermostatMode.heat : ThermostatMode.off;
+      final t = PendingTracker()..start(2, action, afterGeneration: 0);
+      for (final s in [ThermostatState(mode: wrong), const ThermostatState()]) {
+        t.onRefresh(startedAt: 1, [channel(2, ChannelFunction.thermostat, s)]);
+        expect(t.statusOf(2), PendingStatus.pending);
+      }
+      t.onRefresh(startedAt: 1, [
+        channel(2, ChannelFunction.thermostat, ThermostatState(mode: right)),
+      ]);
+      expect(t.statusOf(2), isNull);
+    }
+  });
+
   test('shutter pending clears at the first refresh after the action', () {
     final t = PendingTracker()..start(3, const Shut(), afterGeneration: 0);
     t.onRefresh(startedAt: 1, [

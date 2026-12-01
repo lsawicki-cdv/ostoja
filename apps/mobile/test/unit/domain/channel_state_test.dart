@@ -4,6 +4,39 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 void main() {
   lightStateTests();
 
+  group('ThermostatState', () {
+    test('states differing in one new field are not equal', () {
+      const base = ThermostatState(mode: ThermostatMode.heat);
+      expect(base, const ThermostatState(mode: ThermostatMode.heat));
+      expect(base, isNot(const ThermostatState(mode: ThermostatMode.cool)));
+      expect(
+        const ThermostatState(scheduleRunning: true),
+        isNot(const ThermostatState(scheduleRunning: false)),
+      );
+      expect(
+        const ThermostatState(temporaryChange: true),
+        isNot(const ThermostatState()),
+      );
+      expect(
+        const ThermostatState(targetCool: 24),
+        isNot(const ThermostatState(targetCool: 25)),
+      );
+    });
+
+    test('isOn follows the mode', () {
+      expect(const ThermostatState().isOn, isNull);
+      expect(const ThermostatState(mode: ThermostatMode.off).isOn, isFalse);
+      expect(const ThermostatState(mode: ThermostatMode.notSet).isOn, isFalse);
+      for (final m in [
+        ThermostatMode.heat,
+        ThermostatMode.cool,
+        ThermostatMode.heatCool,
+      ]) {
+        expect(ThermostatState(mode: m).isOn, isTrue, reason: '$m');
+      }
+    });
+  });
+
   test('every subtype carries its fields and batteryLevel', () {
     const phase = ElectricityMeterPhase(
       number: 1,

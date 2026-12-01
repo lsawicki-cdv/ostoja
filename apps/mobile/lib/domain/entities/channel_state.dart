@@ -87,19 +87,45 @@ final class ShutterState extends ChannelState {
   ];
 }
 
-/// `targetTemperature` null is "no target set".
+enum ThermostatMode { off, heat, cool, heatCool, notSet }
+
+/// `targetTemperature` null is "no target set"; [targetCool] is the 422's
+/// second target. [mode] and [scheduleRunning] null are "unknown".
 final class ThermostatState extends ChannelState {
   const ThermostatState({
     this.temperature,
     this.targetTemperature,
+    this.mode,
+    this.scheduleRunning,
+    this.temporaryChange = false,
+    this.targetCool,
     super.batteryLevel,
   });
 
   final double? temperature;
   final double? targetTemperature;
+  final ThermostatMode? mode;
+  final bool? scheduleRunning;
+  final bool temporaryChange;
+  final double? targetCool;
+
+  /// Null when [mode] is unknown; false for off and not set.
+  bool? get isOn => switch (mode) {
+    null => null,
+    ThermostatMode.off || ThermostatMode.notSet => false,
+    _ => true,
+  };
 
   @override
-  List<Object?> get _fields => [temperature, targetTemperature, batteryLevel];
+  List<Object?> get _fields => [
+    temperature,
+    targetTemperature,
+    mode,
+    scheduleRunning,
+    temporaryChange,
+    targetCool,
+    batteryLevel,
+  ];
 }
 
 final class ClimateState extends ChannelState {

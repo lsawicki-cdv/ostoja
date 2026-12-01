@@ -26,12 +26,16 @@ class CloudState {
   // Last level above 0 of each light, kept while TURN_OFF reports 0.
   final Map<int, Map<String, int>> _lastLevels = {};
 
+  // Mode of each thermostat before TURN_OFF, restored by TURN_ON.
+  final Map<int, Object?> _lastModes = {};
+
   Object? _load(String name) =>
       jsonDecode(File('$_dir/$name').readAsStringSync());
 
   void reset() {
     actions.clear();
     _lastLevels.clear();
+    _lastModes.clear();
     channels = (_load('channels.json') as List).cast<Map<String, dynamic>>();
     final all = _load('states.json') as Map<String, dynamic>;
     final list = (all['states'] as List).cast<Map<String, dynamic>>();
@@ -97,7 +101,14 @@ class CloudState {
     final state = states[id]?['state'] as Map<String, dynamic>?;
     switch (action) {
       case 'TURN_ON' || 'TURN_OFF':
-        if (state != null) _turn(id, state, action == 'TURN_ON');
+        if (state != null && _isThermostat(channel)) {
+          _turnThermostat(id, state, action == 'TURN_ON');
+        } else if (state != null) {
+          _turn(id, state, action == 'TURN_ON');
+        }
+      case 'SWITCH_TO_PROGRAM_MODE' || 'SWITCH_TO_MANUAL_MODE':
+        state?['manual'] = action == 'SWITCH_TO_MANUAL_MODE';
+        state?['weeklyScheduleTemporalOverride'] = false;
       case 'SET_RGBW_PARAMETERS':
         _setLevels(id, state, body);
       case 'REVEAL':
@@ -115,8 +126,61 @@ class CloudState {
           throw Rejected(400);
         }
         state?['temperatureHeat'] = t;
+        _markOverride(state);
+      case 'HVAC_SET_TEMPERATURES':
+        _setTemperatures(channel, state, body);
     }
     actions.add({'channelId': id, 'action': action});
+  }
+
+  bool _isThermostat(Map<String, dynamic> channel) =>
+      channel['functionId'] == 420 || channel['functionId'] == 422;
+
+  // A thermostat is off by its mode, not by an `on` key.
+  void _turnThermostat(int id, Map<String, dynamic> state, bool on) {
+    if (!on) {
+      if (state['mode'] != 'OFF') _lastModes[id] = state['mode'];
+      state['mode'] = 'OFF';
+    } else if (state['mode'] == 'OFF') {
+      state['mode'] = _lastModes[id] ?? 'HEAT';
+    }
+  }
+
+  // Setting a target while the schedule runs overrides it for a while.
+  void _markOverride(Map<String, dynamic>? state) {
+    if (state != null && state['manual'] == false) {
+      state['weeklyScheduleTemporalOverride'] = true;
+    }
+  }
+
+  // As the cloud: 1 or 2 numeric targets within the room range; the gap
+  // between heat and cool is checked only when both are sent.
+  void _setTemperatures(
+    Map<String, dynamic> channel,
+    Map<String, dynamic>? state,
+    Map<String, dynamic> body,
+  ) {
+    const names = ['temperatureHeat', 'temperatureCool'];
+    final keys = body.keys.where((k) => k != 'action').toSet();
+    if (keys.isEmpty || !names.toSet().containsAll(keys)) throw Rejected(400);
+    final c = channel['config']?['temperatureConstraints'] as Map?;
+    for (final k in keys) {
+      final v = body[k];
+      if (v is! num) throw Rejected(400);
+      if (c != null && (v < c['roomMin'] || v > c['roomMax'])) {
+        throw Rejected(400);
+      }
+    }
+    final offset = c?['heatCoolOffsetMin'] as num? ?? 0;
+    if (keys.length == 2 &&
+        (body['temperatureHeat'] as num) >
+            (body['temperatureCool'] as num) - offset) {
+      throw Rejected(400);
+    }
+    for (final k in keys) {
+      state?[k] = body[k];
+    }
+    _markOverride(state);
   }
 
   static const _levelKeys = [

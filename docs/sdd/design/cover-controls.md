@@ -126,6 +126,15 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 >
 > Superseded by lighting-controls design §11 · 2026-11-30: `supports` also lists the five lights `turnOn`, `turnOff`,
 > `setLight`, and the staircase timer 300 `turnOn`, `turnOff` (lighting-controls design §5.1).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: `ActionKind` also has `switchToProgram`, `switchToManual`
+> and `setTemperatures` (thermostat-modes design §5.1).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: `ChannelAction` also has `SwitchToProgram`,
+> `SwitchToManual` and `SetTemperatures` (thermostat-modes design §5.1).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: thermostat 420 also supports `turnOn`, `turnOff`,
+> `switchToProgram`, `switchToManual`; 422 those four and `setTemperatures` (thermostat-modes design §5.1).
 
 ### 5.2 Adapter and use cases
 
@@ -147,6 +156,9 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 
 > Superseded by lighting-controls design §11 · 2026-11-30: `SET_RGBW_PARAMETERS` also maps, to `setLight`
 > (lighting-controls design §5.2).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: `SWITCH_TO_PROGRAM_MODE`, `SWITCH_TO_MANUAL_MODE` and
+> `HVAC_SET_TEMPERATURES` also map (thermostat-modes design §5.2).
 
 ### 5.3 Card and list
 

@@ -13,6 +13,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
@@ -96,11 +97,42 @@ void main() {
       expect(t.actions, {
         ActionKind.turnOn,
         ActionKind.turnOff,
+        ActionKind.switchToProgram,
+        ActionKind.switchToManual,
         ActionKind.setTemperature,
       });
-      expect(t.offers(ActionKind.turnOn), isFalse);
+      expect(t.offers(ActionKind.turnOn), isTrue);
       expect(t.offers(ActionKind.setTemperature), isTrue);
     });
+
+    test(
+      'the heat/cool thermostat loads with targets and a schedule',
+      () async {
+        final t = await byFunction(ChannelFunction.thermostatHeatCool);
+        final state = t.state as ThermostatState;
+        expect(state.mode, ThermostatMode.heatCool);
+        expect(state.targetTemperature, 20);
+        expect(state.targetCool, 24);
+        expect(state.temperature, 22);
+        expect(t.heatCoolOffset, 2);
+        expect(t.temperatureRange, (min: 5.0, max: 30.0));
+        expect(t.actions, {
+          ActionKind.turnOn,
+          ActionKind.turnOff,
+          ActionKind.switchToProgram,
+          ActionKind.switchToManual,
+          ActionKind.setTemperatures,
+        });
+        final monday = t.schedule!.day(DateTime.monday);
+        expect(monday, const [
+          ScheduleRange(start: 0, end: 360, program: 2),
+          ScheduleRange(start: 360, end: 480, program: 1),
+          ScheduleRange(start: 480, end: 960, program: 2),
+          ScheduleRange(start: 960, end: 1320, program: 1),
+          ScheduleRange(start: 1320, end: 1440, program: 2),
+        ]);
+      },
+    );
 
     group('possibleActions of any shape', () {
       Future<Set<ActionKind>> actionsOf(Object? possible) async {
@@ -163,9 +195,24 @@ void main() {
         expect(
           await actionsOf([
             {'name': 'TURN_ON'},
-            {'name': 'SWITCH_TO_MANUAL_MODE'},
+            {'name': 'TOGGLE'},
           ]),
           {ActionKind.turnOn},
+        );
+      });
+
+      test('the three thermostat action names map to their kinds', () async {
+        expect(
+          await actionsOf([
+            {'name': 'SWITCH_TO_PROGRAM_MODE'},
+            {'name': 'SWITCH_TO_MANUAL_MODE'},
+            {'name': 'HVAC_SET_TEMPERATURES'},
+          ]),
+          {
+            ActionKind.switchToProgram,
+            ActionKind.switchToManual,
+            ActionKind.setTemperatures,
+          },
         );
       });
     });
@@ -394,6 +441,123 @@ void main() {
         );
       },
     );
+
+    group('weekly schedule and heat/cool offset', () {
+      Future<Channel> load(Map<String, Object?> config) async {
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode([
+                {
+                  'id': 1,
+                  'functionId': 422,
+                  'caption': 'T',
+                  'state': {'connected': true},
+                  'config': config,
+                },
+              ]),
+              200,
+            ),
+          ),
+        );
+        return (await mock.listChannels()).single;
+      }
+
+      Map<String, Object?> schedule({Object? quarters, Object? programs}) => {
+        'weeklySchedule': {
+          'quarters': quarters ?? List.filled(672, 1),
+          'programSettings':
+              programs ??
+              {
+                '1': {
+                  'mode': 'HEAT',
+                  'setpointTemperatureHeat': 21,
+                  'setpointTemperatureCool': null,
+                },
+              },
+        },
+      };
+
+      test('a valid schedule parses', () async {
+        final s = (await load(schedule())).schedule!;
+        expect(s.quarters, hasLength(672));
+        expect(s.programs, {
+          1: const Program(mode: ThermostatMode.heat, heat: 21),
+        });
+      });
+
+      final bad = <String, Map<String, Object?>>{
+        'missing key': {},
+        'non-map': {'weeklySchedule': 5},
+        '671 quarters': schedule(quarters: List.filled(671, 1)),
+        'quarter naming no program': schedule(
+          quarters: [3, ...List.filled(671, 1)],
+        ),
+        'non-integer quarter': schedule(
+          quarters: ['a', ...List.filled(671, 1)],
+        ),
+        'key x': schedule(
+          programs: {
+            'x': {'mode': 'HEAT'},
+          },
+        ),
+        'mode DRY': schedule(
+          programs: {
+            '1': {'mode': 'DRY'},
+          },
+        ),
+      };
+      for (final e in bad.entries) {
+        test('${e.key} gives a null schedule', () async {
+          expect((await load(e.value)).schedule, isNull);
+        });
+      }
+
+      test('heatCoolOffsetMin is read as a number', () async {
+        expect(
+          (await load({
+            'temperatureConstraints': {'heatCoolOffsetMin': 2},
+          })).heatCoolOffset,
+          2.0,
+        );
+      });
+
+      test('a missing or string heatCoolOffsetMin gives null', () async {
+        expect((await load({})).heatCoolOffset, isNull);
+        expect(
+          (await load({
+            'temperatureConstraints': {'heatCoolOffsetMin': '2'},
+          })).heatCoolOffset,
+          isNull,
+        );
+      });
+    });
+
+    test('thermostat mode and heat/cool actions send their bodies', () async {
+      final bodies = <Object?>[];
+      final mock = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          bodies.add(jsonDecode(r.body));
+          return http.Response('', 202);
+        }),
+      );
+      await mock.execute(1, const SwitchToProgram());
+      await mock.execute(1, const SwitchToManual());
+      await mock.execute(1, SetTemperatures(heat: 20, cool: 24));
+      await mock.execute(1, SetTemperatures(cool: 24));
+      expect(bodies, [
+        {'action': 'SWITCH_TO_PROGRAM_MODE'},
+        {'action': 'SWITCH_TO_MANUAL_MODE'},
+        {
+          'action': 'HVAC_SET_TEMPERATURES',
+          'temperatureHeat': 20.0,
+          'temperatureCool': 24.0,
+        },
+        {'action': 'HVAC_SET_TEMPERATURES', 'temperatureCool': 24.0},
+      ]);
+    });
 
     test(
       'ShutPartially sends SHUT_PARTIALLY with the given values only',
@@ -909,6 +1073,102 @@ void main() {
         expect(
           await parsed(ChannelFunction.thermostat, '{"temperature":19}'),
           const ThermostatState(temperature: 19),
+        );
+      });
+
+      test('a thermostat reads mode, schedule flag and override', () async {
+        expect(
+          await parsed(
+            ChannelFunction.thermostat,
+            '{"mode":"HEAT","manual":false,'
+            '"weeklyScheduleTemporalOverride":true,"temperatureHeat":21}',
+          ),
+          const ThermostatState(
+            mode: ThermostatMode.heat,
+            scheduleRunning: true,
+            temporaryChange: true,
+            targetTemperature: 21,
+          ),
+        );
+      });
+
+      test('thermostat mode strings, unknown and missing keys', () async {
+        for (final (name, mode) in [
+          ('OFF', ThermostatMode.off),
+          ('HEAT', ThermostatMode.heat),
+          ('COOL', ThermostatMode.cool),
+          ('HEAT_COOL', ThermostatMode.heatCool),
+          ('NOT_SET', ThermostatMode.notSet),
+        ]) {
+          expect(
+            (await parsed(ChannelFunction.thermostat, '{"mode":"$name"}')),
+            ThermostatState(mode: mode),
+            reason: name,
+          );
+        }
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"mode":"FAN_ONLY"}'),
+          const ThermostatState(),
+        );
+        final s = await parsed(
+          ChannelFunction.thermostat,
+          '{"mode":"HEAT"}',
+        ) as ThermostatState;
+        expect(s.scheduleRunning, isNull);
+        expect(s.temporaryChange, isFalse);
+        expect(
+          (await parsed(
+            ChannelFunction.thermostat,
+            '{"manual":true}',
+          ) as ThermostatState).scheduleRunning,
+          isFalse,
+        );
+      });
+
+      test('a 422 reads the cool target; a 420 does not', () async {
+        expect(
+          await parsed(
+            ChannelFunction.thermostatHeatCool,
+            '{"mode":"HEAT_COOL","temperatureHeat":20,"temperatureCool":24}',
+          ),
+          const ThermostatState(
+            mode: ThermostatMode.heatCool,
+            targetTemperature: 20,
+            targetCool: 24,
+          ),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.thermostat,
+            '{"temperatureHeat":20,"temperatureCool":24}',
+          ),
+          const ThermostatState(targetTemperature: 20),
+        );
+        expect(
+          await parsed(
+            ChannelFunction.thermostatHeatCool,
+            '{"temperatureCool":null}',
+          ),
+          const ThermostatState(),
+        );
+      });
+
+      test('thermostat wrong types are ServerError', () {
+        for (final body in [
+          '{"mode":1}',
+          '{"manual":"yes"}',
+          '{"weeklyScheduleTemporalOverride":"yes"}',
+          '{"temperatureMain":"a"}',
+        ]) {
+          expect(
+            parsed(ChannelFunction.thermostatHeatCool, body),
+            throwsA(isA<ServerError>()),
+            reason: body,
+          );
+        }
+        expect(
+          parsed(ChannelFunction.thermostatHeatCool, '{"temperatureCool":"a"}'),
+          throwsA(isA<ServerError>()),
         );
       });
 

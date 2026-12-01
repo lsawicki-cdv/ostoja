@@ -38,6 +38,10 @@ Non-goals:
 
 - Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3);
   no adapter, domain or use-case change.
+
+  > Superseded by thermostat-modes design §11 · 2026-11-30: thermostat mode, on/off and the schedule (read-only) are
+  > now shown and controlled (thermostat-modes design §2).
+
 - New navigation: no bottom bar, tabs or room screen; the push routes stay.
 - Wallpaper-based dynamic colour, custom fonts, illustrations, and animation beyond Flutter's defaults.
 - The `material_ui` migration (research K14); it waits until the Flutter upgrade that deprecates the old import.
@@ -178,6 +182,16 @@ ADRs:
 > Superseded by lighting-controls design §11 · 2026-11-30: a light card that offers `setLight` also opens a screen
 > (the light screen) and shows the chevron, besides the cover cards from cover-controls (lighting-controls design
 > §5.3).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: the `Switch` also shows for thermostats (420, 422) when
+> they offer `turnOn` and `turnOff` (thermostat-modes design §5.3).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: a thermostat card opens its screen, with the chevron, when
+> it offers `setTemperature` or `setTemperatures` (thermostat-modes design §5.3).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: the thermostat secondary line is "off" when off, has
+> "schedule, " in front while the schedule runs, and for 422 shows the targets its mode uses ("heat T", "cool T" or
+> "heat T, cool T") (thermostat-modes design §5.3).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 
@@ -192,6 +206,14 @@ ADRs:
   of 0.5 °C, so TalkBack users can set the target without dragging.
 - The card behind the dial uses the temperature tint of §5.2, or the offline style of §5.3 when the channel is offline;
   the "offline" line moves from above the stepper to just below the dial.
+
+> Superseded by thermostat-modes design §11 · 2026-11-30: the dial is also disabled while the thermostat is off
+> (`isOn` not true) (thermostat-modes design §5.4).
+>
+> Superseded by thermostat-modes design §11 · 2026-11-30: still for 420, except that −, + and Confirm are also
+> disabled while the thermostat is off; the screen also has a state line, an on/off switch, a schedule/manual
+> selector and a schedule button, and a 422 shows heat and cool rows instead of the dial (thermostat-modes design
+> §5.4).
 
 ### 5.5 Meter, history and sign-in screens
 
