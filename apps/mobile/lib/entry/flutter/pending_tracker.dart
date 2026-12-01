@@ -9,7 +9,7 @@ import '../../domain/entities/channel_state.dart';
 enum PendingStatus { pending, notConfirmed }
 
 /// Tracks actions the cloud accepted (202) until a refresh confirms them.
-/// One app-wide instance, shared by the channel list and the thermostat screen.
+/// One app-wide instance, shared by the channel list and every channel screen.
 class PendingTracker extends ChangeNotifier {
   static const timeout = Duration(seconds: 30);
   static const _targetTolerance = 0.05;
@@ -70,11 +70,30 @@ class PendingTracker extends ChangeNotifier {
         (shutPercent - percent).abs() <= _shutTolerance,
       _ => false,
     },
+    SetLight() => switch (c.state) {
+      LightState() => _lightMatches(action, c.state as LightState),
+      _ => false,
+    },
     Reveal() || Shut() || Stop() || ShutPartially() => true,
   };
 
+  bool _lightMatches(SetLight a, LightState s) =>
+      _near(a.brightness, s.brightness) &&
+      _near(a.whiteTemperature, s.whiteTemperature) &&
+      _near(a.colorBrightness, s.colorBrightness) &&
+      (a.hue == null ||
+          (s.hue != null && _hueDistance(a.hue!, s.hue!) <= _shutTolerance));
+
+  bool _near(int? sent, int? seen) =>
+      sent == null || (seen != null && (seen - sent).abs() <= _shutTolerance);
+
+  int _hueDistance(int a, int b) {
+    final d = (a - b).abs();
+    return d < 360 - d ? d : 360 - d;
+  }
+
   bool _isOn(Channel c, bool expected) => switch (c.state) {
-    SwitchState(:final on) => on == expected,
+    SwitchState(:final on) || LightState(:final on) => on == expected,
     _ => false,
   };
 

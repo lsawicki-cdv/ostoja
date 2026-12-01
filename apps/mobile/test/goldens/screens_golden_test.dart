@@ -18,6 +18,7 @@ import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
@@ -209,6 +210,18 @@ final _listChannels = [
     ChannelFunction.facadeBlind,
     const ShutterState(shutPercent: 60, tiltPercent: 30),
   ),
+  _ch(
+    19,
+    'Sofa light',
+    ChannelFunction.dimmerCctAndRgb,
+    const LightState(
+      on: true,
+      brightness: 60,
+      whiteTemperature: 40,
+      hue: 200,
+      colorBrightness: 80,
+    ),
+  ),
 ];
 
 final _covers = [
@@ -223,6 +236,27 @@ final _covers = [
     'Roof window',
     ChannelFunction.roofWindow,
     const ShutterState(shutPercent: 25),
+  ),
+];
+
+final _lights = [
+  _ch(
+    1,
+    'Desk lamp',
+    ChannelFunction.dimmer,
+    const LightState(on: true, brightness: 70),
+  ),
+  _ch(
+    2,
+    'Sofa light',
+    ChannelFunction.dimmerCctAndRgb,
+    const LightState(
+      on: true,
+      brightness: 60,
+      whiteTemperature: 40,
+      hue: 200,
+      colorBrightness: 80,
+    ),
   ),
 ];
 
@@ -370,19 +404,25 @@ void _screens(
 }
 
 void main() {
-  _screens('list', _listChannels, 1800, {
+  _screens('list', _listChannels, 1950, {
     'channels': (c) => ChannelListScreen(
       controller: c,
       onOpenThermostat: (_) {},
       onOpenMeter: (_) {},
       onOpenHistory: (_) {},
       onOpenCover: (_) {},
+      onOpenLight: (_) {},
     ),
   });
 
   _screens('cover', _covers, 560, {
     'with tilt': (c) => CoverScreen(controller: c, channelId: 1),
     'without tilt': (c) => CoverScreen(controller: c, channelId: 2),
+  });
+
+  _screens('light', _lights, 760, {
+    'dimmer': (c) => LightScreen(controller: c, channelId: 1),
+    'CCT and RGB': (c) => LightScreen(controller: c, channelId: 2),
   });
 
   _screens('thermostat', _thermostats, 760, {

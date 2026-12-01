@@ -1,10 +1,11 @@
 # Pipeline review — Ostoja
 
-Reviewed-at: 332afaed685df4e980fbe78cace4c4975384d1f9
+Reviewed-at: 5f5a2ec9b5749f5030ec91c465bfbf34a4306d46
 Pipeline files: justfile, .github/workflows/ci.yml, .github/workflows/ux.yml, .pre-commit-config.yaml,
 .git/hooks/pre-commit (installed), apps/mobile/dart_test.yaml, apps/mobile/test/unit/architecture_test.dart,
-.flutter-version, docs/adr/0006-github-actions-ci-emulator-suite-local.md, docs/sdd/psp.md (searched and absent:
-Jenkinsfile*, .gitlab-ci.yml, bitbucket-pipelines.yml, Makefile, .wizzdev/)
+.flutter-version, docs/adr/0006-github-actions-ci-emulator-suite-local.md, docs/adr/0011-golden-tests-with-alchemist.md,
+docs/sdd/psp.md (searched and absent: Jenkinsfile*, .gitlab-ci.yml, bitbucket-pipelines.yml, Makefile, .wizzdev/,
+.claude/settings.json)
 Tier: L1
 
 ## 1. Where the gates run
@@ -24,13 +25,14 @@ Tier: L1
 
 | Check | Command | Source |
 | --- | --- | --- |
-| Tests (unit, widget, integration, fake cloud) | `just check` | justfile:2-6 |
-| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once) | justfile:35-54 |
-| Tests (live cloud, manual) | `just live` (needs `OSTOJA_LIVE_TOKEN`; skipped by default via the `live` tag) | justfile:16-20; apps/mobile/dart_test.yaml:1-3 |
-| Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 9-13 |
+| Tests (unit, widget, integration, golden, fake cloud) | `just check` (goldens with `TZ=Europe/Warsaw`) | justfile:2-6 |
+| Goldens (regenerate) | `just goldens`; commit the images with the change (ADR-0011) | justfile:8-10 |
+| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once) | justfile:37-58 |
+| Tests (live cloud, manual) | `just live` (needs `OSTOJA_LIVE_TOKEN`; skipped by default via the `live` tag) | justfile:19-24; apps/mobile/dart_test.yaml:1-3 |
+| Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 12-17 |
 | Static analysis | `flutter analyze` inside `just check` | justfile:4 |
 | Architecture check | `just check` runs the project's own `architecture_test.dart` (forbidden imports in `lib/domain`, `lib/use_cases`); the plugin's `arch-check.py` is not vendored | apps/mobile/test/unit/architecture_test.dart |
-| Secret scan | gitleaks pre-commit hook (runs on `git commit`; `just setup-hooks` installs it) | .pre-commit-config.yaml:1-5; justfile:57-58 |
+| Secret scan | gitleaks pre-commit hook (runs on `git commit`; `just setup-hooks` installs it) | .pre-commit-config.yaml:1-5; justfile:60-62 |
 | Dependency scan | none locally — Trivy runs only in CI | .github/workflows/ci.yml:37-43 |
 | SBOM | none locally | — |
 
@@ -57,3 +59,4 @@ Tier: L1
 | Architecture check | Optional, since `architecture_test.dart` already enforces the layer rule: copy the plugin's `scripts/arch-check.py` to `tools/arch-check.py`, add a `repo: local` pre-commit hook for it and a CI step that runs it | .pre-commit-config.yaml; ci.yml | approach B |
 | After-edit hook | The engineer adds the CLAUDE.md setting `wizzdev-sdd-after-edit: pre-commit run --files {file}` | CLAUDE.md | plugin setting |
 | Protected branch (optional at L1) | Require the `ci` check on `main` before merging | GitHub repository settings | handbook §12 (L2+) |
+| Commit attribution | `.claude/settings.json` does not exist, so nothing sets `attribution`; add `"attribution": { "commit": "", "pr": "" }` there so Claude Code adds no trailers the commit hook rejects (managed settings may already set it) | .claude/settings.json | plugin `references/commits.md` |

@@ -19,6 +19,7 @@ import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 
 import '../unit/use_cases/fake_history.dart';
 import '../support/channel_actions.dart';
@@ -101,6 +102,15 @@ class FakeClient
         state: const ShutterState(shutPercent: 40),
         online: true,
         actions: actionsFor(ChannelFunction.rollerShutter),
+      ),
+      Channel(
+        id: 4,
+        caption: 'Hall dimmer',
+        location: const Location(id: 1, caption: 'Home'),
+        function: ChannelFunction.dimmer,
+        state: const LightState(on: true, brightness: 60),
+        online: true,
+        actions: actionsFor(ChannelFunction.dimmer),
       ),
     ];
   }
@@ -225,6 +235,14 @@ void main() {
     await tester.tap(find.text('Terrace blind'));
     await tester.pumpAndSettle();
     expect(find.byType(CoverScreen), findsOneWidget);
+  });
+
+  appTest('tapping a light card opens the light screen', (tester) async {
+    store.account = account;
+    await pump(tester);
+    await tester.tap(find.text('Hall dimmer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LightScreen), findsOneWidget);
   });
 
   appTest('sign-out returns to sign-in and clears the store', (tester) async {

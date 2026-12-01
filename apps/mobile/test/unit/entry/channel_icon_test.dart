@@ -27,6 +27,13 @@ void main() {
   int index(ChannelFunction f, ChannelState s, [int count = 3]) =>
       userIconImageIndex(ch(f, s), count);
 
+  test('light is 1 when on, else 0', () {
+    const f = ChannelFunction.dimmer;
+    expect(index(f, const LightState(on: true)), 1);
+    expect(index(f, const LightState(on: false)), 0);
+    expect(index(f, const LightState()), 0);
+  });
+
   test('switch is 1 when on, else 0', () {
     expect(index(ChannelFunction.powerSwitch, const SwitchState(on: true)), 1);
     expect(index(ChannelFunction.powerSwitch, const SwitchState(on: false)), 0);

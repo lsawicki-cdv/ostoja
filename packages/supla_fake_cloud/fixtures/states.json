@@ -1004,6 +1004,84 @@
         "tiltPercent": 0
       },
       "checksum": "checksum-71"
+    },
+    {
+      "_handmade": true,
+      "id": 72,
+      "iodeviceId": 30,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": true,
+        "brightness": 60
+      },
+      "checksum": "checksum-72"
+    },
+    {
+      "_handmade": true,
+      "id": 73,
+      "iodeviceId": 31,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": true,
+        "brightness": 60,
+        "white_temperature": 50
+      },
+      "checksum": "checksum-73"
+    },
+    {
+      "_handmade": true,
+      "id": 74,
+      "iodeviceId": 32,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": true,
+        "hue": 120,
+        "color_brightness": 80
+      },
+      "checksum": "checksum-74"
+    },
+    {
+      "_handmade": true,
+      "id": 75,
+      "iodeviceId": 33,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": true,
+        "brightness": 60,
+        "hue": 120,
+        "color_brightness": 80
+      },
+      "checksum": "checksum-75"
+    },
+    {
+      "_handmade": true,
+      "id": 76,
+      "iodeviceId": 34,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": true,
+        "brightness": 60,
+        "white_temperature": 50,
+        "hue": 120,
+        "color_brightness": 80
+      },
+      "checksum": "checksum-76"
+    },
+    {
+      "_handmade": true,
+      "id": 77,
+      "iodeviceId": 35,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": false
+      },
+      "checksum": "checksum-77"
     }
   ],
   "devices": [
@@ -1179,6 +1257,42 @@
       "id": 29,
       "connected": true,
       "checksum": "checksum-29"
+    },
+    {
+      "_handmade": true,
+      "id": 30,
+      "connected": true,
+      "checksum": "checksum-30"
+    },
+    {
+      "_handmade": true,
+      "id": 31,
+      "connected": true,
+      "checksum": "checksum-31"
+    },
+    {
+      "_handmade": true,
+      "id": 32,
+      "connected": true,
+      "checksum": "checksum-32"
+    },
+    {
+      "_handmade": true,
+      "id": 33,
+      "connected": true,
+      "checksum": "checksum-33"
+    },
+    {
+      "_handmade": true,
+      "id": 34,
+      "connected": true,
+      "checksum": "checksum-34"
+    },
+    {
+      "_handmade": true,
+      "id": 35,
+      "connected": true,
+      "checksum": "checksum-35"
     }
   ]
 }

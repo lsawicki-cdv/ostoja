@@ -97,6 +97,7 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
   ChannelFunction.icWaterMeter => Icons.water,
   _ => switch (function.kind) {
     StateKind.switchKind => Icons.power_settings_new,
+    StateKind.light => Icons.lightbulb,
     StateKind.shutter => Icons.blinds,
     StateKind.thermostat || StateKind.climate => Icons.thermostat,
     StateKind.scalar => Icons.straighten,
@@ -146,6 +147,18 @@ String historySummary(
     'Total ${formatHistoryAmount(total, kind, unit: unit)}',
 };
 
+/// "off", "unknown", or "on" followed by the levels the function has.
+String formatLight(ChannelFunction function, LightState s) {
+  if (s.on == null) return 'unknown';
+  if (!s.on!) return 'off';
+  return [
+    'on',
+    if (function.hasDimmer && s.brightness != null) '${s.brightness} %',
+    if (function.hasRgb && s.colorBrightness != null)
+      'colour ${s.colorBrightness} %',
+  ].join(', ');
+}
+
 /// "Shut 40 %" or "unknown", plus ", tilt 20 %"; "Not calibrated" when so.
 String formatShutter(ShutterState s) {
   if (s.notCalibrated) return 'Not calibrated';
@@ -167,6 +180,7 @@ String tileValueText(Channel channel) => switch (channel.state) {
     false => 'off',
     null => 'unknown',
   },
+  final LightState s => formatLight(channel.function, s),
   final ShutterState s => formatShutter(s),
   ThermostatState(:final temperature) =>
     '${formatTemperature(temperature)}, ${cardSecondary(channel)}',

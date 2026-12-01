@@ -95,11 +95,18 @@ class SuplaCloudRestClient
         Stop() => 'STOP',
         ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
+        SetLight() => 'SET_RGBW_PARAMETERS',
       },
       if (action is SetTemperature) 'temperature': action.celsius,
       if (action case ShutPartially(:final percent, :final tilt)) ...{
         'percentage': ?percent,
         'tilt': ?tilt,
+      },
+      if (action is SetLight) ...{
+        'brightness': ?action.brightness,
+        'white_temperature': ?action.whiteTemperature,
+        'hue': ?action.hue,
+        'color_brightness': ?action.colorBrightness,
       },
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
@@ -235,6 +242,7 @@ class SuplaCloudRestClient
     'STOP': ActionKind.stop,
     'SHUT_PARTIALLY': ActionKind.shutPartially,
     'HVAC_SET_TEMPERATURE': ActionKind.setTemperature,
+    'SET_RGBW_PARAMETERS': ActionKind.setLight,
   };
 
   /// Tolerant on purpose: a bad list means no controls, not a failed load.
@@ -283,6 +291,7 @@ class SuplaCloudRestClient
         on: s['on'] as bool?,
         batteryLevel: battery,
       ),
+      StateKind.light => _light(function, s, battery),
       StateKind.shutter => _shutter(function, s, battery),
       StateKind.thermostat => ThermostatState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
@@ -345,6 +354,28 @@ class SuplaCloudRestClient
   double? _humidity(Object? v) {
     final h = (v as num?)?.toDouble();
     return h == null || h < 0 ? null : h;
+  }
+
+  LightState _light(
+    ChannelFunction function,
+    Map<String, dynamic> s,
+    int? battery,
+  ) {
+    int? level(String key, int max) {
+      final v = (s[key] as num?)?.toInt();
+      return v != null && v >= 0 && v <= max ? v : null;
+    }
+
+    return LightState(
+      on: s['on'] as bool?,
+      brightness: function.hasDimmer ? level('brightness', 100) : null,
+      whiteTemperature: function.hasCct
+          ? level('white_temperature', 100)
+          : null,
+      hue: function.hasRgb ? level('hue', 359) : null,
+      colorBrightness: function.hasRgb ? level('color_brightness', 100) : null,
+      batteryLevel: battery,
+    );
   }
 
   ShutterState _shutter(

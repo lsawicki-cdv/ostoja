@@ -23,11 +23,15 @@ class CloudState {
   /// Actions accepted since the last reset, oldest first.
   final List<Map<String, Object?>> actions = [];
 
+  // Last level above 0 of each light, kept while TURN_OFF reports 0.
+  final Map<int, Map<String, int>> _lastLevels = {};
+
   Object? _load(String name) =>
       jsonDecode(File('$_dir/$name').readAsStringSync());
 
   void reset() {
     actions.clear();
+    _lastLevels.clear();
     channels = (_load('channels.json') as List).cast<Map<String, dynamic>>();
     final all = _load('states.json') as Map<String, dynamic>;
     final list = (all['states'] as List).cast<Map<String, dynamic>>();
@@ -93,7 +97,9 @@ class CloudState {
     final state = states[id]?['state'] as Map<String, dynamic>?;
     switch (action) {
       case 'TURN_ON' || 'TURN_OFF':
-        state?['on'] = action == 'TURN_ON';
+        if (state != null) _turn(id, state, action == 'TURN_ON');
+      case 'SET_RGBW_PARAMETERS':
+        _setLevels(id, state, body);
       case 'REVEAL':
         state?['shut'] = 0;
       case 'SHUT':
@@ -111,6 +117,55 @@ class CloudState {
         state?['temperatureHeat'] = t;
     }
     actions.add({'channelId': id, 'action': action});
+  }
+
+  static const _levelKeys = [
+    'brightness',
+    'white_temperature',
+    'hue',
+    'color_brightness',
+  ];
+
+  static const _brightnessKeys = ['brightness', 'color_brightness'];
+
+  // A level that was never above 0 is restored as 100.
+  void _turn(int id, Map<String, dynamic> state, bool on) {
+    final last = _lastLevels.putIfAbsent(id, () => {});
+    for (final k in _brightnessKeys.where(state.containsKey)) {
+      if (on) {
+        if (state[k] == 0) state[k] = last[k] ?? 100;
+      } else if (state[k] != 0) {
+        last[k] = state[k] as int;
+        state[k] = 0;
+      }
+    }
+    state['on'] = on;
+  }
+
+  // As the cloud: 1 to 4 integer levels in range, stored where the light has
+  // the part; the light is on while a brightness level is above 0.
+  void _setLevels(int id, Map<String, dynamic>? state, Map body) {
+    final keys = body.keys.where((k) => k != 'action').toSet();
+    if (keys.isEmpty || !_levelKeys.toSet().containsAll(keys)) {
+      throw Rejected(400);
+    }
+    for (final k in keys) {
+      final v = body[k];
+      if (v is! int || v < 0 || v > (k == 'hue' ? 359 : 100)) {
+        throw Rejected(400);
+      }
+    }
+    if (state == null) return;
+    final last = _lastLevels.putIfAbsent(id, () => {});
+    for (final k in keys.where(state.containsKey)) {
+      state[k] = body[k];
+      if (_brightnessKeys.contains(k) && body[k] > 0) {
+        last[k] = body[k] as int;
+      }
+    }
+    state['on'] =
+        (state['brightness'] as int? ?? 0) > 0 ||
+        (state['color_brightness'] as int? ?? 0) > 0;
   }
 
   bool _hasTilt(Map<String, dynamic> channel) =>

@@ -48,6 +48,12 @@ enum ChannelFunction {
   projectorScreen(920),
   curtain(930),
   verticalBlind(940),
+  dimmer(180),
+  dimmerCct(185),
+  rgbLighting(190),
+  dimmerAndRgb(200),
+  dimmerCctAndRgb(205),
+  staircaseTimer(300),
   unsupported(-1);
 
   const ChannelFunction(this.id);
@@ -64,7 +70,13 @@ enum ChannelFunction {
     powerSwitch ||
     lightSwitch ||
     pumpSwitch ||
-    heatOrColdSourceSwitch => StateKind.switchKind,
+    heatOrColdSourceSwitch ||
+    staircaseTimer => StateKind.switchKind,
+    dimmer ||
+    dimmerCct ||
+    rgbLighting ||
+    dimmerAndRgb ||
+    dimmerCctAndRgb => StateKind.light,
     rollerShutter ||
     roofWindow ||
     facadeBlind ||
@@ -120,7 +132,12 @@ enum ChannelFunction {
   /// Whether the app can draw a control for [kind] on this function.
   bool supports(ActionKind kind) => switch (this) {
     powerSwitch ||
-    lightSwitch => kind == ActionKind.turnOn || kind == ActionKind.turnOff,
+    lightSwitch ||
+    staircaseTimer => kind == ActionKind.turnOn || kind == ActionKind.turnOff,
+    dimmer || dimmerCct || rgbLighting || dimmerAndRgb || dimmerCctAndRgb =>
+      kind == ActionKind.turnOn ||
+          kind == ActionKind.turnOff ||
+          kind == ActionKind.setLight,
     rollerShutter ||
     roofWindow ||
     facadeBlind ||
@@ -138,4 +155,18 @@ enum ChannelFunction {
 
   /// Whether the cover has slats whose tilt can be set.
   bool get hasTilt => this == facadeBlind || this == verticalBlind;
+
+  /// Whether the light has a brightness (dimmer) part.
+  bool get hasDimmer =>
+      this == dimmer ||
+      this == dimmerCct ||
+      this == dimmerAndRgb ||
+      this == dimmerCctAndRgb;
+
+  /// Whether the light has a white temperature part.
+  bool get hasCct => this == dimmerCct || this == dimmerCctAndRgb;
+
+  /// Whether the light has a colour part.
+  bool get hasRgb =>
+      this == rgbLighting || this == dimmerAndRgb || this == dimmerCctAndRgb;
 }

@@ -11,6 +11,40 @@ void main() {
     expect(const Stop().kind, ActionKind.stop);
     expect(ShutPartially(percent: 1).kind, ActionKind.shutPartially);
     expect(const SetTemperature(20).kind, ActionKind.setTemperature);
+    expect(SetLight(brightness: 1).kind, ActionKind.setLight);
+  });
+
+  group('SetLight', () {
+    test('refuses no value', () {
+      expect(() => SetLight(), throwsArgumentError);
+    });
+
+    test('refuses a value out of range', () {
+      for (final f in <SetLight Function()>[
+        () => SetLight(brightness: -1),
+        () => SetLight(brightness: 101),
+        () => SetLight(whiteTemperature: -1),
+        () => SetLight(whiteTemperature: 101),
+        () => SetLight(hue: 0, colorBrightness: -1),
+        () => SetLight(hue: 0, colorBrightness: 101),
+        () => SetLight(hue: -1, colorBrightness: 50),
+        () => SetLight(hue: 360, colorBrightness: 50),
+      ]) {
+        expect(f, throwsArgumentError);
+      }
+    });
+
+    test('refuses hue and colorBrightness apart', () {
+      expect(() => SetLight(hue: 10), throwsArgumentError);
+      expect(() => SetLight(colorBrightness: 10), throwsArgumentError);
+    });
+
+    test('accepts the bounds', () {
+      expect(SetLight(brightness: 0, whiteTemperature: 100).brightness, 0);
+      final c = SetLight(hue: 359, colorBrightness: 0);
+      expect(c.hue, 359);
+      expect(SetLight(hue: 0, colorBrightness: 100).colorBrightness, 100);
+    });
   });
 
   group('ShutPartially', () {

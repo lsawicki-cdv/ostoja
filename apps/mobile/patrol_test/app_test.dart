@@ -47,9 +47,6 @@ Future<List<Map<String, dynamic>>> _states() async => [
 Future<int> _countOn() async =>
     (await _states()).where((s) => s['state']['on'] == true).length;
 
-Switch _firstSwitch(PatrolIntegrationTester $) =>
-    $.tester.widget<Switch>(find.byType(Switch).first);
-
 /// Jumps down the home list until [target] is on screen. `scrollTo` drags
 /// and times out after 5 s, which the long list now exceeds.
 Future<void> _reveal(PatrolIntegrationTester $, Finder target) async {
@@ -120,11 +117,22 @@ void main() {
     await _launch($);
     await _signIn($);
 
+    // A hand-made light (on) may come first, so use a power switch that is off.
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final power = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'POWERSWITCH' && c['state']['on'] == false,
+    );
+    final card = find.byKey(Key('channel-card-${power['id']}'));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    Switch current() => $.tester.widget<Switch>(toggle);
+
     final onBefore = await _countOn();
-    await _reveal($, find.byType(Switch));
-    expect(_firstSwitch($).value, isFalse);
-    await $(Switch).tap();
-    await _until($, () => _firstSwitch($).value);
+    await _reveal($, toggle);
+    expect(current().value, isFalse);
+    await $.tester.tap(toggle);
+    await _until($, () => current().value);
 
     expect(await _countOn(), onBefore + 1);
   });
@@ -184,6 +192,59 @@ void main() {
     expect(sent['action'], 'SHUT_PARTIALLY');
     expect(sent['channelId'], blind['id']);
     await _until($, () => find.text('pending').evaluate().isEmpty);
+  });
+
+  patrolTest('set a light\'s brightness', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final light = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'DIMMER_CCT_AND_RGB',
+    );
+    final card = Key('channel-card-${light['id']}');
+    await _reveal($, find.byKey(card));
+    await $(card).tap();
+    await $(const Key('brightness-slider')).waitUntilVisible();
+
+    await $.tester.drag(
+      find.byKey(const Key('brightness-slider')),
+      const Offset(-60, 0),
+    );
+    await $.pump(const Duration(seconds: 2));
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'SET_RGBW_PARAMETERS');
+    expect(sent['channelId'], light['id']);
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+  });
+
+  patrolTest('switch a light off from its card', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels = await _call('GET', '/api/3/channels') as List;
+    final light = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'DIMMER',
+    );
+    final card = find.byKey(Key('channel-card-${light['id']}'));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    Switch current() => $.tester.widget<Switch>(toggle);
+
+    await _reveal($, toggle);
+    expect(current().value, isTrue);
+    await $.tester.tap(toggle);
+    await _until($, () => !current().value);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'TURN_OFF');
+    expect(sent['channelId'], light['id']);
+    final state = (await _states()).firstWhere((s) => s['id'] == light['id']);
+    expect(state['state']['on'], isFalse);
   });
 
   patrolTest('change a thermostat target', ($) async {

@@ -7,4 +7,5 @@ enum ActionKind {
   stop,
   shutPartially,
   setTemperature,
+  setLight,
 }

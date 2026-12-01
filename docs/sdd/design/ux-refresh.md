@@ -171,6 +171,13 @@ ADRs:
 >
 > Superseded by cover-controls design §11 · 2026-11-30: cover cards that offer `shutPartially` also open a screen and
 > show the chevron; a thermostat card does so only when it offers `setTemperature` (cover-controls design §5.3).
+>
+> Superseded by lighting-controls design §11 · 2026-11-30: the `Switch` also shows for lights and the staircase
+> timer when they offer `turnOn` and `turnOff` (lighting-controls design §5.3).
+>
+> Superseded by lighting-controls design §11 · 2026-11-30: a light card that offers `setLight` also opens a screen
+> (the light screen) and shows the chevron, besides the cover cards from cover-controls (lighting-controls design
+> §5.3).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 

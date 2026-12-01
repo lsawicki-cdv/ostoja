@@ -118,6 +118,15 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 - `ShutPartially` throws `ArgumentError` when both values are null or one is outside 0–100; this, not the cloud, keeps
   the app from sending relative moves. `tilt` is set only when the function `hasTilt`.
 
+> Superseded by lighting-controls design §11 · 2026-11-30: `ActionKind` also has `setLight` (lighting-controls design
+> §5.1).
+>
+> Superseded by lighting-controls design §11 · 2026-11-30: `ChannelAction` also has `SetLight` (lighting-controls
+> design §5.1).
+>
+> Superseded by lighting-controls design §11 · 2026-11-30: `supports` also lists the five lights `turnOn`, `turnOff`,
+> `setLight`, and the staircase timer 300 `turnOn`, `turnOff` (lighting-controls design §5.1).
+
 ### 5.2 Adapter and use cases
 
 - `SuplaCloudRestClient._channel` maps `possibleActions[].name` to `ActionKind`: `TURN_ON`, `TURN_OFF`, `REVEAL`,
@@ -135,6 +144,9 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
   supla-source-control §6).
 - `execute` sends `ShutPartially` as `{"action": "SHUT_PARTIALLY", "percentage": p, "tilt": t}`, leaving out a null
   value. Failures map as today (400 and other 4xx to `ActionRejected`).
+
+> Superseded by lighting-controls design §11 · 2026-11-30: `SET_RGBW_PARAMETERS` also maps, to `setLight`
+> (lighting-controls design §5.2).
 
 ### 5.3 Card and list
 
