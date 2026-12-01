@@ -164,6 +164,12 @@ Parsing rules:
 - Tiles otherwise keep M1's layout: caption, value, offline greying. Values and units by kind:
   - `ClimateState` and `ThermostatState`: as in M1, except that a missing temperature or humidity shows "—" (tile)
     and "Current —" (thermostat screen) (§10); humidity-only sensors show only humidity, `%`.
+
+    > Superseded by thermostat-modes plan T10 · 2026-12-01: the tile still shows "—" for a missing temperature on
+    > any thermostat; the thermostat screen shows "Current T" or "Current —" only for a 420, in the dial; a 422
+    > screen shows the state line and the heat and cool rows, with no measured temperature (thermostat-modes design
+    > §5.4).
+
   - `ScalarState`: wind `m/s` (1 decimal), pressure `hPa` (0), rain `mm` (2, see A2), weight `g` (0; `kg` with 2
     decimals from 2000 g), depth and distance `m` (2).
   - `BinaryState`: a label per function for `hi` true / false, defined once in `channel_texts.dart`: opening

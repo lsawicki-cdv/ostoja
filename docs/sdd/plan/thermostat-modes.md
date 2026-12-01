@@ -262,7 +262,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
        recorded `weeklySchedule` is replaced with a made-up one.
   - Done when: `just check` passes.
 
-- [ ] **T10: Annotate the sensors-meters-icons thermostat screen text**
+- [x] **T10: Annotate the sensors-meters-icons thermostat screen text**
   - Traces: consistency review
   - Files: `docs/sdd/design/sensors-meters-icons.md`
   - Test first: none (documentation); the note is the change.
