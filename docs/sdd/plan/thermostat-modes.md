@@ -261,3 +261,5 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
        and `HVAC_SET_TEMPERATURES` takes `temperatureHeat`/`temperatureCool`; the sanitiser line also says that a
        recorded `weeklySchedule` is replaced with a made-up one.
   - Done when: `just check` passes.
+
+Feature review: PASS — d29be6d
