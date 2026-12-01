@@ -23,8 +23,10 @@ Already decided, do not reopen:
 ## 4. open-close-controls
 
 Scope (research K3, K6, K14): gateway lock 10, gate 20, garage door 30, door lock 90 (`OPEN`, `CLOSE`, `OPEN_CLOSE`;
-locks `OPEN` only) and valve 500 (`OPEN`, `CLOSE`). Valve 510 stays read-only. Roller garage door 950 is already a
-cover (cover-controls).
+locks `OPEN` only) and valve 500 (`OPEN`, `CLOSE`). Valve 510 stays read-only. Roller garage door 950 belongs here too:
+cover-controls moved it to this feature (its design §2 non-goals, engineer, 2026-11-30); it uses the cover actions
+(`REVEAL`, `SHUT`, `STOP`, `SHUT_PARTIALLY`) and `ShutterState`, so it can reuse the cover screen once the
+garage-door confirmation rule is decided.
 
 What the code has today:
 
