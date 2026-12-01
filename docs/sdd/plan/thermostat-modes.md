@@ -182,7 +182,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
        thermostat canvas if the state line, `Switch` and selector push content past it.
   - Done when: `just check` passes with the regenerated goldens committed.
 
-- [ ] **T6: 422 screen: heat and cool rows, Confirm, card tap**
+- [x] **T6: 422 screen: heat and cool rows, Confirm, card tap**
   - Traces: design §2 G4; §5.3 Card and list (tap for `setTemperatures`); §5.4 Thermostat screen (422 rows, gap rule);
     §10 Thermostat card; threats M10
   - Files: `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,

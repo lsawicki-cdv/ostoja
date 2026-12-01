@@ -88,6 +88,30 @@ Channel thermostat({
   temperatureRange: range,
 );
 
+Channel heatCool({
+  double? heat = 20.0,
+  double? cool = 24.0,
+  bool online = true,
+  ThermostatMode? mode = ThermostatMode.heatCool,
+  double? offset,
+}) => Channel(
+  id: 8,
+  caption: 'Loft',
+  location: const Location(id: 1, caption: 'Home'),
+  function: ChannelFunction.thermostatHeatCool,
+  state: ThermostatState(
+    temperature: 21.0,
+    targetTemperature: heat,
+    targetCool: cool,
+    mode: mode,
+    scheduleRunning: false,
+  ),
+  online: online,
+  actions: actionsFor(ChannelFunction.thermostatHeatCool),
+  temperatureRange: (min: 10.0, max: 25.0),
+  heatCoolOffset: offset,
+);
+
 void main() {
   late FakeRepo repo;
   late PendingTracker tracker;
@@ -559,5 +583,161 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
     tracker.dispose();
+  });
+
+  group('heat/cool thermostat', () {
+    final targets = find.byKey(const Key('targets-confirm'));
+    Finder k(String key) => find.byKey(Key(key));
+    bool enabled(WidgetTester t, String key) =>
+        t.widget<IconButton>(k(key)).onPressed != null;
+
+    screenTest('state line ends in the mode and the controls show', (
+      tester,
+    ) async {
+      await pump(tester, heatCool());
+      expect(find.text('Manual, heat and cool'), findsOneWidget);
+      expect(k('thermostat-switch'), findsOneWidget);
+      expect(k('thermostat-mode'), findsOneWidget);
+      expect(find.byType(TemperatureDial), findsNothing);
+      expect(find.text('Heat 20.0 °C'), findsOneWidget);
+      expect(find.text('Cool 24.0 °C'), findsOneWidget);
+    });
+
+    screenTest('heat mode shows only the heat row', (tester) async {
+      await pump(tester, heatCool(mode: ThermostatMode.heat));
+      expect(find.text('Manual, heat'), findsOneWidget);
+      expect(k('heat-up'), findsOneWidget);
+      expect(k('cool-up'), findsNothing);
+    });
+
+    screenTest('cool mode shows only the cool row', (tester) async {
+      await pump(tester, heatCool(mode: ThermostatMode.cool));
+      expect(find.text('Manual, cool'), findsOneWidget);
+      expect(k('heat-up'), findsNothing);
+      expect(k('cool-up'), findsOneWidget);
+    });
+
+    screenTest('off shows both rows disabled', (tester) async {
+      await pump(tester, heatCool(mode: ThermostatMode.off));
+      expect(k('heat-up'), findsOneWidget);
+      expect(k('cool-up'), findsOneWidget);
+      expect(enabled(tester, 'heat-up'), isFalse);
+      expect(enabled(tester, 'cool-down'), isFalse);
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+    });
+
+    screenTest('an unknown mode shows both rows disabled', (tester) async {
+      await pump(tester, heatCool(mode: null));
+      expect(k('heat-up'), findsOneWidget);
+      expect(k('cool-up'), findsOneWidget);
+      expect(enabled(tester, 'heat-up'), isFalse);
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+    });
+
+    screenTest('rows step by 0.5 within the range', (tester) async {
+      await pump(tester, heatCool(heat: 10.0, cool: 25.0));
+      expect(enabled(tester, 'heat-down'), isFalse);
+      expect(enabled(tester, 'cool-up'), isFalse);
+      await tester.tap(k('heat-up'));
+      await tester.tap(k('cool-down'));
+      await tester.pump();
+      expect(find.text('Heat 10.5 °C'), findsOneWidget);
+      expect(find.text('Cool 24.5 °C'), findsOneWidget);
+    });
+
+    screenTest('a null target shows no target set and cannot step', (
+      tester,
+    ) async {
+      await pump(tester, heatCool(heat: null));
+      expect(find.text('Heat: no target set'), findsOneWidget);
+      expect(enabled(tester, 'heat-up'), isFalse);
+      expect(enabled(tester, 'heat-down'), isFalse);
+      expect(enabled(tester, 'cool-up'), isTrue);
+    });
+
+    screenTest('confirm sends only the changed value', (tester) async {
+      await pump(tester, heatCool());
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+      await tester.tap(k('cool-up'));
+      await tester.pump();
+      await tester.tap(targets);
+      await tester.pump();
+      final sent = repo.executed.single.$2 as SetTemperatures;
+      expect(sent.heat, isNull);
+      expect(sent.cool, 24.5);
+      expect(tracker.statusOf(8), PendingStatus.pending);
+    });
+
+    screenTest('confirm sends both when both changed', (tester) async {
+      await pump(tester, heatCool());
+      await tester.tap(k('heat-down'));
+      await tester.tap(k('cool-up'));
+      await tester.pump();
+      await tester.tap(targets);
+      await tester.pump();
+      final sent = repo.executed.single.$2 as SetTemperatures;
+      expect(sent.heat, 19.5);
+      expect(sent.cool, 24.5);
+    });
+
+    screenTest('confirm is disabled while offline', (tester) async {
+      await pump(tester, heatCool(online: false));
+      expect(enabled(tester, 'heat-up'), isFalse);
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+    });
+
+    screenTest('heat too close to cool blocks confirm and says why', (
+      tester,
+    ) async {
+      await pump(tester, heatCool(heat: 20.0, cool: 23.0, offset: 2.0));
+      expect(find.textContaining('Heat must be at least'), findsNothing);
+      await tester.tap(k('heat-up'));
+      await tester.pump();
+      expect(find.text('Heat 20.5 °C'), findsOneWidget);
+      expect(
+        find.text('Heat must be at least 2.0 °C below cool'),
+        findsNothing,
+      );
+      await tester.tap(k('heat-up'));
+      await tester.pump();
+      await tester.tap(k('heat-up'));
+      await tester.pump();
+      expect(
+        find.text('Heat must be at least 2.0 °C below cool'),
+        findsOneWidget,
+      );
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+    });
+
+    screenTest('the gap rule treats a missing offset as 0', (tester) async {
+      await pump(tester, heatCool(heat: 23.0, cool: 23.0));
+      await tester.tap(k('heat-up'));
+      await tester.pump();
+      expect(find.textContaining('Heat must be at least 0.0'), findsOneWidget);
+      expect(tester.widget<FilledButton>(targets).onPressed, isNull);
+    });
+
+    screenTest('the gap rule does not apply with one row', (tester) async {
+      await pump(
+        tester,
+        heatCool(heat: 24.0, cool: 20.0, mode: ThermostatMode.heat),
+      );
+      await tester.tap(k('heat-up'));
+      await tester.pump();
+      expect(find.textContaining('Heat must be at least'), findsNothing);
+      expect(tester.widget<FilledButton>(targets).onPressed, isNotNull);
+    });
+
+    screenTest('a new reported target resets its row only', (tester) async {
+      await pump(tester, heatCool());
+      await tester.tap(k('heat-up'));
+      await tester.tap(k('cool-up'));
+      await tester.pump();
+      repo.channels = [heatCool(heat: 20.0, cool: 22.0)];
+      await controller.poll.refreshNow();
+      await tester.pump();
+      expect(find.text('Heat 20.5 °C'), findsOneWidget);
+      expect(find.text('Cool 22.0 °C'), findsOneWidget);
+    });
   });
 }

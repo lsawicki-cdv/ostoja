@@ -57,6 +57,9 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - T5 code review 1 · Minor 1 — `thermostat_screen.dart` class doc still said "Target temperature dial and stepper" — fixed in T5
 - T5 code review 1 · Minor 2 — the screen `Switch` uses the channel caption as its semantics label — noted, not fixed: same labelling as the card
 - T5 code review 2 · Minor 1 — `thermostat_screen.dart` class doc wraps with a short line — noted, not fixed: cosmetic
+- T6 code review 1 · Minor 1 — `thermostat_screen.dart` counts an untouched 422 row as changed when the cloud reports an off-grid target (20.3 snaps to 20.5) — noted, not fixed: same as the 420 dial today; targets are set in 0.5 steps
+- T6 code review 1 · Minor 2 — `thermostat_screen_test.dart` has no explicit 422 test for Confirm disabled when unchanged or while off — noted, not fixed: "off shows both rows disabled" covers the off case; the unchanged rule is shared with the 420 path
+- T6 code review 1 · Minor 3 — `thermostat_screen.dart` the gap text can show while the 422 is off — noted, not fixed: harmless, Confirm is disabled anyway
 
 ## Summary
 

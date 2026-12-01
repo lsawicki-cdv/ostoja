@@ -301,6 +301,21 @@ void main() {
       expect(find.byType(Switch), findsNothing);
     });
 
+    testWidgets('a 422 without setTemperatures has no tap or chevron', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.thermostatHeatCool,
+          const ThermostatState(),
+          actions: {},
+        ),
+        onOpenThermostat: () => fail('must not open'),
+      );
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
     testWidgets('a 422 with setTemperatures opens the screen', (tester) async {
       var opened = 0;
       await _pump(
