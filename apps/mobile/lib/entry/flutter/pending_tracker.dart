@@ -65,6 +65,13 @@ class PendingTracker extends ChangeNotifier {
         (targetTemperature - celsius).abs() <= _targetTolerance,
       _ => false,
     },
+    SwitchToProgram() => _scheduleRunning(c, true),
+    SwitchToManual() => _scheduleRunning(c, false),
+    SetTemperatures(:final heat, :final cool) => switch (c.state) {
+      ThermostatState(:final targetTemperature, :final targetCool) =>
+        _within(heat, targetTemperature) && _within(cool, targetCool),
+      _ => false,
+    },
     ShutPartially(:final percent?) => switch (c.state) {
       ShutterState(:final shutPercent?) =>
         (shutPercent - percent).abs() <= _shutTolerance,
@@ -76,6 +83,14 @@ class PendingTracker extends ChangeNotifier {
     },
     Reveal() || Shut() || Stop() || ShutPartially() => true,
   };
+
+  bool _scheduleRunning(Channel c, bool expected) => switch (c.state) {
+    ThermostatState(:final scheduleRunning) => scheduleRunning == expected,
+    _ => false,
+  };
+
+  bool _within(double? sent, double? seen) =>
+      sent == null || (seen != null && (seen - sent).abs() <= _targetTolerance);
 
   bool _lightMatches(SetLight a, LightState s) =>
       _near(a.brightness, s.brightness) &&

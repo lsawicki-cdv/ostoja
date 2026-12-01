@@ -412,6 +412,31 @@ void main() {
       },
     );
 
+    test('thermostat mode and heat/cool actions send their bodies', () async {
+      final bodies = <Object?>[];
+      final mock = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          bodies.add(jsonDecode(r.body));
+          return http.Response('', 202);
+        }),
+      );
+      await mock.execute(1, const SwitchToProgram());
+      await mock.execute(1, const SwitchToManual());
+      await mock.execute(1, SetTemperatures(heat: 20, cool: 24));
+      await mock.execute(1, SetTemperatures(cool: 24));
+      expect(bodies, [
+        {'action': 'SWITCH_TO_PROGRAM_MODE'},
+        {'action': 'SWITCH_TO_MANUAL_MODE'},
+        {
+          'action': 'HVAC_SET_TEMPERATURES',
+          'temperatureHeat': 20.0,
+          'temperatureCool': 24.0,
+        },
+        {'action': 'HVAC_SET_TEMPERATURES', 'temperatureCool': 24.0},
+      ]);
+    });
+
     test(
       'ShutPartially sends SHUT_PARTIALLY with the given values only',
       () async {

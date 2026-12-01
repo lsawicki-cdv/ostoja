@@ -21,6 +21,7 @@ Reads: docs/sdd/plan/thermostat-modes.md
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
 - T1 code review 1 · Minor 2 — `channel_texts.dart` builds the 422 targets with a list-join inside a ternary chain — noted, not fixed: style only, behaviour matches §5.3
+- T2 code review 1 · Minor 1 — `pending_tracker_test.dart` has no case for a `SetTemperatures` with both values when the thermostat reports a null target — noted, not fixed: `_within` handles it; small test gap
 
 ## Summary
 

@@ -95,7 +95,14 @@ class SuplaCloudRestClient
         Stop() => 'STOP',
         ShutPartially() => 'SHUT_PARTIALLY',
         SetTemperature() => 'HVAC_SET_TEMPERATURE',
+        SwitchToProgram() => 'SWITCH_TO_PROGRAM_MODE',
+        SwitchToManual() => 'SWITCH_TO_MANUAL_MODE',
+        SetTemperatures() => 'HVAC_SET_TEMPERATURES',
         SetLight() => 'SET_RGBW_PARAMETERS',
+      },
+      if (action is SetTemperatures) ...{
+        'temperatureHeat': ?action.heat,
+        'temperatureCool': ?action.cool,
       },
       if (action is SetTemperature) 'temperature': action.celsius,
       if (action case ShutPartially(:final percent, :final tilt)) ...{

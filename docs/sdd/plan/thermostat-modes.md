@@ -71,7 +71,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
        images.
   - Done when: `just check` passes with the regenerated goldens committed.
 
-- [ ] **T2: Schedule/manual and heat/cool actions, their bodies and pending**
+- [x] **T2: Schedule/manual and heat/cool actions, their bodies and pending**
   - Traces: design §5.1 Domain (`SwitchToProgram`, `SwitchToManual`, `SetTemperatures`); §5.2 (`execute`); §5.6
     Pending; §10 `PendingTracker`; threats M2, M10
   - Files: `apps/mobile/lib/domain/entities/channel_action.dart`,
