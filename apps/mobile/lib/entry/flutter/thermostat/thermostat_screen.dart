@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/entities/action_kind.dart';
 import '../../../domain/entities/channel_state.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
@@ -73,7 +74,13 @@ class _ThermostatScreenState extends State<ThermostatScreen>
     }
     final target =
         _chosen ?? (current == null ? null : snapTemperature(current, range));
-    final canStep = channel.online && target != null;
+    final isOn = state is ThermostatState && state.isOn == true;
+    final canSet = channel.online && isOn;
+    final canStep = canSet && target != null;
+    final scheduleRunning = state is ThermostatState
+        ? state.scheduleRunning
+        : null;
+    final canSwitchMode = canSet && scheduleRunning != null;
     final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
     final error = list.actionError(channel.id);
 
@@ -86,6 +93,52 @@ class _ThermostatScreenState extends State<ThermostatScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (state is ThermostatState)
+            Text(
+              key: const Key('thermostat-state'),
+              thermostatStateLine(channel.function, state),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          if (channel.offers(ActionKind.turnOn) &&
+              channel.offers(ActionKind.turnOff))
+            Align(
+              alignment: Alignment.centerRight,
+              child: Semantics(
+                label: channel.caption,
+                child: Switch(
+                  key: const Key('thermostat-switch'),
+                  value: isOn,
+                  onChanged: channel.online
+                      ? (v) => list.act(
+                          channel,
+                          v ? const TurnOn() : const TurnOff(),
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          if (channel.offers(ActionKind.switchToProgram) &&
+              channel.offers(ActionKind.switchToManual))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SegmentedButton<bool>(
+                key: const Key('thermostat-mode'),
+                emptySelectionAllowed: true,
+                segments: const [
+                  ButtonSegment(value: true, label: Text('Schedule')),
+                  ButtonSegment(value: false, label: Text('Manual')),
+                ],
+                selected: {?scheduleRunning},
+                onSelectionChanged: canSwitchMode
+                    ? (v) => list.act(
+                        channel,
+                        v.single
+                            ? const SwitchToProgram()
+                            : const SwitchToManual(),
+                      )
+                    : null,
+              ),
+            ),
           Card(
             key: const Key('thermostat-card'),
             color: cardSurface(
@@ -108,7 +161,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                           current: state is ThermostatState
                               ? state.temperature
                               : null,
-                          enabled: channel.online,
+                          enabled: canSet,
                           onChanged: (t) => setState(() => _chosen = t),
                         ),
                       ),
@@ -116,7 +169,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                   ),
                   if (!channel.online) const Text('offline'),
                   Opacity(
-                    opacity: channel.online ? 1 : 0.5,
+                    opacity: canSet ? 1 : 0.5,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -30,6 +31,7 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
   List<Channel> channels = [];
   int stateCalls = 0;
   Object? statesFailure;
+  Object? executeFailure;
   final executed = <(int, ChannelAction)>[];
 
   @override
@@ -45,8 +47,10 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
   }
 
   @override
-  Future<void> execute(int channelId, ChannelAction action) async =>
-      executed.add((channelId, action));
+  Future<void> execute(int channelId, ChannelAction action) async {
+    if (executeFailure != null) throw executeFailure!;
+    executed.add((channelId, action));
+  }
 }
 
 class SpySetTemperature extends SetThermostatTemperature {
@@ -63,14 +67,24 @@ Channel thermostat({
   double? temperature = 19.5,
   bool online = true,
   ({double min, double max})? range = (min: 10.0, max: 25.0),
+  ThermostatMode? mode = ThermostatMode.heat,
+  bool? scheduleRunning = false,
+  bool temporaryChange = false,
+  Set<ActionKind>? actions,
 }) => Channel(
   id: 7,
   caption: 'Bedroom',
   location: const Location(id: 1, caption: 'Home'),
   function: ChannelFunction.thermostat,
-  state: ThermostatState(temperature: temperature, targetTemperature: target),
+  state: ThermostatState(
+    temperature: temperature,
+    targetTemperature: target,
+    mode: mode,
+    scheduleRunning: scheduleRunning,
+    temporaryChange: temporaryChange,
+  ),
   online: online,
-  actions: actionsFor(ChannelFunction.thermostat),
+  actions: actions ?? actionsFor(ChannelFunction.thermostat),
   temperatureRange: range,
 );
 
@@ -84,6 +98,10 @@ void main() {
     Channel channel, {
     SetThermostatTemperature? setTemperature,
   }) async {
+    // Tall enough for the state line, switch, selector and dial.
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     repo.channels = [channel];
     controller = ChannelListController(
       listChannels: ListChannels(repo),
@@ -331,6 +349,145 @@ void main() {
       greaterThanOrEqualTo(tester.getBottomLeft(dial).dy),
     );
     expect(tester.widget<TemperatureDial>(dial).enabled, isFalse);
+  });
+
+  final onOff = find.byKey(const Key('thermostat-switch'));
+  final modeSelector = find.byKey(const Key('thermostat-mode'));
+  bool? switchValue(WidgetTester t) => t.widget<Switch>(onOff).value;
+  String stateLine(WidgetTester t) =>
+      t.widget<Text>(find.byKey(const Key('thermostat-state'))).data!;
+  bool selectorEnabled(WidgetTester t) =>
+      t.widget<SegmentedButton<bool>>(modeSelector).onSelectionChanged != null;
+
+  screenTest('shows the state line', (tester) async {
+    await pump(tester, thermostat());
+    expect(stateLine(tester), 'Manual');
+  });
+
+  screenTest('the state line says schedule with a temporary change', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      thermostat(scheduleRunning: true, temporaryChange: true),
+    );
+    expect(stateLine(tester), 'Schedule, temporary change');
+  });
+
+  screenTest('the switch sends TurnOff and then TurnOn, with pending', (
+    tester,
+  ) async {
+    await pump(tester, thermostat());
+    expect(switchValue(tester), isTrue);
+    await tester.tap(onOff);
+    await tester.pump();
+    expect(repo.executed.single.$2, isA<TurnOff>());
+    expect(find.text('pending'), findsOneWidget);
+    repo.executed.clear();
+    repo.channels = [thermostat(mode: ThermostatMode.off)];
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(switchValue(tester), isFalse);
+    expect(stateLine(tester), 'Off');
+    await tester.tap(onOff);
+    await tester.pump();
+    expect(repo.executed.single.$2, isA<TurnOn>());
+  });
+
+  screenTest('the switch and selector are absent without their actions', (
+    tester,
+  ) async {
+    await pump(tester, thermostat(actions: {ActionKind.setTemperature}));
+    expect(onOff, findsNothing);
+    expect(modeSelector, findsNothing);
+  });
+
+  screenTest('the switch is disabled offline', (tester) async {
+    await pump(tester, thermostat(online: false));
+    expect(tester.widget<Switch>(onOff).onChanged, isNull);
+  });
+
+  screenTest('the selector shows the reported choice and sends the other', (
+    tester,
+  ) async {
+    await pump(tester, thermostat());
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Manual'), findsWidgets);
+    expect(tester.widget<SegmentedButton<bool>>(modeSelector).selected, {
+      false,
+    });
+    await tester.tap(
+      find.descendant(of: modeSelector, matching: find.text('Schedule')),
+    );
+    await tester.pump();
+    expect(repo.executed.single.$2, isA<SwitchToProgram>());
+    expect(find.text('pending'), findsOneWidget);
+  });
+
+  screenTest('the selector sends SwitchToManual from schedule', (tester) async {
+    await pump(tester, thermostat(scheduleRunning: true));
+    expect(tester.widget<SegmentedButton<bool>>(modeSelector).selected, {true});
+    await tester.tap(
+      find.descendant(of: modeSelector, matching: find.text('Manual')),
+    );
+    await tester.pump();
+    expect(repo.executed.single.$2, isA<SwitchToManual>());
+  });
+
+  screenTest('the selector is enabled when online, on and known', (
+    tester,
+  ) async {
+    await pump(tester, thermostat());
+    expect(selectorEnabled(tester), isTrue);
+  });
+
+  final disabledSelector = {
+    'offline': thermostat(online: false),
+    'off': thermostat(mode: ThermostatMode.off),
+    'unknown mode': thermostat(mode: null),
+    'unknown schedule': thermostat(scheduleRunning: null),
+  };
+  for (final e in disabledSelector.entries) {
+    screenTest('the selector is disabled: ${e.key}', (tester) async {
+      await pump(tester, e.value);
+      expect(selectorEnabled(tester), isFalse);
+    });
+  }
+
+  final offChannels = {
+    'off': thermostat(mode: ThermostatMode.off),
+    'not set': thermostat(mode: ThermostatMode.notSet),
+    'unknown mode': thermostat(mode: null),
+  };
+  for (final e in offChannels.entries) {
+    screenTest('the target controls are disabled: ${e.key}', (tester) async {
+      await pump(tester, e.value);
+      expect(tester.widget<IconButton>(plus).onPressed, isNull);
+      expect(tester.widget<IconButton>(minus).onPressed, isNull);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(tester.widget<TemperatureDial>(dial).enabled, isFalse);
+    });
+  }
+
+  screenTest('in schedule mode the dial still sends SetTemperature', (
+    tester,
+  ) async {
+    await pump(tester, thermostat(scheduleRunning: true));
+    await tester.tap(plus);
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pump();
+    expect((repo.executed.single.$2 as SetTemperature).celsius, 21.5);
+  });
+
+  screenTest('an action error shows for the switch', (tester) async {
+    await pump(tester, thermostat());
+    repo.executeFailure = const ActionRejected('no');
+    await tester.tap(onOff);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('no'), findsOneWidget);
+    expect(find.text('pending'), findsNothing);
   });
 
   testWidgets('polling stays at 10 s across push and pop', (tester) async {

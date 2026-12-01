@@ -101,7 +101,12 @@ final _listChannels = [
     4,
     'Bedroom',
     ChannelFunction.thermostat,
-    const ThermostatState(temperature: 19.5, targetTemperature: 21),
+    const ThermostatState(
+      temperature: 19.5,
+      targetTemperature: 21,
+      mode: ThermostatMode.heat,
+      scheduleRunning: false,
+    ),
     range: _range,
   ),
   _ch(
@@ -297,7 +302,12 @@ void main() {
       4,
       'Bedroom',
       ChannelFunction.thermostat,
-      const ThermostatState(temperature: 19.5, targetTemperature: 21),
+      const ThermostatState(
+        temperature: 19.5,
+        targetTemperature: 21,
+        mode: ThermostatMode.heat,
+        scheduleRunning: false,
+      ),
       range: _range,
     );
     await pumpControlled(tester, theme, [

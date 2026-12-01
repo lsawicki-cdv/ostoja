@@ -36,6 +36,12 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: `scrollTo` times out on the longer list (the fake cloud's new thermostats), so `just ux` failed
   - Files: `apps/mobile/patrol_test/app_test.dart`
 
+- T5 (hook)
+  - Planned: the T5 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+- Files: `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only

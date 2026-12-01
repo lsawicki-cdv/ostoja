@@ -238,3 +238,22 @@ String _thermostatLine(ChannelFunction function, ThermostatState s) {
   return '${s.scheduleRunning == true ? 'schedule, ' : ''}'
       '${targets.isEmpty ? 'no target set' : targets}';
 }
+
+/// The thermostat screen's state line; a 422 adds its mode.
+String thermostatStateLine(ChannelFunction function, ThermostatState s) {
+  if (s.isOn == false) return 'Off';
+  final running = s.scheduleRunning;
+  if (s.mode == null || running == null) return 'unknown';
+  final base = !running
+      ? 'Manual'
+      : s.temporaryChange
+      ? 'Schedule, temporary change'
+      : 'Schedule';
+  if (function != ChannelFunction.thermostatHeatCool) return base;
+  final mode = switch (s.mode!) {
+    ThermostatMode.heat => 'heat',
+    ThermostatMode.cool => 'cool',
+    _ => 'heat and cool',
+  };
+  return '$base, $mode';
+}

@@ -323,4 +323,52 @@ void main() {
       );
     });
   });
+
+  group('thermostatStateLine', () {
+    String line(ThermostatState s, [ChannelFunction? f]) =>
+        thermostatStateLine(f ?? ChannelFunction.thermostat, s);
+
+    test('420 reads off, schedule, manual or unknown', () {
+      for (final m in [ThermostatMode.off, ThermostatMode.notSet]) {
+        expect(line(ThermostatState(mode: m)), 'Off');
+      }
+      const heat = ThermostatMode.heat;
+      expect(
+        line(const ThermostatState(mode: heat, scheduleRunning: true)),
+        'Schedule',
+      );
+      expect(
+        line(
+          const ThermostatState(
+            mode: heat,
+            scheduleRunning: true,
+            temporaryChange: true,
+          ),
+        ),
+        'Schedule, temporary change',
+      );
+      expect(
+        line(const ThermostatState(mode: heat, scheduleRunning: false)),
+        'Manual',
+      );
+      expect(line(const ThermostatState(scheduleRunning: false)), 'unknown');
+      expect(line(const ThermostatState(mode: heat)), 'unknown');
+    });
+
+    test('422 adds its mode, except when off or unknown', () {
+      const hc = ChannelFunction.thermostatHeatCool;
+      ThermostatState s(ThermostatMode? m, bool? sched) =>
+          ThermostatState(mode: m, scheduleRunning: sched);
+      expect(line(s(ThermostatMode.heat, false), hc), 'Manual, heat');
+      expect(line(s(ThermostatMode.cool, true), hc), 'Schedule, cool');
+      expect(
+        line(s(ThermostatMode.heatCool, false), hc),
+        'Manual, heat and cool',
+      );
+      expect(line(s(ThermostatMode.off, false), hc), 'Off');
+      expect(line(s(ThermostatMode.notSet, true), hc), 'Off');
+      expect(line(s(ThermostatMode.heat, null), hc), 'unknown');
+      expect(line(s(null, false), hc), 'unknown');
+    });
+  });
 }
