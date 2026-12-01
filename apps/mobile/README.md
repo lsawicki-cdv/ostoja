@@ -14,7 +14,7 @@ token.
   - switches and the staircase timer turn on and off;
   - lights: on/off, brightness, white temperature and colour on their own screen;
   - roller shutters and other covers (roof windows, facade and vertical blinds, awnings, projector screens,
-    curtains, roller garage doors): reveal, shut, stop, a position and, for blinds, a tilt;
+    curtains): reveal, shut, stop, a position and, for blinds, a tilt;
   - thermostats: on/off, schedule or manual, the target temperature (heat and cool targets on a heat/cool
     thermostat) and a read-only view of the weekly schedule.
 - **Read-only channels:** thermometers, humidity, pressure, wind, rain, weight, depth and distance sensors, opening,
