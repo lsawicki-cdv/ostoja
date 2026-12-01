@@ -13,6 +13,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
@@ -411,6 +412,98 @@ void main() {
         );
       },
     );
+
+    group('weekly schedule and heat/cool offset', () {
+      Future<Channel> load(Map<String, Object?> config) async {
+        final mock = SuplaCloudRestClient(
+          account,
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode([
+                {
+                  'id': 1,
+                  'functionId': 422,
+                  'caption': 'T',
+                  'state': {'connected': true},
+                  'config': config,
+                },
+              ]),
+              200,
+            ),
+          ),
+        );
+        return (await mock.listChannels()).single;
+      }
+
+      Map<String, Object?> schedule({Object? quarters, Object? programs}) => {
+        'weeklySchedule': {
+          'quarters': quarters ?? List.filled(672, 1),
+          'programSettings':
+              programs ??
+              {
+                '1': {
+                  'mode': 'HEAT',
+                  'setpointTemperatureHeat': 21,
+                  'setpointTemperatureCool': null,
+                },
+              },
+        },
+      };
+
+      test('a valid schedule parses', () async {
+        final s = (await load(schedule())).schedule!;
+        expect(s.quarters, hasLength(672));
+        expect(s.programs, {
+          1: const Program(mode: ThermostatMode.heat, heat: 21),
+        });
+      });
+
+      final bad = <String, Map<String, Object?>>{
+        'missing key': {},
+        'non-map': {'weeklySchedule': 5},
+        '671 quarters': schedule(quarters: List.filled(671, 1)),
+        'quarter naming no program': schedule(
+          quarters: [3, ...List.filled(671, 1)],
+        ),
+        'non-integer quarter': schedule(
+          quarters: ['a', ...List.filled(671, 1)],
+        ),
+        'key x': schedule(
+          programs: {
+            'x': {'mode': 'HEAT'},
+          },
+        ),
+        'mode DRY': schedule(
+          programs: {
+            '1': {'mode': 'DRY'},
+          },
+        ),
+      };
+      for (final e in bad.entries) {
+        test('${e.key} gives a null schedule', () async {
+          expect((await load(e.value)).schedule, isNull);
+        });
+      }
+
+      test('heatCoolOffsetMin is read as a number', () async {
+        expect(
+          (await load({
+            'temperatureConstraints': {'heatCoolOffsetMin': 2},
+          })).heatCoolOffset,
+          2.0,
+        );
+      });
+
+      test('a missing or string heatCoolOffsetMin gives null', () async {
+        expect((await load({})).heatCoolOffset, isNull);
+        expect(
+          (await load({
+            'temperatureConstraints': {'heatCoolOffsetMin': '2'},
+          })).heatCoolOffset,
+          isNull,
+        );
+      });
+    });
 
     test('thermostat mode and heat/cool actions send their bodies', () async {
       final bodies = <Object?>[];

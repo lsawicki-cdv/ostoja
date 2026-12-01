@@ -4,10 +4,16 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
 
 import 'fake_channel_repository.dart';
 import '../../support/channel_actions.dart';
+
+final _schedule = WeeklySchedule(
+  quarters: List.filled(672, 1),
+  programs: const {1: Program(mode: ThermostatMode.heat, heat: 21)},
+);
 
 Channel _channel(int id, {bool on = false, bool online = true}) => Channel(
   id: id,
@@ -18,6 +24,8 @@ Channel _channel(int id, {bool on = false, bool online = true}) => Channel(
   online: online,
   actions: actionsFor(ChannelFunction.thermostat),
   temperatureRange: (min: 5, max: 30),
+  schedule: _schedule,
+  heatCoolOffset: 2,
   userIconId: 7,
 );
 
@@ -35,6 +43,8 @@ void main() {
     expect(result[0].caption, 'Ch 1');
     expect(result[0].temperatureRange, (min: 5.0, max: 30.0));
     expect(result[0].userIconId, 7);
+    expect(result[0].schedule, same(_schedule));
+    expect(result[0].heatCoolOffset, 2.0);
     expect(result[0].actions, actionsFor(ChannelFunction.thermostat));
   });
 

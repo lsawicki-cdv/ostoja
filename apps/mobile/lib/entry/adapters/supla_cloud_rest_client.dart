@@ -15,6 +15,7 @@ import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
+import '../../domain/entities/weekly_schedule.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
@@ -278,6 +279,10 @@ class SuplaCloudRestClient
       online: state['connected'] as bool? ?? false,
       actions: _actions(c['possibleActions']),
       temperatureRange: _range(c['config'] as Map<String, dynamic>?),
+      schedule: _schedule(
+        (c['config'] as Map<String, dynamic>?)?['weeklySchedule'],
+      ),
+      heatCoolOffset: _heatCoolOffset(c['config'] as Map<String, dynamic>?),
       userIconId: c['userIconId'] as int?,
     );
   }
@@ -292,6 +297,47 @@ class SuplaCloudRestClient
     final max = constraints['${name}Max'];
     if (min is! num || max is! num) return null;
     return (min: min.toDouble(), max: max.toDouble());
+  }
+
+  double? _heatCoolOffset(Map<String, dynamic>? config) {
+    final constraints = config?['temperatureConstraints'];
+    final offset = constraints is Map ? constraints['heatCoolOffsetMin'] : null;
+    return offset is num ? offset.toDouble() : null;
+  }
+
+  /// Tolerant on purpose: a bad schedule means none is shown, not a failed
+  /// load.
+  WeeklySchedule? _schedule(Object? raw) {
+    if (raw is! Map) return null;
+    final quarters = raw['quarters'];
+    final settings = raw['programSettings'];
+    if (quarters is! List || quarters.length != 672 || settings is! Map) {
+      return null;
+    }
+    final programs = <int, Program>{};
+    for (final MapEntry(:key, :value) in settings.entries) {
+      final id = key is String ? int.tryParse(key) : null;
+      final mode = value is Map && value['mode'] is String
+          ? _modes[value['mode']]
+          : null;
+      if (id == null || mode == null) return null;
+      double? setpoint(String name) {
+        final v = (value as Map)[name];
+        return v is num ? v.toDouble() : null;
+      }
+
+      programs[id] = Program(
+        mode: mode,
+        heat: setpoint('setpointTemperatureHeat'),
+        cool: setpoint('setpointTemperatureCool'),
+      );
+    }
+    final ints = <int>[];
+    for (final q in quarters) {
+      if (q is! int || (q != 0 && !programs.containsKey(q))) return null;
+      ints.add(q);
+    }
+    return WeeklySchedule(quarters: ints, programs: programs);
   }
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {

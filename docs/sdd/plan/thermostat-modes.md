@@ -93,7 +93,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     3. `_confirms` cases as design §5.6, using the existing thermostat tolerance.
   - Done when: `just check` passes; no UI sends the new actions yet.
 
-- [ ] **T3: Weekly schedule and heat/cool offset on `Channel`**
+- [x] **T3: Weekly schedule and heat/cool offset on `Channel`**
   - Traces: design §5.1 Domain (`WeeklySchedule`, `Program`, `ScheduleRange`, `Channel`); §5.2 (`weeklySchedule`,
     `heatCoolOffsetMin`, `RefreshChannelStates`); threats M4, M7, M8
   - Files: `apps/mobile/lib/domain/entities/weekly_schedule.dart` (new), `apps/mobile/lib/domain/entities/channel.dart`,

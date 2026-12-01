@@ -25,6 +25,8 @@ class RefreshChannelStates {
             online: s.online,
             actions: c.actions,
             temperatureRange: c.temperatureRange,
+            schedule: c.schedule,
+            heatCoolOffset: c.heatCoolOffset,
             userIconId: c.userIconId,
           )
         else

@@ -17,11 +17,19 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: 420 now supports five actions (design §5.1), so the old expectation failed
   - Files: `apps/mobile/test/unit/use_cases/refresh_channel_states_test.dart`
 
+- T3 (hook)
+  - Planned: the T3 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+- Files: `apps/mobile/lib/use_cases/refresh_channel_states.dart`, `apps/mobile/test/unit/domain/weekly_schedule_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
 - T1 code review 1 · Minor 2 — `channel_texts.dart` builds the 422 targets with a list-join inside a ternary chain — noted, not fixed: style only, behaviour matches §5.3
 - T2 code review 1 · Minor 1 — `pending_tracker_test.dart` has no case for a `SetTemperatures` with both values when the thermostat reports a null target — noted, not fixed: `_within` handles it; small test gap
+- T3 code review 1 · Minor 1 — `refresh_channel_states_test.dart` imports are not in alphabetical order — noted, not fixed: style only
+- T3 code review 1 · Minor 2 — `weekly_schedule.dart` `Program` has no `toString`, unlike `ScheduleRange` — noted, not fixed: only affects test failure output
 
 ## Summary
 
