@@ -22,7 +22,9 @@ dart run bin/serve.dart --port 8080 --advertise-url http://10.0.2.2:8080
 
 It prints `token: <token>`, the only token it accepts, whose last segment encodes the advertise URL, and then
 `listening: <url>`. `just ux` starts it this way for the Patrol tests; `10.0.2.2` is the host as seen from the
-Android emulator.
+Android emulator. To try the app by hand, run this from the repository root, then `flutter run` in `apps/mobile` on an
+emulator and paste the printed token on the sign-in screen. State changes live only in memory and are lost when the
+server stops.
 
 ## API
 
@@ -32,6 +34,7 @@ Android emulator.
 | `GET /api/3/channels?include=location,state` | The fixture channels with their current state |
 | `GET /api/3/channels/states` | Current states and device `connected` flags |
 | `GET /api/3/user-icons?ids=1,2&include=images` | The icons with those ids from `user_icons.json`; the images only with `include=images` |
+| `GET /api/3/channels/{id}/measurement-logs` | Synthetic history rows (every 10 minutes, 31 days) |
 | `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
 
 Test controls (no token needed):
