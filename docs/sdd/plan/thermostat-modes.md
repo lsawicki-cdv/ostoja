@@ -274,3 +274,5 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     the state line and the heat and cool rows, with no measured temperature (thermostat-modes design §5.4).`
     If the claim guard refuses the write, stop and report it without retrying or getting around it.
   - Done when: the note is committed.
+
+Feature review: PASS — 0b2f305
