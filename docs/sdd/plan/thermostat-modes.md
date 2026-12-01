@@ -276,3 +276,4 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
   - Done when: the note is committed.
 
 Feature review: PASS — 0b2f305
+Consistency review: PASS — ead144f

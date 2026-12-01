@@ -1,6 +1,6 @@
 # Review — thermostat-modes
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/thermostat-modes.md
 
 ## Departures
@@ -92,7 +92,20 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - feature review 1 · Minor 7 — five departures in review.md had their `Files:` line at list level — fixed in the record commit that adds T9
 - branch check 1 · Important 1 — sensors-meters-icons design §5.2 says a missing temperature shows "Current —" on the thermostat screen; a 422 screen has no dial and shows no measured temperature — added as T10
 - branch check 1 · Minor 1 — ADR-0012 "Every control in the UI asks `Channel.offers`": the 422 Confirm (as the 420 dial before it) relies on the screen opening only from a card that offers the action — noted, not fixed: the ADR holds in practice; accepted ADRs are not annotated
+- branch check 2 · Minor 1 — ADR-0012 "Every control in the UI asks `Channel.offers`": the 422 rows and Confirm, as the 420 dial, rely on the screen opening only from a card that offers the action (branch check 1 Minor 1, still open) — noted, not fixed: holds in practice; accepted ADRs are not annotated
 
 ## Summary
 
-—
+Built thermostat modes: on/off for the thermostat (420) and the heat/cool thermostat (422) from the card `Switch` and
+the screen, a Schedule | Manual selector, a state line (Off, Schedule, Schedule with a temporary change, Manual, and
+the 422 mode), the 422 with heat and cool rows and one Confirm under the heat/cool gap rule, and a read-only weekly
+schedule screen. `ThermostatState` gained the mode, schedule-running, temporary-change and cool-target fields; the
+schedule and gap come from the channel config. Target controls and the selector are disabled while a thermostat is off
+or its state is unknown. The fake cloud models the thermostat actions, a hand-made 422 was added, and the sanitiser
+replaces any recorded schedule with a made-up one. Patrol gained four thermostat tests (17/17); the live suite gained a
+read-only thermostat check and still sends only STOP to the safe shutter. Fix rounds: T4 (a Patrol test that timed out
+on the longer list), T5 (tapping the selected selector segment threw), T9 (stale doc and CLAUDE.md lines), T10 (a
+missed annotation). A reviewer should look first at `thermostat/thermostat_screen.dart` (the 420 and 422 branches and
+their disabled rules), the adapter's thermostat and schedule parsing in `supla_cloud_rest_client.dart`, and the fake's
+thermostat rules in `state.dart`, which rest on research only (threat M5). Note: the 422 screen shows no measured
+temperature (the card does).
