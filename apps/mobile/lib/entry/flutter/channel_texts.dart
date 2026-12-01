@@ -5,6 +5,7 @@ import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/state_kind.dart';
+import '../../domain/entities/weekly_schedule.dart';
 import 'pending_tracker.dart';
 
 /// Banners for a failed refresh or history sync.
@@ -256,4 +257,28 @@ String thermostatStateLine(ChannelFunction function, ThermostatState s) {
     _ => 'heat and cool',
   };
   return '$base, $mode';
+}
+
+String _clock(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutes % 60).toString().padLeft(2, '0')}';
+
+/// "06:00–08:00  Program 1 · 21.0 °C"; program 0 is "off".
+String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
+  final time = '${_clock(range.start)}–${_clock(range.end)}';
+  if (range.program == 0) return '$time  off';
+  final program = schedule.programs[range.program];
+  final heat = program?.heat;
+  final cool = program?.cool;
+  final setpoints = switch (program?.mode) {
+    ThermostatMode.heat => [if (heat != null) formatTemperature(heat)],
+    ThermostatMode.cool => [if (cool != null) formatTemperature(cool)],
+    ThermostatMode.heatCool => [
+      if (heat != null) 'heat ${formatTemperature(heat)}',
+      if (cool != null) 'cool ${formatTemperature(cool)}',
+    ],
+    _ => <String>[],
+  };
+  return '$time  Program ${range.program}'
+      '${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
 }

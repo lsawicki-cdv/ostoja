@@ -11,6 +11,7 @@ import '../ui/channel_screen.dart';
 import '../ui/temperature_dial.dart';
 import '../ui/temperature_tint.dart';
 import '../channel_texts.dart';
+import 'schedule_screen.dart';
 
 /// State line, on/off switch, schedule/manual selector and target dial for one
 /// thermostat. It shares the list's
@@ -273,6 +274,16 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                   ? () => list.act(channel, SetTemperature(target))
                   : null,
               child: const Text('Confirm'),
+            ),
+          if (channel.schedule != null)
+            TextButton(
+              key: const Key('thermostat-schedule'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ScheduleScreen(schedule: channel.schedule!),
+                ),
+              ),
+              child: const Text('Schedule'),
             ),
           if (pendingLabel != null) Text(pendingLabel),
           if (error != null)

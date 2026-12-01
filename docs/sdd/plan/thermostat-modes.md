@@ -203,7 +203,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     2. Card `_onTap` for thermostats: `setTemperature` or `setTemperatures` offered.
   - Done when: `just check` passes.
 
-- [ ] **T7: Schedule screen**
+- [x] **T7: Schedule screen**
   - Traces: design §2 G5; §5.4 (Schedule button); §5.5 Schedule screen; threats M4, M7, M8
   - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart` (new),
     `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`,

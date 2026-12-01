@@ -6,6 +6,8 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
@@ -71,6 +73,7 @@ Channel thermostat({
   bool? scheduleRunning = false,
   bool temporaryChange = false,
   Set<ActionKind>? actions,
+  WeeklySchedule? schedule,
 }) => Channel(
   id: 7,
   caption: 'Bedroom',
@@ -86,6 +89,7 @@ Channel thermostat({
   online: online,
   actions: actions ?? actionsFor(ChannelFunction.thermostat),
   temperatureRange: range,
+  schedule: schedule,
 );
 
 Channel heatCool({
@@ -739,5 +743,27 @@ void main() {
       expect(find.text('Heat 20.5 °C'), findsOneWidget);
       expect(find.text('Cool 22.0 °C'), findsOneWidget);
     });
+  });
+
+  final scheduleButton = find.byKey(const Key('thermostat-schedule'));
+
+  screenTest('no Schedule button without a schedule', (tester) async {
+    await pump(tester, thermostat());
+    expect(scheduleButton, findsNothing);
+  });
+
+  screenTest('the Schedule button opens the schedule screen', (tester) async {
+    await pump(
+      tester,
+      thermostat(
+        schedule: WeeklySchedule(
+          quarters: List.filled(672, 0),
+          programs: const {},
+        ),
+      ),
+    );
+    await tester.tap(scheduleButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(ScheduleScreen), findsOneWidget);
   });
 }

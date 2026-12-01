@@ -5,6 +5,7 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 
 import '../../support/channel_actions.dart';
@@ -369,6 +370,46 @@ void main() {
       expect(line(s(ThermostatMode.notSet, true), hc), 'Off');
       expect(line(s(ThermostatMode.heat, null), hc), 'unknown');
       expect(line(s(null, false), hc), 'unknown');
+    });
+  });
+
+  group('scheduleRangeText', () {
+    const schedule = WeeklySchedule(
+      quarters: [],
+      programs: {
+        1: Program(mode: ThermostatMode.heat, heat: 21.0, cool: 25.0),
+        2: Program(mode: ThermostatMode.cool, heat: 18.0, cool: 26.0),
+        3: Program(mode: ThermostatMode.heatCool, heat: 20.0, cool: 24.0),
+        4: Program(mode: ThermostatMode.heat),
+        5: Program(mode: ThermostatMode.heatCool, heat: 20.0),
+      },
+    );
+    String text(int program, [int start = 360, int end = 480]) =>
+        scheduleRangeText(
+          ScheduleRange(start: start, end: end, program: program),
+          schedule,
+        );
+
+    test('a heat program shows its heat setpoint', () {
+      expect(text(1), '06:00–08:00  Program 1 · 21.0 °C');
+    });
+
+    test('a cool program shows its cool setpoint', () {
+      expect(text(2), '06:00–08:00  Program 2 · 26.0 °C');
+    });
+
+    test('a heat-and-cool program shows both', () {
+      expect(text(3), '06:00–08:00  Program 3 · heat 20.0 °C, cool 24.0 °C');
+    });
+
+    test('a missing setpoint is left out', () {
+      expect(text(4), '06:00–08:00  Program 4');
+      expect(text(5), '06:00–08:00  Program 5 · heat 20.0 °C');
+      expect(text(9), '06:00–08:00  Program 9');
+    });
+
+    test('program 0 is off and the day ends at 24:00', () {
+      expect(text(0, 1320, 1440), '22:00–24:00  off');
     });
   });
 }

@@ -42,6 +42,12 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
 - Files: `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`
 
+- T7 (hook)
+  - Planned: the T7 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/widget/schedule_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
@@ -60,6 +66,8 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - T6 code review 1 · Minor 1 — `thermostat_screen.dart` counts an untouched 422 row as changed when the cloud reports an off-grid target (20.3 snaps to 20.5) — noted, not fixed: same as the 420 dial today; targets are set in 0.5 steps
 - T6 code review 1 · Minor 2 — `thermostat_screen_test.dart` has no explicit 422 test for Confirm disabled when unchanged or while off — noted, not fixed: "off shows both rows disabled" covers the off case; the unchanged rule is shared with the 420 path
 - T6 code review 1 · Minor 3 — `thermostat_screen.dart` the gap text can show while the 422 is off — noted, not fixed: harmless, Confirm is disabled anyway
+- T7 code review 1 · Minor 1 — `thermostat_screen_test.dart` new imports break the alphabetical order — noted, not fixed: cosmetic
+- T7 code review 1 · Minor 2 — `schedule_screen.dart` range lines are plain `Text` without keys, so Patrol can find them only by text — noted, not fixed: read-only text; T8 finds them by text
 
 ## Summary
 
