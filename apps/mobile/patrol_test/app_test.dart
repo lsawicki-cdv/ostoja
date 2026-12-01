@@ -377,15 +377,16 @@ void main() {
 
     // A flood sensor reads "OK" or "Alarm"; a tank shows its fill level.
     await _toTop($);
-    await $(find.textContaining(RegExp(r'^(OK|Alarm)$')))
-        .scrollTo(step: 300, maxScrolls: 60);
+    await _reveal($, find.textContaining(RegExp(r'^(OK|Alarm)$')));
     await _toTop($);
-    await $(find.textContaining(RegExp(r'^\d+ %'), findRichText: true))
-        .scrollTo(step: 300, maxScrolls: 60);
+    await _reveal(
+      $,
+      find.textContaining(RegExp(r'^\d+ %'), findRichText: true),
+    );
 
     await _toTop($);
-    final meter = await $(find.bySemanticsLabel(RegExp(r' kWh, ')))
-        .scrollTo(step: 300, maxScrolls: 60);
+    final meter = $(find.bySemanticsLabel(RegExp(r' kWh, ')));
+    await _reveal($, meter);
     expect(meter, findsWidgets);
     await meter.first.tap();
     await $(find.textContaining('Phase 1')).waitUntilVisible();

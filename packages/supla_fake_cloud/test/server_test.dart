@@ -368,20 +368,22 @@ void main() {
           expect(state['weeklyScheduleTemporalOverride'], false);
         });
 
-        test(
-          'HVAC_SET_TEMPERATURE with manual false sets the override',
-          () async {
-            await send('SWITCH_TO_PROGRAM_MODE');
-            expect(
-              await send('HVAC_SET_TEMPERATURE', {'temperature': 21}),
-              202,
-            );
-            final state = await stateOf(id);
-            expect(state['temperatureHeat'], 21);
-            expect(state['weeklyScheduleTemporalOverride'], true);
-          },
-          skip: handmade ? 'the 422 does not list HVAC_SET_TEMPERATURE' : null,
-        );
+        // The 422 does not list HVAC_SET_TEMPERATURE.
+        if (!handmade) {
+          test(
+            'HVAC_SET_TEMPERATURE with manual false sets the override',
+            () async {
+              await send('SWITCH_TO_PROGRAM_MODE');
+              expect(
+                await send('HVAC_SET_TEMPERATURE', {'temperature': 21}),
+                202,
+              );
+              final state = await stateOf(id);
+              expect(state['temperatureHeat'], 21);
+              expect(state['weeklyScheduleTemporalOverride'], true);
+            },
+          );
+        }
       });
     }
 

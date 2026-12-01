@@ -29,6 +29,13 @@ Reads: docs/sdd/plan/thermostat-modes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
 - Files: `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
+- T4 fix
+  - Planned: the T4 `Files:` line, which does not list `apps/mobile/patrol_test/app_test.dart`
+  - Done: the test "list shows sensor, tank and meter; meter opens its screen" reveals its three finders with `_reveal`
+    instead of `scrollTo`
+  - Why: `scrollTo` times out on the longer list (the fake cloud's new thermostats), so `just ux` failed
+  - Files: `apps/mobile/patrol_test/app_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `channel_function.dart` `supports` nests `this == thermostat ? setTemperature : setTemperatures` in a shared arm — noted, not fixed: style only
@@ -36,6 +43,10 @@ Reads: docs/sdd/plan/thermostat-modes.md
 - T2 code review 1 · Minor 1 — `pending_tracker_test.dart` has no case for a `SetTemperatures` with both values when the thermostat reports a null target — noted, not fixed: `_within` handles it; small test gap
 - T3 code review 1 · Minor 1 — `refresh_channel_states_test.dart` imports are not in alphabetical order — noted, not fixed: style only
 - T3 code review 1 · Minor 2 — `weekly_schedule.dart` `Program` has no `toString`, unlike `ScheduleRange` — noted, not fixed: only affects test failure output
+- T4 code review 1 · Important 1 — Patrol "list shows sensor, tank and meter; meter opens its screen" used `scrollTo` and timed out on the longer list, so `just ux` failed — fixed in T4
+- T4 code review 1 · Minor 1 — `server_test.dart` skipped the `HVAC_SET_TEMPERATURE` case for the 422 — fixed in T4
+- T4 code review 1 · Minor 2 — `sanitiser.dart` `_madeUpSchedule` is an instance method that uses no state — noted, not fixed: style only
+- T4 code review 2 · Minor 2 — `patrol_test/app_test.dart` shutter tests still use `scrollTo` and could time out as the list grows — noted, not fixed: they pass today
 
 ## Summary
 

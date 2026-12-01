@@ -116,7 +116,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call).
     4. `RefreshChannelStates` copies both.
   - Done when: `just check` passes.
 
-- [ ] **T4: Fake cloud and fixtures for thermostats**
+- [x] **T4: Fake cloud and fixtures for thermostats**
   - Traces: design §5.7 Fake cloud and fixtures; §8 (Fake cloud, Integration); §10 Sanitiser and fixtures, Fake cloud
     thermostat actions; §12; ADR-0003; threats M4, M5
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/state.dart`,
