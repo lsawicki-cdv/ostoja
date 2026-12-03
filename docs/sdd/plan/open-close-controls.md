@@ -225,3 +225,5 @@ characters, `git commit` in its own shell call).
        `state?[...]`, so a valve with no state answers 409.
     2. Limit the `hi` change to gates and garage doors (function 20, 30); locks change nothing.
   - Done when: `just check` passes.
+
+Feature review: PASS — ce9e5f5

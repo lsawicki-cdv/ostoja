@@ -102,6 +102,17 @@ Reads: docs/sdd/plan/open-close-controls.md
   pushed commits are not rewritten
 - T7 code review 1 · Minor 1 — `state.dart` rewritten comment has an 87-character line and a clause-chained
   sentence — noted, not fixed: wording only
+- feature review 2 · Minor 1 — `state.dart:239` comment line is 88 characters, the only one over 80 — noted, not
+  fixed: same as T7 Minor 1
+- feature review 2 · Minor 2 — confirm-dialog golden leaves its dialogs open — noted, not fixed: as feature review 1
+  Minor 2
+- feature review 2 · Minor 3 — unasserted Close/Open on the recorded valve in the rest-client test — noted, not
+  fixed: as feature review 1 Minor 3
+- feature review 2 · Minor 4 — the valve icon is set twice — noted, not fixed: as feature review 1 Minor 5
+- feature review 2 · Minor 5 — `CoverScreen` class doc says "Reveal, Shut, Stop" — noted, not fixed: as feature
+  review 1 Minor 6
+- feature review 2 · Minor 6 — T3–T6 commit subjects are not imperative — noted, not fixed: as feature review 1
+  Minor 7
 
 ## Summary
 
