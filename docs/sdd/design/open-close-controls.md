@@ -168,8 +168,9 @@ ValveState      closed: bool?, manuallyClosed: bool?, flooding: bool?, motorProb
   removed.
 - Labels: `actionLabel(ChannelFunction, ActionKind)` in `channel_texts.dart` gives "Reveal", "Shut", "Stop" for the
   covers, "Open", "Close", "Stop" for 950, "Open", "Close", "Open/close" for `open`, `close`, `openClose`, and "Set
-  position" for `shutPartially`. The card and `CoverScreen` both take their button labels from it, and
-  `confirmAction` its verb.
+  position" for `shutPartially`. The card and `CoverScreen` take the Reveal/Shut/Stop and Open/Close/Open/close
+  button labels from it, and `confirmAction` its verb; "Set position" is only the dialog verb, and the cover screen's
+  Set button keeps its label "Set" for every cover.
 - Gate 20, garage door 30: buttons for the kinds offered; locks 10, 90: "Open". Value line: `formatBinary` as for
   opening sensors ("Closed" / "Open"; "—" with no sensor). No attention style.
 - Valve 500: primary value "Closed" / "Open" ("—" when `closed` is null). Secondary line (`cardSecondary`, so also in
