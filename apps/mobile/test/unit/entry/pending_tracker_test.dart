@@ -77,6 +77,18 @@ void main() {
     expect(t.statusOf(2), isNull);
   });
 
+  test('open, close and open-close clear on the first refresh', () {
+    for (final action in [const Open(), const Close(), const OpenClose()]) {
+      for (final hi in [null, true, false]) {
+        final t = PendingTracker()..start(3, action, afterGeneration: 0);
+        t.onRefresh(startedAt: 1, [
+          channel(3, ChannelFunction.powerSwitch, BinaryState(hi: hi)),
+        ]);
+        expect(t.statusOf(3), isNull);
+      }
+    }
+  });
+
   bool clears(ChannelAction a, ThermostatState s) {
     final t = PendingTracker()..start(2, a, afterGeneration: 0);
     t.onRefresh(startedAt: 1, [channel(2, ChannelFunction.thermostat, s)]);

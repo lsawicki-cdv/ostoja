@@ -9,6 +9,9 @@ void main() {
     expect(const Reveal().kind, ActionKind.reveal);
     expect(const Shut().kind, ActionKind.shut);
     expect(const Stop().kind, ActionKind.stop);
+    expect(const Open().kind, ActionKind.open);
+    expect(const Close().kind, ActionKind.close);
+    expect(const OpenClose().kind, ActionKind.openClose);
     expect(ShutPartially(percent: 1).kind, ActionKind.shutPartially);
     expect(const SetTemperature(20).kind, ActionKind.setTemperature);
     expect(SetLight(brightness: 1).kind, ActionKind.setLight);

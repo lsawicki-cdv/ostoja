@@ -191,6 +191,17 @@ void main() {
         },
       );
 
+      test('OPEN, CLOSE and OPEN_CLOSE give the three kinds', () async {
+        expect(
+          await actionsOf([
+            {'name': 'OPEN'},
+            {'name': 'CLOSE'},
+            {'name': 'OPEN_CLOSE'},
+          ]),
+          {ActionKind.open, ActionKind.close, ActionKind.openClose},
+        );
+      });
+
       test('unknown names are ignored', () async {
         expect(
           await actionsOf([
@@ -532,6 +543,25 @@ void main() {
           isNull,
         );
       });
+    });
+
+    test('Open, Close and OpenClose send their names only', () async {
+      final bodies = <Object?>[];
+      final mock = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          bodies.add(jsonDecode(r.body));
+          return http.Response('', 202);
+        }),
+      );
+      await mock.execute(1, const Open());
+      await mock.execute(1, const Close());
+      await mock.execute(1, const OpenClose());
+      expect(bodies, [
+        {'action': 'OPEN'},
+        {'action': 'CLOSE'},
+        {'action': 'OPEN_CLOSE'},
+      ]);
     });
 
     test('thermostat mode and heat/cool actions send their bodies', () async {

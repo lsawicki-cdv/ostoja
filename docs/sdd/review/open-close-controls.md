@@ -5,11 +5,18 @@ Reads: docs/sdd/plan/open-close-controls.md
 
 ## Departures
 
-none
+- T1 (hook)
+  - Planned: the T1 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/domain/entities/channel_action.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/test/unit/domain/channel_action_test.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
 ## Findings
 
-none
+- T1 code review 1 · Minor 1 — the implementer did not observe the tests fail before the code; the new kinds and
+  classes would not compile without the change, so red is implied — noted, not fixed: no effect on the result
+- T1 code review 1 · Minor 2 — `pending_tracker_test.dart` puts the `BinaryState` on a `powerSwitch` channel, as the
+  task says; the valve rule is tested in T2 — noted, not fixed: matches the task text
 
 ## Summary
 

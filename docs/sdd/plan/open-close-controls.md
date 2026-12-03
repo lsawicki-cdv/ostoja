@@ -26,7 +26,7 @@ or fixtures; tests find channels by function, never by recorded id; adapter edge
 text styles come only from the theme (ADR-0010). Commits follow CLAUDE.md (subject starts with `NO_TICKET`, at most 72
 characters, `git commit` in its own shell call).
 
-- [ ] **T1: `Open`, `Close`, `OpenClose` and their wire format**
+- [x] **T1: `Open`, `Close`, `OpenClose` and their wire format**
   - Traces: design §5.1 Domain (`ActionKind`, `ChannelAction`); §5.2 Adapter (action names, bodies); §5.5 Pending
     (non-valve rule); threats O3
   - Files: `apps/mobile/lib/domain/entities/action_kind.dart`,

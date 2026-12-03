@@ -81,7 +81,13 @@ class PendingTracker extends ChangeNotifier {
       LightState() => _lightMatches(action, c.state as LightState),
       _ => false,
     },
-    Reveal() || Shut() || Stop() || ShutPartially() => true,
+    Reveal() ||
+    Shut() ||
+    Stop() ||
+    ShutPartially() ||
+    Open() ||
+    Close() ||
+    OpenClose() => true,
   };
 
   bool _scheduleRunning(Channel c, bool expected) => switch (c.state) {

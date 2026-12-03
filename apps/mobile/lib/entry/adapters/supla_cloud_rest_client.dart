@@ -100,6 +100,9 @@ class SuplaCloudRestClient
         SwitchToManual() => 'SWITCH_TO_MANUAL_MODE',
         SetTemperatures() => 'HVAC_SET_TEMPERATURES',
         SetLight() => 'SET_RGBW_PARAMETERS',
+        Open() => 'OPEN',
+        Close() => 'CLOSE',
+        OpenClose() => 'OPEN_CLOSE',
       },
       if (action is SetTemperatures) ...{
         'temperatureHeat': ?action.heat,
@@ -254,6 +257,9 @@ class SuplaCloudRestClient
     'SWITCH_TO_PROGRAM_MODE': ActionKind.switchToProgram,
     'SWITCH_TO_MANUAL_MODE': ActionKind.switchToManual,
     'SET_RGBW_PARAMETERS': ActionKind.setLight,
+    'OPEN': ActionKind.open,
+    'CLOSE': ActionKind.close,
+    'OPEN_CLOSE': ActionKind.openClose,
   };
 
   /// Tolerant on purpose: a bad list means no controls, not a failed load.
