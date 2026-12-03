@@ -64,6 +64,14 @@ class _Repo implements ChannelRepository, UserIconRepository {
   };
 
   @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> execute(int channelId, ChannelAction action) async {}
 }
 

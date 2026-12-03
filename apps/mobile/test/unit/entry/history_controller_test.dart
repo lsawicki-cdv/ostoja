@@ -105,6 +105,14 @@ void main() {
     expect(c.loading, isFalse);
   });
 
+  test('a Conflict sets no banner', () async {
+    logs.error = const Conflict('changed');
+    final c = make();
+    await c.start();
+    expect(c.banner, isNull);
+    expect(c.loading, isFalse);
+  });
+
   test('Unauthorized calls onCovered, then onUnauthorized', () async {
     logs.error = const Unauthorized('token revoked');
     await make().start();

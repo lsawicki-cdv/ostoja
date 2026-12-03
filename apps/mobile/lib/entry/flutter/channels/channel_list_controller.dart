@@ -154,8 +154,8 @@ class ChannelListController extends ChangeNotifier {
         _banner = cannotReachBanner;
       case ServerError():
         _banner = serverErrorBanner;
-      case ActionRejected():
-        break; // Shown on the control by act; the switch must be exhaustive.
+      case ActionRejected() || Conflict():
+        break; // Shown by the caller; the switch must be exhaustive.
     }
   }
 

@@ -8,6 +8,17 @@ WeeklySchedule _schedule(List<int> quarters) => WeeklySchedule(
 );
 
 void main() {
+  test('copyWith keeps the source', () {
+    final s = WeeklySchedule(
+      quarters: List.filled(672, 0),
+      programs: const {},
+      source: const {'a': 1},
+    );
+    final c = s.copyWith(quarters: List.filled(672, 1));
+    expect(c.source, same(s.source));
+    expect(c.quarters.first, 1);
+  });
+
   test('day merges runs of equal quarters', () {
     final q = List.filled(672, 0);
     for (var i = 24; i < 32; i++) {

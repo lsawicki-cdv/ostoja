@@ -2,6 +2,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 
 class FakeChannelRepository implements ChannelRepository {
@@ -24,6 +25,21 @@ class FakeChannelRepository implements ChannelRepository {
     lastFunctions = functions;
     if (error != null) throw error!;
     return states;
+  }
+
+  final renamed = <(int, String)>[];
+  final savedSchedules = <(int, WeeklySchedule)>[];
+
+  @override
+  Future<void> rename(int channelId, String caption) async {
+    if (error != null) throw error!;
+    renamed.add((channelId, caption));
+  }
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async {
+    if (error != null) throw error!;
+    savedSchedules.add((channelId, schedule));
   }
 
   @override

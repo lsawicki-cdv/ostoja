@@ -4,6 +4,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
@@ -50,6 +51,14 @@ class _Repo implements ChannelRepository, UserIconRepository {
   ) async => {
     for (final c in channels) c.id: (state: c.state, online: c.online),
   };
+
+  @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}

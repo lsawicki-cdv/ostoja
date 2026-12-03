@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
@@ -91,6 +92,13 @@ void main() {
   }
 
   tearDown(() => controller.dispose());
+
+  test('a Conflict from an action sets no banner', () async {
+    await refresh();
+    repo.error = const Conflict('changed');
+    await controller.act(repo.channels.single, const TurnOn());
+    expect(controller.banner, isNull);
+  });
 
   test('history is pruned once, after the first successful load', () async {
     repo.error = const NotReachable('x');

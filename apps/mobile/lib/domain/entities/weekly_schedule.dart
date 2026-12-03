@@ -47,11 +47,26 @@ class ScheduleRange {
 }
 
 class WeeklySchedule {
-  const WeeklySchedule({required this.quarters, required this.programs});
+  const WeeklySchedule({
+    required this.quarters,
+    required this.programs,
+    this.source,
+  });
 
   /// 672 program numbers, a quarter of an hour each, Monday 00:00 first.
   final List<int> quarters;
   final Map<int, Program> programs;
+
+  /// The `weeklySchedule` JSON as the adapter decoded it; opaque here. Null
+  /// for a schedule built in tests.
+  final Object? source;
+
+  WeeklySchedule copyWith({List<int>? quarters, Map<int, Program>? programs}) =>
+      WeeklySchedule(
+        quarters: quarters ?? this.quarters,
+        programs: programs ?? this.programs,
+        source: source,
+      );
 
   /// The day's ranges for [weekday] (`DateTime.monday`..`DateTime.sunday`).
   List<ScheduleRange> day(int weekday) {

@@ -124,6 +124,52 @@ class SuplaCloudRestClient
   }
 
   @override
+  Future<void> rename(int channelId, String caption) =>
+      _send('PUT', 'channels/$channelId', body: {'caption': caption});
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async {
+    final source = schedule.source;
+    if (source is! Map<String, dynamic>) {
+      throw StateError('The schedule was not loaded from the cloud.');
+    }
+    final settings = source['programSettings'] as Map<String, dynamic>;
+    final edited = <String, Object?>{
+      ...source,
+      'quarters': schedule.quarters,
+      'programSettings': {
+        for (final MapEntry(:key, :value) in settings.entries)
+          key: {
+            ...(value as Map<String, dynamic>),
+            if (schedule.programs[int.parse(key)] case final p?) ...{
+              'setpointTemperatureHeat': _setpoint(
+                value['setpointTemperatureHeat'],
+                p.heat,
+              ),
+              'setpointTemperatureCool': _setpoint(
+                value['setpointTemperatureCool'],
+                p.cool,
+              ),
+            },
+          },
+      },
+    };
+    await _send(
+      'PUT',
+      'channels/$channelId',
+      body: {
+        'config': {'weeklySchedule': edited},
+        'configBefore': {'weeklySchedule': source},
+      },
+    );
+  }
+
+  /// The loaded value when the edit left it equal, so `21` is not sent as
+  /// `21.0`.
+  Object? _setpoint(Object? loaded, double? edited) =>
+      loaded is num && loaded == edited ? loaded : edited;
+
+  @override
   Future<List<HistorySample>> measurementLogs(
     int channelId,
     ChannelFunction function, {
@@ -343,7 +389,11 @@ class SuplaCloudRestClient
       if (q is! int || (q != 0 && !programs.containsKey(q))) return null;
       ints.add(q);
     }
-    return WeeklySchedule(quarters: ints, programs: programs);
+    return WeeklySchedule(
+      quarters: ints,
+      programs: programs,
+      source: Map<String, dynamic>.from(raw),
+    );
   }
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
@@ -552,7 +602,7 @@ class SuplaCloudRestClient
     String method,
     String path, {
     CloudAccount? account,
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
     bool isAction = false,
   }) async {
     final acct = account ?? _account;
@@ -581,6 +631,12 @@ class SuplaCloudRestClient
     final status = response.statusCode;
     if (status == 401 || status == 403) {
       throw Unauthorized('The cloud refused the token (HTTP $status).');
+    }
+    if (method == 'PUT') {
+      if (status == 409) throw const Conflict('Changed elsewhere.');
+      if (status >= 400 && status < 500) {
+        throw const ActionRejected('The cloud rejected the change.');
+      }
     }
     if (status >= 500) throw ServerError('The cloud failed (HTTP $status).');
     if (status >= 400) {

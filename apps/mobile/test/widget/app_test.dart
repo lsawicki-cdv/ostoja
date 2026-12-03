@@ -6,6 +6,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
@@ -119,6 +120,14 @@ class FakeClient
   Future<Map<int, ({ChannelState state, bool online})>> channelStates(
     Map<int, ChannelFunction> functions,
   ) async => {1: (state: const SwitchState(on: false), online: true)};
+
+  @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}

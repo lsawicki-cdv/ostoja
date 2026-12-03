@@ -22,6 +22,11 @@ class ActionRejected extends DomainError {
   const ActionRejected(super.message);
 }
 
+/// 409 answer to a write: the thing changed elsewhere.
+class Conflict extends DomainError {
+  const Conflict(super.message);
+}
+
 /// 5xx answer, any other 4xx on a read, or a 2xx answer that cannot be parsed.
 class ServerError extends DomainError {
   const ServerError(super.message);

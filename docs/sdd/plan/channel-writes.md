@@ -25,7 +25,7 @@ golden looks runs `just goldens` and commits the images in `apps/mobile/test/gol
 (ADR-0011); colours and text styles come only from the theme (ADR-0010). Commits follow CLAUDE.md (subject starts
 with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). The live suite never sends `PUT`.
 
-- [ ] **T1: Write port, `Conflict`, `WeeklySchedule.source` and the adapter's `PUT`**
+- [x] **T1: Write port, `Conflict`, `WeeklySchedule.source` and the adapter's `PUT`**
   - Traces: design §5.2 Domain (`ChannelRepository`, `WeeklySchedule.source`/`copyWith`, `Conflict`); §5.3 Adapter;
     §10 `DomainError`; threats W4 (writes go only to the account's cloud)
   - Files: `apps/mobile/lib/domain/repositories/channel_repository.dart`,

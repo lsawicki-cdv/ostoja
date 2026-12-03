@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -702,6 +703,159 @@ void main() {
       );
       await client.execute(normal.id, const Close());
       await client.execute(normal.id, const Open());
+    });
+  });
+
+  group('writes', () {
+    final sourceJson = {
+      'quarters': List.filled(672, 1),
+      'extra': {'k': 1},
+      'programSettings': {
+        '1': {
+          'mode': 'HEAT',
+          'setpointTemperatureHeat': 21,
+          'setpointTemperatureCool': null,
+          'unknown': 'x',
+        },
+      },
+    };
+
+    (SuplaCloudRestClient, List<http.Request>) mock(
+      int status, {
+      Object? reply,
+    }) {
+      final seen = <http.Request>[];
+      final c = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          seen.add(r);
+          if (reply is Exception) throw reply;
+          return http.Response('', status);
+        }),
+      );
+      return (c, seen);
+    }
+
+    Future<WeeklySchedule> loaded() async {
+      final c = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient(
+          (_) async => http.Response(
+            jsonEncode([
+              {
+                'id': 1,
+                'functionId': 422,
+                'caption': 'T',
+                'state': {'connected': true},
+                'config': {'weeklySchedule': sourceJson},
+              },
+            ]),
+            200,
+          ),
+        ),
+      );
+      return (await c.listChannels()).single.schedule!;
+    }
+
+    test('rename sends PUT with only the caption', () async {
+      final (c, seen) = mock(200);
+      await c.rename(7, 'Hall');
+      expect(seen.single.method, 'PUT');
+      expect(seen.single.url.path, endsWith('/api/3/channels/7'));
+      expect(seen.single.body, '{"caption":"Hall"}');
+    });
+
+    test('a parsed schedule keeps the decoded map as source', () async {
+      expect((await loaded()).source, sourceJson);
+    });
+
+    test('saveSchedule sends the edit and the loaded schedule', () async {
+      final s = await loaded();
+      final quarters = [...s.quarters]..[3] = 0;
+      final edited = s.copyWith(
+        quarters: quarters,
+        programs: {1: const Program(mode: ThermostatMode.heat, heat: 22.5)},
+      );
+      final (c, seen) = mock(200);
+      await c.saveSchedule(7, edited);
+      final body = jsonDecode(seen.single.body) as Map<String, dynamic>;
+      expect(body.keys, {'config', 'configBefore'});
+      expect(body['configBefore'], {'weeklySchedule': sourceJson});
+      expect(body['config'], {
+        'weeklySchedule': {
+          ...sourceJson,
+          'quarters': quarters,
+          'programSettings': {
+            '1': {
+              'mode': 'HEAT',
+              'setpointTemperatureHeat': 22.5,
+              'setpointTemperatureCool': null,
+              'unknown': 'x',
+            },
+          },
+        },
+      });
+    });
+
+    test('an unedited integer setpoint stays an integer', () async {
+      final s = await loaded();
+      final (c, seen) = mock(200);
+      await c.saveSchedule(7, s.copyWith());
+      expect(seen.single.body, contains('"setpointTemperatureHeat":21,'));
+      expect(seen.single.body, isNot(contains('21.0')));
+    });
+
+    test('saveSchedule without a source throws StateError', () async {
+      final (c, _) = mock(200);
+      expect(
+        c.saveSchedule(
+          7,
+          WeeklySchedule(quarters: List.filled(672, 0), programs: const {}),
+        ),
+        throwsStateError,
+      );
+    });
+
+    for (final (status, matcher) in <(int, Matcher)>[
+      (204, completes),
+      (400, throwsA(isA<ActionRejected>())),
+      (422, throwsA(isA<ActionRejected>())),
+      (401, throwsA(isA<Unauthorized>())),
+      (403, throwsA(isA<Unauthorized>())),
+      (409, throwsA(isA<Conflict>())),
+      (500, throwsA(isA<ServerError>())),
+    ]) {
+      test('PUT answered $status', () async {
+        final (c, _) = mock(status);
+        await expectLater(c.rename(7, 'Hall'), matcher);
+      });
+    }
+
+    test('a rejected PUT carries the fixed message', () async {
+      final (c, _) = mock(422);
+      await expectLater(
+        c.rename(7, 'Hall'),
+        throwsA(
+          isA<ActionRejected>().having(
+            (e) => e.message,
+            'message',
+            'The cloud rejected the change.',
+          ),
+        ),
+      );
+    });
+
+    test('a PUT timeout is NotReachable', () async {
+      final (c, _) = mock(200, reply: TimeoutException('t'));
+      await expectLater(c.rename(7, 'Hall'), throwsA(isA<NotReachable>()));
+    });
+
+    test('a PATCH answered 409 is still ActionRejected', () async {
+      final (c, _) = mock(409);
+      await expectLater(
+        c.execute(7, const TurnOn()),
+        throwsA(isA<ActionRejected>()),
+      );
     });
   });
 
