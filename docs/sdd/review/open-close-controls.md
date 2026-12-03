@@ -20,6 +20,11 @@ Reads: docs/sdd/plan/open-close-controls.md
   - Done: all of them are changed as planned; none is outside the plan
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/lib/entry/flutter/covers/cover_screen.dart`, `apps/mobile/lib/entry/flutter/lights/light_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/widget/channel_list_screen_test.dart`, `apps/mobile/test/widget/confirm_action_test.dart`, `apps/mobile/test/widget/cover_screen_test.dart`
+- T3 fix (hook)
+  - Planned: the T3 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/test/widget/light_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
 
 ## Findings
 
@@ -29,6 +34,17 @@ Reads: docs/sdd/plan/open-close-controls.md
   task says; the valve rule is tested in T2 — noted, not fixed: matches the task text
 - T2 code review 1 · Minor 1 — `channel_texts.dart` valve `cardSecondary` uses a nested ternary chain that would read
   more simply as an if-chain; it is correct — noted, not fixed: style only
+- T3 code review 1 · Important 1 — the light and thermostat screen tests did not assert that no dialog appears, as
+  the task's Test first asks — fixed in T3
+- T3 code review 1 · Minor 1 — the confirm-then-act body is repeated in the list, cover, light and thermostat screens;
+  a shared helper would be simpler if more screens come — noted, not fixed: the design names each call site
+- T3 code review 1 · Minor 2 — `actionLabel` also labels kinds that are never confirmed ("Turn on", "Set light"),
+  needed for an exhaustive switch — noted, not fixed: required by the exhaustive switch
+- T3 code review 1 · Minor 3 — the repeat guard is a top-level set that persists across widget tests; a test leaving
+  a dialog open could leak into the next — noted, not fixed: the guard is cleared in `finally` and tests close dialogs
+- T3 code review 2 · Minor 1 — the no-dialog assertion does not prove the light and thermostat sends go through
+  `confirmAction`; a direct `list.act` would also pass — noted, not fixed: within the plan's wording, the grep check
+  shows all four call sites behind `confirmAction`
 
 ## Summary
 

@@ -276,6 +276,7 @@ void main() {
     await pump(tester, light(on: false));
     await tester.tap(lightSwitch);
     await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
     expect(repo.executed.single.$2, isA<TurnOn>());
     repo.channels = [light(on: true)];
     await controller.poll.refreshNow();

@@ -220,6 +220,7 @@ void main() {
     await tester.pump();
     await tester.tap(confirm);
     await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
     final sent = repo.executed.single;
     expect(sent.$1, 7);
     expect((sent.$2 as SetTemperature).celsius, 21.5);

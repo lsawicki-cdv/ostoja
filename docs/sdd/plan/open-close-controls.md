@@ -94,7 +94,7 @@ characters, `git commit` in its own shell call).
     6. Add the valve case to the live test's `_isKind`; no other exhaustive switch needs one beyond the files listed.
   - Done when: `just check` passes; the six functions show as cards with values but no controls.
 
-- [ ] **T3: Confirmation before sending (ADR-0013), first on the roller garage door**
+- [x] **T3: Confirmation before sending (ADR-0013), first on the roller garage door**
   - Traces: design §5.3 Confirmation (helper, order, repeat guard, call sites incl. light and thermostat screens, as
     revised before this plan's approval); §5.4 Labels (`actionLabel` as dialog verb and as the card's and cover
     screen's button labels); §5.1 `supports` for 950; §10 Confirmation, Cover button labels; ADR-0013; threats O1, O2
