@@ -1,7 +1,8 @@
 # Threats — channel-writes
 
-Status: draft
-Approved-by: `<name>` · `<YYYY-MM-DD>`
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-03
+Risk-accepted-by: Łukasz Sawicki · 2026-12-03
 Reads: docs/sdd/design/channel-writes.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/thermostat-modes.md, docs/sdd/threats/sensor-history.md,
 docs/adr/0014-token-requires-channels-rw-checked-each-session.md,
