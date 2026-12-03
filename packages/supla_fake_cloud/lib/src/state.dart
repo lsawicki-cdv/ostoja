@@ -236,24 +236,24 @@ class CloudState {
   }
 
   // A gate or garage door with a sensor shows its movement in `hi` (true is
-  // closed); a valve opens only when no flag is set, as the cloud.
+  // closed); locks never change; a valve opens only when no flag is set, as the cloud.
   void _openClose(
     Map<String, dynamic> channel,
     Map<String, dynamic>? state,
     String action,
   ) {
-    if (state == null) return;
-    if (channel['functionId'] == 500) {
+    final function = channel['functionId'];
+    if (function == 500) {
       if (action == 'OPEN') {
-        if (state['flooding'] != false || state['manuallyClosed'] != false) {
+        if (state?['flooding'] != false || state?['manuallyClosed'] != false) {
           throw Rejected(409);
         }
-        state['closed'] = false;
+        state?['closed'] = false;
       } else if (action == 'CLOSE') {
-        state['closed'] = true;
+        state?['closed'] = true;
       }
-    } else if (state['hi'] is bool) {
-      state['hi'] = switch (action) {
+    } else if ((function == 20 || function == 30) && state?['hi'] is bool) {
+      state!['hi'] = switch (action) {
         'OPEN' => false,
         'CLOSE' => true,
         _ => !(state['hi'] as bool),

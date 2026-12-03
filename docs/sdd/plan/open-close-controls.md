@@ -213,7 +213,7 @@ characters, `git commit` in its own shell call).
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or host).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
-- [ ] **T7: Fake valve guard fails closed without a state; locks never change**
+- [x] **T7: Fake valve guard fails closed without a state; locks never change**
   - Traces: feature review; design §5.7 Fake cloud and fixtures; ADR-0003; threats O4
   - Files: `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`
   - Test first: `server_test.dart`: `OPEN` on a valve whose state entry is removed from `CloudState` is rejected with

@@ -557,8 +557,48 @@ void main() {
       (state.states[id]!['state'] as Map).remove('flooding');
       expect(
         () => state.apply(id, {'action': 'OPEN'}),
-        throwsA(isA<Rejected>()),
+        throwsA(isA<Rejected>().having((r) => r.status, 'status', 409)),
       );
+    });
+
+    test('OPEN on a valve with no state is 409 and adds none', () {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      final id =
+          state.channels.firstWhere((c) => c['functionId'] == 500)['id'] as int;
+      state.states[id]!.remove('state');
+      expect(
+        () => state.apply(id, {'action': 'OPEN'}),
+        throwsA(isA<Rejected>().having((r) => r.status, 'status', 409)),
+      );
+      expect(state.states[id]!['state'], isNull);
+    });
+
+    test('a lock with hi true keeps it on every open-close action', () {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      for (final fn in [10, 90]) {
+        final lock = state.channels.firstWhere((c) => c['functionId'] == fn);
+        // The fixture locks allow only OPEN; widen so the guard is reached.
+        lock['possibleActions'] = [
+          for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {'name': a},
+        ];
+        final id = lock['id'] as int;
+        final s = (state.states[id]!['state'] ??= <String, dynamic>{}) as Map;
+        s['hi'] = true;
+        for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {
+          state.apply(id, {'action': a});
+          expect(s['hi'], true, reason: '$fn $a');
+        }
+      }
     });
   });
 

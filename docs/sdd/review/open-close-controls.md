@@ -40,6 +40,13 @@ Reads: docs/sdd/plan/open-close-controls.md
   - Planned: the confirmation dialog over the list is an alchemist golden
   - Done: `confirm_dialog.png` comes from a plain `testWidgets` with `matchesGoldenFile`; the list goldens stay alchemist
   - Why: alchemist's wrapper navigator has no Material localizations, so `showDialog` fails under it
+- T7
+  - Planned: "`OPEN`, `CLOSE` and `OPEN_CLOSE` on a lock (10 or 90) whose state is given `hi` true answer 202 and leave
+    `hi` true"
+  - Done: the test calls `CloudState.apply` directly with the lock's `possibleActions` widened to the three actions
+    and checks that each call succeeds and `hi` stays true; no HTTP 202 is asserted
+  - Why: the fixture locks list only `OPEN`, so `CLOSE` and `OPEN_CLOSE` would answer 400 over HTTP before the code
+    under test runs
 
 ## Findings
 
@@ -93,6 +100,8 @@ Reads: docs/sdd/plan/open-close-controls.md
   — noted, not fixed: a doc comment, labels come from `actionLabel`
 - feature review 1 · Minor 7 — commit subjects of T3–T6 are noun phrases rather than imperatives — noted, not fixed:
   pushed commits are not rewritten
+- T7 code review 1 · Minor 1 — `state.dart` rewritten comment has an 87-character line and a clause-chained
+  sentence — noted, not fixed: wording only
 
 ## Summary
 
