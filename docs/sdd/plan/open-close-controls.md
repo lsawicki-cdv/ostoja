@@ -212,3 +212,16 @@ characters, `git commit` in its own shell call).
        actions on these six are confirmed in the app except `STOP` (ADR-0013).
     5. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or host).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
+
+- [ ] **T7: Fake valve guard fails closed without a state; locks never change**
+  - Traces: feature review; design §5.7 Fake cloud and fixtures; ADR-0003; threats O4
+  - Files: `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+  - Test first: `server_test.dart`: `OPEN` on a valve whose state entry is removed from `CloudState` is rejected with
+    status 409 and its state stays absent; the existing "OPEN on a valve with a missing flag" test asserts status 409,
+    not only `isA<Rejected>()`; `OPEN`, `CLOSE` and `OPEN_CLOSE` on a lock (10 or 90) whose state is given `hi` true
+    answer 202 and leave `hi` true.
+  - Steps:
+    1. In `_openClose`, run the valve `OPEN` guard before the null-state early return, reading the flags from
+       `state?[...]`, so a valve with no state answers 409.
+    2. Limit the `hi` change to gates and garage doors (function 20, 30); locks change nothing.
+  - Done when: `just check` passes.

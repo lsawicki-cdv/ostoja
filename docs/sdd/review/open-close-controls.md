@@ -76,6 +76,23 @@ Reads: docs/sdd/plan/open-close-controls.md
   per-channel guard; the comment explains it — noted, not fixed: documented in the test
 - T6 code review 1 · Minor 3 — the "T6 (hook)" bullet lists only the two paths the hook named — noted, not fixed:
   matches what the hook refused
+- feature review 1 · Important 1 — `state.dart` `_openClose` returns on a null state before the valve guard, so
+  `OPEN` on a valve with no state entry answers 202 instead of 409 (design §5.7: missing counts as set) — added as T7
+- feature review 1 · Minor 1 — `state.dart` changes `hi` for any non-valve channel that has it, locks included;
+  design §5.7 says locks change nothing — added as T7
+- feature review 1 · Minor 2 — the confirm-dialog golden leaves both dialogs open, so ids stay in the top-level
+  guard set for the rest of that test isolate — noted, not fixed: the golden is the last use of those ids in its
+  isolate; T3 Minor 3 already records the guard's test scope
+- feature review 1 · Minor 3 — `supla_cloud_rest_client_test.dart` runs Close/Open on the recorded valve with no
+  assertion — noted, not fixed: `server_test.dart` asserts that sequence
+- feature review 1 · Minor 4 — the "OPEN on a valve with a missing flag is 409" server test asserts only
+  `isA<Rejected>()` — added as T7
+- feature review 1 · Minor 5 — `Icons.plumbing` is set both per function and in the valve kind fallback — noted, not
+  fixed: harmless duplication, follows design §5.4 per-function icons
+- feature review 1 · Minor 6 — the `CoverScreen` class doc still says "Reveal, Shut, Stop and Set", not true for 950
+  — noted, not fixed: a doc comment, labels come from `actionLabel`
+- feature review 1 · Minor 7 — commit subjects of T3–T6 are noun phrases rather than imperatives — noted, not fixed:
+  pushed commits are not rewritten
 
 ## Summary
 
