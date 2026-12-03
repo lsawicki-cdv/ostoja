@@ -41,6 +41,12 @@ Non-goals:
 - Per-function built-in icons; every cover keeps the shutter icon.
 - Any live action other than today's `STOP` on the safe shutter.
 
+> Superseded by open-close-controls design §11 · 2026-12-03: 950 is a cover in open-close-controls: cover card and
+> screen labelled Open, Close, Stop, every action but `STOP` confirmed (open-close-controls design §5.4).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: the roller garage door 950, a cover, uses the `garage`
+> icon, chosen per function (open-close-controls design §5.4).
+
 ## 3. Constraints
 
 - Supla Cloud REST API v3 only (ADR-0002). Moves are `PATCH /channels/{id}` with `SHUT_PARTIALLY` and `percentage`
@@ -135,6 +141,15 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 >
 > Superseded by thermostat-modes design §11 · 2026-11-30: thermostat 420 also supports `turnOn`, `turnOff`,
 > `switchToProgram`, `switchToManual`; 422 those four and `setTemperatures` (thermostat-modes design §5.1).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: `ActionKind` also has `open`, `close`, `openClose`
+> (open-close-controls design §5.1).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: `ChannelAction` also has `Open`, `Close`, `OpenClose`
+> (open-close-controls design §5.1).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: `supports` also lists 10 and 90 `open`; 20 and 30 `open`,
+> `close`, `openClose`; 500 `open`, `close`; 950 the cover kinds (open-close-controls design §5.1).
 
 ### 5.2 Adapter and use cases
 
@@ -159,6 +174,9 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 >
 > Superseded by thermostat-modes design §11 · 2026-11-30: `SWITCH_TO_PROGRAM_MODE`, `SWITCH_TO_MANUAL_MODE` and
 > `HVAC_SET_TEMPERATURES` also map (thermostat-modes design §5.2).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: `OPEN`, `CLOSE` and `OPEN_CLOSE` also map
+> (open-close-controls design §5.2).
 
 ### 5.3 Card and list
 
@@ -170,6 +188,13 @@ ShutterState    shutPercent: int?, batteryLevel: int? (as today) + tiltPercent: 
 - `ChannelCard` and `ChannelListScreen` gain an `onOpenCover` callback next to `onOpenThermostat` and `onOpenMeter`;
   `app.dart` wires it to push `CoverScreen`.
 - A channel whose cloud lists none of the supported actions shows its value with no controls.
+
+> Superseded by open-close-controls design §11 · 2026-12-03: a card spans the row when it has a button row
+> (`hasButtonRow`: it offers any of `reveal`, `shut`, `stop`, `open`, `close`, `openClose`); `isShutter` is removed
+> (open-close-controls design §5.4).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: the 950 cover card shows Open, Close and Stop
+> (`actionLabel`), and its actions but Stop ask for confirmation (open-close-controls design §5.3, §5.4).
 
 ### 5.4 Cover screen
 
@@ -187,6 +212,9 @@ controller as the thermostat screen does:
   says "Not calibrated").
 - Pending, "Not confirmed by the device" and the action error show as on the card; `ErrorBanner` as on other screens.
 - Both sliders have semantics labels ("Position", "Tilt") and value texts.
+
+> Superseded by open-close-controls design §11 · 2026-12-03: on 950 the buttons read Open, Close, Stop, and every
+> action but Stop, Set included, asks for confirmation first (open-close-controls design §5.3, §5.4).
 
 ### 5.5 Pending
 
@@ -244,6 +272,9 @@ Approach B (Clean Architecture), as in ADR-0005:
   today. One Set sends one action.
 - No new endpoint, scope, secret, storage or network exposure. PSP §3 data and the §2 security context are unchanged.
 
+> Superseded by open-close-controls design §11 · 2026-12-03: still for the covers of cover-controls; the roller garage
+> door 950 asks for confirmation before every action but Stop (open-close-controls design §5.3, ADR-0013).
+
 ## 8. Testing approach
 
 | Level | What | Where |
@@ -293,6 +324,9 @@ None.
   consequence: accepted, the value line says "Not calibrated".
 - CLAUDE.md "Shutters use `REVEAL`/`SHUT`/`STOP`": now also `SHUT_PARTIALLY`; updated in this feature (not an
   approved artifact).
+
+> Superseded by open-close-controls design §11 · 2026-12-03: a roller shutter without `STOP` keeps the row-wide layout
+> when it offers `reveal` or `shut` (open-close-controls design §5.4).
 
 ## 11. Effect on existing specs
 

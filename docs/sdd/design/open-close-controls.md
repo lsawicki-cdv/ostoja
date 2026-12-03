@@ -1,7 +1,7 @@
 # Design — open-close-controls
 
-Status: draft
-Approved-by: `<name>` · `<YYYY-MM-DD>`
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-03
 Reads: docs/sdd/psp.md, docs/m3-next-features.md, docs/sdd/research/2026-11-30-control-breadth/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
 docs/sdd/design/cover-controls.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
@@ -111,7 +111,7 @@ sensor's own key), so it is the same kind; the valve's shape is new, so it gets 
 Diagram source: [confirmed-open.puml](../diagrams/open-close-controls/confirmed-open.puml).
 ADRs:
 [0013. Confirm gate, door, lock and valve actions before sending](../../adr/0013-confirm-gate-lock-and-valve-actions.md)
-(proposed).
+(accepted).
 
 ### 5.1 Domain
 

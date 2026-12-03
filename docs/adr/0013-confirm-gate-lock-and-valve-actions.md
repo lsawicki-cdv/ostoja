@@ -1,7 +1,7 @@
 # 0013. Confirm gate, door, lock and valve actions before sending
 
 Date: 2026-12-03
-Status: proposed
+Status: accepted
 Feature: open-close-controls
 
 ## Context

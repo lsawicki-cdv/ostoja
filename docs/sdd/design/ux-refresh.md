@@ -192,6 +192,16 @@ ADRs:
 > Superseded by thermostat-modes design §11 · 2026-11-30: the thermostat secondary line is "off" when off, has
 > "schedule, " in front while the schedule runs, and for 422 shows the targets its mode uses ("heat T", "cool T" or
 > "heat T, cool T") (thermostat-modes design §5.3).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: a valve's secondary line is its first true flag ("Flood
+> alarm", "Closed by hand", "Motor problem"), or none (open-close-controls design §5.4).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: every card with a button row spans the full row; gates,
+> garage doors, locks and valves show Open, Close, Open/close for the actions offered, 950 Open, Close, Stop
+> (open-close-controls design §5.4).
+>
+> Superseded by open-close-controls design §11 · 2026-12-03: `errorContainer` is also used for a valve whose
+> `flooding` is true (open-close-controls design §5.4).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 
