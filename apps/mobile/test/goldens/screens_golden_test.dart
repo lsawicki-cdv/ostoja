@@ -25,8 +25,10 @@ import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/rename_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
@@ -492,8 +494,9 @@ void _screens(
   String name,
   List<Channel> channels,
   double height,
-  Map<String, Widget Function(ChannelListController)> screens,
-) {
+  Map<String, Widget Function(ChannelListController)> screens, {
+  Future<void> Function(WidgetTester tester)? after,
+}) {
   ChannelListController? list;
   goldenTest(
     name,
@@ -503,6 +506,7 @@ void _screens(
       list!.poll.onCovered();
       await tester.pump();
       await tester.pump();
+      await after?.call(tester);
     },
     builder: () {
       final c = list = _newList(channels);
@@ -573,6 +577,54 @@ void main() {
     ),
   );
 
+  goldenTest(
+    'rename dialog',
+    fileName: 'rename_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _phone(
+              b,
+              360,
+              Center(
+                child: RenameDialog(caption: 'Bedroom', onSave: (_) async {}),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  goldenTest(
+    'set hours dialog',
+    fileName: 'set_hours_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _phone(
+              b,
+              480,
+              const Center(
+                child: SetHoursDialog(
+                  days: {0, 1, 2, 3, 4},
+                  programs: [1, 2],
+                  program: 1,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   _screens('cover', _covers, 560, {
     'with tilt': (c) => CoverScreen(controller: c, channelId: 1),
     'without tilt': (c) => CoverScreen(controller: c, channelId: 2),
@@ -600,6 +652,29 @@ void main() {
           : ScheduleScreen(controller: c, channelId: 4),
     ),
   });
+
+  // The program dialog is private to the editor: open it from the screen.
+  _screens(
+    'setpoint dialog',
+    _thermostats,
+    900,
+    {
+      'program 1': (c) => ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => c.channels == null
+            ? const SizedBox()
+            : ScheduleScreen(controller: c, channelId: 4),
+      ),
+    },
+    after: (tester) async {
+      final rows = find.byKey(const Key('program-1'));
+      for (var i = 0; i < rows.evaluate().length; i++) {
+        // Called directly: the second scenario lies outside the test view.
+        tester.widget<ListTile>(rows.at(i)).onTap!();
+      }
+      await tester.pumpAndSettle();
+    },
+  );
 
   _screens('meter', _meters, 640, {
     'electricity': (c) =>

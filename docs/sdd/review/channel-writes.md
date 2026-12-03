@@ -53,6 +53,28 @@ Reads: docs/sdd/plan/channel-writes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/thermostat/set_hours_dialog.dart`, `apps/mobile/lib/entry/flutter/thermostat/schedule_grid.dart`, `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`, `apps/mobile/lib/entry/flutter/channel_texts.dart`, `apps/mobile/test/unit/entry/channel_texts_test.dart`, `apps/mobile/test/widget/schedule_screen_test.dart`, `apps/mobile/test/widget/set_hours_dialog_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/goldens/ci/schedule.png`
 
+- T9
+  - Planned: token instructions in `README.md`, `apps/mobile/README.md` and `docs/development-setup.md` §8 are not in
+    design §5.9, which names only CLAUDE.md
+  - Done: the three files name the four scopes (`channels_rw` added); `apps/mobile/README.md`'s scope line is
+    rewrapped to 120 characters
+  - Why: the engineer asked for it (2026-12-04)
+  - Files: `README.md`, `apps/mobile/README.md`, `docs/development-setup.md`
+
+- T9
+  - Planned: the program setpoint dialog is golden-tested as it is, with `schedule_screen.dart` unchanged
+  - Done: `showDialog` for the setpoint dialog gets `useRootNavigator: false` (the app has one Navigator, so no
+    behaviour change)
+  - Why: the dialog is private to the editor; opened on the root navigator in the golden harness it lands outside the
+    screen's `MaterialApp` and has no `MaterialLocalizations`
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`
+
+- T9 (hook)
+  - Planned: the T9 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan except those logged above
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/test/goldens/goldens/ci/rename_dialog.png`, `apps/mobile/test/goldens/goldens/ci/set_hours_dialog.png`, `apps/mobile/test/goldens/goldens/ci/setpoint_dialog.png`, `apps/mobile/patrol_test/app_test.dart`, `CLAUDE.md`, `README.md`, `apps/mobile/README.md`, `docs/development-setup.md`, `docs/sdd/evidence/channel-writes/ux-live.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `supla_cloud_rest_client.dart` `saveSchedule` casts `source['programSettings']` and
@@ -105,6 +127,11 @@ Reads: docs/sdd/plan/channel-writes.md
 - T8 code review 1 · Minor 2 — `accessibility_test.dart` runs the tap-target and contrast guidelines on the schedule
   screen only, not on the set-hours and setpoint dialogs — noted, not fixed: the dialogs use standard 48 dp Material
   controls; T9 goldens show them
+- T9 code review 1 · Minor 1 — `schedule_screen.dart:97-98` comment gives a test reason (the golden) for
+  `useRootNavigator: false`, and the other `showDialog` calls in the file use the default — noted, not fixed:
+  harmless, the app has one Navigator
+- T9 code review 1 · Minor 2 — the evidence file's `just live` section is pending; T9 stays open until it is
+  recorded — noted, not fixed: waits for the engineer's new live token
 
 ## Summary
 

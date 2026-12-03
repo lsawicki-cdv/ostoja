@@ -94,6 +94,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Future<void> _editProgram(int key) async {
     final edited = await showDialog<Program>(
       context: context,
+      // The app has one Navigator; this keeps the dialog inside the screen's
+      // own app, which the golden of it needs.
+      useRootNavigator: false,
       builder: (_) => _SetpointDialog(
         program: _programs[key]!,
         range: _loaded.temperatureRange ?? (min: 5.0, max: 30.0),

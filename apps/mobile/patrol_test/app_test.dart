@@ -108,6 +108,25 @@ Future<void> _signIn(PatrolIntegrationTester $) async {
   await $('Channels').waitUntilVisible();
 }
 
+/// Signs in and opens the schedule editor of the heat-and-cool thermostat.
+Future<void> _openSchedule(PatrolIntegrationTester $) async {
+  await _launch($);
+  await _signIn($);
+  final channels = await _call('GET', '/api/3/channels') as List;
+  final heatCool = channels.cast<Map<String, dynamic>>().firstWhere(
+    (c) => c['function']['name'] == 'HVAC_THERMOSTAT_HEAT_COOL',
+  );
+  final card = Key('channel-card-${heatCool['id']}');
+  await _reveal($, find.byKey(card));
+  await $(card).tap();
+  await $(const Key('thermostat-schedule')).tap();
+  await $(const Key('schedule-grid-cells')).waitUntilVisible();
+}
+
+/// The semantics value of a day column of the editor, [day] being `Mon`...
+String _dayValue(PatrolIntegrationTester $, String day) =>
+    $.tester.getSemantics(find.bySemanticsLabel('$day schedule')).value;
+
 void main() {
   patrolSetUp(() async {
     await _call('POST', '/_control/reset');
@@ -387,19 +406,85 @@ void main() {
   });
 
   patrolTest('open a thermostat\'s schedule', ($) async {
+    final semantics = $.tester.ensureSemantics();
+    await _openSchedule($);
+    expect(_dayValue($, 'Mon'), contains('00:00–06:00  Program 2 · 17.0 °C'));
+    semantics.dispose();
+  });
+
+  patrolTest('rename a channel', ($) async {
     await _launch($);
     await _signIn($);
 
     final channels = await _call('GET', '/api/3/channels') as List;
-    final heatCool = channels.cast<Map<String, dynamic>>().firstWhere(
-      (c) => c['function']['name'] == 'HVAC_THERMOSTAT_HEAT_COOL',
+    final power = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['function']['name'] == 'POWERSWITCH',
     );
-    final card = Key('channel-card-${heatCool['id']}');
-    await _reveal($, find.byKey(card));
-    await $(card).tap();
+    final card = find.byKey(Key('channel-card-${power['id']}'));
+    await _reveal($, card);
+    await $.tester.longPress(card);
+    await $.pump(const Duration(milliseconds: 500));
+    await $('Rename').tap();
+    await $(TextField).enterText('Hall lamp');
+    await $('Save').tap();
+
+    await _until(
+      $,
+      () => find
+          .descendant(of: card, matching: find.text('Hall lamp'))
+          .evaluate()
+          .isNotEmpty,
+    );
+    final after = await _call('GET', '/api/3/channels') as List;
+    final renamed = after.cast<Map<String, dynamic>>().firstWhere(
+      (c) => c['id'] == power['id'],
+    );
+    expect(renamed['caption'], 'Hall lamp');
+  });
+
+  patrolTest('edit a thermostat\'s schedule', ($) async {
+    final semantics = $.tester.ensureSemantics();
+    await _openSchedule($);
+    final tuesday = _dayValue($, 'Tue');
+    final thursday = _dayValue($, 'Thu');
+
+    // Drag program 1 over Tuesday 01:00-02:00.
+    await $(const Key('palette-1')).tap();
+    final cells = find.byKey(const Key('schedule-grid-cells'));
+    final top = $.tester.getTopLeft(cells);
+    final size = $.tester.getSize(cells);
+    Offset cell(int day, int quarter) => Offset(
+      top.dx + (day + 0.5) * size.width / 7,
+      top.dy + (quarter + 0.5) * size.height / 96,
+    );
+    final gesture = await $.tester.startGesture(cell(1, 4));
+    for (var q = 5; q <= 7; q++) {
+      await gesture.moveTo(cell(1, q));
+    }
+    await gesture.up();
+    await $.pump();
+
+    // Thursday 00:00-01:00 off, through "Set hours…".
+    await $(const Key('schedule-set-hours')).tap();
+    await $(const Key('hours-day-3')).tap();
+    await $(const Key('hours-program-0')).tap();
+    await $(const Key('hours-apply')).tap();
+
+    await $(const Key('schedule-save')).tap();
+    await $('Schedule saved').waitUntilVisible();
+
     await $(const Key('thermostat-schedule')).tap();
-    await $('Monday').waitUntilVisible();
-    expect(find.text('00:00–06:00  Program 2 · 17.0 °C'), findsWidgets);
+    await $(const Key('schedule-grid-cells')).waitUntilVisible();
+    expect(
+      _dayValue($, 'Tue'),
+      startsWith(
+        '00:00–01:00  Program 2 · 17.0 °C; 01:00–02:00  Program 1 · 21.0 °C',
+      ),
+    );
+    expect(_dayValue($, 'Tue'), isNot(tuesday));
+    expect(_dayValue($, 'Thu'), startsWith('00:00–01:00  off; 01:00–06:00'));
+    expect(_dayValue($, 'Thu'), isNot(thursday));
+    semantics.dispose();
   });
 
   patrolTest('switch a thermostat off from its card', ($) async {
