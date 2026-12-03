@@ -235,14 +235,14 @@ ADR-0002).
     `scheduleRangeText` gives them joined by "; " (e.g. "00:00–06:00  off; 06:00–08:00  Program 2 · 21.0 °C"), with
     a custom semantics action "Set hours" that opens the dialog below with that day selected. The "Set hours…"
     button and the dialog are the accessible path.
-  - "Set hours…" (ux-refresh §3 accessibility: 48 dp targets, every gesture also a semantics action): one
-    full-width button (48 dp tall, text "Set hours…", key `schedule-set-hours`) under the grid. It opens
-    `SetHoursDialog` (`entry/flutter/thermostat/set_hours_dialog.dart`, new): day chips Mon–Sun (one or more; none
-    selected from the button, the column's day from a column's semantics action), From and To times in 15-minute
-    steps (00:00–24:00; `+`/`−` buttons and a dropdown each, 48 dp; first 00:00 and 01:00), the program (Off or a
-    loaded key, as chips; first the palette's selected brush), Cancel and Apply. Apply is enabled when at least one
-    day is selected and To is after From; it paints those quarters of each selected day as a drag would. Every
-    edit the grid allows is thus also possible with 48 dp controls and a screen reader.
+  - "Set hours…" (ux-refresh §3 accessibility: 48 dp targets, every gesture also a semantics action): one full-width
+    button (48 dp tall, text "Set hours…", key `schedule-set-hours`) under the grid. It opens `SetHoursDialog`
+    (`entry/flutter/thermostat/set_hours_dialog.dart`, new): day chips Mon–Sun in a `Wrap`, so they take two rows at
+    360 dp (one or more; none selected from the button, the column's day from a column's semantics action), From and
+    To times in 15-minute steps (00:00–24:00; `+`/`−` buttons and a dropdown each, 48 dp; first 00:00 and 01:00),
+    the program (Off or a loaded key, as chips; first the palette's selected brush), Cancel and Apply. Apply is
+    enabled when at least one day is selected and To is after From; it paints those quarters of each selected day as
+    a drag would. Every edit the grid allows is thus also possible with 48 dp controls and a screen reader.
   - Program list: one row per program, `programText` (`channel_texts.dart`, new): "Program 1 · 21.0 °C" for HEAT or
     COOL (the setpoint the mode uses), "Program 1 · heat 20.0 °C, cool 24.0 °C" for HEAT_COOL, "Program 1" for
     NOT_SET or OFF, as the read-only screen named them. Tapping a row opens a dialog with a stepper per setpoint the
@@ -395,9 +395,9 @@ None.
 | docs/sdd/threats/open-close-controls.md | O10 | "Token handling is unchanged (secure storage, exactly `channels_r`, `channels_ea`, `locations_r`, M1 threats T1–T9)" | stale | The token also holds `channels_rw` (ADR-0014; channel-writes threats) |
 | docs/sdd/design/thermostat-modes.md | 2 Goals | "G5 Show the weekly schedule, read-only, as time ranges per day." | stale | The schedule is edited on a week grid and saved (channel-writes G2–G4) |
 | docs/sdd/design/thermostat-modes.md | 4 Options considered | "On/off and schedule/manual, the heat/cool thermostat 422, and a read-only schedule view are all in." | stale | The schedule is edited since channel-writes (G2–G4) |
-| docs/sdd/design/thermostat-modes.md | 4 Options considered | "(a) Per-day time ranges as text (chosen); (b) a coloured 7×96 grid. (a) is readable on a phone, accessible and needs no colours outside the theme." | stale | The schedule screen is a 7×96 week grid editor, coloured by `programColour` in `ui/theme.dart`, each cell and chip also numbered (channel-writes §4, §5.6) |
+| docs/sdd/design/thermostat-modes.md | 4 Options considered | "(a) Per-day time ranges as text (chosen); (b) a coloured 7×96 grid. (a) is readable on a phone, accessible and needs no colours outside the theme." | stale | The schedule screen is a 7×96 week grid editor, coloured by `programColour` in `ui/theme.dart`; chips are numbered, grid runs only from 16 logical pixels tall, and each day's ranges are named in its column's semantics value and in the program list (channel-writes §4, §5.6) |
 | docs/sdd/design/thermostat-modes.md | 6 Architecture | "`channel_texts.dart` (secondary line, state line, schedule ranges)" | stale | `channel_texts.dart` also gives `programText`; `scheduleRangeText` now feeds the day columns' semantics values, and `ScheduleScreen` uses `schedule_grid.dart` and `set_hours_dialog.dart` (channel-writes §5.6, §6) |
-| docs/sdd/design/ux-refresh.md | 3 Constraints | "Accessibility targets from the research (K16): text contrast at least 4.5:1, non-text 3:1, touch targets at least 48 dp, every gesture also available as a semantics action." | contradiction | The schedule grid's quarter cells are touch targets below 48 dp and excluded from semantics, and runs under 16 logical pixels show no program number; every grid edit is also offered by the 48 dp "Set hours…" button and each day column's "Set hours" semantics action, through `SetHoursDialog` (channel-writes §5.6). Accepted by the engineer, 2026-12-03 |
+| docs/sdd/design/ux-refresh.md | 3 Constraints | "Accessibility targets from the research (K16): text contrast at least 4.5:1, non-text 3:1, touch targets at least 48 dp, every gesture also available as a semantics action." | contradiction | The schedule grid's quarter cells are touch targets below 48 dp and excluded from semantics, runs under 16 logical pixels show no program number, and the program fills are not checked for 3:1 non-text contrast against each other (a program is identified by its number, the day column's semantics value and the program list, not by fill contrast); every grid edit is also offered by the 48 dp "Set hours…" button and each day column's "Set hours" semantics action, through `SetHoursDialog` (channel-writes §5.6). Accepted by the engineer, 2026-12-03 |
 | docs/sdd/design/thermostat-modes.md | 8 Testing approach | "schedule screen sections and lines" (Widget row), "schedule screen" (Golden row) | stale | Those tests and the golden are replaced by the editor's tests and goldens; the "schedule range text" unit tests stay (channel-writes §8) |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Poll | "`RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s" | stale | While a reload is pending the poll runs `listChannels` instead, and a poll whose list was replaced while it ran drops its result (channel-writes §5.4) |
 | docs/sdd/design/thermostat-modes.md | 4 Options considered | "loaded with the channel list once per session as `temperatureRange` is" | stale | The list also reloads after each rename, schedule save and schedule conflict (channel-writes §5.4) |
