@@ -38,7 +38,7 @@ else 409 (changed elsewhere since loaded)
   rest -> cloud : GET /channels?include=location,state
   cloud --> rest : channels (newer schedule)
   list --> screen : Conflict
-  alt reloaded schedule differs from the one loaded
+  alt reloaded schedule source is a new object (identity)
     screen -> User : editor reset to the reloaded schedule,\n"The schedule was changed elsewhere. It has been reloaded..."
   else reload failed or no schedule
     screen -> User : close, "...Open it again to see the current one."

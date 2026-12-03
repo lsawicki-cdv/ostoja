@@ -11,9 +11,11 @@ participant "SignOut" as signout
 
 app -> store : load()
 store --> app : CloudAccount (or none -> sign-in screen)
-app -> session : _showList(account): list opens as today
+app -> app : _showList(account, checkToken: true)
+app -> session : create; list opens as today
 session -> list : first load (listChannels)
 session -> check : call(account), alongside the first load
+note right of session : result ignored once unmounted
 check -> rest : verify(account)
 rest -> cloud : GET /token-info
 alt all four scopes granted

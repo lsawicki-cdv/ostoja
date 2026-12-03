@@ -56,8 +56,7 @@ Non-goals:
   `setpointTemperatureHeat`, `setpointTemperatureCool`; the setpoints the mode uses within the default temperature
   constraint; HEAT_COOL heat at most cool minus `autoOffsetMin` and, if set, no more than `autoOffsetMax` apart
   (gaps-hvac-rename §1.2). The API reports the minimum gap as `config.temperatureConstraints.heatCoolOffsetMin`, which
-  the app already reads as `heatCoolOffset` (§12). Assertion failures answer 4xx (400 or 422,
-  unverified).
+  the app already reads as `heatCoolOffset` (§12). Assertion failures answer 4xx (400 or 422, unverified).
 - Both writes need `channels_rw`; without it the cloud answers 403. `channels_rw` does not imply `channels_ea`. A
   personal token's scopes cannot be edited; the user generates a new token and revokes the old one (research K10,
   gaps-hvac-rename §4).
@@ -107,8 +106,10 @@ Diagram sources: [session-start.puml](../diagrams/channel-writes/session-start.p
 [rename.puml](../diagrams/channel-writes/rename.puml),
 [save-schedule.puml](../diagrams/channel-writes/save-schedule.puml).
 ADRs:
-[0014. The app's token also needs channels_rw, checked at every session start](../../adr/0014-token-requires-channels-rw-checked-each-session.md)
-(proposed, supersedes ADR-0002).
+[0014. The app's token also needs channels_rw, checked at every session start][adr-0014] (proposed, supersedes
+ADR-0002).
+
+[adr-0014]: ../../adr/0014-token-requires-channels-rw-checked-each-session.md
 
 ### 5.1 Scopes and session start
 
@@ -118,8 +119,9 @@ ADRs:
   scope is missing; throws `MissingScopes` when one is; lets every `DomainError` through. It clears nothing.
 - `OstojaApp._start`: when a saved account loads, the list opens as today (`_showList`), and the signed-in part
   (`_SignedInState.initState`) runs `CheckSavedToken` once with the session's client, alongside the first list load,
-  so an offline start is not delayed by the check's timeout. Only a session started from a saved token runs it; a
-  fresh sign-in has just checked the scopes.
+  so an offline start is not delayed by the check's timeout. `_showList` gains a `checkToken` flag, true from
+  `_start` and false from the sign-in path (a fresh sign-in has just checked the scopes), passed to `_SignedIn`. The
+  check's result is ignored once `_SignedInState` is unmounted, so a slow check cannot sign out a later session.
   - `MissingScopes` or `Unauthorized`: it calls `onUnauthorized(reason)`, which is `OstojaApp._leave`: `SignOut`
     clears the token and the session's history store (as every other loss of access does; sensor-history §5.3), the
     client is closed and the sign-in screen opens with the reason, the missing-scope message below or the
@@ -151,7 +153,9 @@ ADRs:
     cool minus the offset. The range is the channel's `temperatureRange`, or 5–30 °C when it is null (the thermostat
     screen's default); the offset is `heatCoolOffset`, or 0 when null. Setpoints a mode does not use, and programs
     left as loaded, are not checked: the cloud accepted them.
-  Then it calls `saveSchedule`.
+
+  Then it calls `saveSchedule`. "Loaded" means the channel the caller passes, which the editor keeps from when it
+  opened or was last reset (§5.6), not the controller's current channel.
 
 ### 5.3 Adapter (`SuplaCloudRestClient`)
 
@@ -171,15 +175,18 @@ ADRs:
 
 ### 5.4 List controller
 
-- `reload()`: takes a new generation (`++_generation`) and calls `listChannels`; on success, unless a later
-  `reload()` has started meanwhile, it replaces `_channels`, calls `tracker.onRefresh(channels, startedAt: <its
+- `reload()`: takes a new generation (`++_generation`) and a reload number (`++_reloads`, a counter only reloads
+  use) and calls `listChannels`; on success, unless `_reloads` has moved on (a later `reload()` started meanwhile), it
+  replaces `_channels`, calls `tracker.onRefresh(channels, startedAt: <its
   generation>)` and clears a pending reload; on error it keeps the old list, handles the error as a refresh error
   (banner, or sign-out for `Unauthorized`) and marks a reload pending.
 - `_refresh` (the poll) changes in two ways. While a reload is pending it runs `listChannels` instead of
   `RefreshChannelStates`. And it keeps its result only if `_channels` is still the very list (identity) it read when
   it started; otherwise it drops the result and leaves the tracker alone. So a poll that started before or during a
   `reload()` and ends after it can never put the old captions or schedule back; a poll that ends first is replaced by
-  the reload anyway.
+  the reload anyway. A dropped poll result changes nothing else: no banner change, no notify. A poll that ran
+  `listChannels` because a reload was pending, and keeps its result, clears the pending flag; its errors are handled
+  as a refresh error, as today.
 - `rename(channel, caption)` and `saveSchedule(channel, edited)` call their use case, then `reload()`. A write that
   succeeded returns normally even if the reload fails (the write is done; the banner shows the reload error and the
   next poll loads the list). Errors from the use case are rethrown to the caller after `_handle` has run for
@@ -194,21 +201,22 @@ ADRs:
   with one item, "Rename", which opens `RenameDialog` (`entry/flutter/ui/rename_dialog.dart`, new).
 - `RenameDialog`: title "Rename", a text field prefilled with the caption (`maxLength` 100, the counter shown), Cancel
   and Save. Save is enabled when the trimmed text passes `RenameChannel`'s rule (1 to 100 code points) and differs
-  from the caption. The field's counter counts characters as shown, so text with multi-code-point emoji can show
-  fewer than 100 and still disable Save; this is accepted. While saving,
-  both buttons are disabled and a progress indicator shows. On success the dialog closes and the list shows the new
-  caption once the reload is done. Every error except `Unauthorized` shows its message under the field and keeps the
-  dialog open: `ActionRejected`, `NotReachable`, `ServerError`, `Conflict` (shown as "The cloud rejected the change.")
-  and `InvalidCaption` ("Use 1 to 100 characters."). `Unauthorized` closes it and signs out as today.
+  from the caption. The field's counter counts characters as shown, so text with multi-code-point emoji can show fewer
+  than 100 and still disable Save; this is accepted. While saving, both buttons are disabled and a progress indicator
+  shows. On success the dialog closes and the list shows the new caption once the reload is done. Every error except
+  `Unauthorized` shows its message under the field and keeps the dialog open: `ActionRejected`, `NotReachable`,
+  `ServerError`, `Conflict` (shown as "The cloud rejected the change.") and `InvalidCaption` ("Use 1 to 100
+  characters."). `Unauthorized` closes it and signs out as today.
 - Renaming does not need the device online; the card's offline state does not disable it.
 
 ### 5.6 Schedule editor
 
 - The thermostat screen's "Schedule" button opens `ScheduleScreen` (`entry/flutter/thermostat/schedule_screen.dart`)
-  as today; it now edits. It is opened with the list controller and the channel id, and reads `schedule`,
-  `temperatureRange` and `heatCoolOffset` from the controller's current channel. The per-day list of range texts is
-  replaced by the grid; `scheduleRangeText` is removed.
-- Layout, top to bottom: the program palette, the week grid, the program list.
+  as today; it now edits. It is opened with the list controller and the channel id. On opening it keeps a copy of
+  the controller's current channel (its `schedule`, `temperatureRange` and `heatCoolOffset`) as "the loaded
+  channel"; edits start from it and `SaveSchedule` compares against it. The per-day list of range texts is replaced
+  by the grid; `scheduleRangeText` is removed.
+- Layout, top to bottom: the program palette, the week grid with a "Set hours…" button per day, the program list.
   - Colours: `programColour(ColorScheme, int program)` in `ui/theme.dart` (ADR-0010): 0 (Off)
     `surfaceContainerHighest`, 1 `primary`, 2 `tertiary`, 3 `secondary`, 4 `inversePrimary`; a key above 4 reuses
     the colours from 1 in turn. Each chip and painted cell also shows its program number, so no program is told apart
@@ -218,7 +226,15 @@ ADRs:
   - Grid (`entry/flutter/thermostat/schedule_grid.dart`, new): seven columns Monday to Sunday, 96 rows of quarters,
     hour labels every 3 hours; the row height divides the available height, at least 4 logical pixels, and the grid
     scrolls only if the screen is shorter than that. A tap paints one quarter; a drag paints every quarter the finger
-    passes over, across days too. The grid scrolls with two fingers only, so one-finger drags always paint.
+    passes over, across days too. The grid scrolls with two fingers only, so one-finger drags always paint. The
+    cells are far below the 48 dp touch target of ux-refresh §3; the day buttons below are the accessible path.
+  - "Set hours…" (ux-refresh §3 accessibility: 48 dp targets, every gesture also a semantics action): one button per
+    day under its column (48 dp, labelled with the day's short name), and the same action on each day column's
+    `Semantics` (label "<day> schedule", with a value naming its ranges as `programText` does, e.g. "06:00–08:00
+    Program 2"). It opens `SetHoursDialog` (`entry/flutter/thermostat/set_hours_dialog.dart`, new): From and To
+    times in 15-minute steps (00:00–24:00, To after From; `+`/`−` buttons and a dropdown each, 48 dp), the program
+    (Off or a loaded key, as chips), and Apply, which paints those quarters of that day as a drag would. Every edit
+    the grid allows is thus also possible with 48 dp controls and a screen reader.
   - Program list: one row per program, `programText` (`channel_texts.dart`, new): "Program 1 · 21.0 °C" for HEAT or
     COOL (the setpoint the mode uses), "Program 1 · heat 20.0 °C, cool 24.0 °C" for HEAT_COOL, "Program 1" for
     NOT_SET or OFF, as the read-only screen named them. Tapping a row opens a dialog with a stepper per setpoint the
@@ -229,10 +245,11 @@ ADRs:
   is not saving). Back or the system back with edits asks "Discard changes?" with Keep editing / Discard.
 - Save: disables the screen, calls `saveSchedule`.
   - Success: the screen closes with a snack bar "Schedule saved".
-  - `Conflict` with a reloaded schedule (the channel's schedule `source` is not the same object, by identity, as the
-    one the editor loaded; a failed reload keeps the old object): the
-    editor replaces its state with it and shows "The schedule was changed elsewhere. It has been reloaded; make your
-    changes again."
+  - `Conflict` with a reloaded schedule (the controller's channel's schedule `source` is not the same object, by
+    identity, as the loaded channel's; a failed reload keeps the old object): the editor makes that channel the
+    loaded channel, resets its state to it and shows "The schedule was changed elsewhere. It has been reloaded; make
+    your changes again." (If an earlier poll had already reloaded the list while the editor was open and this reload
+    fails, the editor resets to that earlier list's schedule; the next Save conflicts again if it is stale.)
   - `Conflict` without one (the reload failed or brought no schedule): the screen closes with "The schedule was
     changed elsewhere. Open it again to see the current one."
   - `ActionRejected`, `NotReachable`, `ServerError`, `InvalidSchedule`: a message under the app bar, the edits kept.
@@ -275,7 +292,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Domain | `lib/domain/` | `repositories/channel_repository.dart` (`rename`, `saveSchedule`), `entities/weekly_schedule.dart` (`source`, `copyWith`), `errors/errors.dart` (`Conflict`) |
 | Use cases | `lib/use_cases/` | `save_access_token.dart` (`requiredScopes`), `check_saved_token.dart` (`CheckSavedToken`, new), `sign_out.dart` (unchanged, now also run at start), `rename_channel.dart` (`RenameChannel`, `InvalidCaption`, new), `save_schedule.dart` (`SaveSchedule`, `InvalidSchedule`, new) |
 | Entry / Adapter | `lib/entry/adapters/supla_cloud_rest_client.dart` | `rename`, `saveSchedule`, `PUT` status mapping, `source` |
-| Entry / Framework | `lib/entry/flutter/`, `lib/entry/config/app.dart` | `ui/rename_dialog.dart` (new), `ui/channel_card.dart` (`onLongPress`), `channels/channel_list_screen.dart` (sheet), `channels/channel_list_controller.dart` (`rename`, `saveSchedule`, `reload`), `thermostat/schedule_screen.dart` (editor), `thermostat/schedule_grid.dart` (new), `ui/theme.dart` (`programColour`), `channel_texts.dart` (`programText`; `scheduleRangeText` removed), `thermostat/thermostat_screen.dart` (opens the editor with the controller), `sign_in/sign_in_screen.dart` and `sign_in_controller.dart` (hint and message), `app.dart` (`CheckSavedToken` and `SignOut` at start) |
+| Entry / Framework | `lib/entry/flutter/`, `lib/entry/config/app.dart` | `ui/rename_dialog.dart` (new), `ui/channel_card.dart` (`onLongPress`), `channels/channel_list_screen.dart` (sheet), `channels/channel_list_controller.dart` (`rename`, `saveSchedule`, `reload`), `thermostat/schedule_screen.dart` (editor), `thermostat/schedule_grid.dart` (new), `thermostat/set_hours_dialog.dart` (new), `ui/theme.dart` (`programColour`), `channel_texts.dart` (`programText`; `scheduleRangeText` removed), `thermostat/thermostat_screen.dart` (opens the editor with the controller), `sign_in/sign_in_screen.dart` and `sign_in_controller.dart` (hint and message), `app.dart` (`CheckSavedToken` and `SignOut` at start) |
 | Fake cloud | `packages/supla_fake_cloud/` | `lib/src/server.dart` (`PUT`, `FakeSuplaCloud.setSchedule`), `lib/src/state.dart` (caption, schedule, `setSchedule`), `lib/src/sanitiser.dart` (`_scope`), `fixtures/token_info.json` (scope) |
 | Docs | `CLAUDE.md`, `docs/adr/0014-…` | Supla Cloud facts; scope decision |
 
@@ -312,9 +329,9 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Adapter | `MockClient`: rename body exactly `{"caption": ...}`; schedule body exactly `config` + `configBefore`, `configBefore` equal in values and JSON types to the loaded JSON (`21` stays `21`), unknown keys copied, modes unchanged; `PUT` status mapping 200/400/403/409/500/timeout; a 409 to a `PATCH` stays `ActionRejected`; null `source` throws | `test/integration/` |
 | Integration | Rest client against the fake: rename then list shows the caption; save then list shows the schedule; `FakeSuplaCloud.setSchedule` then save gives `Conflict`; invalid schedule 400 → `ActionRejected`; scopes without `channels_rw` → `Unauthorized` on `PUT` | `test/integration/` |
 | Fake cloud | `PUT` body rules, caption length, schedule validation (named constraint, offset), `configBefore` 409 rule and no-op case, 403 without `channels_rw` | `packages/supla_fake_cloud/test/` |
-| Widget | App start with a saved token: missing scope or `Unauthorized` → `SignOut` ran (token and history cleared) and sign-in with the message, `NotReachable` or `ServerError` → list stays, nothing cleared; the check does not delay the first load; sign-in hint; list controller: a poll started before or during `reload()` and ending after it cannot overwrite it, a failed reload is retried by the next poll as a full load; long press (and the semantics action) → sheet → dialog, Save enabled rules, errors kept in the dialog; editor: tap and drag paint, palette, program dialog limits, Save enabled only after a change, discard prompt, conflict with and without a reloaded schedule, success snack bar | `test/widget/` |
-| Golden | Rename dialog; schedule editor (made-up schedule, light and dark), program dialog; they replace the read-only schedule goldens | `test/goldens/` |
-| UX (Patrol) | On the fake: rename a channel, see the new caption; paint a range in a thermostat's schedule, save, reopen and see it | `patrol_test/` |
+| Widget | App start with a saved token: missing scope or `Unauthorized` → `SignOut` ran (token and history cleared) and sign-in with the message, `NotReachable` or `ServerError` → list stays, nothing cleared; the check does not delay the first load; sign-in hint; list controller: a poll started before or during `reload()` and ending after it cannot overwrite it, a failed reload is retried by the next poll as a full load; long press (and the semantics action) → sheet → dialog, Save enabled rules, errors kept in the dialog; editor: tap and drag paint, "Set hours…" button and day-column semantics action paint the chosen range (from, to, program limits), 48 dp targets and labels pass the accessibility guideline checks, palette, program dialog limits, Save enabled only after a change, discard prompt, conflict with and without a reloaded schedule, success snack bar | `test/widget/` |
+| Golden | Rename dialog; schedule editor (made-up schedule, light and dark), program dialog, set-hours dialog; they replace the read-only schedule goldens | `test/goldens/` |
+| UX (Patrol) | On the fake: rename a channel, see the new caption; paint a range in a thermostat's schedule (drag, then "Set hours…"), save, reopen and see it | `patrol_test/` |
 | Live | `token-info` grants the four scopes; no `PUT`; `STOP` test unchanged | `test/live/` |
 
 ## 9. Open questions
@@ -379,6 +396,7 @@ None.
 | docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "each new endpoint is added with a fake-cloud fixture and a contract test" | stale | `PUT /channels/{id}` has no live contract test (no write against the live account); the fake cloud's validation and `MockClient` tests of the exact bodies stand in for it (channel-writes §5.7, §8) (ADR, not annotated) |
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "ChannelRepository   listChannels() -> List<Channel>" (with `channelStates`, `execute`) | stale | `ChannelRepository` also has `rename(channelId, caption)` and `saveSchedule(channelId, WeeklySchedule)` (channel-writes §5.2) |
 | docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`Unauthorized`, `NotReachable`, `ActionRejected`, `ServerError`" (Domain / Errors row); "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, `ListChannels`, `RefreshChannelStates`, `ExecuteChannelAction`, `SetThermostatTemperature`" (UseCases row) | stale | `Conflict` is a fifth domain error; the use cases also include `CheckSavedToken`, `RenameChannel` and `SaveSchedule` (channel-writes §6) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "The same contract tests, tagged `live`, run on demand against the real cloud" | stale | No live test sends `PUT /channels/{id}` (no write against the live account); the fake's `PUT` validation and 409 rule follow the cloud's source, unchecked live (channel-writes §5.7, §5.8) (ADR, not annotated) |
 | docs/adr/0012-controls-offered-from-possible-actions.md | Consequences | "`possibleActions` is read only with the channel list, once per session" | stale | Also after each rename, schedule save and schedule conflict (channel-writes §5.4) (ADR, not annotated) |
 
 ADR-0002's decision on scopes changes: ADR-0014 supersedes it (§5).
