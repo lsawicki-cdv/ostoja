@@ -234,17 +234,24 @@ class ChannelCard extends StatelessWidget {
   Widget _coverButtons() {
     VoidCallback? on(ChannelAction a) =>
         channel.online ? () => onAction(a) : null;
+    String label(ActionKind k) => actionLabel(channel.function, k);
     return Wrap(
       children: [
         if (channel.offers(ActionKind.reveal))
           TextButton(
             onPressed: on(const Reveal()),
-            child: const Text('Reveal'),
+            child: Text(label(ActionKind.reveal)),
           ),
         if (channel.offers(ActionKind.shut))
-          TextButton(onPressed: on(const Shut()), child: const Text('Shut')),
+          TextButton(
+            onPressed: on(const Shut()),
+            child: Text(label(ActionKind.shut)),
+          ),
         if (channel.offers(ActionKind.stop))
-          TextButton(onPressed: on(const Stop()), child: const Text('Stop')),
+          TextButton(
+            onPressed: on(const Stop()),
+            child: Text(label(ActionKind.stop)),
+          ),
       ],
     );
   }

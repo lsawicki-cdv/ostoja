@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
@@ -483,6 +484,38 @@ void main() {
       expect(builtInIcon(ChannelFunction.garageDoor), Icons.garage);
       expect(builtInIcon(ChannelFunction.rollerGarageDoor), Icons.garage);
       expect(builtInIcon(ChannelFunction.valve), Icons.plumbing);
+    });
+  });
+
+  group('actionLabel', () {
+    test('covers say Reveal, Shut, Stop', () {
+      const f = ChannelFunction.rollerShutter;
+      expect(actionLabel(f, ActionKind.reveal), 'Reveal');
+      expect(actionLabel(f, ActionKind.shut), 'Shut');
+      expect(actionLabel(f, ActionKind.stop), 'Stop');
+    });
+
+    test('the roller garage door says Open, Close, Stop', () {
+      const f = ChannelFunction.rollerGarageDoor;
+      expect(actionLabel(f, ActionKind.reveal), 'Open');
+      expect(actionLabel(f, ActionKind.shut), 'Close');
+      expect(actionLabel(f, ActionKind.stop), 'Stop');
+    });
+
+    test('open, close and open/close', () {
+      const f = ChannelFunction.gate;
+      expect(actionLabel(f, ActionKind.open), 'Open');
+      expect(actionLabel(f, ActionKind.close), 'Close');
+      expect(actionLabel(f, ActionKind.openClose), 'Open/close');
+    });
+
+    test('shutPartially is Set position', () {
+      for (final f in [
+        ChannelFunction.rollerShutter,
+        ChannelFunction.rollerGarageDoor,
+      ]) {
+        expect(actionLabel(f, ActionKind.shutPartially), 'Set position');
+      }
     });
   });
 }

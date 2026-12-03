@@ -263,6 +263,49 @@ void main() {
     expect(repo.executed.single.$2, isA<Stop>());
   });
 
+  screenTest('a roller garage door says Open, Close, Stop and Set', (
+    tester,
+  ) async {
+    await pump(tester, cover(function: ChannelFunction.rollerGarageDoor));
+    for (final t in ['Open', 'Close', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
+    expect(find.text('Reveal'), findsNothing);
+    expect(find.text('Shut'), findsNothing);
+    expect(find.descendant(of: set, matching: find.text('Set')), findsOne);
+  });
+
+  screenTest('a roller shutter keeps Reveal, Shut, Stop', (tester) async {
+    await pump(tester, cover());
+    for (final t in ['Reveal', 'Shut', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
+  });
+
+  screenTest('Set on a roller garage door sends only after confirming', (
+    tester,
+  ) async {
+    await pump(tester, cover(function: ChannelFunction.rollerGarageDoor));
+    await moveTo(tester, position, 40);
+    await tester.tap(set);
+    await tester.pumpAndSettle();
+    expect(find.text('Set position Blind?'), findsOneWidget);
+    expect(repo.executed, isEmpty);
+    await tester.tap(find.widgetWithText(TextButton, 'Set position'));
+    await tester.pumpAndSettle();
+    expect((repo.executed.single.$2 as ShutPartially).percent, 40);
+  });
+
+  screenTest('Set on a roller shutter sends without a dialog', (tester) async {
+    await pump(tester, cover());
+    await moveTo(tester, position, 40);
+    await tester.tap(set);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(repo.executed.single.$2, isA<ShutPartially>());
+  });
+
   screenTest('Reveal and Shut send their actions', (tester) async {
     await pump(tester, cover());
     await tester.tap(find.text('Reveal'));

@@ -8,6 +8,7 @@ import '../../../domain/entities/channel_function.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
+import '../ui/confirm_action.dart';
 import '../ui/temperature_dial.dart';
 import '../ui/temperature_tint.dart';
 import '../channel_texts.dart';
@@ -43,6 +44,12 @@ class _ThermostatScreenState extends State<ThermostatScreen>
   double? _seenTarget;
   double? _chosenCool;
   double? _seenCool;
+
+  Future<void> _send(Channel channel, ChannelAction action) async {
+    if (await confirmAction(context, channel, action) && mounted) {
+      list.act(channel, action);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,10 +143,8 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                   key: const Key('thermostat-switch'),
                   value: isOn,
                   onChanged: channel.online
-                      ? (v) => list.act(
-                          channel,
-                          v ? const TurnOn() : const TurnOff(),
-                        )
+                      ? (v) =>
+                            _send(channel, v ? const TurnOn() : const TurnOff())
                       : null,
                 ),
               ),
@@ -159,7 +164,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
                 onSelectionChanged: canSwitchMode
                     ? (v) {
                         if (v.isEmpty) return;
-                        list.act(
+                        _send(
                           channel,
                           v.single
                               ? const SwitchToProgram()
@@ -257,7 +262,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
             FilledButton(
               key: const Key('targets-confirm'),
               onPressed: canSet && !gapBroken && (heatChanged || coolChanged)
-                  ? () => list.act(
+                  ? () => _send(
                       channel,
                       SetTemperatures(
                         heat: heatChanged ? target : null,
@@ -271,7 +276,7 @@ class _ThermostatScreenState extends State<ThermostatScreen>
             FilledButton(
               key: const Key('target-confirm'),
               onPressed: canStep && target != current
-                  ? () => list.act(channel, SetTemperature(target))
+                  ? () => _send(channel, SetTemperature(target))
                   : null,
               child: const Text('Confirm'),
             ),

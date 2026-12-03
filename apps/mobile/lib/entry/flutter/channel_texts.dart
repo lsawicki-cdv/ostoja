@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
@@ -77,6 +78,27 @@ String formatImpulseCounter(ImpulseCounterState s) {
   final unit = s.unit;
   final text = value.toStringAsFixed(3);
   return unit == null || unit.isEmpty ? text : '$text $unit';
+}
+
+/// The button label and confirmation verb of [kind] on [function].
+String actionLabel(ChannelFunction function, ActionKind kind) {
+  final garage = function == ChannelFunction.rollerGarageDoor;
+  return switch (kind) {
+    ActionKind.reveal => garage ? 'Open' : 'Reveal',
+    ActionKind.shut => garage ? 'Close' : 'Shut',
+    ActionKind.stop => 'Stop',
+    ActionKind.shutPartially => 'Set position',
+    ActionKind.open => 'Open',
+    ActionKind.close => 'Close',
+    ActionKind.openClose => 'Open/close',
+    ActionKind.turnOn => 'Turn on',
+    ActionKind.turnOff => 'Turn off',
+    ActionKind.setTemperature ||
+    ActionKind.setTemperatures => 'Set temperature',
+    ActionKind.switchToProgram => 'Switch to schedule',
+    ActionKind.switchToManual => 'Switch to manual',
+    ActionKind.setLight => 'Set light',
+  };
 }
 
 /// The text for a pending action; null when nothing is pending.

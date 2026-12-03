@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../error_banner.dart';
 import '../ui/channel_card.dart';
+import '../ui/confirm_action.dart';
 import 'channel_list_controller.dart';
 
 /// Channels grouped by location. Polls while it is the top route.
@@ -165,7 +166,9 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     userIcon: _c.icons[ch.userIconId],
     pending: _c.tracker.statusOf(ch.id),
     actionError: _c.actionError(ch.id),
-    onAction: (a) => _c.act(ch, a),
+    onAction: (a) async {
+      if (await confirmAction(context, ch, a) && mounted) _c.act(ch, a);
+    },
     onOpenThermostat: () => widget.onOpenThermostat(ch),
     onOpenMeter: () => widget.onOpenMeter(ch),
     onOpenHistory: widget.onOpenHistory == null

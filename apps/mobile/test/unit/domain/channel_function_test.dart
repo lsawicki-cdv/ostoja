@@ -201,6 +201,7 @@ void main() {
         ChannelFunction.staircaseTimer,
         ...lights,
         ...covers,
+        ChannelFunction.rollerGarageDoor,
       }.contains(f),
     )) {
       expect(supported(f), isEmpty, reason: '$f');
@@ -239,11 +240,24 @@ void main() {
       six.forEach((id, e) {
         expect(ChannelFunction.fromId(id), e.$1);
         expect(e.$1.kind, e.$2);
+        if (e.$1 == ChannelFunction.rollerGarageDoor) return;
         for (final k in ActionKind.values) {
           expect(e.$1.supports(k), isFalse, reason: '${e.$1} $k');
         }
       });
       expect(ChannelFunction.rollerGarageDoor.hasTilt, isFalse);
+      expect(
+        {
+          for (final k in ActionKind.values)
+            if (ChannelFunction.rollerGarageDoor.supports(k)) k,
+        },
+        {
+          ActionKind.reveal,
+          ActionKind.shut,
+          ActionKind.stop,
+          ActionKind.shutPartially,
+        },
+      );
     });
 
     test('needsConfirmation is true except stop, only on the six', () {

@@ -56,7 +56,8 @@ Channel ch(
 
 ChannelState _emptyState(ChannelFunction f) => switch (f) {
   ChannelFunction.thermostat => const ThermostatState(),
-  ChannelFunction.rollerShutter => const ShutterState(),
+  ChannelFunction.rollerShutter ||
+  ChannelFunction.rollerGarageDoor => const ShutterState(),
   ChannelFunction.thermometer => const ClimateState(),
   ChannelFunction.unsupported => const UnsupportedState(),
   _ => const SwitchState(),
@@ -612,6 +613,40 @@ void main() {
     expect(repo.executed.single.$2, isA<TurnOn>());
     expect(repo.stateCalls, greaterThan(before));
     expect(find.text('pending'), findsOneWidget);
+  });
+
+  screenTest('opening a roller garage door sends Reveal once confirmed', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Door', ChannelFunction.rollerGarageDoor)]);
+    await tester.tap(find.widgetWithText(TextButton, 'Open'));
+    await tester.pumpAndSettle();
+    expect(repo.executed, isEmpty);
+    expect(find.text('Open Door?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Open'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Reveal>()]);
+  });
+
+  screenTest('cancelling the dialog sends nothing, Stop sends at once', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Door', ChannelFunction.rollerGarageDoor)]);
+    await tester.tap(find.widgetWithText(TextButton, 'Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.executed, isEmpty);
+    await tester.tap(find.widgetWithText(TextButton, 'Stop'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Stop>()]);
   });
 
   screenTest('shutter buttons reveal, shut and stop', (tester) async {

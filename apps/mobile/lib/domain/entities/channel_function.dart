@@ -157,7 +157,8 @@ enum ChannelFunction {
     terraceAwning ||
     projectorScreen ||
     curtain ||
-    verticalBlind =>
+    verticalBlind ||
+    rollerGarageDoor =>
       kind == ActionKind.reveal ||
           kind == ActionKind.shut ||
           kind == ActionKind.stop ||

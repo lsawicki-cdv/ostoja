@@ -8,6 +8,7 @@ import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
+import '../ui/confirm_action.dart';
 import '../ui/hue_track.dart';
 
 /// Switch and the sliders of a light's parts (brightness, white temperature,
@@ -100,7 +101,11 @@ class _LightScreenState extends State<LightScreen>
     final error = list.actionError(channel.id);
     final theme = Theme.of(context);
 
-    void send(ChannelAction action) => list.act(channel, action);
+    Future<void> send(ChannelAction action) async {
+      if (await confirmAction(context, channel, action) && mounted) {
+        list.act(channel, action);
+      }
+    }
 
     void release(int value, int? reported, ChannelAction Function() action) {
       if (value != reported) send(action());

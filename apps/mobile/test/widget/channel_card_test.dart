@@ -256,6 +256,30 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Stop'), findsNothing);
   });
 
+  testWidgets('a roller garage door card says Open, Close, Stop', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.rollerGarageDoor, const ShutterState()),
+    );
+    for (final t in ['Open', 'Close', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
+    expect(find.text('Reveal'), findsNothing);
+    expect(find.text('Shut'), findsNothing);
+  });
+
+  testWidgets('a roller shutter card keeps Reveal, Shut, Stop', (tester) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.rollerShutter, const ShutterState()),
+    );
+    for (final t in ['Reveal', 'Shut', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
+  });
+
   testWidgets('a thermostat without setTemperature has no tap or chevron', (
     tester,
   ) async {
