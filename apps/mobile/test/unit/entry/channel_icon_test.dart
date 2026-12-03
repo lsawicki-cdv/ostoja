@@ -159,4 +159,11 @@ void main() {
       expect(find.byType(Icon), findsOneWidget);
     });
   });
+
+  test('valve is 1 when closed, else 0', () {
+    const f = ChannelFunction.valve;
+    expect(index(f, const ValveState(closed: true)), 1);
+    expect(index(f, const ValveState(closed: false)), 0);
+    expect(index(f, const ValveState()), 0);
+  });
 }

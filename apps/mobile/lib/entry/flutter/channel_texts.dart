@@ -96,6 +96,11 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
   ChannelFunction.icGasMeter ||
   ChannelFunction.icHeatMeter => Icons.local_fire_department,
   ChannelFunction.icWaterMeter => Icons.water,
+  ChannelFunction.gatewayLock || ChannelFunction.doorLock => Icons.lock,
+  ChannelFunction.gate => Icons.fence,
+  ChannelFunction.garageDoor ||
+  ChannelFunction.rollerGarageDoor => Icons.garage,
+  ChannelFunction.valve => Icons.plumbing,
   _ => switch (function.kind) {
     StateKind.switchKind => Icons.power_settings_new,
     StateKind.light => Icons.lightbulb,
@@ -104,6 +109,7 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
     StateKind.scalar => Icons.straighten,
     StateKind.binary => Icons.sensors,
     StateKind.tank => Icons.propane_tank,
+    StateKind.valve => Icons.plumbing,
     StateKind.electricityMeter || StateKind.impulseCounter => Icons.bolt,
     StateKind.unsupported => Icons.help_outline,
   },
@@ -188,6 +194,7 @@ String tileValueText(Channel channel) => switch (channel.state) {
   ScalarState(:final value) => formatScalar(channel.function, value),
   BinaryState(:final hi) => formatBinary(channel.function, hi),
   final TankState s => formatTank(s),
+  ValveState() => [cardPrimary(channel), ?cardSecondary(channel)].join(', '),
   ElectricityMeterState() =>
     '${cardPrimary(channel)}, ${cardSecondary(channel)}',
   final ImpulseCounterState s => formatImpulseCounter(s),
@@ -200,6 +207,11 @@ String cardPrimary(Channel channel) => switch (channel.state) {
   ClimateState(:final temperature)
       when channel.function == ChannelFunction.humidityAndTemperature =>
     formatTemperature(temperature),
+  ValveState(:final closed) => switch (closed) {
+    true => 'Closed',
+    false => 'Open',
+    null => noValue,
+  },
   ElectricityMeterState(:final totalForwardActiveEnergy) => formatMeasure(
     totalForwardActiveEnergy,
     'kWh',
@@ -219,6 +231,14 @@ String? cardSecondary(Channel channel) => switch (channel.state) {
     'W',
     0,
   ),
+  ValveState(:final flooding, :final manuallyClosed, :final motorProblem) =>
+    flooding == true
+        ? 'Flood alarm'
+        : manuallyClosed == true
+        ? 'Closed by hand'
+        : motorProblem == true
+        ? 'Motor problem'
+        : null,
   _ => null,
 };
 

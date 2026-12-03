@@ -10,5 +10,6 @@ enum StateKind {
   tank,
   electricityMeter,
   impulseCounter,
+  valve,
   unsupported,
 }

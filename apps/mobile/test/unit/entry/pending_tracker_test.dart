@@ -304,4 +304,28 @@ void main() {
     t.onRefresh([c], startedAt: 3);
     expect(t.statusOf(3), isNull);
   });
+
+  test('Open and Close on a valve are confirmed by closed', () {
+    for (final (action, closed) in [
+      (const Open(), false),
+      (const Close(), true),
+    ]) {
+      for (final (seen, confirmed) in [
+        (closed, true),
+        (!closed, false),
+        (null, false),
+      ]) {
+        final t = PendingTracker()..start(4, action, afterGeneration: 0);
+        t.onRefresh(startedAt: 1, [
+          channel(4, ChannelFunction.valve, ValveState(closed: seen)),
+        ]);
+        expect(
+          t.statusOf(4),
+          confirmed ? isNull : PendingStatus.pending,
+          reason: '$action seen $seen',
+        );
+        t.dispose();
+      }
+    }
+  });
 }

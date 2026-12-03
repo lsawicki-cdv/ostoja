@@ -376,6 +376,13 @@ class SuplaCloudRestClient
         hi: s['hi'] as bool?,
         batteryLevel: battery,
       ),
+      StateKind.valve => ValveState(
+        closed: s['closed'] as bool?,
+        manuallyClosed: s['manuallyClosed'] as bool?,
+        flooding: s['flooding'] as bool?,
+        motorProblem: s['motorProblem'] as bool?,
+        batteryLevel: battery,
+      ),
       StateKind.tank => TankState(
         fillLevel: (s['fillLevel'] as num?)?.toInt(),
         warning: s['warningLevel'] as bool?,

@@ -69,6 +69,7 @@ class ChannelCard extends StatelessWidget {
 
   _Attention get _attention => switch (channel.state) {
     BinaryState(:final hi) when hi == true && _alarmSensor => _Attention.alarm,
+    ValveState(:final flooding) when flooding == true => _Attention.alarm,
     TankState(:final alarm, :final invalidSensor, :final warning) =>
       alarm == true || invalidSensor == true
           ? _Attention.alarm

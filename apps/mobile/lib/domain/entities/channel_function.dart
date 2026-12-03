@@ -55,6 +55,12 @@ enum ChannelFunction {
   dimmerAndRgb(200),
   dimmerCctAndRgb(205),
   staircaseTimer(300),
+  gatewayLock(10),
+  gate(20),
+  garageDoor(30),
+  doorLock(90),
+  valve(500),
+  rollerGarageDoor(950),
   unsupported(-1);
 
   const ChannelFunction(this.id);
@@ -84,7 +90,8 @@ enum ChannelFunction {
     terraceAwning ||
     projectorScreen ||
     curtain ||
-    verticalBlind => StateKind.shutter,
+    verticalBlind ||
+    rollerGarageDoor => StateKind.shutter,
     thermostat || thermostatHeatCool => StateKind.thermostat,
     thermometer || humidity || humidityAndTemperature => StateKind.climate,
     depthSensor ||
@@ -107,7 +114,12 @@ enum ChannelFunction {
     containerLevelSensor ||
     floodSensor ||
     motionSensor ||
-    binarySensor => StateKind.binary,
+    binarySensor ||
+    gatewayLock ||
+    gate ||
+    garageDoor ||
+    doorLock => StateKind.binary,
+    valve => StateKind.valve,
     container || septicTank || waterTank => StateKind.tank,
     electricityMeter => StateKind.electricityMeter,
     icElectricityMeter ||
@@ -161,6 +173,19 @@ enum ChannelFunction {
                   : ActionKind.setTemperatures),
     _ => false,
   };
+
+  /// Whether the app asks before sending [kind] to this function (ADR-0013).
+  bool needsConfirmation(ActionKind kind) =>
+      kind != ActionKind.stop &&
+      switch (this) {
+        gatewayLock ||
+        gate ||
+        garageDoor ||
+        doorLock ||
+        valve ||
+        rollerGarageDoor => true,
+        _ => false,
+      };
 
   /// Whether the cover has slats whose tilt can be set.
   bool get hasTilt => this == facadeBlind || this == verticalBlind;

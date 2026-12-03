@@ -15,6 +15,7 @@ int userIconImageIndex(Channel channel, int imageCount) {
     LightState(:final on) => on == true ? 1 : 0,
     BinaryState(:final hi) => hi == true ? 1 : 0,
     ShutterState(:final shutPercent) => shutPercent == 100 ? 1 : 0,
+    ValveState(:final closed) => closed == true ? 1 : 0,
     TankState(:final fillLevel) => switch (fillLevel) {
       null || 0 => 0,
       100 => 2,

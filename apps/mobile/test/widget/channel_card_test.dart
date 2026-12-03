@@ -567,6 +567,23 @@ void main() {
         }
       });
 
+      testWidgets('a flooded valve is an alarm, a hand-closed one is not', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _ch(ChannelFunction.valve, const ValveState(flooding: true)),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).errorContainer);
+        await _pump(
+          tester,
+          _ch(ChannelFunction.valve, const ValveState(manuallyClosed: true)),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).surfaceContainer);
+      });
+
       testWidgets('errorContainer exactly for alarms', (tester) async {
         for (final f in [
           ChannelFunction.floodSensor,

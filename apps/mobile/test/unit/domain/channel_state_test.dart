@@ -186,4 +186,81 @@ void lightStateTests() {
       expect(other, isNot(base));
     }
   });
+
+  test('ValveState.canOpen is true only with both flags false', () {
+    expect(
+      const ValveState(manuallyClosed: false, flooding: false).canOpen,
+      isTrue,
+    );
+    expect(
+      const ValveState(manuallyClosed: true, flooding: false).canOpen,
+      isFalse,
+    );
+    expect(
+      const ValveState(manuallyClosed: false, flooding: true).canOpen,
+      isFalse,
+    );
+    expect(const ValveState(manuallyClosed: false).canOpen, isFalse);
+    expect(const ValveState(flooding: false).canOpen, isFalse);
+    expect(const ValveState().canOpen, isFalse);
+  });
+
+  test('ValveState equality includes every field', () {
+    const base = ValveState(
+      closed: true,
+      manuallyClosed: false,
+      flooding: false,
+      motorProblem: false,
+      batteryLevel: 50,
+    );
+    expect(
+      base,
+      const ValveState(
+        closed: true,
+        manuallyClosed: false,
+        flooding: false,
+        motorProblem: false,
+        batteryLevel: 50,
+      ),
+    );
+    for (final other in const [
+      ValveState(
+        closed: false,
+        manuallyClosed: false,
+        flooding: false,
+        motorProblem: false,
+        batteryLevel: 50,
+      ),
+      ValveState(
+        closed: true,
+        manuallyClosed: true,
+        flooding: false,
+        motorProblem: false,
+        batteryLevel: 50,
+      ),
+      ValveState(
+        closed: true,
+        manuallyClosed: false,
+        flooding: true,
+        motorProblem: false,
+        batteryLevel: 50,
+      ),
+      ValveState(
+        closed: true,
+        manuallyClosed: false,
+        flooding: false,
+        motorProblem: true,
+        batteryLevel: 50,
+      ),
+      ValveState(
+        closed: true,
+        manuallyClosed: false,
+        flooding: false,
+        motorProblem: false,
+        batteryLevel: 51,
+      ),
+    ]) {
+      expect(other, isNot(base));
+    }
+  });
 }

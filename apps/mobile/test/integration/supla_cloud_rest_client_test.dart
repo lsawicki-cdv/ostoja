@@ -982,6 +982,59 @@ void main() {
         );
       });
 
+      test('a valve parses its four flags; missing keys give null', () async {
+        expect(
+          await parsed(
+            ChannelFunction.valve,
+            '{"closed":true,"manuallyClosed":false,"flooding":false,'
+            '"motorProblem":true}',
+          ),
+          const ValveState(
+            closed: true,
+            manuallyClosed: false,
+            flooding: false,
+            motorProblem: true,
+          ),
+        );
+        expect(await parsed(ChannelFunction.valve, '{}'), const ValveState());
+      });
+
+      test('a wrongly typed valve flag is ServerError', () {
+        expect(
+          parsed(ChannelFunction.valve, '{"closed":"yes"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.valve, '{"flooding":1}'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
+      test('gates and locks read hi and ignore partial_hi', () async {
+        expect(
+          await parsed(ChannelFunction.gate, '{"hi":true,"partial_hi":false}'),
+          const BinaryState(hi: true),
+        );
+        expect(
+          await parsed(ChannelFunction.doorLock, '{}'),
+          const BinaryState(hi: null),
+        );
+        expect(
+          await parsed(ChannelFunction.garageDoor, '{"partial_hi":true}'),
+          const BinaryState(),
+        );
+      });
+
+      test('a roller garage door parses as a shutter without tilt', () async {
+        expect(
+          await parsed(
+            ChannelFunction.rollerGarageDoor,
+            '{"shut":100,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 100),
+        );
+      });
+
       test('wrong type of the own kind is ServerError', () {
         expect(
           parsed(ChannelFunction.doorSensor, '{"hi":1}'),

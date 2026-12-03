@@ -48,7 +48,7 @@ characters, `git commit` in its own shell call).
     3. `PendingTracker._confirms`: `Open() || Close() || OpenClose()` → true (the valve rule comes in T2).
   - Done when: `just check` passes; no function `supports` the new kinds yet, so no UI offers them.
 
-- [ ] **T2: Six functions, `ValveState` and their display, read-only**
+- [x] **T2: Six functions, `ValveState` and their display, read-only**
   - Traces: design §5.1 Domain (functions, `kind`, `StateKind.valve`, `ValveState`, `canOpen`, `needsConfirmation`);
     §5.2 Adapter (binary branch for 10/20/30/90, shutter branch for 950, valve keys); §5.4 Card (valve value and
     secondary line, alarm style, gate/lock value line, built-in icons, user icon index); §5.5 Pending (valve rule);

@@ -212,5 +212,6 @@ bool _isKind(ChannelState s, StateKind kind) => switch (kind) {
   StateKind.tank => s is TankState,
   StateKind.electricityMeter => s is ElectricityMeterState,
   StateKind.impulseCounter => s is ImpulseCounterState,
+  StateKind.valve => s is ValveState,
   StateKind.unsupported => s is UnsupportedState,
 };
