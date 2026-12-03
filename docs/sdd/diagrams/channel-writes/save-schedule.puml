@@ -12,21 +12,28 @@ User -> screen : Save
 screen -> list : saveSchedule(channel, edited)
 list -> uc : call(channel, edited)
 note right of uc : checks 672 quarters, program keys and modes,\nchanged setpoints the mode uses in range,\nHEAT_COOL offset; else InvalidSchedule
+alt schedule fails a check
+  uc --> list : InvalidSchedule
+  list --> screen : InvalidSchedule
+  screen -> User : message under the app bar, edits kept
+else valid
 uc -> rest : saveSchedule(channelId, edited)
 rest -> cloud : PUT /channels/{id}\n{"config": {"weeklySchedule": W},\n "configBefore": {"weeklySchedule": source}}
 note right of rest : source = weeklySchedule JSON as loaded\n(values and JSON types kept);\nW = source with edited quarters and setpoints
 alt 200
   cloud --> rest : 200
-  rest --> list : ok
+  rest --> uc : ok
+  uc --> list : ok
   list -> rest : reload(): new generation, listChannels()
   rest -> cloud : GET /channels?include=location,state
   cloud --> rest : channels
-  note right of list : a poll started earlier drops its result;\nif this reload fails: banner, the save still\ncounts, the next poll loads the list
+  note right of list : a poll whose list was replaced\nwhile it ran drops its result;\nif this reload fails: banner, the save still\ncounts, the next poll loads the list
   list --> screen : ok
   screen -> User : close, "Schedule saved"
 else 409 (changed elsewhere since loaded)
   cloud --> rest : 409
-  rest --> list : Conflict
+  rest --> uc : Conflict
+  uc --> list : Conflict
   list -> rest : reload(): new generation, listChannels()
   rest -> cloud : GET /channels?include=location,state
   cloud --> rest : channels (newer schedule)
@@ -38,12 +45,15 @@ else 409 (changed elsewhere since loaded)
   end
 else 401/403
   cloud --> rest : 401/403
-  rest --> list : Unauthorized
+  rest --> uc : Unauthorized
+  uc --> list : Unauthorized
   list -> User : signed out, sign-in screen with the reason
 else other 4xx, 5xx, network
   cloud --> rest : 4xx / 5xx / no answer
-  rest --> list : ActionRejected / ServerError / NotReachable
+  rest --> uc : ActionRejected / ServerError / NotReachable
+  uc --> list : error
   list --> screen : error
   screen -> User : message, edits kept
+end
 end
 @enduml

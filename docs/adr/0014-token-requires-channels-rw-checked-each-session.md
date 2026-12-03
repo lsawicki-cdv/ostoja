@@ -35,8 +35,9 @@ have it.
 - Every existing user must generate a new token once; the app tells them at the next start, before anything fails.
 - The token on the phone can now change channel captions and configuration, not only read and act; it stays in
   Keystore-backed secure storage, never logged, revocable from the cloud web UI.
-- One extra `GET token-info` per session start. When it cannot complete (no network, 5xx), the list opens as before
-  and the check runs again at the next start; a write refused with 403 then signs the user out, as any 401/403 does.
+- One extra `GET token-info` per session start, run alongside the first list load so it never delays the list. When
+  it cannot complete (no network, 5xx), the list stays and the check runs again at the next start; a write refused
+  with 403 then signs the user out, as any 401/403 does.
 - The live suite's token needs `channels_rw` too; the live suite still sends no `PUT`.
 - The Rust cloud (M9) must implement `token-info` and the scope names compatibly, as ADR-0002 already required for the
   REST subset.
