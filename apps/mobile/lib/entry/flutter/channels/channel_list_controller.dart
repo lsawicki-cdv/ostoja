@@ -89,13 +89,15 @@ class ChannelListController extends ChangeNotifier {
     final generation = ++_generation;
     final current = _channels;
     final full = current == null || _reloadPending;
+    final reloads = _reloads;
     try {
       final fresh = full ? await _list() : await _refreshStates(current);
       // A reload replaced the list while this poll ran: its result is stale.
       if (!identical(_channels, current)) return;
       _channels = fresh;
-      _reloadPending = false;
-      _banner = null;
+      // Only a full poll that no reload outlived or followed clears the flag.
+      if (full && reloads == _reloads) _reloadPending = false;
+      if (!_reloadPending) _banner = null;
       tracker.onRefresh(fresh, startedAt: generation);
     } on DomainError catch (e) {
       if (!identical(_channels, current)) return;
@@ -121,7 +123,7 @@ class ChannelListController extends ChangeNotifier {
       _banner = null;
       tracker.onRefresh(fresh, startedAt: generation);
     } on DomainError catch (e) {
-      if (reload != _reloads) return;
+      if (reload != _reloads || _disposed) return;
       _reloadPending = true;
       _handle(e);
     }

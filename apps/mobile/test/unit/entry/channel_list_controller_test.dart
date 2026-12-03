@@ -79,6 +79,7 @@ class GatedRepository extends FakeChannelRepository {
   final refreshes = <Completer<void>>[];
   bool gateLists = false;
   bool gateRefreshes = false;
+  int listCalls = 0;
 
   @override
   Future<List<Channel>> listChannels() {
@@ -88,8 +89,6 @@ class GatedRepository extends FakeChannelRepository {
     lists.add(c);
     return c.future;
   }
-
-  int listCalls = 0;
 
   @override
   Future<Map<int, ({ChannelState state, bool online})>> channelStates(
@@ -329,11 +328,13 @@ void main() {
         await controller.rename(controller.channels!.single, 'New');
         final replaced = controller.channels;
         final seen = notified;
+        controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
         repo.refreshes.single.complete();
         await poll;
         await settle();
         expect(controller.channels, same(replaced));
         expect(notified, seen);
+        expect(controller.tracker.statusOf(1), isNotNull);
         expect(controller.channels!.single.caption, 'New');
       },
     );
@@ -352,10 +353,12 @@ void main() {
         repo.lists.single.complete(repo.channels);
         await write;
         final replaced = controller.channels;
+        controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
         repo.refreshes.single.complete();
         await poll;
         await settle();
         expect(controller.channels, same(replaced));
+        expect(controller.tracker.statusOf(1), isNotNull);
         expect(controller.channels!.single.caption, 'New');
       },
     );
@@ -383,6 +386,85 @@ void main() {
       repo.lists[0].complete(renamed('first'));
       await first;
       expect(controller.channels!.single.caption, 'second');
+    });
+
+    test('a failed reload keeps a state-only poll from clearing it', () async {
+      await refresh();
+      repo.gateRefreshes = true;
+      final poll = controller.poll.refreshNow();
+      await settle();
+      repo.gateLists = true;
+      final reload = controller.reload();
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await reload;
+      expect(controller.banner, isNotNull);
+      repo.refreshes.single.complete();
+      await poll;
+      await settle();
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      repo.gateRefreshes = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+      expect(controller.banner, isNull);
+    });
+
+    test('a full poll started before a failed reload keeps the flag', () async {
+      await refresh();
+      repo.gateLists = true;
+      final first = controller.reload();
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await first;
+      final poll = controller.poll.refreshNow();
+      await settle();
+      final second = controller.reload();
+      await settle();
+      repo.lists[2].completeError(const NotReachable('y'));
+      await second;
+      repo.lists[1].complete(repo.channels);
+      await poll;
+      await settle();
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+    });
+
+    test('Conflict whose reload fails is rethrown, reload pending', () async {
+      await refresh();
+      saveSchedule.error = const Conflict('changed');
+      repo.gateLists = true;
+      final write = controller.saveSchedule(
+        controller.channels!.single,
+        edited,
+      );
+      final thrown = expectLater(write, throwsA(isA<Conflict>()));
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await thrown;
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+    });
+
+    test('of two overlapping reloads a stale error is ignored', () async {
+      await refresh();
+      repo.gateLists = true;
+      final first = controller.reload();
+      final second = controller.reload();
+      await settle();
+      repo.lists[1].complete(renamed('second'));
+      await second;
+      repo.lists[0].completeError(const Unauthorized('gone'));
+      await first;
+      expect(unauthorized, isEmpty);
+      expect(controller.banner, isNull);
     });
 
     test('Conflict reloads and is rethrown', () async {

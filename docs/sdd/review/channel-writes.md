@@ -45,6 +45,17 @@ Reads: docs/sdd/plan/channel-writes.md
   120 — noted, not fixed: T9 edits the token docs again and rewraps it
 - T3 code review 1 · Minor 2 — the `apps/mobile/README.md` edit is outside T3's `Files:`; acceptable, recorded as
   the "T3" departure; T9 step 3 then only rewraps that file — noted, not fixed: no change needed
+- T4 code review 1 · Important 1 — `channel_list_controller.dart` `_refresh` cleared the pending-reload flag and the
+  banner on any kept poll, so a state-only poll after a failed reload stopped the next full load — fixed in T4
+- T4 code review 1 · Minor 1 — `reload()` error branch lacked the later-reload and dispose guard of its success
+  branch — fixed in T4
+- T4 code review 1 · Minor 2 — the dropped-poll tests did not assert the tracker untouched, and no test covered a
+  failing reload after a `Conflict` — fixed in T4
+- T4 code review 1 · Minor 3 — `GatedRepository.listCalls` declared after the method using it — fixed in T4
+- T4 code review 1 · Minor 4 — a short comment on the identity-drop `return` in `_refresh` would help — noted, not
+  fixed: the existing comment covers it
+- T4 code review 1 · Minor 5 — the tests were written after the code; the reviewer confirmed they fail without the
+  identity check and the `_reloads` check — noted, not fixed: no effect on the result
 
 ## Summary
 

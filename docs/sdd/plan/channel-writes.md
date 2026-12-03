@@ -119,7 +119,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     5. `just goldens` for the sign-in golden; images committed.
   - Done when: `just check` passes; sign-in images committed.
 
-- [ ] **T4: List controller writes and reload rules**
+- [x] **T4: List controller writes and reload rules**
   - Traces: design §5.4 List controller; §10 Channel list loading; threats W3, W10
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart` (new `required` parameters
     `renameChannel` and `saveSchedule`), `apps/mobile/lib/entry/config/app.dart` (passes them), and every other place
