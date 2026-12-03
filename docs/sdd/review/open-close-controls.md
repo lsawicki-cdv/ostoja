@@ -31,6 +31,16 @@ Reads: docs/sdd/plan/open-close-controls.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
+- T6 (hook)
+  - Planned: the T6 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `CLAUDE.md`, `apps/mobile/patrol_test/app_test.dart`
+- T6 (dialog golden)
+  - Planned: the confirmation dialog over the list is an alchemist golden
+  - Done: `confirm_dialog.png` comes from a plain `testWidgets` with `matchesGoldenFile`; the list goldens stay alchemist
+  - Why: alchemist's wrapper navigator has no Material localizations, so `showDialog` fails under it
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the implementer did not observe the tests fail before the code; the new kinds and
@@ -59,6 +69,13 @@ Reads: docs/sdd/plan/open-close-controls.md
   the same code path — noted, not fixed: shared code path, covered by the gate test
 - T5 code review 1 · Minor 1 — the sanitiser tests find hand-made entries by `made.length - N` offsets, which each
   later hand-made addition shifts again — noted, not fixed: test style, earlier features use the same pattern
+- T6 code review 1 · Minor 1 — `confirm_dialog.png` is a plain `matchesGoldenFile` with real glyphs, which ADR-0011
+  calls platform-fragile, yet it sits in `goldens/ci/`; the reviewer confirmed alchemist fails with no
+  MaterialLocalizations — noted, not fixed: departure justified; replace with widget assertions if it turns flaky
+- T6 code review 1 · Minor 2 — the dialog golden shows the gate in light and the lock in dark because of the
+  per-channel guard; the comment explains it — noted, not fixed: documented in the test
+- T6 code review 1 · Minor 3 — the "T6 (hook)" bullet lists only the two paths the hook named — noted, not fixed:
+  matches what the hook refused
 
 ## Summary
 

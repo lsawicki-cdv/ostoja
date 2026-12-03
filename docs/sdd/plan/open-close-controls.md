@@ -187,7 +187,7 @@ characters, `git commit` in its own shell call).
   - Done when: `just check` passes; gitleaks passes on the fixture diff; no caption, id or host from the live account
     in the hand-written entries.
 
-- [ ] **T6: Goldens, Patrol, live check and docs**
+- [x] **T6: Goldens, Patrol, live check and docs**
   - Traces: design §2 G6; §5.8 Live check; §5.9 Docs; §8 Golden, Live, UX; §10 CLAUDE.md; threats O8
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/` (images),
     `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `CLAUDE.md`,

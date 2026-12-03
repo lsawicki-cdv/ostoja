@@ -167,6 +167,25 @@ void main() {
     },
   );
 
+  test('a valve parses to a ValveState with its four flags', () async {
+    // Read-only: nothing is sent to the valve, and nothing is printed.
+    final channels = await client.listChannels();
+    final valves = channels.where((c) => c.function == ChannelFunction.valve);
+    if (valves.isEmpty) {
+      markTestSkipped('the account has no valve');
+      return;
+    }
+    final valve = valves.first;
+    expect(valve.actions, containsAll([ActionKind.open, ActionKind.close]));
+    final state = valve.state;
+    expect(state, isA<ValveState>());
+    state as ValveState;
+    expect(state.closed, isA<bool>());
+    expect(state.manuallyClosed, isA<bool>());
+    expect(state.flooding, isA<bool>());
+    expect(state.motorProblem, isA<bool>());
+  });
+
   test('STOP sent to the safe roller shutter is accepted', () async {
     if (safeId == null) {
       markTestSkipped('OSTOJA_LIVE_SAFE_CHANNEL_ID is not set');

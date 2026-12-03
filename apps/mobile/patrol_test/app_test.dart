@@ -548,4 +548,118 @@ void main() {
     await $(find.textContaining('Total ')).waitUntilVisible();
     expect(find.textContaining(' kWh'), findsWidgets);
   });
+
+  patrolTest('open a gate after confirming', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    // The hand-made gate with a sensor reports `hi`; it starts closed.
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final gate = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'CONTROLLINGTHEGATE' &&
+          (c['state'] as Map).containsKey('hi'),
+    );
+    final card = find.byKey(Key('channel-card-${gate['id']}'));
+    final open = find.descendant(of: card, matching: find.text('Open'));
+    final dialog = find.byType(AlertDialog);
+    final confirm = find.descendant(of: dialog, matching: find.text('Open'));
+
+    await _reveal($, open);
+    await $.tester.tap(open);
+    await $.pump(const Duration(milliseconds: 500));
+    await $.tester.tap(
+      find.descendant(of: dialog, matching: find.text('Cancel')),
+    );
+    await $.pump(const Duration(seconds: 1));
+    expect(await _call('GET', '/_control/actions') as List, isEmpty);
+
+    await $.tester.tap(open);
+    await $.pump(const Duration(milliseconds: 500));
+    await $.tester.tap(confirm);
+    await $.pump(const Duration(seconds: 2));
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'OPEN');
+    expect(sent['channelId'], gate['id']);
+    await _until(
+      $,
+      () =>
+          find
+              .descendant(of: card, matching: find.text('Open'))
+              .evaluate()
+              .length >
+          1,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Closed')),
+      findsNothing,
+    );
+  });
+
+  patrolTest('close a valve', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    // The recorded valve is open with no flag set.
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final valve = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'VALVEOPENCLOSE' &&
+          (c['state'] as Map)['closed'] == false,
+    );
+    final card = find.byKey(Key('channel-card-${valve['id']}'));
+    final close = find.descendant(of: card, matching: find.text('Close'));
+
+    await _reveal($, close);
+    await $.tester.tap(close);
+    await $.pump(const Duration(milliseconds: 500));
+    await $.tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Close'),
+      ),
+    );
+    await $.pump(const Duration(seconds: 2));
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['action'], 'CLOSE');
+    expect(sent['channelId'], valve['id']);
+    final state = (await _states()).firstWhere((s) => s['id'] == valve['id']);
+    expect(state['state']['closed'], isTrue);
+  });
+
+  patrolTest('flooded valve cannot be opened', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final channels =
+        await _call('GET', '/api/3/channels?include=state') as List;
+    final valve = channels.cast<Map<String, dynamic>>().firstWhere(
+      (c) =>
+          c['function']['name'] == 'VALVEOPENCLOSE' &&
+          (c['state'] as Map)['flooding'] == true,
+    );
+    final card = find.byKey(Key('channel-card-${valve['id']}'));
+    final open = find.descendant(
+      of: card,
+      matching: find.widgetWithText(TextButton, 'Open'),
+    );
+
+    await _reveal($, open);
+    expect($.tester.widget<TextButton>(open).onPressed, isNull);
+    expect(
+      find.descendant(of: card, matching: find.text('Open it at the valve')),
+      findsOneWidget,
+    );
+    expect(await _call('GET', '/_control/actions') as List, isEmpty);
+  });
 }

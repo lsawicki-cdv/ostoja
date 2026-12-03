@@ -26,6 +26,7 @@ import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
@@ -247,6 +248,45 @@ final _listChannels = [
       hue: 200,
       colorBrightness: 80,
     ),
+  ),
+];
+
+final _openClose = [
+  _ch(1, 'Driveway gate', ChannelFunction.gate, const BinaryState(hi: false)),
+  _ch(2, 'Gate without sensor', ChannelFunction.gate, const BinaryState()),
+  _ch(
+    3,
+    'Front door lock',
+    ChannelFunction.doorLock,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    4,
+    'Garden tap',
+    ChannelFunction.valve,
+    const ValveState(
+      closed: false,
+      manuallyClosed: false,
+      flooding: false,
+      motorProblem: false,
+    ),
+  ),
+  _ch(
+    5,
+    'Cellar valve',
+    ChannelFunction.valve,
+    const ValveState(
+      closed: true,
+      manuallyClosed: false,
+      flooding: true,
+      motorProblem: false,
+    ),
+  ),
+  _ch(
+    6,
+    'Garage door',
+    ChannelFunction.rollerGarageDoor,
+    const ShutterState(shutPercent: 100),
   ),
 ];
 
@@ -481,6 +521,51 @@ void main() {
       onOpenCover: (_) {},
       onOpenLight: (_) {},
     ),
+  });
+
+  ChannelListScreen openCloseList(ChannelListController c) => ChannelListScreen(
+    controller: c,
+    onOpenThermostat: (_) {},
+    onOpenMeter: (_) {},
+    onOpenHistory: (_) {},
+    onOpenCover: (_) {},
+    onOpenLight: (_) {},
+  );
+
+  _screens('open close', _openClose, 1300, {'channels': openCloseList});
+
+  // alchemist's wrapper has no Material localizations for a dialog, so this
+  // one uses a plain widget test: both themes side by side.
+  testWidgets('confirm dialog', (tester) async {
+    tester.view.physicalSize = const Size(_width * 2, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final c = _newList(_openClose);
+    await c.poll.refreshNow();
+    c.poll.onCovered();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          children: [
+            for (final b in Brightness.values) _phone(b, 900, openCloseList(c)),
+          ],
+        ),
+      ),
+    );
+    final gate = _openClose[0];
+    final context = tester.element(find.byType(ChannelListScreen).first);
+    confirmAction(context, gate, const Open());
+    final context2 = tester.element(find.byType(ChannelListScreen).last);
+    // One dialog per channel id at a time, so the dark phone asks about the lock.
+    confirmAction(context2, _openClose[2], const Open());
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(Row).first,
+      matchesGoldenFile('goldens/ci/confirm_dialog.png'),
+    );
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
   });
 
   _screens('cover', _covers, 560, {

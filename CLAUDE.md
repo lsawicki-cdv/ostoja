@@ -122,6 +122,11 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   kWh x 100000 (the adapter sums the non-null ones and divides); impulse counters give `calculated_value`.
 - Functions 960/970 (pump, heat-or-cold-source switch) are read-only: `possibleActions` is empty and `state.on` may be
   absent.
+- Gateway lock 10 and door lock 90 take `OPEN`. Gate 20 and garage door 30 take `OPEN`, `CLOSE` and `OPEN_CLOSE` and
+  report only the paired sensor's `hi` (none without a sensor, so the app shows "—"). Valve 500 takes `OPEN`/`CLOSE`;
+  state `closed`, `manuallyClosed`, `flooding`, `motorProblem`. The cloud refuses `OPEN` (409) while the valve is
+  flooded or closed by hand, treating a missing flag as set. Roller garage door 950 uses the cover actions. The app
+  confirms every action on these six except `STOP` (ADR-0013).
 - Lights (180, 185, 190, 200, 205) use `TURN_ON`/`TURN_OFF` and `SET_RGBW_PARAMETERS` (`brightness`,
   `white_temperature` 0–100, `hue` 0–359 with `color_brightness` 0–100); the staircase timer (300) is a switch.
 
