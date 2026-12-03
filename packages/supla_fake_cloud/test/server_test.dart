@@ -818,4 +818,186 @@ void main() {
       expect(rows.first.keys.where((k) => k.contains('_fae')), isEmpty);
     });
   });
+
+  group('PUT /channels/{id}', () {
+    late int id;
+    late Map<String, dynamic> schedule;
+
+    Map<String, dynamic> copy(Object? v) =>
+        jsonDecode(jsonEncode(v)) as Map<String, dynamic>;
+
+    Future<Map<String, dynamic>> channel() async {
+      final (_, body) = await call('GET', '/api/3/channels');
+      return (body as List).cast<Map<String, dynamic>>().firstWhere(
+        (c) => c['id'] == id,
+      );
+    }
+
+    Future<Map<String, dynamic>> stored() async =>
+        copy((await channel())['config']['weeklySchedule']);
+
+    Future<int> put(Object? body, {int? channelId}) async => (await call(
+      'PUT',
+      '/api/3/channels/${channelId ?? id}',
+      body: body,
+    )).$1;
+
+    Future<int> save(
+      Map<String, dynamic> next, {
+      Map<String, dynamic>? before,
+    }) => put({
+      'config': {'weeklySchedule': next},
+      if (before != null) 'configBefore': {'weeklySchedule': before},
+    });
+
+    // The schedule with program 1 set to [heat].
+    Map<String, dynamic> withHeat(num heat) {
+      final s = copy(schedule);
+      s['programSettings']['1']['setpointTemperatureHeat'] = heat;
+      return s;
+    }
+
+    setUp(() async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: ['channels_r', 'channels_rw', 'channels_ea'],
+      );
+      final c = await channelByFunction(
+        'HVAC_THERMOSTAT_HEAT_COOL',
+        handmade: true,
+      );
+      id = c['id'] as int;
+      schedule = copy(c['config']['weeklySchedule']);
+      for (final p in schedule['programSettings'].values) {
+        p['setpointTemperatureCool'] = null;
+      }
+    });
+
+    test('renames and the next list shows the caption', () async {
+      final (status, body) = await call(
+        'PUT',
+        '/api/3/channels/$id',
+        body: {'caption': 'Salon'},
+      );
+      expect(status, 200);
+      expect((body as Map)['caption'], 'Salon');
+      expect((await channel())['caption'], 'Salon');
+    });
+
+    test('rejects bad captions, extra keys and unknown ids', () async {
+      expect(await put({'caption': 'x' * 100}), 200);
+      expect(await put({'caption': 'x' * 101}), 400);
+      expect(await put({'caption': 5}), 400);
+      expect(await put({'caption': 'a', 'other': 1}), 400);
+      expect(await put({'other': 1}), 400);
+      expect(await put({'caption': 'a'}, channelId: 999999), 404);
+    });
+
+    test(
+      'rejects config other than a schedule on a channel with one',
+      () async {
+        expect(
+          await put({
+            'config': {'weeklySchedule': schedule, 'other': 1},
+          }),
+          400,
+        );
+        expect(
+          await put({
+            'config': {'other': 1},
+          }),
+          400,
+        );
+        final plain = await channelByFunction('HVAC_THERMOSTAT');
+        expect(
+          await put({
+            'config': {'weeklySchedule': schedule},
+          }, channelId: plain['id'] as int),
+          400,
+        );
+      },
+    );
+
+    test('rejects an invalid schedule', () async {
+      final short = copy(schedule);
+      (short['quarters'] as List).removeLast();
+      expect(await save(short), 400);
+
+      final unknown = copy(schedule);
+      unknown['quarters'][0] = 9;
+      expect(await save(unknown), 400);
+
+      final text = copy(schedule);
+      text['quarters'][0] = 'a';
+      expect(await save(text), 400);
+
+      final missing = copy(schedule);
+      (missing['programSettings']['1'] as Map).remove(
+        'setpointTemperatureCool',
+      );
+      expect(await save(missing), 400);
+
+      expect(await save(withHeat(4)), 400);
+      expect(await save(withHeat(31)), 400);
+
+      final gap = copy(schedule);
+      gap['programSettings']['1'] = {
+        'mode': 'HEAT_COOL',
+        'setpointTemperatureHeat': 20,
+        'setpointTemperatureCool': 21,
+      };
+      expect(await save(gap), 400);
+      gap['programSettings']['1']['setpointTemperatureCool'] = 22;
+      expect(await save(gap), 200);
+    });
+
+    test('stores a valid save with a matching configBefore', () async {
+      final next = withHeat(22);
+      expect(await save(next, before: await stored()), 200);
+      expect(await stored(), next);
+    });
+
+    test('answers 409 when the schedule changed since it was loaded', () async {
+      final loaded = await stored();
+      final other = withHeat(19);
+      cloud.setSchedule(id, other);
+      expect(await save(withHeat(23), before: loaded), 409);
+      expect(await stored(), other);
+    });
+
+    test('a save equal to the stored schedule is a no-op', () async {
+      final loaded = await stored();
+      cloud.setSchedule(id, withHeat(19));
+      expect(await save(withHeat(19), before: loaded), 200);
+      expect(await stored(), withHeat(19));
+    });
+
+    test('a save equal to configBefore keeps the stored schedule', () async {
+      final loaded = copy(schedule);
+      cloud.setSchedule(id, withHeat(19));
+      expect(await save(loaded, before: loaded), 200);
+      expect(await stored(), withHeat(19));
+    });
+
+    test('answers 403 without channels_rw', () async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: ['channels_r', 'channels_ea'],
+      );
+      expect(await put({'caption': 'a'}), 403);
+      expect(await save(schedule), 403);
+    });
+
+    test('reset restores the fixture caption and schedule', () async {
+      final caption = (await channel())['caption'];
+      final original = await stored();
+      expect(await put({'caption': 'Salon'}), 200);
+      expect(await save(withHeat(22)), 200);
+      expect((await call('POST', '/_control/reset')).$1, 204);
+      expect((await channel())['caption'], caption);
+      expect(await stored(), original);
+    });
+  });
 }

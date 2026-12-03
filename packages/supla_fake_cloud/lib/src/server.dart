@@ -71,6 +71,10 @@ class FakeSuplaCloud {
   int get port => _server.port;
   String get url => 'http://127.0.0.1:$port';
 
+  /// Replaces a channel's stored schedule, as another client would.
+  void setSchedule(int channelId, Map<String, dynamic> schedule) =>
+      _state.setSchedule(channelId, schedule);
+
   Future<void> close() => _server.close(force: true);
 
   Future<void> _handle(HttpRequest req) async {
@@ -197,6 +201,22 @@ class FakeSuplaCloud {
       case ('PATCH', ['channels', final id]):
         _state.apply(int.parse(id), await _json(req));
         req.response.statusCode = 202;
+      case ('PUT', ['channels', final id]):
+        if (_scopes != null && !_scopes.contains('channels_rw')) {
+          throw Rejected(403);
+        }
+        final body = await _json(req);
+        final keys = body.keys.toSet();
+        final Map<String, dynamic> result;
+        if (keys.length == 1 && keys.contains('caption')) {
+          result = _state.rename(int.parse(id), body);
+        } else if (keys.contains('config') &&
+            keys.difference({'config', 'configBefore'}).isEmpty) {
+          result = _state.writeConfig(int.parse(id), body);
+        } else {
+          throw Rejected(400);
+        }
+        _send(req, 200, result);
       default:
         throw Rejected(404);
     }

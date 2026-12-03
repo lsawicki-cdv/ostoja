@@ -1915,4 +1915,73 @@ void main() {
       expect(requests, isEmpty);
     });
   });
+
+  group('writes against the fake cloud', () {
+    Future<void> restart(List<String>? scopes) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(token: _token, scopes: scopes);
+      account = CloudAccount(baseUrl: Uri.parse(cloud.url), token: _token);
+      client = SuplaCloudRestClient(account);
+    }
+
+    Future<Channel> thermostat() =>
+        byFunction(ChannelFunction.thermostatHeatCool);
+
+    // The schedule with program 1 heating to [heat].
+    WeeklySchedule withHeat(WeeklySchedule s, double heat) => s.copyWith(
+      programs: {
+        ...s.programs,
+        1: Program(mode: s.programs[1]!.mode, heat: heat),
+      },
+    );
+
+    test('rename then listChannels shows the caption', () async {
+      final id = (await thermostat()).id;
+      await client.rename(id, 'Salon');
+      expect((await thermostat()).caption, 'Salon');
+    });
+
+    test('load, edit, save, load shows the edit with a new source', () async {
+      final loaded = await thermostat();
+      await client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 22));
+      final again = (await thermostat()).schedule!;
+      expect(again.programs[1]!.heat, 22);
+      expect(again.source, isNot(loaded.schedule!.source));
+    });
+
+    test('a schedule changed meanwhile is a Conflict', () async {
+      final loaded = await thermostat();
+      cloud.setSchedule(loaded.id, {
+        'quarters': List.filled(672, 2),
+        'programSettings': {
+          '2': {
+            'mode': 'HEAT',
+            'setpointTemperatureHeat': 18,
+            'setpointTemperatureCool': null,
+          },
+        },
+      });
+      await expectLater(
+        client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 22)),
+        throwsA(isA<Conflict>()),
+      );
+    });
+
+    test('an invalid schedule is ActionRejected', () async {
+      final loaded = await thermostat();
+      await expectLater(
+        client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 40)),
+        throwsA(isA<ActionRejected>()),
+      );
+    });
+
+    test('scopes without channels_rw are Unauthorized', () async {
+      await restart(['channels_r', 'channels_ea', 'locations_r']);
+      final id = (await thermostat()).id;
+      await expectLater(
+        client.rename(id, 'Salon'),
+        throwsA(isA<Unauthorized>()),
+      );
+    });
+  });
 }

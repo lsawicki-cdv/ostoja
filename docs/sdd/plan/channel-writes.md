@@ -143,7 +143,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     3. `rename`, `saveSchedule`; wiring in `app.dart`.
   - Done when: `just check` passes; existing poll and pending tests still pass.
 
-- [ ] **T5: Fake cloud `PUT /channels/{id}`**
+- [x] **T5: Fake cloud `PUT /channels/{id}`**
   - Traces: design §5.7 Fake cloud; §3 Constraints (cloud validation); §8 Integration, Fake cloud; §10 Fake cloud;
     ADR-0003; threats W4 (no fixture changes), W8
   - Files: `packages/supla_fake_cloud/lib/src/server.dart` (`PUT` route, `FakeSuplaCloud.setSchedule`),

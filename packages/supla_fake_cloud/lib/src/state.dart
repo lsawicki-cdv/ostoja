@@ -136,6 +136,109 @@ class CloudState {
     actions.add({'channelId': id, 'action': action});
   }
 
+  /// Sets the caption of channel [id]; throws [Rejected].
+  Map<String, dynamic> rename(int id, Map<String, dynamic> body) {
+    final channel = _channel(id);
+    final caption = body['caption'];
+    if (caption is! String || caption.runes.length > 100) throw Rejected(400);
+    channel['caption'] = caption;
+    return {...channel};
+  }
+
+  /// A `PUT` with `config` and optional `configBefore`, as the cloud merges
+  /// them; throws [Rejected].
+  Map<String, dynamic> writeConfig(int id, Map<String, dynamic> body) {
+    final channel = _channel(id);
+    final config = body['config'];
+    final before = body['configBefore'];
+    final stored = (channel['config'] as Map?)?['weeklySchedule'];
+    if (config is! Map ||
+        config.length != 1 ||
+        !config.containsKey('weeklySchedule') ||
+        stored == null ||
+        (body.containsKey('configBefore') && before is! Map)) {
+      throw Rejected(400);
+    }
+    final value = config['weeklySchedule'];
+    _validateSchedule(channel['config'] as Map, value);
+    final old = before is Map ? before['weeklySchedule'] : null;
+    if (!_equal(value, stored) && !(old != null && _equal(value, old))) {
+      if (old != null && !_equal(old, stored)) throw Rejected(409);
+      (channel['config'] as Map)['weeklySchedule'] = value;
+    }
+    return {...channel};
+  }
+
+  /// Replaces the schedule of channel [id] as another client would.
+  void setSchedule(int id, Map<String, dynamic> schedule) {
+    final config = _channel(id)['config'] as Map?;
+    if (config == null || !config.containsKey('weeklySchedule')) {
+      throw ArgumentError.value(id, 'id', 'has no schedule');
+    }
+    config['weeklySchedule'] = schedule;
+  }
+
+  Map<String, dynamic> _channel(int id) =>
+      channels.where((c) => c['id'] == id).firstOrNull ?? (throw Rejected(404));
+
+  // As the cloud: 672 quarters, each 0 or a program; programs hold the
+  // setpoints their mode uses within the default constraint, and HEAT_COOL
+  // keeps the minimum gap.
+  void _validateSchedule(Map config, Object? schedule) {
+    if (schedule is! Map) throw Rejected(400);
+    final quarters = schedule['quarters'];
+    final programs = schedule['programSettings'];
+    if (quarters is! List || quarters.length != 672 || programs is! Map) {
+      throw Rejected(400);
+    }
+    final constraints = config['temperatureConstraints'] as Map?;
+    final name = config['defaultTemperatureConstraintName'] ?? 'room';
+    final min = constraints?['${name}Min'] as num?;
+    final max = constraints?['${name}Max'] as num?;
+    final offset = constraints?['heatCoolOffsetMin'] as num? ?? 0;
+    for (final q in quarters) {
+      if (q is! int || (q != 0 && !programs.containsKey('$q'))) {
+        throw Rejected(400);
+      }
+    }
+    for (final p in programs.values) {
+      if (p is! Map ||
+          p['mode'] is! String ||
+          !p.containsKey('setpointTemperatureHeat') ||
+          !p.containsKey('setpointTemperatureCool')) {
+        throw Rejected(400);
+      }
+      final mode = p['mode'];
+      final heat = p['setpointTemperatureHeat'];
+      final cool = p['setpointTemperatureCool'];
+      final usesHeat = mode == 'HEAT' || mode == 'HEAT_COOL';
+      final usesCool = mode == 'COOL' || mode == 'HEAT_COOL';
+      for (final (used, v) in [(usesHeat, heat), (usesCool, cool)]) {
+        if (!used) continue;
+        if (v is! num || (min != null && v < min) || (max != null && v > max)) {
+          throw Rejected(400);
+        }
+      }
+      if (mode == 'HEAT_COOL' && (heat as num) > (cool as num) - offset) {
+        throw Rejected(400);
+      }
+    }
+  }
+
+  // Deep equality of decoded JSON; 21 equals 21.0.
+  bool _equal(Object? a, Object? b) {
+    if (a is Map && b is Map) {
+      return a.length == b.length &&
+          a.keys.every((k) => b.containsKey(k) && _equal(a[k], b[k]));
+    }
+    if (a is List && b is List) {
+      return a.length == b.length &&
+          [for (var i = 0; i < a.length; i++) _equal(a[i], b[i])]
+              .every((e) => e);
+    }
+    return a == b;
+  }
+
   bool _isThermostat(Map<String, dynamic> channel) =>
       channel['functionId'] == 420 || channel['functionId'] == 422;
 

@@ -29,6 +29,12 @@ Reads: docs/sdd/plan/channel-writes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/use_cases/check_saved_token.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`
 
+- T5 (hook)
+  - Planned: the T5 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `supla_cloud_rest_client.dart` `saveSchedule` casts `source['programSettings']` and
@@ -56,6 +62,10 @@ Reads: docs/sdd/plan/channel-writes.md
   fixed: the existing comment covers it
 - T4 code review 1 · Minor 5 — the tests were written after the code; the reviewer confirmed they fail without the
   identity check and the `_reloads` check — noted, not fixed: no effect on the result
+- T5 code review 1 · Minor 1 — `state.dart` `setSchedule` stores the caller's map without copying, so a test that
+  later changes it would change the fake's state — noted, not fixed: no test does; fake-only code
+- T5 code review 1 · Minor 2 — `state.dart` `_validateSchedule` casts the HEAT_COOL setpoints `as num` after an
+  earlier loop already rejected non-numbers; safe but not obvious — noted, not fixed: wording only
 
 ## Summary
 
