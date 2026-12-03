@@ -1,9 +1,11 @@
 # Ostoja
 
 Ostoja is an own implementation of the [SUPLA](https://www.supla.org) home-automation system, kept in one
-monorepo. Milestone M1 is an Android app (Flutter) that signs in to Supla Cloud with a personal access token and
-shows and controls channels: switches, roller shutters, thermostats and read-only sensors. Later milestones add an
-own cloud and devices in Rust and a Mill integration; see [docs/roadmap.md](docs/roadmap.md).
+monorepo. Today it is an Android app (Flutter) that signs in to Supla Cloud with a personal access token and shows
+and controls your channels: switches, lights (dimmers, colour and white temperature), roller shutters and other
+covers, thermostats (on/off, schedule or manual, targets, weekly schedule view), sensors and meters with history
+charts. Later milestones add an own cloud and devices in Rust and a Mill integration; see
+[docs/roadmap.md](docs/roadmap.md).
 
 ## Repository layout
 
@@ -17,20 +19,92 @@ own cloud and devices in Rust and a Mill integration; see [docs/roadmap.md](docs
 
 ## Getting started
 
-Install the toolchain as described in [docs/development-setup.md](docs/development-setup.md): Flutter (version in
-`.flutter-version`), the Android SDK and an emulator, `just`, pre-commit, gitleaks and Trivy. Then:
+The steps below take you from a fresh clone to the app running on an emulator or phone. They were checked on Ubuntu
+24.04; on macOS or Windows install Flutter and the Android SDK as [flutter.dev](https://docs.flutter.dev/get-started)
+describes and the rest is the same.
+
+### 1. Install the tools
+
+To build and launch the app you need:
+
+- git;
+- Flutter at the version in [`.flutter-version`](.flutter-version) (3.47.9);
+- JDK 21;
+- the Android SDK, plus either an emulator (AVD) or an Android phone with USB debugging on.
+
+[docs/development-setup.md](docs/development-setup.md) §1–§6 gives every command for Linux, without Android Studio,
+including the `ostoja_api34` emulator the tests use. Check with:
 
 ```bash
-flutter pub get        # resolves the whole Dart workspace
-just setup-hooks       # gitleaks pre-commit hook
-just check             # format, analyze, unit, widget and integration tests
+flutter doctor          # Flutter and Android toolchain must be ✓
+```
+
+To work on the code you also need `just`, pre-commit, gitleaks and Trivy (§7 of the same file).
+
+### 2. Get the code and its dependencies
+
+```bash
+git clone https://github.com/lsawicki-cdv/ostoja.git
+cd ostoja
+flutter pub get         # resolves the whole Dart workspace (app and fake cloud) from the committed pubspec.lock
+```
+
+### 3. Start an emulator or connect a phone
+
+```bash
+emulator -avd ostoja_api34 -gpu swiftshader &    # see development-setup §6 for GPU options
+adb devices                                       # the emulator or phone must be listed as "device"
+```
+
+### 4. Launch the app
+
+You can sign in to your own Supla Cloud account, or try the app without one against the local fake cloud.
+
+**With your Supla account.** Create a token as described under [Supla Cloud token](#supla-cloud-token) below, then:
+
+```bash
+cd apps/mobile
+flutter run             # debug build on the connected emulator or phone
+```
+
+Paste the token on the sign-in screen. The app shows the cloud address it decoded from the token; confirm it to load
+your channels.
+
+**Without an account (emulator only).** The fake cloud serves recorded, anonymised channels on your computer. In one
+terminal:
+
+```bash
+dart run packages/supla_fake_cloud/bin/serve.dart --port 8080 --advertise-url http://10.0.2.2:8080
+```
+
+It prints `token: <token>`; copy it. In a second terminal run `cd apps/mobile && flutter run` and paste that token on
+the sign-in screen. `10.0.2.2` is your computer as seen from the emulator; only debug builds accept this `http://`
+address, and a phone cannot reach it. The fake cloud forgets every change when it stops.
+
+### 5. Install it on a phone
+
+```bash
+cd apps/mobile
+flutter build apk --release      # build/app/outputs/flutter-apk/app-release.apk
+adb install build/app/outputs/flutter-apk/app-release.apk
+```
+
+The release build is signed with the debug key, so it is for your own devices only, and it accepts only `https://`
+cloud addresses.
+
+### 6. Before you change code
+
+```bash
+just setup-hooks        # gitleaks pre-commit hook
+just check              # format, analyze, unit, widget, golden and integration tests
 ```
 
 ## Checks
 
 | Command | What it runs | Where |
 | --- | --- | --- |
-| `just check` | Format, `flutter analyze`, action-pin lint, unit, widget, integration and fake-cloud tests | Locally and in CI |
+| `just check` | Format, `flutter analyze`, action-pin lint, unit, widget, golden, integration and fake-cloud tests | Locally and in CI |
+| `just goldens` | Regenerates the golden images after a deliberate UI change | Locally |
 | `just ux` | Patrol tests on a running emulator against the fake cloud (`just setup-patrol` once) | Locally, before merging; put the result in the pull request |
 | `just live` | Contract tests against the real Supla Cloud (needs `OSTOJA_LIVE_TOKEN`) | Locally, by hand |
 
