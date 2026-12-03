@@ -591,21 +591,15 @@ void main() {
     'heat and cool': (c) => ThermostatScreen(controller: c, channelId: 5),
   });
 
-  goldenTest(
-    'schedule',
-    fileName: 'schedule',
-    builder: () => GoldenTestGroup(
-      columns: 2,
-      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
-      children: [
-        for (final b in Brightness.values)
-          GoldenTestScenario(
-            name: b.name,
-            child: _phone(b, 900, ScheduleScreen(schedule: _schedule)),
-          ),
-      ],
+  _screens('schedule', _thermostats, 900, {
+    // The editor copies its channel when it opens, so wait for the load.
+    'schedule': (c) => ListenableBuilder(
+      listenable: c,
+      builder: (_, _) => c.channels == null
+          ? const SizedBox()
+          : ScheduleScreen(controller: c, channelId: 4),
     ),
-  );
+  });
 
   _screens('meter', _meters, 640, {
     'electricity': (c) =>

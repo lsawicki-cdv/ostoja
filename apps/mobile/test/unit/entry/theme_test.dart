@@ -44,4 +44,32 @@ void main() {
       ostojaTheme(Brightness.light).colorScheme.surfaceBright,
     );
   });
+
+  group('programColour', () {
+    final scheme = ostojaTheme(Brightness.light).colorScheme;
+
+    test('gives the five fill and text pairs', () {
+      final pairs = [
+        (scheme.surfaceContainerHighest, scheme.onSurface),
+        (scheme.primary, scheme.onPrimary),
+        (scheme.tertiary, scheme.onTertiary),
+        (scheme.secondary, scheme.onSecondary),
+        (scheme.primaryContainer, scheme.onPrimaryContainer),
+      ];
+      for (var i = 0; i < pairs.length; i++) {
+        final c = programColour(scheme, i);
+        expect((c.fill, c.text), pairs[i], reason: 'program $i');
+      }
+    });
+
+    test('repeats the pairs from 1 above 4', () {
+      for (var i = 5; i < 14; i++) {
+        expect(
+          programColour(scheme, i),
+          programColour(scheme, (i - 1) % 4 + 1),
+          reason: 'program $i',
+        );
+      }
+    });
+  });
 }

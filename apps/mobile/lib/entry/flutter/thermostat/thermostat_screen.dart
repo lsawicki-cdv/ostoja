@@ -285,7 +285,8 @@ class _ThermostatScreenState extends State<ThermostatScreen>
               key: const Key('thermostat-schedule'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ScheduleScreen(schedule: channel.schedule!),
+                  builder: (_) =>
+                      ScheduleScreen(controller: list, channelId: channel.id),
                 ),
               ),
               child: const Text('Schedule'),

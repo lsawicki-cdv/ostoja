@@ -41,6 +41,12 @@ Reads: docs/sdd/plan/channel-writes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/entry/flutter/ui/rename_dialog.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/rename_dialog_test.dart`
 
+- T7 (hook)
+  - Planned: the T7 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_grid.dart`, `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`, `apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart`, `apps/mobile/test/unit/entry/theme_test.dart`, `apps/mobile/test/widget/schedule_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `supla_cloud_rest_client.dart` `saveSchedule` casts `source['programSettings']` and
