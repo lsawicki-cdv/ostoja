@@ -1,7 +1,7 @@
 # Design — open-close-controls
 
-Status: draft
-Approved-by: `<name>` · `<YYYY-MM-DD>`
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-03
 Revision: 2 (revision 1 approved by Łukasz Sawicki 2026-12-03; revision 2 routes the light and thermostat screens'
 sends through `confirmAction` as ADR-0013 says, from the plan review)
 Reads: docs/sdd/psp.md, docs/m3-next-features.md, docs/sdd/research/2026-11-30-control-breadth/research.md,
