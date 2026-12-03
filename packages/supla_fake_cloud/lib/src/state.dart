@@ -118,6 +118,9 @@ class CloudState {
         if (_hasTilt(channel)) state?['tiltPercent'] = 100;
       case 'SHUT_PARTIALLY':
         _shutPartially(channel, state, body);
+      case 'OPEN' || 'CLOSE' || 'OPEN_CLOSE':
+        if (body.length != 1) throw Rejected(400);
+        _openClose(channel, state, action as String);
       case 'HVAC_SET_TEMPERATURE':
         final t = body['temperature'];
         final c = (channel['config']?['temperatureConstraints']) as Map?;
@@ -230,6 +233,32 @@ class CloudState {
     state['on'] =
         (state['brightness'] as int? ?? 0) > 0 ||
         (state['color_brightness'] as int? ?? 0) > 0;
+  }
+
+  // A gate or garage door with a sensor shows its movement in `hi` (true is
+  // closed); a valve opens only when no flag is set, as the cloud.
+  void _openClose(
+    Map<String, dynamic> channel,
+    Map<String, dynamic>? state,
+    String action,
+  ) {
+    if (state == null) return;
+    if (channel['functionId'] == 500) {
+      if (action == 'OPEN') {
+        if (state['flooding'] != false || state['manuallyClosed'] != false) {
+          throw Rejected(409);
+        }
+        state['closed'] = false;
+      } else if (action == 'CLOSE') {
+        state['closed'] = true;
+      }
+    } else if (state['hi'] is bool) {
+      state['hi'] = switch (action) {
+        'OPEN' => false,
+        'CLOSE' => true,
+        _ => !(state['hi'] as bool),
+      };
+    }
   }
 
   bool _hasTilt(Map<String, dynamic> channel) =>

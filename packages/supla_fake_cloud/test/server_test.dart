@@ -447,6 +447,121 @@ void main() {
     });
   });
 
+  group('open and close actions', () {
+    Future<List<Map<String, dynamic>>> allByFunction(
+      String function, {
+      required bool handmade,
+    }) async {
+      final (_, body) = await call('GET', '/api/3/channels?include=state');
+      return (body as List)
+          .cast<Map<String, dynamic>>()
+          .where(
+            (c) =>
+                c['function']['name'] == function &&
+                (c['_handmade'] == true) == handmade,
+          )
+          .toList();
+    }
+
+    Future<int> send(int id, Map<String, Object?> body) async =>
+        (await call('PATCH', '/api/3/channels/$id', body: body)).$1;
+
+    Future<int> gateWith({required bool hi}) async {
+      final gates = await allByFunction('CONTROLLINGTHEGATE', handmade: true);
+      return gates.firstWhere(
+            (g) => (g['state'] as Map).containsKey('hi') == hi,
+          )['id']
+          as int;
+    }
+
+    test('OPEN, CLOSE and OPEN_CLOSE move the gate sensor', () async {
+      final id = await gateWith(hi: true);
+      expect((await stateOf(id))['hi'], true);
+      expect(await send(id, {'action': 'OPEN'}), 202);
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+      expect(await send(id, {'action': 'OPEN_CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'OPEN_CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('the garage door sensor moves too', () async {
+      final door = (await allByFunction(
+        'CONTROLLINGTHEGARAGEDOOR',
+        handmade: true,
+      )).single;
+      final id = door['id'] as int;
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('a gate without a sensor and the locks keep their state', () async {
+      final ids = [
+        await gateWith(hi: false),
+        for (final f in ['CONTROLLINGTHEGATEWAYLOCK', 'CONTROLLINGTHEDOORLOCK'])
+          (await allByFunction(f, handmade: true)).single['id'] as int,
+      ];
+      for (final id in ids) {
+        final before = jsonEncode(await stateOf(id));
+        expect(await send(id, {'action': 'OPEN'}), 202);
+        expect(jsonEncode(await stateOf(id)), before);
+      }
+    });
+
+    test('an extra key is 400', () async {
+      final id = await gateWith(hi: true);
+      for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {
+        expect(await send(id, {'action': a, 'percentage': 5}), 400);
+      }
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('OPEN on the flooded valve is 409 and CLOSE is 202', () async {
+      final valve = (await allByFunction(
+        'VALVEOPENCLOSE',
+        handmade: true,
+      )).single;
+      final id = valve['id'] as int;
+      expect(await send(id, {'action': 'OPEN'}), 409);
+      expect((await stateOf(id))['closed'], true);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['closed'], true);
+    });
+
+    test('the recorded valve closes and opens', () async {
+      final valve = (await allByFunction(
+        'VALVEOPENCLOSE',
+        handmade: false,
+      )).single;
+      final id = valve['id'] as int;
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['closed'], true);
+      expect(await send(id, {'action': 'OPEN'}), 202);
+      expect((await stateOf(id))['closed'], false);
+    });
+
+    test('OPEN on a valve with a missing flag is 409', () async {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      final valve = state.channels.firstWhere(
+        (c) => c['functionId'] == 500 && c['_handmade'] != true,
+      );
+      final id = valve['id'] as int;
+      (state.states[id]!['state'] as Map).remove('flooding');
+      expect(
+        () => state.apply(id, {'action': 'OPEN'}),
+        throwsA(isA<Rejected>()),
+      );
+    });
+  });
+
   test('TURN_ON on an off thermostat with no stored mode gives HEAT', () {
     final dir = Directory.systemTemp.createTempSync('fake-cloud-');
     addTearDown(() => dir.deleteSync(recursive: true));

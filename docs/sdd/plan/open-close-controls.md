@@ -160,7 +160,7 @@ characters, `git commit` in its own shell call).
        labelled by `actionLabel`; valve Open disabled while `!canOpen`, with "Open it at the valve" in the row.
   - Done when: `just check` passes; `just goldens` run if any existing golden changes, images committed.
 
-- [ ] **T5: Fake cloud and fixtures for open-close channels**
+- [x] **T5: Fake cloud and fixtures for open-close channels**
   - Traces: design §5.7 Fake cloud and fixtures; §8 Integration, Fake cloud; §10 Fake cloud actions, Sanitiser
     allow-list, Hand-edited recorded entry; ADR-0003; threats O4, O7, O9
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/state.dart`,

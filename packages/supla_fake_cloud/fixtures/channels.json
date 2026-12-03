@@ -2067,7 +2067,10 @@
       "closed": false,
       "extendedState": {
         "batteryLevel": 100
-      }
+      },
+      "manuallyClosed": false,
+      "flooding": false,
+      "motorProblem": false
     }
   },
   {
@@ -4137,6 +4140,271 @@
       "temperatureHeat": 20,
       "temperatureCool": 24,
       "temperatureMain": 22
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 79,
+    "caption": "Channel 79",
+    "iodeviceId": 37,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 10,
+    "function": {
+      "id": 10,
+      "name": "CONTROLLINGTHEGATEWAYLOCK"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 80,
+    "caption": "Channel 80",
+    "iodeviceId": 38,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 90,
+    "function": {
+      "id": 90,
+      "name": "CONTROLLINGTHEDOORLOCK"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 81,
+    "caption": "Channel 81",
+    "iodeviceId": 39,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 20,
+    "function": {
+      "id": 20,
+      "name": "CONTROLLINGTHEGATE"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      },
+      {
+        "id": 90,
+        "name": "OPEN_CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": true
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 82,
+    "caption": "Channel 82",
+    "iodeviceId": 40,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 20,
+    "function": {
+      "id": 20,
+      "name": "CONTROLLINGTHEGATE"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      },
+      {
+        "id": 90,
+        "name": "OPEN_CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED"
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 83,
+    "caption": "Channel 83",
+    "iodeviceId": 41,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 30,
+    "function": {
+      "id": 30,
+      "name": "CONTROLLINGTHEGARAGEDOOR"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      },
+      {
+        "id": 90,
+        "name": "OPEN_CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "hi": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 84,
+    "caption": "Channel 84",
+    "iodeviceId": 42,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 500,
+    "function": {
+      "id": 500,
+      "name": "VALVEOPENCLOSE"
+    },
+    "type": {
+      "id": 7000,
+      "name": "VALVEOPENCLOSE"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "closed": true,
+      "manuallyClosed": false,
+      "flooding": true,
+      "motorProblem": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 85,
+    "caption": "Channel 85",
+    "iodeviceId": 43,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 950,
+    "function": {
+      "id": 950,
+      "name": "ROLLER_GARAGE_DOOR"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 50,
+        "name": "REVEAL_PARTIALLY"
+      },
+      {
+        "id": 51,
+        "name": "SHUT_PARTIALLY"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      },
+      {
+        "id": 10100,
+        "name": "COPY"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 100
     }
   }
 ]

@@ -642,6 +642,69 @@ void main() {
     });
   });
 
+  group('open-close functions against the fake', () {
+    Future<List<Channel>> all(ChannelFunction f) async =>
+        (await client.listChannels()).where((c) => c.function == f).toList();
+
+    test('gates, garage door and locks parse with their actions', () async {
+      final gates = await all(ChannelFunction.gate);
+      final withSensor = gates.firstWhere(
+        (c) => (c.state as BinaryState).hi != null,
+      );
+      final without = gates.firstWhere(
+        (c) => (c.state as BinaryState).hi == null,
+      );
+      const three = {ActionKind.open, ActionKind.close, ActionKind.openClose};
+      expect(withSensor.actions, three);
+      expect(without.actions, three);
+      final garage = (await all(ChannelFunction.garageDoor)).single;
+      expect((garage.state as BinaryState).hi, isFalse);
+      expect(garage.actions, three);
+      for (final f in [ChannelFunction.gatewayLock, ChannelFunction.doorLock]) {
+        final lock = (await all(f)).single;
+        expect(lock.state, isA<BinaryState>());
+        expect((lock.state as BinaryState).hi, isNull);
+        expect(lock.actions, {ActionKind.open});
+      }
+    });
+
+    test('the valves carry their flags and the 950 its position', () async {
+      final valves = (await all(ChannelFunction.valve))
+          .map((c) => c.state as ValveState)
+          .toList();
+      final flooded = valves.singleWhere((v) => v.flooding == true);
+      expect(flooded.closed, isTrue);
+      expect(flooded.canOpen, isFalse);
+      final normal = valves.singleWhere((v) => v.flooding == false);
+      expect((normal.manuallyClosed, normal.motorProblem), (false, false));
+      expect(normal.canOpen, isTrue);
+      final valve = (await all(ChannelFunction.valve)).first;
+      expect(valve.actions, {ActionKind.open, ActionKind.close});
+      final roller = (await all(ChannelFunction.rollerGarageDoor)).single;
+      expect((roller.state as ShutterState).shutPercent, 100);
+      expect(
+        roller.actions,
+        containsAll([ActionKind.reveal, ActionKind.shut, ActionKind.stop]),
+      );
+    });
+
+    test('OPEN on the flooded valve is ActionRejected', () async {
+      final valves = await all(ChannelFunction.valve);
+      final flooded = valves.firstWhere(
+        (c) => (c.state as ValveState).flooding == true,
+      );
+      expect(
+        client.execute(flooded.id, const Open()),
+        throwsA(isA<ActionRejected>()),
+      );
+      final normal = valves.firstWhere(
+        (c) => (c.state as ValveState).flooding == false,
+      );
+      await client.execute(normal.id, const Close());
+      await client.execute(normal.id, const Open());
+    });
+  });
+
   group('errors', () {
     test('401 from a revoked token is Unauthorized', () async {
       await control('revoke-token');

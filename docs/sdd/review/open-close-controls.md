@@ -25,6 +25,11 @@ Reads: docs/sdd/plan/open-close-controls.md
   - Done: all of them are changed as planned; none is outside the plan
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/test/widget/light_screen_test.dart`, `apps/mobile/test/widget/thermostat_screen_test.dart`
+- T5 (hook)
+  - Planned: the T5 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
 ## Findings
 
@@ -52,6 +57,8 @@ Reads: docs/sdd/plan/open-close-controls.md
   cloud lists offers `OPEN`
 - T4 code review 1 · Minor 2 — no test that a valve's buttons are disabled offline; the offline test covers a gate on
   the same code path — noted, not fixed: shared code path, covered by the gate test
+- T5 code review 1 · Minor 1 — the sanitiser tests find hand-made entries by `made.length - N` offsets, which each
+  later hand-made addition shifts again — noted, not fixed: test style, earlier features use the same pattern
 
 ## Summary
 
