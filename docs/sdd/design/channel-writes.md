@@ -219,11 +219,13 @@ ADR-0002).
 - Layout, top to bottom: the program palette, the week grid, a "Set hours…" button, the program list. The layout is
   meant for widths from 360 dp (ux-refresh A3).
   - Colours: `programColour(ColorScheme, int program)` in `ui/theme.dart` (ADR-0010): 0 (Off)
-    `surfaceContainerHighest`, 1 `primary`, 2 `tertiary`, 3 `secondary`, 4 `inversePrimary`; a key above 4 reuses
-    the colours from 1 in turn. Each chip shows its program number. In the grid, a run of equal quarters in one day
-    shows its program number (in the fill's matching on-colour, e.g. `onPrimary`) when the run is at least 16
-    logical pixels tall; shorter runs show colour only, and their program is named in the day column's semantics
-    value and in the program list. This is accepted (§11, ux-refresh §3).
+    `surfaceContainerHighest` with text `onSurface`, 1 `primary`/`onPrimary`, 2 `tertiary`/`onTertiary`, 3
+    `secondary`/`onSecondary`, 4 `primaryContainer`/`onPrimaryContainer`; a key above 4 reuses the pairs from 1 in
+    turn. Each pair is a Material fill and its own text colour, so numbers keep 4.5:1. Each chip shows its program
+    number. In the grid, a run of equal quarters in one day shows its program number in the pair's text colour when
+    the run is at least 16 logical pixels tall; shorter runs show colour only, and their program is named in the day
+    column's semantics value and in the program list. Accepted (§11, ux-refresh §3): grid cells under 48 dp and left
+    out of semantics, short runs without a number, and the fills not checked for 3:1 contrast against each other.
   - Palette: one chip per program key as loaded plus "Off", in its colour; the selected chip is the brush; "Off" is
     selected first.
   - Grid (`entry/flutter/thermostat/schedule_grid.dart`, new): seven columns Monday to Sunday, 96 rows of quarters,
@@ -363,9 +365,10 @@ None.
 - Schedule screen: was read-only with no refresh; now an editor that saves and reloads. Relied on by the schedule
   widget tests and goldens, the `scheduleRangeText` unit tests in `channel_texts_test.dart` and thermostat-modes G5;
   consequence: those tests and goldens change; the `scheduleRangeText` tests stay (it now feeds the day columns'
-  semantics values) and `programText` gets its own. The grid's quarter cells are an exception to ux-refresh's
-  48 dp touch-target rule; the "Set hours…" button and the day columns' semantics action are the accessible path
-  (§11).
+  semantics values) and `programText` gets its own. The grid is an accepted exception to ux-refresh §3:
+  quarter cells under 48 dp and left out of semantics, runs under 16 logical pixels without a number, and program
+  fills not checked for 3:1 against each other; the "Set hours…" button and the day columns' semantics action are
+  the accessible path (§11).
 - Channel list loading: loaded once per session; now also reloaded after each successful rename or schedule save and
   after a schedule conflict, and retried as a full load by the next poll when that reload fails; a poll whose list
   was replaced while it ran drops its result. Relied on by `possibleActions` (ADR-0012), `temperatureRange` and
