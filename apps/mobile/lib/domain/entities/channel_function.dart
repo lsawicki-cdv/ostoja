@@ -163,6 +163,12 @@ enum ChannelFunction {
           kind == ActionKind.shut ||
           kind == ActionKind.stop ||
           kind == ActionKind.shutPartially,
+    gatewayLock || doorLock => kind == ActionKind.open,
+    gate || garageDoor =>
+      kind == ActionKind.open ||
+          kind == ActionKind.close ||
+          kind == ActionKind.openClose,
+    valve => kind == ActionKind.open || kind == ActionKind.close,
     thermostat || thermostatHeatCool =>
       kind == ActionKind.turnOn ||
           kind == ActionKind.turnOff ||

@@ -334,7 +334,7 @@ void main() {
     expect(tester.getSize(blind).width, 360 - 2 * 16);
   });
 
-  screenTest('a shutter without stop is not row-wide', (tester) async {
+  screenTest('a shutter without stop is row-wide too', (tester) async {
     await pump(tester, [
       ch(
         1,
@@ -345,7 +345,7 @@ void main() {
     ], width: 360);
     expect(
       tester.getSize(find.byKey(const Key('channel-card-1'))).width,
-      lessThan(360 - 2 * 16),
+      360 - 2 * 16,
     );
   });
 
@@ -647,6 +647,70 @@ void main() {
     await tester.pump();
     expect(find.byType(AlertDialog), findsNothing);
     expect(repo.executed.map((e) => e.$2).toList(), [isA<Stop>()]);
+  });
+
+  screenTest('gate, lock and valve cards span the full row', (tester) async {
+    await pump(tester, [
+      ch(1, 'Gate', ChannelFunction.gate, state: const BinaryState()),
+      ch(2, 'Lock', ChannelFunction.doorLock, state: const BinaryState()),
+      ch(
+        3,
+        'Valve',
+        ChannelFunction.valve,
+        state: const ValveState(manuallyClosed: false, flooding: false),
+      ),
+      ch(
+        4,
+        'Cover',
+        ChannelFunction.rollerShutter,
+        actions: {ActionKind.reveal, ActionKind.shut},
+        state: const ShutterState(),
+      ),
+      ch(5, 'Lamp', ChannelFunction.lightSwitch),
+    ]);
+    final width = tester.getSize(find.byType(ListView)).width - 32;
+    for (final id in [1, 2, 3, 4]) {
+      expect(
+        tester.getSize(find.byKey(Key('channel-card-$id'))).width,
+        width,
+        reason: 'channel $id',
+      );
+    }
+    expect(
+      tester.getSize(find.byKey(const Key('channel-card-5'))).width,
+      lessThan(width),
+    );
+  });
+
+  screenTest('confirming Open on a gate and a valve sends one Open each', (
+    tester,
+  ) async {
+    await pump(tester, [
+      ch(1, 'Gate', ChannelFunction.gate, state: const BinaryState()),
+      ch(
+        2,
+        'Valve',
+        ChannelFunction.valve,
+        state: const ValveState(manuallyClosed: false, flooding: false),
+      ),
+    ]);
+    for (final caption in ['Gate', 'Valve']) {
+      final card = find.ancestor(
+        of: find.text(caption),
+        matching: find.byType(Card),
+      );
+      await tester.tap(find.descendant(of: card, matching: find.text('Open')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Open'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(repo.executed.map((e) => e.$1).toList(), [1, 2]);
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Open>(), isA<Open>()]);
   });
 
   screenTest('shutter buttons reveal, shut and stop', (tester) async {

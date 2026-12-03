@@ -138,7 +138,7 @@ characters, `git commit` in its own shell call).
   - Done when: `just check` passes; the four screens' tests show every send passes through `confirmAction`
     (ADR-0013); `grep -rn "\.act(" apps/mobile/lib/entry/flutter` helps check no call was missed.
 
-- [ ] **T4: Gate, lock and valve controls, full-row cards**
+- [x] **T4: Gate, lock and valve controls, full-row cards**
   - Traces: design §5.4 Card, list and cover screen (`hasButtonRow`, gate/lock buttons, valve buttons and Open guard,
     offline); §5.1 `supports` for 10, 20, 30, 90, 500; §10 Full-row cards; ADR-0012; threats O1, O4, O5, O6
   - Files: `apps/mobile/lib/domain/entities/channel_function.dart`,

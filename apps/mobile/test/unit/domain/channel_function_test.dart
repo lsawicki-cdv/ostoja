@@ -202,6 +202,11 @@ void main() {
         ...lights,
         ...covers,
         ChannelFunction.rollerGarageDoor,
+        ChannelFunction.gatewayLock,
+        ChannelFunction.gate,
+        ChannelFunction.garageDoor,
+        ChannelFunction.doorLock,
+        ChannelFunction.valve,
       }.contains(f),
     )) {
       expect(supported(f), isEmpty, reason: '$f');
@@ -240,10 +245,6 @@ void main() {
       six.forEach((id, e) {
         expect(ChannelFunction.fromId(id), e.$1);
         expect(e.$1.kind, e.$2);
-        if (e.$1 == ChannelFunction.rollerGarageDoor) return;
-        for (final k in ActionKind.values) {
-          expect(e.$1.supports(k), isFalse, reason: '${e.$1} $k');
-        }
       });
       expect(ChannelFunction.rollerGarageDoor.hasTilt, isFalse);
       expect(
@@ -258,6 +259,22 @@ void main() {
           ActionKind.shutPartially,
         },
       );
+    });
+
+    test('supports the open and close kinds per function', () {
+      Set<ActionKind> supported(ChannelFunction f) => {
+        for (final k in ActionKind.values)
+          if (f.supports(k)) k,
+      };
+      const all = {ActionKind.open, ActionKind.close, ActionKind.openClose};
+      expect(supported(ChannelFunction.gatewayLock), {ActionKind.open});
+      expect(supported(ChannelFunction.doorLock), {ActionKind.open});
+      expect(supported(ChannelFunction.gate), all);
+      expect(supported(ChannelFunction.garageDoor), all);
+      expect(supported(ChannelFunction.valve), {
+        ActionKind.open,
+        ActionKind.close,
+      });
     });
 
     test('needsConfirmation is true except stop, only on the six', () {

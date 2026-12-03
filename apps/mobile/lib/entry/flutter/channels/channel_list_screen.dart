@@ -124,7 +124,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
                           Expanded(child: _card(ch)),
                         ],
                         // Keeps a short last row at the column width.
-                        if (!isShutter(row.first))
+                        if (!hasButtonRow(row.first))
                           for (var i = row.length; i < columns; i++) ...[
                             const SizedBox(width: 8),
                             const Spacer(),
@@ -140,12 +140,12 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     );
   }
 
-  /// Rows of [columns] cards; a shutter card takes a row of its own.
+  /// Rows of [columns] cards; a card with buttons takes a row of its own.
   List<List<Channel>> _rows(List<Channel> group, int columns) {
     final rows = <List<Channel>>[];
     var row = <Channel>[];
     for (final ch in group) {
-      if (isShutter(ch)) {
+      if (hasButtonRow(ch)) {
         if (row.isNotEmpty) rows.add(row);
         rows.add([ch]);
         row = [];

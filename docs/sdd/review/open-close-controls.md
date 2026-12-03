@@ -45,6 +45,13 @@ Reads: docs/sdd/plan/open-close-controls.md
 - T3 code review 2 · Minor 1 — the no-dialog assertion does not prove the light and thermostat sends go through
   `confirmAction`; a direct `list.act` would also pass — noted, not fixed: within the plan's wording, the grep check
   shows all four call sites behind `confirmAction`
+- T4 code review 1 · Important 1 — a "T4 (hook)" departure bullet recorded a hook refusal that did not happen and no
+  real departure — fixed in T4
+- T4 code review 1 · Minor 1 — `channel_card.dart` shows "Open it at the valve" for a blocked valve even if it does
+  not offer `open`; design §5.4 ties the text to a disabled Open button — noted, not fixed: every valve 500 the
+  cloud lists offers `OPEN`
+- T4 code review 1 · Minor 2 — no test that a valve's buttons are disabled offline; the offline test covers a gate on
+  the same code path — noted, not fixed: shared code path, covered by the gate test
 
 ## Summary
 

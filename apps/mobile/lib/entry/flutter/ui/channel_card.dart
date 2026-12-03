@@ -11,8 +11,15 @@ import '../icons/channel_icon.dart';
 import '../pending_tracker.dart';
 import 'temperature_tint.dart';
 
-/// Whether the channel is a shutter (it offers STOP).
-bool isShutter(Channel channel) => channel.offers(ActionKind.stop);
+/// Whether the card shows a row of buttons, which makes it span the row.
+bool hasButtonRow(Channel channel) => const [
+  ActionKind.reveal,
+  ActionKind.shut,
+  ActionKind.stop,
+  ActionKind.open,
+  ActionKind.close,
+  ActionKind.openClose,
+].any(channel.offers);
 
 enum _Attention { none, alarm, warning }
 
@@ -61,11 +68,6 @@ class ChannelCard extends StatelessWidget {
           ? onOpenThermostat
           : null,
   };
-
-  bool get _hasCoverButtons =>
-      channel.offers(ActionKind.reveal) ||
-      channel.offers(ActionKind.shut) ||
-      channel.offers(ActionKind.stop);
 
   _Attention get _attention => switch (channel.state) {
     BinaryState(:final hi) when hi == true && _alarmSensor => _Attention.alarm,
@@ -190,7 +192,7 @@ class ChannelCard extends StatelessWidget {
                       Flexible(child: Text(actionError!)),
                     ],
                   ),
-                if (_hasCoverButtons) _coverButtons(),
+                if (hasButtonRow(c)) _buttons(),
               ],
             ),
           ),
@@ -231,27 +233,37 @@ class ChannelCard extends StatelessWidget {
     );
   }
 
-  Widget _coverButtons() {
-    VoidCallback? on(ChannelAction a) =>
-        channel.online ? () => onAction(a) : null;
+  Widget _buttons() {
+    final channel = this.channel;
+    final blocked = switch (channel.state) {
+      ValveState(:final canOpen) => !canOpen,
+      _ => false,
+    };
     String label(ActionKind k) => actionLabel(channel.function, k);
+    Widget button(
+      ActionKind kind,
+      ChannelAction action, {
+      bool enabled = true,
+    }) => TextButton(
+      onPressed: channel.online && enabled ? () => onAction(action) : null,
+      child: Text(label(kind)),
+    );
     return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (channel.offers(ActionKind.reveal))
-          TextButton(
-            onPressed: on(const Reveal()),
-            child: Text(label(ActionKind.reveal)),
-          ),
+          button(ActionKind.reveal, const Reveal()),
         if (channel.offers(ActionKind.shut))
-          TextButton(
-            onPressed: on(const Shut()),
-            child: Text(label(ActionKind.shut)),
-          ),
+          button(ActionKind.shut, const Shut()),
         if (channel.offers(ActionKind.stop))
-          TextButton(
-            onPressed: on(const Stop()),
-            child: Text(label(ActionKind.stop)),
-          ),
+          button(ActionKind.stop, const Stop()),
+        if (channel.offers(ActionKind.open))
+          button(ActionKind.open, const Open(), enabled: !blocked),
+        if (channel.offers(ActionKind.close))
+          button(ActionKind.close, const Close()),
+        if (channel.offers(ActionKind.openClose))
+          button(ActionKind.openClose, const OpenClose()),
+        if (blocked) const Text('Open it at the valve'),
       ],
     );
   }

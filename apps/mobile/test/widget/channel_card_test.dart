@@ -858,4 +858,77 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
   });
+
+  group('open and close buttons', () {
+    Set<String> labels(WidgetTester tester) => {
+      for (final b in tester.widgetList<TextButton>(find.byType(TextButton)))
+        (b.child! as Text).data!,
+    };
+
+    testWidgets('a gate shows the kinds it offers', (tester) async {
+      await _pump(tester, _ch(ChannelFunction.gate, const BinaryState()));
+      expect(labels(tester), {'Open', 'Close', 'Open/close'});
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.gate,
+          const BinaryState(),
+          actions: {ActionKind.openClose},
+        ),
+      );
+      expect(labels(tester), {'Open/close'});
+    });
+
+    testWidgets('a lock shows Open', (tester) async {
+      await _pump(tester, _ch(ChannelFunction.doorLock, const BinaryState()));
+      expect(labels(tester), {'Open'});
+    });
+
+    testWidgets('buttons are disabled offline', (tester) async {
+      await _pump(
+        tester,
+        _ch(ChannelFunction.gate, const BinaryState(), online: false),
+      );
+      for (final b in tester.widgetList<TextButton>(find.byType(TextButton))) {
+        expect(b.onPressed, isNull);
+      }
+    });
+
+    bool enabled(WidgetTester tester, String label) =>
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, label))
+            .onPressed !=
+        null;
+
+    testWidgets('a valve with both flags false can open and close', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.valve,
+          const ValveState(manuallyClosed: false, flooding: false),
+        ),
+      );
+      expect(enabled(tester, 'Open'), isTrue);
+      expect(enabled(tester, 'Close'), isTrue);
+      expect(find.text('Open it at the valve'), findsNothing);
+    });
+
+    for (final (name, state) in [
+      ('flooding', const ValveState(manuallyClosed: false, flooding: true)),
+      (
+        'closed by hand',
+        const ValveState(manuallyClosed: true, flooding: false),
+      ),
+      ('a missing flag', const ValveState(manuallyClosed: false)),
+    ]) {
+      testWidgets('a valve with $name cannot be opened', (tester) async {
+        await _pump(tester, _ch(ChannelFunction.valve, state));
+        expect(enabled(tester, 'Open'), isFalse);
+        expect(enabled(tester, 'Close'), isTrue);
+        expect(find.text('Open it at the valve'), findsOneWidget);
+      });
+    }
+  });
 }
