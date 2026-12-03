@@ -215,26 +215,34 @@ ADR-0002).
   as today; it now edits. It is opened with the list controller and the channel id. On opening it keeps a copy of
   the controller's current channel (its `schedule`, `temperatureRange` and `heatCoolOffset`) as "the loaded
   channel"; edits start from it and `SaveSchedule` compares against it. The per-day list of range texts is replaced
-  by the grid; `scheduleRangeText` is removed.
-- Layout, top to bottom: the program palette, the week grid with a "Set hours…" button per day, the program list.
+  by the grid; `scheduleRangeText` stays and now gives the day columns' semantics values.
+- Layout, top to bottom: the program palette, the week grid, a "Set hours…" button, the program list. The layout is
+  meant for widths from 360 dp (ux-refresh A3).
   - Colours: `programColour(ColorScheme, int program)` in `ui/theme.dart` (ADR-0010): 0 (Off)
     `surfaceContainerHighest`, 1 `primary`, 2 `tertiary`, 3 `secondary`, 4 `inversePrimary`; a key above 4 reuses
-    the colours from 1 in turn. Each chip and painted cell also shows its program number, so no program is told apart
-    by colour alone.
+    the colours from 1 in turn. Each chip shows its program number. In the grid, a run of equal quarters in one day
+    shows its program number (in the fill's matching on-colour, e.g. `onPrimary`) when the run is at least 16
+    logical pixels tall; shorter runs show colour only, and their program is named in the day column's semantics
+    value and in the program list. This is accepted (§11, ux-refresh §3).
   - Palette: one chip per program key as loaded plus "Off", in its colour; the selected chip is the brush; "Off" is
     selected first.
   - Grid (`entry/flutter/thermostat/schedule_grid.dart`, new): seven columns Monday to Sunday, 96 rows of quarters,
     hour labels every 3 hours; the row height divides the available height, at least 4 logical pixels, and the grid
     scrolls only if the screen is shorter than that. A tap paints one quarter; a drag paints every quarter the finger
     passes over, across days too. The grid scrolls with two fingers only, so one-finger drags always paint. The
-    cells are far below the 48 dp touch target of ux-refresh §3; the day buttons below are the accessible path.
-  - "Set hours…" (ux-refresh §3 accessibility: 48 dp targets, every gesture also a semantics action): one button per
-    day under its column (48 dp, labelled with the day's short name), and the same action on each day column's
-    `Semantics` (label "<day> schedule", with a value naming its ranges as `programText` does, e.g. "06:00–08:00
-    Program 2"). It opens `SetHoursDialog` (`entry/flutter/thermostat/set_hours_dialog.dart`, new): From and To
-    times in 15-minute steps (00:00–24:00, To after From; `+`/`−` buttons and a dropdown each, 48 dp), the program
-    (Off or a loaded key, as chips), and Apply, which paints those quarters of that day as a drag would. Every edit
-    the grid allows is thus also possible with 48 dp controls and a screen reader.
+    cells are far below the 48 dp touch target of ux-refresh §3, so they are excluded from semantics
+    (`ExcludeSemantics`): each day column is one semantics node, label "<day> schedule", value its ranges as
+    `scheduleRangeText` gives them joined by "; " (e.g. "00:00–06:00  off; 06:00–08:00  Program 2 · 21.0 °C"), with
+    a custom semantics action "Set hours" that opens the dialog below with that day selected. The "Set hours…"
+    button and the dialog are the accessible path.
+  - "Set hours…" (ux-refresh §3 accessibility: 48 dp targets, every gesture also a semantics action): one
+    full-width button (48 dp tall, text "Set hours…", key `schedule-set-hours`) under the grid. It opens
+    `SetHoursDialog` (`entry/flutter/thermostat/set_hours_dialog.dart`, new): day chips Mon–Sun (one or more; none
+    selected from the button, the column's day from a column's semantics action), From and To times in 15-minute
+    steps (00:00–24:00; `+`/`−` buttons and a dropdown each, 48 dp; first 00:00 and 01:00), the program (Off or a
+    loaded key, as chips; first the palette's selected brush), Cancel and Apply. Apply is enabled when at least one
+    day is selected and To is after From; it paints those quarters of each selected day as a drag would. Every
+    edit the grid allows is thus also possible with 48 dp controls and a screen reader.
   - Program list: one row per program, `programText` (`channel_texts.dart`, new): "Program 1 · 21.0 °C" for HEAT or
     COOL (the setpoint the mode uses), "Program 1 · heat 20.0 °C, cool 24.0 °C" for HEAT_COOL, "Program 1" for
     NOT_SET or OFF, as the read-only screen named them. Tapping a row opens a dialog with a stepper per setpoint the
@@ -292,7 +300,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Domain | `lib/domain/` | `repositories/channel_repository.dart` (`rename`, `saveSchedule`), `entities/weekly_schedule.dart` (`source`, `copyWith`), `errors/errors.dart` (`Conflict`) |
 | Use cases | `lib/use_cases/` | `save_access_token.dart` (`requiredScopes`), `check_saved_token.dart` (`CheckSavedToken`, new), `sign_out.dart` (unchanged, now also run at start), `rename_channel.dart` (`RenameChannel`, `InvalidCaption`, new), `save_schedule.dart` (`SaveSchedule`, `InvalidSchedule`, new) |
 | Entry / Adapter | `lib/entry/adapters/supla_cloud_rest_client.dart` | `rename`, `saveSchedule`, `PUT` status mapping, `source` |
-| Entry / Framework | `lib/entry/flutter/`, `lib/entry/config/app.dart` | `ui/rename_dialog.dart` (new), `ui/channel_card.dart` (`onLongPress`), `channels/channel_list_screen.dart` (sheet), `channels/channel_list_controller.dart` (`rename`, `saveSchedule`, `reload`), `thermostat/schedule_screen.dart` (editor), `thermostat/schedule_grid.dart` (new), `thermostat/set_hours_dialog.dart` (new), `ui/theme.dart` (`programColour`), `channel_texts.dart` (`programText`; `scheduleRangeText` removed), `thermostat/thermostat_screen.dart` (opens the editor with the controller), `sign_in/sign_in_screen.dart` and `sign_in_controller.dart` (hint and message), `app.dart` (`CheckSavedToken` and `SignOut` at start) |
+| Entry / Framework | `lib/entry/flutter/`, `lib/entry/config/app.dart` | `ui/rename_dialog.dart` (new), `ui/channel_card.dart` (`onLongPress`), `channels/channel_list_screen.dart` (sheet), `channels/channel_list_controller.dart` (`rename`, `saveSchedule`, `reload`), `thermostat/schedule_screen.dart` (editor), `thermostat/schedule_grid.dart` (new), `thermostat/set_hours_dialog.dart` (new), `ui/theme.dart` (`programColour`), `channel_texts.dart` (`programText`), `thermostat/thermostat_screen.dart` (opens the editor with the controller), `sign_in/sign_in_screen.dart` and `sign_in_controller.dart` (hint and message), `app.dart` (`CheckSavedToken` and `SignOut` at start) |
 | Fake cloud | `packages/supla_fake_cloud/` | `lib/src/server.dart` (`PUT`, `FakeSuplaCloud.setSchedule`), `lib/src/state.dart` (caption, schedule, `setSchedule`), `lib/src/sanitiser.dart` (`_scope`), `fixtures/token_info.json` (scope) |
 | Docs | `CLAUDE.md`, `docs/adr/0014-…` | Supla Cloud facts; scope decision |
 
@@ -325,11 +333,11 @@ Approach B (Clean Architecture), as in ADR-0005:
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `requiredScopes`; `CheckSavedToken` (pass; missing scope throws `MissingScopes`; domain errors pass through; nothing cleared); `RenameChannel` (trim, empty, 100 and 101 code points, emoji); `SaveSchedule` (each `InvalidSchedule` rule; NOT_SET and unused null setpoints pass; an unchanged program loaded out of range passes; null range and offset use 5–30 °C and 0; a valid save calls the port with the edited schedule and the loaded `source`); `programText`; `programColour` for 0–5; `WeeklySchedule.copyWith` keeps `source` | `test/unit/` |
+| Unit | `requiredScopes`; `CheckSavedToken` (pass; missing scope throws `MissingScopes`; domain errors pass through; nothing cleared); `RenameChannel` (trim, empty, 100 and 101 code points, emoji); `SaveSchedule` (each `InvalidSchedule` rule; NOT_SET and unused null setpoints pass; an unchanged program loaded out of range passes; null range and offset use 5–30 °C and 0; a valid save calls the port with the edited schedule and the loaded `source`); `programText`; `scheduleRangeText` (kept) for the semantics values; `programColour` for 0–5; `WeeklySchedule.copyWith` keeps `source` | `test/unit/` |
 | Adapter | `MockClient`: rename body exactly `{"caption": ...}`; schedule body exactly `config` + `configBefore`, `configBefore` equal in values and JSON types to the loaded JSON (`21` stays `21`), unknown keys copied, modes unchanged; `PUT` status mapping 200/400/403/409/500/timeout; a 409 to a `PATCH` stays `ActionRejected`; null `source` throws | `test/integration/` |
 | Integration | Rest client against the fake: rename then list shows the caption; save then list shows the schedule; `FakeSuplaCloud.setSchedule` then save gives `Conflict`; invalid schedule 400 → `ActionRejected`; scopes without `channels_rw` → `Unauthorized` on `PUT` | `test/integration/` |
 | Fake cloud | `PUT` body rules, caption length, schedule validation (named constraint, offset), `configBefore` 409 rule and no-op case, 403 without `channels_rw` | `packages/supla_fake_cloud/test/` |
-| Widget | App start with a saved token: missing scope or `Unauthorized` → `SignOut` ran (token and history cleared) and sign-in with the message, `NotReachable` or `ServerError` → list stays, nothing cleared; the check does not delay the first load; sign-in hint; list controller: a poll started before or during `reload()` and ending after it cannot overwrite it, a failed reload is retried by the next poll as a full load; long press (and the semantics action) → sheet → dialog, Save enabled rules, errors kept in the dialog; editor: tap and drag paint, "Set hours…" button and day-column semantics action paint the chosen range (from, to, program limits), 48 dp targets and labels pass the accessibility guideline checks, palette, program dialog limits, Save enabled only after a change, discard prompt, conflict with and without a reloaded schedule, success snack bar | `test/widget/` |
+| Widget | App start with a saved token: missing scope or `Unauthorized` → `SignOut` ran (token and history cleared) and sign-in with the message, `NotReachable` or `ServerError` → list stays, nothing cleared; the check does not delay the first load; sign-in hint; list controller: a poll started before or during `reload()` and ending after it cannot overwrite it, a failed reload is retried by the next poll as a full load; long press (and the semantics action) → sheet → dialog, Save enabled rules, errors kept in the dialog; editor: tap and drag paint, "Set hours…" button and a day column's "Set hours" semantics action open the dialog (day preselected or not), Apply rules (no day, To not after From) and painting of the selected days; the screen passes the accessibility guideline checks (tap target, labels, text contrast) with the grid cells excluded from semantics; the day columns' semantics values; palette, program dialog limits, Save enabled only after a change, discard prompt, conflict with and without a reloaded schedule, success snack bar | `test/widget/` |
 | Golden | Rename dialog; schedule editor (made-up schedule, light and dark), program dialog, set-hours dialog; they replace the read-only schedule goldens | `test/goldens/` |
 | UX (Patrol) | On the fake: rename a channel, see the new caption; paint a range in a thermostat's schedule (drag, then "Set hours…"), save, reopen and see it | `patrol_test/` |
 | Live | `token-info` grants the four scopes; no `PUT`; `STOP` test unchanged | `test/live/` |
@@ -354,7 +362,10 @@ None.
   engineer regenerates the live token with `channels_rw` (§5.8).
 - Schedule screen: was read-only with no refresh; now an editor that saves and reloads. Relied on by the schedule
   widget tests and goldens, the `scheduleRangeText` unit tests in `channel_texts_test.dart` and thermostat-modes G5;
-  consequence: those tests and goldens change, and the `scheduleRangeText` tests become `programText` tests.
+  consequence: those tests and goldens change; the `scheduleRangeText` tests stay (it now feeds the day columns'
+  semantics values) and `programText` gets its own. The grid's quarter cells are an exception to ux-refresh's
+  48 dp touch-target rule; the "Set hours…" button and the day columns' semantics action are the accessible path
+  (§11).
 - Channel list loading: loaded once per session; now also reloaded after each successful rename or schedule save and
   after a schedule conflict, and retried as a full load by the next poll when that reload fails; a poll whose list
   was replaced while it ran drops its result. Relied on by `possibleActions` (ADR-0012), `temperatureRange` and
@@ -385,8 +396,9 @@ None.
 | docs/sdd/design/thermostat-modes.md | 2 Goals | "G5 Show the weekly schedule, read-only, as time ranges per day." | stale | The schedule is edited on a week grid and saved (channel-writes G2–G4) |
 | docs/sdd/design/thermostat-modes.md | 4 Options considered | "On/off and schedule/manual, the heat/cool thermostat 422, and a read-only schedule view are all in." | stale | The schedule is edited since channel-writes (G2–G4) |
 | docs/sdd/design/thermostat-modes.md | 4 Options considered | "(a) Per-day time ranges as text (chosen); (b) a coloured 7×96 grid. (a) is readable on a phone, accessible and needs no colours outside the theme." | stale | The schedule screen is a 7×96 week grid editor, coloured by `programColour` in `ui/theme.dart`, each cell and chip also numbered (channel-writes §4, §5.6) |
-| docs/sdd/design/thermostat-modes.md | 6 Architecture | "`channel_texts.dart` (secondary line, state line, schedule ranges)" | stale | `channel_texts.dart` gives `programText`; `scheduleRangeText` is removed, and `ScheduleScreen` uses `schedule_grid.dart` (channel-writes §5.6, §6) |
-| docs/sdd/design/thermostat-modes.md | 8 Testing approach | "schedule range text" (Unit row), "schedule screen sections and lines" (Widget row), "schedule screen" (Golden row) | stale | Those tests and the golden are replaced by the editor's tests and goldens (channel-writes §8) |
+| docs/sdd/design/thermostat-modes.md | 6 Architecture | "`channel_texts.dart` (secondary line, state line, schedule ranges)" | stale | `channel_texts.dart` also gives `programText`; `scheduleRangeText` now feeds the day columns' semantics values, and `ScheduleScreen` uses `schedule_grid.dart` and `set_hours_dialog.dart` (channel-writes §5.6, §6) |
+| docs/sdd/design/ux-refresh.md | 3 Constraints | "Accessibility targets from the research (K16): text contrast at least 4.5:1, non-text 3:1, touch targets at least 48 dp, every gesture also available as a semantics action." | contradiction | The schedule grid's quarter cells are touch targets below 48 dp and excluded from semantics, and runs under 16 logical pixels show no program number; every grid edit is also offered by the 48 dp "Set hours…" button and each day column's "Set hours" semantics action, through `SetHoursDialog` (channel-writes §5.6). Accepted by the engineer, 2026-12-03 |
+| docs/sdd/design/thermostat-modes.md | 8 Testing approach | "schedule screen sections and lines" (Widget row), "schedule screen" (Golden row) | stale | Those tests and the golden are replaced by the editor's tests and goldens; the "schedule range text" unit tests stay (channel-writes §8) |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Poll | "`RefreshChannelStates` calls `GET /api/3/channels/states` and merges each channel's state and its device's `connected` flag into the loaded channels. A `PollController` runs it every 10 s" | stale | While a reload is pending the poll runs `listChannels` instead, and a poll whose list was replaced while it ran drops its result (channel-writes §5.4) |
 | docs/sdd/design/thermostat-modes.md | 4 Options considered | "loaded with the channel list once per session as `temperatureRange` is" | stale | The list also reloads after each rename, schedule save and schedule conflict (channel-writes §5.4) |
 | docs/sdd/design/thermostat-modes.md | 5.5 Schedule screen | "It shows no controls and does not refresh: it is the schedule as loaded at sign-in or app start." | stale | `ScheduleScreen` is the editor of channel-writes §5.6: a week grid and a program list, no per-day range texts; it shows the schedule as last loaded, which includes reloads after saves and conflicts |
