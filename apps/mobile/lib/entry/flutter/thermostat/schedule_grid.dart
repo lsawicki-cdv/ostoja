@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
+import '../../../domain/entities/weekly_schedule.dart';
+import '../channel_texts.dart';
 import '../ui/theme.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -12,16 +15,22 @@ const _headerHeight = 24.0;
 
 /// The week as seven columns of 96 quarters, Monday first. A tap or a one
 /// finger drag calls [onPaint] with the quarters (0..671) it passed over; two
-/// fingers scroll when the grid is taller than the space it has.
+/// fingers scroll when the grid is taller than the space it has. Each day
+/// column is one semantics node whose "Set hours" action calls [onSetHours]
+/// with the day (0 is Monday).
 class ScheduleGrid extends StatefulWidget {
   const ScheduleGrid({
     super.key,
     required this.quarters,
+    required this.programs,
     required this.onPaint,
+    required this.onSetHours,
   });
 
   final List<int> quarters;
+  final Map<int, Program> programs;
   final ValueChanged<List<int>> onPaint;
+  final ValueChanged<int> onSetHours;
 
   @override
   State<ScheduleGrid> createState() => _ScheduleGridState();
@@ -41,7 +50,7 @@ class _ScheduleGridState extends State<ScheduleGrid> {
     super.dispose();
   }
 
-  void _down(PointerDownEvent e, Size size) {
+  void _down(PointerDownEvent e) {
     _pointers.add(e.pointer);
     if (_pointers.length == 1) {
       _last = e.localPosition;
@@ -104,6 +113,16 @@ class _ScheduleGridState extends State<ScheduleGrid> {
     if (hit.isNotEmpty) widget.onPaint(hit.toList());
   }
 
+  String _ranges(int day) {
+    final schedule = WeeklySchedule(
+      quarters: widget.quarters,
+      programs: widget.programs,
+    );
+    return [
+      for (final r in schedule.day(day + 1)) scheduleRangeText(r, schedule),
+    ].join('; ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -138,17 +157,30 @@ class _ScheduleGridState extends State<ScheduleGrid> {
               Expanded(
                 child: Listener(
                   key: const Key('schedule-grid-cells'),
-                  onPointerDown: (e) => _down(e, size),
+                  onPointerDown: _down,
                   onPointerMove: (e) => _move(e, size),
                   onPointerUp: (e) => _up(e, size),
                   onPointerCancel: _cancel,
-                  child: ExcludeSemantics(
-                    child: Row(
-                      children: [
-                        for (var d = 0; d < 7; d++)
-                          Expanded(child: _Day(d, widget.quarters, rowHeight)),
-                      ],
-                    ),
+                  child: Row(
+                    children: [
+                      for (var d = 0; d < 7; d++)
+                        Expanded(
+                          child: Semantics(
+                            container: true,
+                            label: '${_days[d]} schedule',
+                            value: _ranges(d),
+                            customSemanticsActions: {
+                              const CustomSemanticsAction(
+                                label: 'Set hours',
+                              ): () =>
+                                  widget.onSetHours(d),
+                            },
+                            child: ExcludeSemantics(
+                              child: _Day(d, widget.quarters, rowHeight),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),

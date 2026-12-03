@@ -18,6 +18,7 @@ import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
@@ -80,6 +81,7 @@ Channel _ch(
   ChannelState state, {
   bool online = true,
   ({double min, double max})? range,
+  WeeklySchedule? schedule,
 }) => Channel(
   id: id,
   caption: caption,
@@ -89,6 +91,7 @@ Channel _ch(
   online: online,
   actions: actionsFor(f),
   temperatureRange: range,
+  schedule: schedule,
 );
 
 const _range = (min: 10.0, max: 25.0);
@@ -307,6 +310,34 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('schedule screen', (tester, theme) async {
+    final channel = _ch(
+      4,
+      'Bedroom',
+      ChannelFunction.thermostat,
+      const ThermostatState(
+        temperature: 19.5,
+        targetTemperature: 21,
+        mode: ThermostatMode.heat,
+        scheduleRunning: false,
+      ),
+      range: _range,
+      schedule: WeeklySchedule(
+        quarters: [
+          for (var i = 0; i < 672; i++) (i % 96 >= 24 && i % 96 < 88) ? 1 : 2,
+        ],
+        programs: const {
+          1: Program(mode: ThermostatMode.heat, heat: 21),
+          2: Program(mode: ThermostatMode.heat, heat: 17),
+        },
+      ),
+    );
+    await pumpControlled(tester, theme, [
+      channel,
+    ], (c) => ScheduleScreen(controller: c, channelId: 4));
     await guidelines(tester);
   });
 

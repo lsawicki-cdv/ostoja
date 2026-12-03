@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -17,6 +18,7 @@ import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dar
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_grid.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
@@ -82,6 +84,7 @@ Channel _channel(WeeklySchedule schedule) => Channel(
   online: true,
   actions: actionsFor(ChannelFunction.thermostat),
   temperatureRange: (min: 10.0, max: 25.0),
+  heatCoolOffset: 3,
   schedule: schedule,
 );
 
@@ -107,7 +110,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     WeeklySchedule? schedule,
-    Size size = const Size(800, 600),
+    Size size = const Size(800, 900),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -258,8 +261,231 @@ void main() {
     await pump(tester);
     expect(
       find.descendant(of: cells, matching: find.byType(ExcludeSemantics)),
-      findsOneWidget,
+      findsNWidgets(7),
     );
+  });
+
+  group('day columns', () {
+    testWidgets('are labelled, valued and offer Set hours', (tester) async {
+      final handle = tester.ensureSemantics();
+      final quarters = List.filled(672, 0);
+      for (var i = 24; i < 32; i++) {
+        quarters[i] = 2;
+      }
+      await pump(tester, schedule: _schedule(quarters: quarters));
+      final node = tester.getSemantics(find.bySemanticsLabel('Mon schedule'));
+      expect(
+        node.value,
+        '00:00–06:00  off; 06:00–08:00  Program 2 · 17.0 °C; '
+        '08:00–24:00  off',
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Tue schedule')).value,
+        '00:00–24:00  off',
+      );
+      for (final day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
+        expect(find.bySemanticsLabel('$day schedule'), findsOneWidget);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('the Set hours action opens the dialog on that day', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      tester.semantics.customAction(
+        find.semantics.byLabel('Wed schedule'),
+        const CustomSemanticsAction(label: 'Set hours'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SetHoursDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<FilterChip>(find.byKey(const Key('hours-day-2')))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<FilterChip>(find.byKey(const Key('hours-day-1')))
+            .selected,
+        isFalse,
+      );
+      handle.dispose();
+    });
+  });
+
+  group('Set hours button', () {
+    final button = find.byKey(const Key('schedule-set-hours'));
+
+    testWidgets('opens the dialog with the brush and no day', (tester) async {
+      await pump(tester);
+      await brush(tester, 2);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(SetHoursDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('hours-program-2')))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<DropdownButton<int>>(find.byKey(const Key('hours-from')))
+            .value,
+        0,
+      );
+      expect(
+        tester
+            .widget<DropdownButton<int>>(find.byKey(const Key('hours-to')))
+            .value,
+        4,
+      );
+      expect(
+        tester
+            .widget<TextButton>(find.byKey(const Key('hours-apply')))
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('Apply on two days paints those quarters', (tester) async {
+      await pump(tester);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      for (final k in ['hours-day-0', 'hours-day-6', 'hours-program-1']) {
+        await tester.tap(find.byKey(Key(k)));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('hours-apply')));
+      await tester.pumpAndSettle();
+      expect(saveEnabled(tester), isTrue);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      final quarters = save.saved.single.quarters;
+      expect(
+        [
+          for (var i = 0; i < 672; i++)
+            if (quarters[i] != 0) i,
+        ],
+        [0, 1, 2, 3, 6 * 96, 6 * 96 + 1, 6 * 96 + 2, 6 * 96 + 3],
+      );
+      expect(quarters[0], 1);
+    });
+  });
+
+  group('program list', () {
+    WeeklySchedule withModes() => WeeklySchedule(
+      quarters: List.filled(672, 0),
+      programs: const {
+        1: Program(mode: ThermostatMode.heat, heat: 21.0),
+        2: Program(mode: ThermostatMode.heatCool, heat: 20.0, cool: 24.0),
+        3: Program(mode: ThermostatMode.notSet),
+        4: Program(mode: ThermostatMode.off),
+        5: Program(mode: ThermostatMode.heat, heat: 3.0),
+      },
+      source: Object(),
+    );
+
+    Future<void> openRow(WidgetTester tester, int p) async {
+      await tester.ensureVisible(find.byKey(Key('program-$p')));
+      await tester.tap(find.byKey(Key('program-$p')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pump();
+    }
+
+    testWidgets('shows a row per program, tappable except NOT_SET and '
+        'OFF', (tester) async {
+      await pump(tester, schedule: withModes());
+      expect(find.text('Program 1 · 21.0 °C'), findsOneWidget);
+      expect(
+        find.text('Program 2 · heat 20.0 °C, cool 24.0 °C'),
+        findsOneWidget,
+      );
+      expect(find.text('Program 3'), findsOneWidget);
+      expect(find.text('Program 4'), findsOneWidget);
+      bool tappable(int p) =>
+          tester.widget<ListTile>(find.byKey(Key('program-$p'))).onTap != null;
+      expect(tappable(1), isTrue);
+      expect(tappable(2), isTrue);
+      expect(tappable(3), isFalse);
+      expect(tappable(4), isFalse);
+    });
+
+    testWidgets('steps 0.5 inside the range and changes the program', (
+      tester,
+    ) async {
+      await pump(tester, schedule: withModes());
+      await openRow(tester, 1);
+      await tapKey(tester, 'setpoint-heat-up');
+      await tapKey(tester, 'setpoint-heat-up');
+      await tapKey(tester, 'setpoint-heat-down');
+      expect(find.text('21.5 °C'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('setpoint-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Program 1 · 21.5 °C'), findsOneWidget);
+      expect(saveEnabled(tester), isTrue);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      expect(save.saved.single.programs[1]!.heat, 21.5);
+    });
+
+    testWidgets('stops at the range ends', (tester) async {
+      await pump(tester, schedule: withModes());
+      await openRow(tester, 1);
+      for (var i = 0; i < 20; i++) {
+        await tapKey(tester, 'setpoint-heat-up');
+      }
+      expect(find.text('25.0 °C'), findsOneWidget);
+    });
+
+    testWidgets('cancel leaves the program', (tester) async {
+      await pump(tester, schedule: withModes());
+      await openRow(tester, 1);
+      await tapKey(tester, 'setpoint-heat-up');
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Program 1 · 21.0 °C'), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+    });
+
+    testWidgets('a setpoint outside the range moves inside on its first '
+        'step', (tester) async {
+      await pump(tester, schedule: withModes());
+      await openRow(tester, 5);
+      expect(find.text('3.0 °C'), findsOneWidget);
+      await tapKey(tester, 'setpoint-heat-up');
+      expect(find.text('10.0 °C'), findsOneWidget);
+    });
+
+    testWidgets('HEAT_COOL keeps heat at most cool minus the offset', (
+      tester,
+    ) async {
+      await pump(tester, schedule: withModes());
+      await openRow(tester, 2);
+      // Offset 3 (see _channel): heat may rise to 24 - 3 = 21.
+      for (var i = 0; i < 10; i++) {
+        await tapKey(tester, 'setpoint-heat-up');
+      }
+      expect(find.text('21.0 °C'), findsOneWidget);
+      for (var i = 0; i < 10; i++) {
+        await tapKey(tester, 'setpoint-cool-down');
+      }
+      // Cool cannot go below heat plus the offset.
+      expect(find.text('24.0 °C'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('setpoint-ok')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Program 2 · heat 21.0 °C, cool 24.0 °C'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('the row height fills the space and the grid does not scroll', (
@@ -280,7 +506,7 @@ void main() {
   testWidgets('a short screen gets 4 pixel rows and a scrolling grid', (
     tester,
   ) async {
-    await pump(tester, size: const Size(800, 300));
+    await pump(tester, size: const Size(800, 500));
     expect(tester.getRect(cells).height, 384);
     expect(
       find.descendant(
@@ -292,7 +518,7 @@ void main() {
   });
 
   group('on a short screen', () {
-    const short = Size(800, 300);
+    const short = Size(800, 500);
 
     double offset(WidgetTester tester) => tester
         .state<ScrollableState>(

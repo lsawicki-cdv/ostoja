@@ -301,15 +301,21 @@ String thermostatStateLine(ChannelFunction function, ThermostatState s) {
   return '$base, $mode';
 }
 
-String _clock(int minutes) =>
+/// "06:00" for minutes of the day; 1440 is "24:00".
+String clockText(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
     '${(minutes % 60).toString().padLeft(2, '0')}';
 
 /// "06:00–08:00  Program 1 · 21.0 °C"; program 0 is "off".
 String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
-  final time = '${_clock(range.start)}–${_clock(range.end)}';
+  final time = '${clockText(range.start)}–${clockText(range.end)}';
   if (range.program == 0) return '$time  off';
-  final program = schedule.programs[range.program];
+  return '$time  ${programText(range.program, schedule.programs[range.program])}';
+}
+
+/// "Program 1 · 21.0 °C" (the setpoint the mode uses), "Program 1 · heat
+/// 20.0 °C, cool 24.0 °C" or "Program 1".
+String programText(int key, Program? program) {
   final heat = program?.heat;
   final cool = program?.cool;
   final setpoints = switch (program?.mode) {
@@ -321,6 +327,5 @@ String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
     ],
     _ => <String>[],
   };
-  return '$time  Program ${range.program}'
-      '${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
+  return 'Program $key${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
 }

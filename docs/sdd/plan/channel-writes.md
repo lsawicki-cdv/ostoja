@@ -213,7 +213,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
   - Done when: `just check` passes; images committed. The Patrol test "open a thermostat's schedule" fails from here
     until T9 rewrites it; `just ux` is not run before T9.
 
-- [ ] **T8: Schedule editor: accessible path and program setpoints**
+- [x] **T8: Schedule editor: accessible path and program setpoints**
   - Traces: design §5.6 Schedule editor (day-column semantics, "Set hours…", `SetHoursDialog`, program list and
     setpoint dialog, `programText`, `scheduleRangeText`); §11 ux-refresh §3 exception; threats W2
   - Files: `apps/mobile/lib/entry/flutter/thermostat/set_hours_dialog.dart` (new),
