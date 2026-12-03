@@ -19,7 +19,9 @@ import '../../use_cases/prune_history.dart';
 import '../../use_cases/read_stored_history.dart';
 import '../../use_cases/sync_channel_history.dart';
 import '../../use_cases/refresh_channel_states.dart';
+import '../../use_cases/rename_channel.dart';
 import '../../use_cases/save_access_token.dart';
+import '../../use_cases/save_schedule.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
 import '../adapters/supla_cloud_rest_client.dart';
@@ -279,6 +281,8 @@ class _SignedInState extends State<_SignedIn> {
     pruneHistory: PruneHistory(widget.history),
     executeAction: ExecuteChannelAction(widget.client.repository),
     setTemperature: SetThermostatTemperature(widget.client.repository),
+    renameChannel: RenameChannel(widget.client.repository),
+    saveSchedule: SaveSchedule(widget.client.repository),
     tracker: _tracker,
     onUnauthorized: widget.onUnauthorized,
   );

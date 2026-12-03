@@ -24,6 +24,8 @@ import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 import '../support/channel_actions.dart';
@@ -136,6 +138,8 @@ void main() {
       loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: SaveSchedule(repo),
       tracker: tracker,
       onUnauthorized: unauthorized.add,
     );

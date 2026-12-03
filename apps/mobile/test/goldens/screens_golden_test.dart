@@ -35,7 +35,9 @@ import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
@@ -449,6 +451,8 @@ ChannelListController _newList(List<Channel> channels) {
     loadUserIcons: LoadUserIcons(repo),
     executeAction: ExecuteChannelAction(repo),
     setTemperature: SetThermostatTemperature(repo),
+    renameChannel: RenameChannel(repo),
+    saveSchedule: SaveSchedule(repo),
     tracker: PendingTracker(),
     onUnauthorized: (_) {},
   );

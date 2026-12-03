@@ -5,12 +5,15 @@ import 'package:flutter/foundation.dart';
 import '../../../domain/entities/channel.dart';
 import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/user_icon.dart';
+import '../../../domain/entities/weekly_schedule.dart';
 import '../../../domain/errors/errors.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/load_user_icons.dart';
 import '../../../use_cases/prune_history.dart';
 import '../../../use_cases/refresh_channel_states.dart';
+import '../../../use_cases/rename_channel.dart';
+import '../../../use_cases/save_schedule.dart';
 import '../../../use_cases/set_thermostat_temperature.dart';
 import '../channel_texts.dart';
 import '../pending_tracker.dart';
@@ -27,6 +30,8 @@ class ChannelListController extends ChangeNotifier {
     PruneHistory? pruneHistory,
     required ExecuteChannelAction executeAction,
     required this._setTemperature,
+    required this._renameChannel,
+    required this._saveSchedule,
     required this.tracker,
     required this.onUnauthorized,
   }) : _list = listChannels,
@@ -42,6 +47,8 @@ class ChannelListController extends ChangeNotifier {
   final PruneHistory? _prune;
   final ExecuteChannelAction _execute;
   final SetThermostatTemperature _setTemperature;
+  final RenameChannel _renameChannel;
+  final SaveSchedule _saveSchedule;
   final PendingTracker tracker;
 
   /// Called with the reason when the cloud rejects the token.
@@ -59,6 +66,10 @@ class ChannelListController extends ChangeNotifier {
   int _iconRounds = 2;
   bool _loadingIcons = false;
   int _generation = 0;
+  // Counts reloads only, so a later reload wins over an earlier one.
+  int _reloads = 0;
+  // A reload failed: the next poll runs a full load.
+  bool _reloadPending = false;
   bool _pruned = false;
 
   /// Null until the first load succeeds.
@@ -76,21 +87,67 @@ class ChannelListController extends ChangeNotifier {
 
   Future<void> _refresh() async {
     final generation = ++_generation;
+    final current = _channels;
+    final full = current == null || _reloadPending;
     try {
-      final current = _channels;
-      _channels = current == null
-          ? await _list()
-          : await _refreshStates(current);
+      final fresh = full ? await _list() : await _refreshStates(current);
+      // A reload replaced the list while this poll ran: its result is stale.
+      if (!identical(_channels, current)) return;
+      _channels = fresh;
+      _reloadPending = false;
       _banner = null;
-      tracker.onRefresh(_channels!, startedAt: generation);
+      tracker.onRefresh(fresh, startedAt: generation);
     } on DomainError catch (e) {
+      if (!identical(_channels, current)) return;
       _handle(e);
-      rethrow;
-    } finally {
       _notify();
+      rethrow;
     }
+    _notify();
     unawaited(_loadIconsOnce());
     unawaited(_pruneOnce());
+  }
+
+  /// Loads the list again after a write. A failure is handled like a failed
+  /// poll and leaves the next poll to run a full load.
+  Future<void> reload() async {
+    final generation = ++_generation;
+    final reload = ++_reloads;
+    try {
+      final fresh = await _list();
+      if (reload != _reloads || _disposed) return;
+      _channels = fresh;
+      _reloadPending = false;
+      _banner = null;
+      tracker.onRefresh(fresh, startedAt: generation);
+    } on DomainError catch (e) {
+      if (reload != _reloads) return;
+      _reloadPending = true;
+      _handle(e);
+    }
+    _notify();
+  }
+
+  Future<void> rename(Channel channel, String caption) =>
+      _write(() => _renameChannel(channel.id, caption));
+
+  Future<void> saveSchedule(Channel channel, WeeklySchedule edited) =>
+      _write(() => _saveSchedule(channel, edited));
+
+  /// Rethrows the use case's errors for the dialog or editor to show; only
+  /// `Unauthorized` signs out. A write that succeeded returns normally even
+  /// if the reload fails.
+  Future<void> _write(Future<void> Function() write) async {
+    try {
+      await write();
+    } on Conflict {
+      await reload();
+      rethrow;
+    } on Unauthorized catch (e) {
+      _handle(e);
+      rethrow;
+    }
+    await reload();
   }
 
   /// Runs once, after the first successful load, and is not awaited. Errors
