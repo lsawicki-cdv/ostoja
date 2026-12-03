@@ -59,6 +59,11 @@ Non-goals:
 - Patrol runs locally only (ADR-0006); goldens must be stable on the CI's Linux runner and on developer machines.
 - Tier L1.
 
+> Superseded by channel-writes design §11 · 2026-12-03: accepted exception on the schedule screen: the grid's quarter
+> cells are touch targets below 48 dp and left out of semantics, runs under 16 logical pixels show no program number,
+> and program fills are not checked for 3:1 against each other; every grid edit is also offered by the 48 dp
+> "Set hours…" button and each day column's "Set hours" semantics action (channel-writes design §5.6).
+
 ## 4. Options considered
 
 **Scope.** Visual only (chosen); visual plus reading the thermostat state the cloud already sends (research K18); and

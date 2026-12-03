@@ -1,7 +1,7 @@
 # Design — channel-writes
 
-Status: draft
-Approved-by: `<name>` · `<YYYY-MM-DD>`
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-03
 Reads: docs/sdd/psp.md, docs/m3-next-features.md, docs/sdd/research/2026-11-30-control-breadth/research.md,
 docs/sdd/research/2026-11-30-control-breadth/analysis/findings/gaps-hvac-rename.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/thermostat-modes.md, docs/sdd/threats/thermostat-modes.md,
@@ -106,7 +106,7 @@ Diagram sources: [session-start.puml](../diagrams/channel-writes/session-start.p
 [rename.puml](../diagrams/channel-writes/rename.puml),
 [save-schedule.puml](../diagrams/channel-writes/save-schedule.puml).
 ADRs:
-[0014. The app's token also needs channels_rw, checked at every session start][adr-0014] (proposed, supersedes
+[0014. The app's token also needs channels_rw, checked at every session start][adr-0014] (accepted, supersedes
 ADR-0002).
 
 [adr-0014]: ../../adr/0014-token-requires-channels-rw-checked-each-session.md

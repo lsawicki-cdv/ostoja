@@ -68,6 +68,9 @@ Non-goals:
 - Tier stays L1 for gates, locks and the valve (engineer, 2026-11-30, research open question 4); §7 records it.
 - Supla code is GPL-2.0; nothing is copied.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
+> (ADR-0014).
+
 ## 4. Options considered
 
 **Confirmation (engineer, 2026-12-03).** (a) Confirm gates, garage doors and locks only; (b) confirm only actions

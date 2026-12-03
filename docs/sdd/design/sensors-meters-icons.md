@@ -60,6 +60,9 @@ Non-goals:
 - Supla code is GPL-2.0; this feature copies none of it (research K17 of the M1 research).
 - Tier L1.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
+> (ADR-0014).
+
 ## 4. Options considered
 
 **Scope.** (a) All of M2 in one design; (b) split off history charts into `sensor-history` (chosen); (c) sensors and

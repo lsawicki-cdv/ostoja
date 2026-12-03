@@ -39,6 +39,9 @@ and a new, personal input, the weekly schedule. Threats named:
   `temperatureSetpointChangeSwitchesToManualMode` setting); the state line shows the result on the next refresh.
 - (M10) The app's heat/cool gap check differing from the cloud's: the cloud answers 400, shown as the action error.
 
+> Superseded by channel-writes design §11 · 2026-12-03: M7: the schedule also reloads after each save and on a
+> conflict, which shows a change made elsewhere (channel-writes design §5.4, §5.6).
+
 The engineer added no threats. The design does not change.
 
 Accepted: M1 — a thermostat is switched off with one tap, without a confirmation step.
@@ -47,3 +50,6 @@ Accepted: M5 — the hand-made 422, the offset key, the fake's mode model and th
 are unchecked against a real device; a mismatch shows as an action error or a corrected state.
 Accepted: M7 — the schedule shown is the one loaded at sign-in or app start.
 Accepted: M9 — a target set in schedule mode may switch the device to manual, which the app shows after the fact.
+
+> Superseded by channel-writes design §11 · 2026-12-03: M7: the schedule shown is the one last loaded: at sign-in or
+> app start, or by the reload after a save or a conflict (channel-writes design §5.4).

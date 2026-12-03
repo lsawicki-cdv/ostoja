@@ -46,6 +46,9 @@ garage doors (research K14: high risk for gates, doors and locks, medium-high fo
   storage, exactly `channels_r`, `channels_ea`, `locations_r`, M1 threats T1–T9); the cloud already allowed these
   actions to any client holding the token, and the app adds no capability to it.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the token also holds `channels_rw` (ADR-0014; channel-writes
+> threats).
+
 The engineer added no threats. The design does not change.
 
 Accepted: O1 — there is no PIN or biometric check; anyone holding the unlocked phone can confirm an opening.
