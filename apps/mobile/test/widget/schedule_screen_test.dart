@@ -291,6 +291,54 @@ void main() {
     );
   });
 
+  group('on a short screen', () {
+    const short = Size(800, 300);
+
+    double offset(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(ScheduleGrid),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position
+        .pixels;
+
+    testWidgets('two fingers scroll and paint nothing', (tester) async {
+      await pump(tester, size: short);
+      await brush(tester, 1);
+      final a = await tester.startGesture(cell(tester, 1, 10));
+      final b = await tester.startGesture(cell(tester, 3, 10));
+      await a.moveBy(const Offset(0, -40));
+      await b.moveBy(const Offset(0, -40));
+      await a.up();
+      await b.up();
+      await tester.pump();
+      expect(offset(tester), greaterThan(0));
+      expect(saveEnabled(tester), isFalse);
+    });
+
+    testWidgets('lifting one of two fingers paints nothing', (tester) async {
+      await pump(tester, size: short);
+      await brush(tester, 1);
+      final a = await tester.startGesture(cell(tester, 1, 10));
+      final b = await tester.startGesture(cell(tester, 3, 10));
+      await b.up();
+      await a.moveBy(const Offset(30, 0));
+      await a.up();
+      await tester.pump();
+      expect(saveEnabled(tester), isFalse);
+    });
+
+    testWidgets('one finger paints and does not scroll', (tester) async {
+      await pump(tester, size: short);
+      await brush(tester, 1);
+      await drag(tester, cell(tester, 0, 5), cell(tester, 0, 8));
+      expect(offset(tester), 0);
+      expect(saveEnabled(tester), isTrue);
+    });
+  });
+
   testWidgets('back with edits asks, Keep editing keeps, Discard pops', (
     tester,
   ) async {

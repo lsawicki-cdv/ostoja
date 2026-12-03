@@ -31,6 +31,9 @@ class _ScheduleGridState extends State<ScheduleGrid> {
   final _scroll = ScrollController();
   final _pointers = <int>{};
   Offset? _last;
+  // A single touch paints on its first move or when it lifts, so a second
+  // finger arriving first scrolls without painting.
+  bool _tap = false;
 
   @override
   void dispose() {
@@ -42,9 +45,10 @@ class _ScheduleGridState extends State<ScheduleGrid> {
     _pointers.add(e.pointer);
     if (_pointers.length == 1) {
       _last = e.localPosition;
-      _paint(e.localPosition, e.localPosition, size);
+      _tap = true;
     } else {
       _last = null;
+      _tap = false;
     }
   }
 
@@ -63,12 +67,22 @@ class _ScheduleGridState extends State<ScheduleGrid> {
     }
     final from = _last;
     if (from != null) _paint(from, e.localPosition, size);
+    _tap = false;
     _last = e.localPosition;
   }
 
-  void _up(PointerEvent e) {
+  void _up(PointerUpEvent e, Size size) {
+    final from = _last;
+    if (_tap && from != null && _pointers.length == 1) {
+      _paint(from, from, size);
+    }
+    _cancel(e);
+  }
+
+  void _cancel(PointerEvent e) {
     _pointers.remove(e.pointer);
     _last = null;
+    _tap = false;
   }
 
   /// Paints every cell on the straight line from [from] to [to].
@@ -126,8 +140,8 @@ class _ScheduleGridState extends State<ScheduleGrid> {
                   key: const Key('schedule-grid-cells'),
                   onPointerDown: (e) => _down(e, size),
                   onPointerMove: (e) => _move(e, size),
-                  onPointerUp: _up,
-                  onPointerCancel: _up,
+                  onPointerUp: (e) => _up(e, size),
+                  onPointerCancel: _cancel,
                   child: ExcludeSemantics(
                     child: Row(
                       children: [

@@ -82,6 +82,17 @@ Reads: docs/sdd/plan/channel-writes.md
   `throw e`, losing the stack trace; `on DomainError` would be simpler — noted, not fixed: behaviour is correct
 - T6 code review 1 · Minor 2 — `rename_dialog.dart:68-75` the caption field has no label, so a screen reader names it
   only by the dialog title — noted, not fixed: the design asks for none; T8's accessibility checks cover screens
+- T7 code review 1 · Important 1 — the two-finger scroll in `schedule_grid.dart` had no test; the added tests showed a
+  first finger painted a quarter before a second finger arrived, so a single touch now paints on its first move or
+  on lift — fixed in T7
+- T7 code review 1 · Minor 1 — `schedule_screen.dart` `_save` rethrew unknown errors with `throw e` inside
+  `setState`, losing the stack trace — fixed in T7
+- T7 code review 1 · Minor 2 — `_Palette` used `Colors.transparent`, not a theme colour (ADR-0010) — fixed in T7
+- T7 code review 1 · Minor 3 — the success and conflict pops were guarded differently — fixed in T7
+- T7 code review 2 · Minor 1 — `schedule_grid.dart` `_down` keeps an unused `size` parameter — noted, not fixed:
+  harmless; T8 touches the grid
+- T7 code review 2 · Minor 2 — after a two-finger scroll, a finger left on the grid starts painting on its next move;
+  not pinned by a test — noted, not fixed: no design text forbids it
 
 ## Summary
 

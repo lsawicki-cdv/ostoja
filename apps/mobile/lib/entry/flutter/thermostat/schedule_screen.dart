@@ -84,7 +84,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
     try {
       await _list.saveSchedule(_loaded, edited);
-      navigator.pop();
+      if (mounted) navigator.pop();
       messenger.showSnackBar(const SnackBar(content: Text('Schedule saved')));
     } on Conflict {
       final fresh = _current();
@@ -98,25 +98,29 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         });
         messenger.showSnackBar(const SnackBar(content: Text(_reloaded)));
       } else {
-        navigator.pop();
+        if (mounted) navigator.pop();
         messenger.showSnackBar(const SnackBar(content: Text(_openAgain)));
       }
     } on Unauthorized {
       // The controller has signed out.
       if (mounted) setState(() => _saving = false);
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = switch (e) {
-          ActionRejected(:final message) => message,
-          NotReachable() => cannotReachBanner,
-          ServerError() => serverErrorBanner,
-          InvalidSchedule() => 'This schedule cannot be saved.',
-          _ => throw e,
-        };
-      });
+    } on ActionRejected catch (e) {
+      _fail(e.message);
+    } on NotReachable {
+      _fail(cannotReachBanner);
+    } on ServerError {
+      _fail(serverErrorBanner);
+    } on InvalidSchedule {
+      _fail('This schedule cannot be saved.');
     }
+  }
+
+  void _fail(String message) {
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _error = message;
+    });
   }
 
   Future<void> _confirmDiscard() async {
@@ -223,10 +227,9 @@ class _Palette extends StatelessWidget {
               backgroundColor: programColour(scheme, p).fill,
               selectedColor: programColour(scheme, p).fill,
               labelStyle: TextStyle(color: programColour(scheme, p).text),
-              side: BorderSide(
-                color: p == selected ? scheme.onSurface : Colors.transparent,
-                width: p == selected ? 2 : 0,
-              ),
+              side: p == selected
+                  ? BorderSide(color: scheme.onSurface, width: 2)
+                  : BorderSide.none,
               onSelected: enabled ? (_) => onSelected(p) : null,
             ),
         ],

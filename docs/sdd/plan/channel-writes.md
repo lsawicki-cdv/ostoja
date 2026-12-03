@@ -183,7 +183,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     3. List screen sheet.
   - Done when: `just check` passes; `just goldens` run if a list golden changes.
 
-- [ ] **T7: Schedule editor: grid, palette, Save and conflicts**
+- [x] **T7: Schedule editor: grid, palette, Save and conflicts**
   - Traces: design §5.6 Schedule editor (opening, loaded channel, colours, palette, grid, app bar, Save outcomes);
     §10 Schedule screen; threats W2, W3, W10
   - Files: `apps/mobile/lib/entry/flutter/ui/theme.dart` (`programColour` pairs),
