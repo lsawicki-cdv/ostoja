@@ -1,0 +1,38 @@
+@startuml
+title channel-writes: session start with a saved token (ADR-0014)
+participant "OstojaApp._start" as app
+participant "AccessTokenStore" as store
+participant "CheckSavedToken" as check
+participant "SuplaCloudRestClient" as rest
+participant "Supla Cloud" as cloud
+participant "SignOut" as signout
+
+app -> store : load()
+store --> app : CloudAccount (or none -> sign-in screen)
+app -> check : call(account)
+check -> rest : verify(account)
+rest -> cloud : GET /token-info
+alt all four scopes granted
+  cloud --> rest : scope "channels_r channels_rw channels_ea locations_r"
+  rest --> check : scopes
+  check --> app : ok
+  app -> app : open the channel list (same client)
+else a required scope missing
+  cloud --> rest : scope without channels_rw
+  rest --> check : scopes
+  check --> app : MissingScopes(channels_rw)
+  app -> signout : call()
+  note right of signout : clears token and history store
+  app -> app : close client; sign-in screen\n"The token lacks required scopes: channels_rw.\nMake a new token in Supla Cloud and sign in with it."
+else 401/403
+  cloud --> rest : 401/403
+  rest --> check : Unauthorized
+  check --> app : Unauthorized
+  app -> signout : call()
+  app -> app : close client; sign-in screen with the reason
+else no network, timeout, 5xx
+  rest --> check : NotReachable / ServerError
+  check --> app : NotReachable / ServerError
+  app -> app : open the channel list as today\n(banner; checked again next start)
+end
+@enduml

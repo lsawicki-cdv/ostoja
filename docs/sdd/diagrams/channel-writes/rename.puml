@@ -1,0 +1,36 @@
+@startuml
+title channel-writes: rename a channel
+actor User
+participant "ChannelCard" as card
+participant "RenameDialog" as dialog
+participant "ChannelListController" as list
+participant "RenameChannel" as uc
+participant "SuplaCloudRestClient" as rest
+participant "Supla Cloud" as cloud
+
+User -> card : long press
+card -> User : sheet "Rename"
+User -> dialog : edit caption, Save
+dialog -> list : rename(channel, caption)
+list -> uc : call(channelId, caption)
+note right of uc : trims; 1-100 characters,\nelse InvalidCaption
+uc -> rest : rename(channelId, trimmed)
+rest -> cloud : PUT /channels/{id}\n{"caption": "..."}
+alt 200
+  cloud --> rest : 200 (body not read)
+  rest --> list : ok
+  list -> list : reload(): new generation,\nGET /channels?include=location,state
+  note right of list : a poll started earlier drops its result;\na failed reload shows the banner and\nthe next poll loads the list
+  list --> dialog : ok
+  dialog -> User : close; card shows the new caption
+else 401/403
+  cloud --> rest : 401/403
+  rest --> list : Unauthorized
+  list -> User : signed out, sign-in screen with the reason
+else other 4xx (incl. 409), 5xx, network
+  cloud --> rest : 4xx / 5xx / no answer
+  rest --> list : ActionRejected / Conflict / ServerError / NotReachable
+  list --> dialog : error
+  dialog -> User : message under the field, dialog stays open
+end
+@enduml

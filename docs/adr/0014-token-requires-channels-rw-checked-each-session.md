@@ -24,8 +24,9 @@ have it.
   `channels_ea` and `locations_r`, all four required. The cloud URL comes from the token, with manual entry as
   fallback, as before.
 - The scopes are checked through `GET /api/3/token-info` at sign-in and again at every session start with a saved
-  token. A token missing a required scope is not used: the saved sign-in is cleared and the sign-in screen names the
-  missing scopes and how to make a new token.
+  token. A token missing a required scope, or refused at start, is not used: the app signs out (the token and the
+  on-device history are cleared, as on any loss of access) and the sign-in screen names the missing scopes and how to
+  make a new token.
 - State is kept fresh by polling `GET /api/3/channels/states` while a screen is visible, as ADR-0002 decided.
 - Native SRPC is a later milestone (roadmap M5) and arrives as an additional adapter, as ADR-0002 decided.
 
