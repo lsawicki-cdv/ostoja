@@ -1,7 +1,8 @@
 # Design — open-close-controls
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-03
+Status: draft
+Revision: 2 (revision 1 approved 2026-12-03; revision 2 routes the light and thermostat screens' sends through
+`confirmAction` as ADR-0013 says, from the plan review)
 Reads: docs/sdd/psp.md, docs/m3-next-features.md, docs/sdd/research/2026-11-30-control-breadth/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
 docs/sdd/design/cover-controls.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
@@ -155,8 +156,9 @@ ValveState      closed: bool?, manuallyClosed: bool?, flooding: bool?, motorProb
   at once without a second dialog, and the id is removed when the dialog closes. So two taps within one frame, before
   the dialog's barrier is up, still give one dialog and at most one action.
 - The sending call sites await it before calling `list.act`: `ChannelListScreen`'s `onAction` (every card's buttons
-  and switches) and `CoverScreen`'s `send`. Both await it for every function; for functions without confirmation it
-  completes at once, so behaviour is unchanged apart from one asynchronous step.
+  and switches), `CoverScreen`'s `send`, and every `list.act` call in `LightScreen` and `ThermostatScreen`, so every
+  place that sends an action goes through it, as ADR-0013 says (revision 2). Each awaits it for every function; for
+  functions without confirmation it completes at once, so behaviour is unchanged apart from one asynchronous step.
 - After confirming, the action is sent with the channel as it is then; an offline or flooded state that arrived while
   the dialog was open is left to the cloud (it answers 4xx), as for every action today.
 
@@ -231,7 +233,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Domain | `lib/domain/entities/` | `action_kind.dart`, `channel_action.dart` (`Open`, `Close`, `OpenClose`), `channel_function.dart` (six functions, `kind`, `supports`, `needsConfirmation`), `state_kind.dart` (`valve`), `channel_state.dart` (`ValveState`) |
 | Use cases | `lib/use_cases/` | none changed: `ExecuteChannelAction` sends the new actions as it sends the others |
 | Entry / Adapter | `lib/entry/adapters/supla_cloud_rest_client.dart` | action names and bodies, valve state |
-| Entry / Framework | `lib/entry/flutter/` | `ui/confirm_action.dart` (new), `ui/channel_card.dart` (`hasButtonRow`, valve and gate rows), `channels/channel_list_screen.dart` (`onAction` awaits `confirmAction`; `_rows` uses `hasButtonRow`), `covers/cover_screen.dart` (labels, `send` awaits `confirmAction`), `pending_tracker.dart`, `channel_texts.dart` (`actionLabel`, valve texts, icons), `icons/channel_icon.dart` (valve image index) |
+| Entry / Framework | `lib/entry/flutter/` | `ui/confirm_action.dart` (new), `ui/channel_card.dart` (`hasButtonRow`, valve and gate rows), `channels/channel_list_screen.dart` (`onAction` awaits `confirmAction`; `_rows` uses `hasButtonRow`), `covers/cover_screen.dart` (labels, `send` awaits `confirmAction`), `lights/light_screen.dart` and `thermostat/thermostat_screen.dart` (each `list.act` awaits `confirmAction`), `pending_tracker.dart`, `channel_texts.dart` (`actionLabel`, valve texts, icons), `icons/channel_icon.dart` (valve image index) |
 | Fake cloud | `packages/supla_fake_cloud/` | `lib/src/sanitiser.dart`, `lib/src/state.dart`, `fixtures/channels.json`, `fixtures/states.json` |
 | Docs | `CLAUDE.md`, `docs/adr/0013-confirm-gate-lock-and-valve-actions.md` | Supla Cloud facts; confirmation rule |
 
@@ -258,7 +260,7 @@ Approach B (Clean Architecture), as in ADR-0005:
 | --- | --- | --- |
 | Unit | `fromId` and `kind` for the six functions; `supports`; `needsConfirmation` true for every kind on the six and false for `stop` and for other functions; `ValveState.canOpen` (false when a flag is true or null); `PendingTracker`: valve Open/Close match `closed`, gate actions and `OpenClose` clear on the next refresh; `actionLabel` | `test/unit/` |
 | Integration | Adapter against the fake cloud: the six functions map to their kinds and actions, gate with and without `hi`, valve flags; `OPEN`/`CLOSE`/`OPEN_CLOSE` bodies; the fake answers 409 to `OPEN` on the flooded valve, 202 to `OPEN` on the recorded valve and to `CLOSE`. `MockClient`: a non-bool `closed` or `flooding` gives `ServerError` | `test/integration/` |
-| Widget | `confirmAction`: Cancel, back and outside tap send nothing, confirm sends once, two taps in one frame give one dialog and one action, no dialog for `STOP` or for a switch; card buttons and labels per function and offered actions; gate, lock and valve cards span the row; "—" for a gate without sensor; valve lines, alarm style, Open disabled with its text when a flag is true or missing; cover screen on 950: Open/Close/Stop labels and Set asks first | `test/widget/` |
+| Widget | `confirmAction`: Cancel, back and outside tap send nothing, confirm sends once, two taps in one frame give one dialog and one action, no dialog for `STOP` or for a switch; card buttons and labels per function and offered actions; gate, lock and valve cards span the row; "—" for a gate without sensor; valve lines, alarm style, Open disabled with its text when a flag is true or missing; cover screen on 950: Open/Close/Stop labels and Set asks first; light and thermostat screens still send with no dialog | `test/widget/` |
 | Golden | List with gate, lock, valve (normal and flooded) and 950 cards, light and dark; the confirm dialog | `test/goldens/` |
 | Fake cloud | `apply` for the three actions on gate, garage door, lock and valve (guard, missing flags fail closed, extra key 400); hand-made entries match the fixture files; the sanitiser keeps the three valve flags | `packages/supla_fake_cloud/test/` |
 | Live | §5.8, read-only; no other live change | `test/live/` |
@@ -277,8 +279,9 @@ None.
   six ids. The fake-cloud list shows seven more cards, and the recorded valve's card has Open and Close.
 - Confirmation: no action in the app asked for confirmation; now every action on the six functions except `STOP`
   does (ADR-0013). Relied on by no existing control; consequence: Patrol and widget tests for the new functions
-  confirm the dialog. `onAction` and the cover screen's send become asynchronous for every function; widget tests
-  that expect the action right after a tap may need a `pump`.
+  confirm the dialog. `onAction`, the cover screen's send and the light and thermostat screens' sends become
+  asynchronous for every function (revision 2 adds the last two); widget tests that expect the action right after a
+  tap may need a `pump`.
 - Full-row cards: a card spanned the row when its channel offered `stop` (`isShutter`); now when it offers any button
   action (`hasButtonRow`). Relied on by the list layout and goldens; consequence: gate, lock and valve cards span the
   row, and a cover that offers `reveal` or `shut` without `stop` now spans too (none on the account or in the fake).
