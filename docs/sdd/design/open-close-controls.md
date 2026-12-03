@@ -1,8 +1,9 @@
 # Design — open-close-controls
 
 Status: draft
-Revision: 2 (revision 1 approved 2026-12-03; revision 2 routes the light and thermostat screens' sends through
-`confirmAction` as ADR-0013 says, from the plan review)
+Approved-by: `<name>` · `<YYYY-MM-DD>`
+Revision: 2 (revision 1 approved by Łukasz Sawicki 2026-12-03; revision 2 routes the light and thermostat screens'
+sends through `confirmAction` as ADR-0013 says, from the plan review)
 Reads: docs/sdd/psp.md, docs/m3-next-features.md, docs/sdd/research/2026-11-30-control-breadth/research.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/design/ux-refresh.md,
 docs/sdd/design/cover-controls.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
