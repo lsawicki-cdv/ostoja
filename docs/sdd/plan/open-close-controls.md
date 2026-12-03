@@ -249,3 +249,5 @@ characters, `git commit` in its own shell call).
     `temperature_tint.dart` (…), `channel_card.dart` (…), `temperature_dial.dart` (…) and `channel_screen.dart` (…)."
     What holds now: `ui/` also holds `confirm_action.dart`, the confirmation dialog helper of ADR-0013
     (open-close-controls design §5.3). An accepted ADR is not annotated; this task is the record.
+
+Feature review: PASS — fd95180

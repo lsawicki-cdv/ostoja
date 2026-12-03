@@ -88,8 +88,7 @@ Reads: docs/sdd/plan/open-close-controls.md
 - feature review 1 · Minor 1 — `state.dart` changes `hi` for any non-valve channel that has it, locks included;
   design §5.7 says locks change nothing — added as T7
 - feature review 1 · Minor 2 — the confirm-dialog golden leaves both dialogs open, so ids stay in the top-level
-  guard set for the rest of that test isolate — noted, not fixed: the golden is the last use of those ids in its
-  isolate; T3 Minor 3 already records the guard's test scope
+  guard set for the rest of that test isolate — fixed in T8
 - feature review 1 · Minor 3 — `supla_cloud_rest_client_test.dart` runs Close/Open on the recorded valve with no
   assertion — noted, not fixed: `server_test.dart` asserts that sequence
 - feature review 1 · Minor 4 — the "OPEN on a valve with a missing flag is 409" server test asserts only
@@ -104,8 +103,7 @@ Reads: docs/sdd/plan/open-close-controls.md
   sentence — noted, not fixed: wording only
 - feature review 2 · Minor 1 — `state.dart:239` comment line is 88 characters, the only one over 80 — noted, not
   fixed: same as T7 Minor 1
-- feature review 2 · Minor 2 — confirm-dialog golden leaves its dialogs open — noted, not fixed: as feature review 1
-  Minor 2
+- feature review 2 · Minor 2 — confirm-dialog golden leaves its dialogs open — fixed in T8
 - feature review 2 · Minor 3 — unasserted Close/Open on the recorded valve in the rest-client test — noted, not
   fixed: as feature review 1 Minor 3
 - feature review 2 · Minor 4 — the valve icon is set twice — noted, not fixed: as feature review 1 Minor 5
@@ -121,6 +119,14 @@ Reads: docs/sdd/plan/open-close-controls.md
   not annotated: ADR
 - T8 code review 1 · Minor 1 — `confirm_dialog.png` has a dark scenario-name band at the top of each cell — noted,
   not fixed: the same alchemist wrapper style as the other goldens
+- feature review 3 · Minor 1 — `state.dart:239` comment line over 80 characters — noted, not fixed: as T7 Minor 1
+- feature review 3 · Minor 2 — unasserted Close/Open on the recorded valve — noted, not fixed: as feature review 1
+  Minor 3
+- feature review 3 · Minor 3 — the valve icon is set twice — noted, not fixed: as feature review 1 Minor 5
+- feature review 3 · Minor 4 — `CoverScreen` class doc says "Reveal, Shut, Stop" — noted, not fixed: as feature
+  review 1 Minor 6
+- feature review 3 · Minor 5 — T3–T6 commit subjects are not imperative — noted, not fixed: as feature review 1
+  Minor 7
 
 ## Summary
 
