@@ -226,4 +226,26 @@ characters, `git commit` in its own shell call).
     2. Limit the `hi` change to gates and garage doors (function 20, 30); locks change nothing.
   - Done when: `just check` passes.
 
-Feature review: PASS — ce9e5f5
+- [ ] **T8: Confirm dialog golden through alchemist (ADR-0011)**
+  - Traces: consistency review; ADR-0011; design §5.3 Confirmation; design §8 Testing approach
+  - Files: `apps/mobile/lib/entry/flutter/ui/confirm_action.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/confirm_dialog.png`, `apps/mobile/test/widget/confirm_action_test.dart`
+  - Test first: an alchemist `goldenTest` of the confirmation dialog widget itself (made-up caption, light and dark,
+    for a gate's Open and a 950's Set position), rendered directly rather than through `showDialog`, so alchemist's
+    wrapper needs no Material localizations; `confirm_action_test.dart` still shows the same title and buttons
+    through `confirmAction`.
+  - Steps:
+    1. Expose the dialog widget that `confirmAction` shows (for example `ConfirmActionDialog(verb, caption)`) and have
+       `confirmAction` show it; behaviour unchanged.
+    2. Replace the plain `testWidgets` + `matchesGoldenFile` dialog test with the alchemist `goldenTest`; run
+       `just goldens`; `goldens/ci/confirm_dialog.png` is then an alchemist CI golden (text as blocks).
+  - Done when: `just check` passes; no `matchesGoldenFile` call remains in `apps/mobile/test/goldens/`; ADR-0011 and
+    ux-refresh threats U1 hold again.
+
+- [x] **T9: ADR-0010's list of `ui/` files** — not annotated: ADR
+  - Traces: consistency review
+  - Files: none
+  - Test first: none
+  - Steps: ADR-0010 Decision says "The app's look lives in `apps/mobile/lib/entry/flutter/ui/`: `theme.dart` (…),
+    `temperature_tint.dart` (…), `channel_card.dart` (…), `temperature_dial.dart` (…) and `channel_screen.dart` (…)."
+    What holds now: `ui/` also holds `confirm_action.dart`, the confirmation dialog helper of ADR-0013
+    (open-close-controls design §5.3). An accepted ADR is not annotated; this task is the record.

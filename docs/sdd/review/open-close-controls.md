@@ -113,6 +113,12 @@ Reads: docs/sdd/plan/open-close-controls.md
   review 1 Minor 6
 - feature review 2 · Minor 6 — T3–T6 commit subjects are not imperative — noted, not fixed: as feature review 1
   Minor 7
+- branch check 1 · Important 1 — the confirm-dialog golden is a plain `matchesGoldenFile` in `goldens/ci/`, which
+  ADR-0011's decision (alchemist CI goldens, text as blocks) no longer covers — added as T8
+- branch check 1 · Important 2 — ux-refresh threats U1 relies on alchemist drawing text as blocks, which the
+  confirm-dialog golden does not — added as T8
+- branch check 1 · Important 3 — ADR-0010 Decision's list of `ui/` files lacks `confirm_action.dart` — added as T9,
+  not annotated: ADR
 
 ## Summary
 
