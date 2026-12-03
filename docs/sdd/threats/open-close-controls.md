@@ -1,7 +1,8 @@
 # Threats — open-close-controls
 
-Status: draft
-Approved-by: `<name>` · `<YYYY-MM-DD>`
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-03
+Risk-accepted-by: Łukasz Sawicki · 2026-12-03
 Reads: docs/sdd/design/open-close-controls.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/cover-controls.md, docs/adr/0013-confirm-gate-lock-and-valve-actions.md,
 docs/sdd/research/2026-11-30-control-breadth/research.md, docs/m3-next-features.md
