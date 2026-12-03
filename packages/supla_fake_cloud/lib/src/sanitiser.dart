@@ -4,7 +4,7 @@
 /// field, and every string outside a fixed pattern, is dropped.
 library;
 
-const _scope = 'channels_r channels_ea locations_r';
+const _scope = 'channels_r channels_rw channels_ea locations_r';
 
 // State fields the app and the fake cloud read.
 const _stateKeys = {

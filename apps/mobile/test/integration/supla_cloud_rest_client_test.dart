@@ -50,12 +50,13 @@ void main() {
       await cloud.close();
       cloud = await FakeSuplaCloud.start(
         token: _token,
-        scopes: ['channels_r', 'channels_ea', 'locations_r'],
+        scopes: ['channels_r', 'channels_rw', 'channels_ea', 'locations_r'],
       );
       account = CloudAccount(baseUrl: Uri.parse(cloud.url), token: _token);
       client = SuplaCloudRestClient(account);
       expect(await client.verify(account), {
         'channels_r',
+        'channels_rw',
         'channels_ea',
         'locations_r',
       });

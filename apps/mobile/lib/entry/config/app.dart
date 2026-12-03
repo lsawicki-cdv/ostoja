@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/errors/errors.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
+import '../../use_cases/check_saved_token.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
 import '../../use_cases/list_channels.dart';
@@ -114,7 +116,9 @@ class _OstojaAppState extends State<OstojaApp> {
       await WidgetsBinding.instance.endOfFrame;
     }
     if (!mounted) return;
-    account == null ? _showSignIn(reason: reason) : _showList(account);
+    account == null
+        ? _showSignIn(reason: reason)
+        : _showList(account, checkToken: true);
   }
 
   /// Replaces the whole stack so no old route can resume with a dead token.
@@ -133,7 +137,7 @@ class _OstojaAppState extends State<OstojaApp> {
         allowCleartext: widget.allowCleartext,
       ),
       saveAccessToken: SaveAccessToken(verifier, widget.store),
-      onSignedIn: _showList,
+      onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(
       _Owner(
@@ -161,7 +165,8 @@ class _OstojaAppState extends State<OstojaApp> {
     _pendingAccount = null;
   }
 
-  void _showList(CloudAccount account) {
+  /// [checkToken]: a saved token is re-checked; a fresh sign-in just was.
+  void _showList(CloudAccount account, {required bool checkToken}) {
     _inList = true;
     final client = _pendingClient(account);
     // Ownership passes to the signed-in part, which closes it.
@@ -170,6 +175,7 @@ class _OstojaAppState extends State<OstojaApp> {
     _history = widget.historyStoreFactory();
     _replaceStack(
       _SignedIn(
+        account: checkToken ? account : null,
         client: client,
         history: _history!,
         observer: _observer,
@@ -244,6 +250,7 @@ class _OwnerState extends State<_Owner> {
 /// is removed (sign-out or revoked token).
 class _SignedIn extends StatefulWidget {
   const _SignedIn({
+    required this.account,
     required this.client,
     required this.history,
     required this.observer,
@@ -251,6 +258,8 @@ class _SignedIn extends StatefulWidget {
     required this.onSignOut,
   });
 
+  /// The saved account to re-check at start; null after a fresh sign-in.
+  final CloudAccount? account;
   final CloudClient client;
   final HistoryStore history;
   final RouteObserver<ModalRoute<void>> observer;
@@ -273,6 +282,30 @@ class _SignedInState extends State<_SignedIn> {
     tracker: _tracker,
     onUnauthorized: widget.onUnauthorized,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    final account = widget.account;
+    if (account != null) _checkToken(account);
+  }
+
+  Future<void> _checkToken(CloudAccount account) async {
+    String? reason;
+    try {
+      await CheckSavedToken(widget.client.verifier)(account);
+      return;
+    } on MissingScopes catch (e) {
+      reason = missingScopesText(e);
+    } on Unauthorized catch (e) {
+      reason = e.message;
+    } on Object {
+      // Not reachable or a server error: the list shows its own errors.
+      return;
+    }
+    // A late result must not sign out a later session.
+    if (mounted) widget.onUnauthorized(reason);
+  }
 
   @override
   void dispose() {

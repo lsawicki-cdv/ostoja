@@ -207,6 +207,17 @@ void main() {
     expect(save.saved.single.baseUrl, Uri.parse('https://my.example.test'));
   });
 
+  testWidgets('hints at the four scopes', (tester) async {
+    await pump(tester);
+    expect(
+      find.text(
+        'Make a token with Channels: Read, Modification, Action execution '
+        'and Locations: Read',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('names the missing scopes', (tester) async {
     save.failure = const MissingScopes({'locations_r', 'channels_ea'});
     await pump(tester);
@@ -215,7 +226,13 @@ void main() {
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('channels_ea, locations_r'), findsOneWidget);
+    expect(
+      find.text(
+        'The token lacks required scopes: channels_ea, locations_r. '
+        'Make a new token in Supla Cloud and sign in with it.',
+      ),
+      findsOneWidget,
+    );
     expect(signedIn, isEmpty);
   });
 

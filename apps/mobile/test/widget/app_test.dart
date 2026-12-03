@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -66,11 +67,25 @@ class FakeClient
 
   Object? listFailure;
   Object? verifyFailure;
+  int verifies = 0;
+  Set<String> scopes = {
+    'channels_r',
+    'channels_rw',
+    'channels_ea',
+    'locations_r',
+  };
+
+  /// Holds the next `verify` until completed with the scopes to return.
+  Completer<Set<String>>? verifyGate;
 
   @override
   Future<Set<String>> verify(CloudAccount account) async {
+    verifies++;
+    final gate = verifyGate;
+    verifyGate = null;
+    if (gate != null) return gate.future;
     if (verifyFailure != null) throw verifyFailure!;
-    return {'channels_r', 'channels_ea', 'locations_r'};
+    return scopes;
   }
 
   @override
@@ -374,6 +389,85 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     expect(closed, [account]);
+  });
+
+  group('saved token check', () {
+    appTest('a token lacking channels_rw ends on sign-in, all cleared', (
+      tester,
+    ) async {
+      store.account = account;
+      client.scopes = {'channels_r', 'channels_ea', 'locations_r'};
+      await pump(tester);
+      expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+      expect(
+        find.text(
+          'The token lacks required scopes: channels_rw. '
+          'Make a new token in Supla Cloud and sign in with it.',
+        ),
+        findsOneWidget,
+      );
+      expect(store.account, isNull);
+      expect(histories.single.cleared, isTrue);
+      expect(closed, [account]);
+    });
+
+    appTest('Unauthorized ends on sign-in with its message', (tester) async {
+      store.account = account;
+      client.verifyFailure = const Unauthorized('token revoked');
+      await pump(tester);
+      expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+      expect(find.text('token revoked'), findsOneWidget);
+      expect(store.account, isNull);
+      expect(histories.single.cleared, isTrue);
+    });
+
+    for (final failure in [
+      const NotReachable('offline'),
+      const ServerError('boom'),
+    ]) {
+      appTest('${failure.runtimeType} leaves the list and clears nothing', (
+        tester,
+      ) async {
+        store.account = account;
+        client.verifyFailure = failure;
+        await pump(tester);
+        expect(find.text('Lamp'), findsOneWidget);
+        expect(store.account, account);
+        expect(histories.single.cleared, isFalse);
+      });
+    }
+
+    appTest('a slow check does not delay the first list load', (tester) async {
+      store.account = account;
+      client.verifyGate = Completer();
+      await pump(tester);
+      expect(find.text('Lamp'), findsOneWidget);
+      client.verifyGate = null;
+    });
+
+    appTest('a fresh sign-in does not check again', (tester) async {
+      await pump(tester);
+      await signIn(tester);
+      expect(find.text('Lamp'), findsOneWidget);
+      expect(client.verifies, 1);
+    });
+
+    appTest('a check ending after sign-out leaves a later session', (
+      tester,
+    ) async {
+      store.account = account;
+      final gate = client.verifyGate = Completer();
+      await pump(tester);
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      await signIn(tester);
+      expect(find.text('Lamp'), findsOneWidget);
+
+      gate.complete({'channels_r'});
+      await tester.pumpAndSettle();
+      expect(find.text('Lamp'), findsOneWidget);
+      expect(store.account, account);
+    });
   });
 
   appTest('registers the RouteObserver', (tester) async {

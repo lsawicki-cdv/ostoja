@@ -81,7 +81,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     2. `SaveSchedule(channel loaded, edited)` with the rules of design §5.2 and `InvalidSchedule`.
   - Done when: `just check` passes; `architecture_test.dart` passes (no Flutter or `entry/` imports).
 
-- [ ] **T3: `channels_rw` required, checked at session start (ADR-0014)**
+- [x] **T3: `channels_rw` required, checked at session start (ADR-0014)**
   - Traces: design §5.1 Scopes and session start; §5.7 (token-info scope); §5.8 Live check; §10 Sign-in, App start,
     Live suite; ADR-0014; threats W1, W6, W7, W9
   - Files: `apps/mobile/lib/use_cases/save_access_token.dart` (`requiredScopes`, `missingScopesText`),

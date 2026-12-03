@@ -71,6 +71,11 @@ class _SignInScreenState extends State<SignInScreen> {
                             const Text(
                               'Paste a personal access token from your Supla Cloud account.',
                             ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Make a token with Channels: Read, Modification, '
+                              'Action execution and Locations: Read',
+                            ),
                             const SizedBox(height: 12),
                             TextField(
                               controller: _token,

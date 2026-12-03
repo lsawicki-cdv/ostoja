@@ -17,6 +17,18 @@ Reads: docs/sdd/plan/channel-writes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `apps/mobile/lib/use_cases/rename_channel.dart`, `apps/mobile/lib/use_cases/save_schedule.dart`, `apps/mobile/test/unit/use_cases/rename_channel_test.dart`, `apps/mobile/test/unit/use_cases/save_schedule_test.dart`
 
+- T3
+  - Planned: the T3 `Files:` list, which does not name `apps/mobile/README.md`
+  - Done: `apps/mobile/README.md` names the four required scopes instead of three
+  - Why: the sign-in paragraph listed the scopes and would be wrong after `requiredScopes` gains `channels_rw`
+  - Files: `apps/mobile/README.md`
+
+- T3 (hook)
+  - Planned: the T3 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan except `apps/mobile/README.md` (above)
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/use_cases/check_saved_token.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `supla_cloud_rest_client.dart` `saveSchedule` casts `source['programSettings']` and
@@ -29,6 +41,10 @@ Reads: docs/sdd/plan/channel-writes.md
   editor is never opened without a schedule
 - T2 code review 1 · Minor 2 — `save_schedule.dart:38-60` checks quarters before program keys, so either can report a
   key change — noted, not fixed: both refuse before any request
+- T3 code review 1 · Minor 1 — `apps/mobile/README.md:9` edited line is about 128 characters, the rest wraps at
+  120 — noted, not fixed: T9 edits the token docs again and rewraps it
+- T3 code review 1 · Minor 2 — the `apps/mobile/README.md` edit is outside T3's `Files:`; acceptable, recorded as
+  the "T3" departure; T9 step 3 then only rewraps that file — noted, not fixed: no change needed
 
 ## Summary
 
