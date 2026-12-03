@@ -62,7 +62,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     4. Test fakes gain the two methods (all files listed above, `app_test.dart`'s `FakeClient` included).
   - Done when: `just check` passes; nothing in the UI calls the new methods yet.
 
-- [ ] **T2: `RenameChannel` and `SaveSchedule` use cases**
+- [x] **T2: `RenameChannel` and `SaveSchedule` use cases**
   - Traces: design §5.2 Domain (`RenameChannel`, `InvalidCaption`, `SaveSchedule`, `InvalidSchedule`); §12 caption
     counting; threats W2, W5
   - Files: `apps/mobile/lib/use_cases/rename_channel.dart` (new), `apps/mobile/lib/use_cases/save_schedule.dart` (new),
