@@ -4,6 +4,7 @@ import '../../../domain/entities/channel.dart';
 import '../error_banner.dart';
 import '../ui/channel_card.dart';
 import '../ui/confirm_action.dart';
+import '../ui/rename_dialog.dart';
 import 'channel_list_controller.dart';
 
 /// Channels grouped by location. Polls while it is the top route.
@@ -169,6 +170,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     onAction: (a) async {
       if (await confirmAction(context, ch, a) && mounted) _c.act(ch, a);
     },
+    onLongPress: () => _showSheet(ch),
     onOpenThermostat: () => widget.onOpenThermostat(ch),
     onOpenMeter: () => widget.onOpenMeter(ch),
     onOpenHistory: widget.onOpenHistory == null
@@ -181,4 +183,25 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
         ? null
         : () => widget.onOpenLight!(ch),
   );
+
+  Future<void> _showSheet(Channel ch) async {
+    final rename = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.edit),
+          title: const Text('Rename'),
+          onTap: () => Navigator.of(sheet).pop(true),
+        ),
+      ),
+    );
+    if (rename != true || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => RenameDialog(
+        caption: ch.caption,
+        onSave: (caption) => _c.rename(ch, caption),
+      ),
+    );
+  }
 }

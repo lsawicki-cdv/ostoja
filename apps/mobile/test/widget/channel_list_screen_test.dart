@@ -76,6 +76,8 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
   Object? listFailure;
   Object? statesFailure;
   Object? executeFailure;
+  Object? renameFailure;
+  final renamed = <(int, String)>[];
   int stateCalls = 0;
   final stateGates = <Future<void>>[];
   final executed = <(int, ChannelAction)>[];
@@ -97,8 +99,10 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
   }
 
   @override
-  Future<void> rename(int channelId, String caption) async =>
-      throw UnimplementedError();
+  Future<void> rename(int channelId, String caption) async {
+    if (renameFailure != null) throw renameFailure!;
+    renamed.add((channelId, caption));
+  }
 
   @override
   Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
@@ -186,6 +190,33 @@ void main() {
       tracker.dispose();
     });
   }
+
+  screenTest('long press on an offline card opens the rename sheet', (
+    tester,
+  ) async {
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.powerSwitch, online: false),
+    ]);
+    await tester.longPress(find.text('Lamp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename'), findsOneWidget);
+  });
+
+  screenTest('renaming from the sheet saves and closes the dialog', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Lamp', ChannelFunction.powerSwitch)]);
+    await tester.longPress(find.text('Lamp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  Desk lamp ');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(repo.renamed, [(1, 'Desk lamp')]);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 
   screenTest('every tile has the built-in icon of its function', (
     tester,

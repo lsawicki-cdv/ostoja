@@ -165,7 +165,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     2. `server.dart`: `PUT` route with body-key rules and the 403 scope rule; public `setSchedule`.
   - Done when: `just check` passes; no fixture file changes.
 
-- [ ] **T6: Rename from a card's long press**
+- [x] **T6: Rename from a card's long press**
   - Traces: design §5.5 Rename UI; §10 Card long press; threats W5
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart` (`onLongPress` on `InkWell` and `Semantics`),
     `apps/mobile/lib/entry/flutter/ui/rename_dialog.dart` (new),

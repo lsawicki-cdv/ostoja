@@ -45,6 +45,7 @@ Future<void> _pump(
   VoidCallback? onOpenMeter,
   VoidCallback? onOpenCover,
   VoidCallback? onOpenLight,
+  VoidCallback? onLongPress,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: ostojaTheme(brightness),
@@ -60,6 +61,7 @@ Future<void> _pump(
           onOpenHistory: onOpenHistory,
           onOpenCover: onOpenCover ?? () {},
           onOpenLight: onOpenLight ?? () {},
+          onLongPress: onLongPress,
         ),
       ),
     ),
@@ -752,6 +754,36 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  group('long press', () {
+    testWidgets('calls onLongPress, also when offline', (tester) async {
+      var pressed = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.powerSwitch, const SwitchState(), online: false),
+        onLongPress: () => pressed++,
+      );
+      await tester.longPress(find.text('Cap'));
+      expect(pressed, 1);
+    });
+
+    testWidgets('the semantics offer a long press with hint Rename', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _ch(ChannelFunction.powerSwitch, const SwitchState()),
+        onLongPress: () {},
+      );
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Cap, ')))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.longPress), isTrue);
+      expect(data.hint, 'Rename');
+      handle.dispose();
+    });
   });
 
   group('caption semantics node', () {

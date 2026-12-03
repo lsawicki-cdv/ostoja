@@ -34,6 +34,7 @@ class ChannelCard extends StatelessWidget {
     this.onOpenHistory,
     this.onOpenCover,
     this.onOpenLight,
+    this.onLongPress,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -55,6 +56,9 @@ class ChannelCard extends StatelessWidget {
 
   /// Opens the light screen of a light that can be set.
   final VoidCallback? onOpenLight;
+
+  /// Opens the rename sheet; works offline too.
+  final VoidCallback? onLongPress;
 
   VoidCallback? get _onTap => switch (channel.state) {
     ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
@@ -124,6 +128,7 @@ class ChannelCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
+        onLongPress: onLongPress,
         // The caption node below carries the label and the tap action.
         excludeFromSemantics: true,
         child: Padding(
@@ -156,6 +161,8 @@ class ChannelCard extends StatelessWidget {
                   container: true,
                   button: onTap != null,
                   onTap: onTap,
+                  onLongPress: onLongPress,
+                  hint: onLongPress == null ? null : 'Rename',
                   label: '${c.caption}, ${tileValueText(c)}',
                   excludeSemantics: true,
                   child: Column(

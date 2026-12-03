@@ -35,6 +35,12 @@ Reads: docs/sdd/plan/channel-writes.md
   - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
   - Files: `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
+- T6 (hook)
+  - Planned: the T6 `Files:` line, wrapped over several lines, lists these files
+  - Done: all of them are changed as planned; none is outside the plan
+  - Why: the plan-sync hook reads only the first path of a wrapped `Files:` line
+  - Files: `apps/mobile/lib/entry/flutter/ui/rename_dialog.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/rename_dialog_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `supla_cloud_rest_client.dart` `saveSchedule` casts `source['programSettings']` and
@@ -66,6 +72,10 @@ Reads: docs/sdd/plan/channel-writes.md
   later changes it would change the fake's state — noted, not fixed: no test does; fake-only code
 - T5 code review 1 · Minor 2 — `state.dart` `_validateSchedule` casts the HEAT_COOL setpoints `as num` after an
   earlier loop already rejected non-numbers; safe but not obvious — noted, not fixed: wording only
+- T6 code review 1 · Minor 1 — `rename_dialog.dart:53-60` catches `Object` and rethrows non-domain errors with
+  `throw e`, losing the stack trace; `on DomainError` would be simpler — noted, not fixed: behaviour is correct
+- T6 code review 1 · Minor 2 — `rename_dialog.dart:68-75` the caption field has no label, so a screen reader names it
+  only by the dialog title — noted, not fixed: the design asks for none; T8's accessibility checks cover screens
 
 ## Summary
 
