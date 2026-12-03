@@ -226,7 +226,7 @@ characters, `git commit` in its own shell call).
     2. Limit the `hi` change to gates and garage doors (function 20, 30); locks change nothing.
   - Done when: `just check` passes.
 
-- [ ] **T8: Confirm dialog golden through alchemist (ADR-0011)**
+- [x] **T8: Confirm dialog golden through alchemist (ADR-0011)**
   - Traces: consistency review; ADR-0011; design §5.3 Confirmation; design §8 Testing approach
   - Files: `apps/mobile/lib/entry/flutter/ui/confirm_action.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/confirm_dialog.png`, `apps/mobile/test/widget/confirm_action_test.dart`
   - Test first: an alchemist `goldenTest` of the confirmation dialog widget itself (made-up caption, light and dark,

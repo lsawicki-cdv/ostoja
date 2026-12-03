@@ -78,7 +78,7 @@ Reads: docs/sdd/plan/open-close-controls.md
   later hand-made addition shifts again — noted, not fixed: test style, earlier features use the same pattern
 - T6 code review 1 · Minor 1 — `confirm_dialog.png` is a plain `matchesGoldenFile` with real glyphs, which ADR-0011
   calls platform-fragile, yet it sits in `goldens/ci/`; the reviewer confirmed alchemist fails with no
-  MaterialLocalizations — noted, not fixed: departure justified; replace with widget assertions if it turns flaky
+  MaterialLocalizations — fixed in T8
 - T6 code review 1 · Minor 2 — the dialog golden shows the gate in light and the lock in dark because of the
   per-channel guard; the comment explains it — noted, not fixed: documented in the test
 - T6 code review 1 · Minor 3 — the "T6 (hook)" bullet lists only the two paths the hook named — noted, not fixed:
@@ -119,6 +119,8 @@ Reads: docs/sdd/plan/open-close-controls.md
   confirm-dialog golden does not — added as T8
 - branch check 1 · Important 3 — ADR-0010 Decision's list of `ui/` files lacks `confirm_action.dart` — added as T9,
   not annotated: ADR
+- T8 code review 1 · Minor 1 — `confirm_dialog.png` has a dark scenario-name band at the top of each cell — noted,
+  not fixed: the same alchemist wrapper style as the other goldens
 
 ## Summary
 

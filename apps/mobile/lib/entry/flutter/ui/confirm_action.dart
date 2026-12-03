@@ -20,22 +20,37 @@ Future<bool> confirmAction(
   try {
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('$verb ${channel.caption}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(verb),
-          ),
-        ],
-      ),
+      builder: (_) => ConfirmActionDialog(verb: verb, caption: channel.caption),
     );
     return result ?? false;
   } finally {
     _open.remove(channel.id);
   }
+}
+
+/// The confirmation dialog: pops true for the verb button, false for Cancel.
+class ConfirmActionDialog extends StatelessWidget {
+  const ConfirmActionDialog({
+    super.key,
+    required this.verb,
+    required this.caption,
+  });
+
+  final String verb;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text('$verb $caption?'),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(false),
+        child: const Text('Cancel'),
+      ),
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(true),
+        child: Text(verb),
+      ),
+    ],
+  );
 }

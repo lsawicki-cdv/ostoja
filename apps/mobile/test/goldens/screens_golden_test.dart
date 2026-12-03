@@ -534,39 +534,32 @@ void main() {
 
   _screens('open close', _openClose, 1300, {'channels': openCloseList});
 
-  // alchemist's wrapper has no Material localizations for a dialog, so this
-  // one uses a plain widget test: both themes side by side.
-  testWidgets('confirm dialog', (tester) async {
-    tester.view.physicalSize = const Size(_width * 2, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final c = _newList(_openClose);
-    await c.poll.refreshNow();
-    c.poll.onCovered();
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Row(
-          children: [
-            for (final b in Brightness.values) _phone(b, 900, openCloseList(c)),
-          ],
-        ),
-      ),
-    );
-    final gate = _openClose[0];
-    final context = tester.element(find.byType(ChannelListScreen).first);
-    confirmAction(context, gate, const Open());
-    final context2 = tester.element(find.byType(ChannelListScreen).last);
-    // One dialog per channel id at a time, so the dark phone asks about the lock.
-    confirmAction(context2, _openClose[2], const Open());
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(Row).first,
-      matchesGoldenFile('goldens/ci/confirm_dialog.png'),
-    );
-    await tester.pumpWidget(const SizedBox());
-    c.dispose();
-  });
+  // The dialog widget itself, so alchemist's wrapper needs no showDialog route.
+  goldenTest(
+    'confirm dialog',
+    fileName: 'confirm_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, verb, caption) in const [
+          ('gate Open', 'Open', 'Driveway gate'),
+          ('950 Set position', 'Set position', 'Roof window'),
+        ])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _phone(
+                b,
+                260,
+                Center(
+                  child: ConfirmActionDialog(verb: verb, caption: caption),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
 
   _screens('cover', _covers, 560, {
     'with tilt': (c) => CoverScreen(controller: c, channelId: 1),
