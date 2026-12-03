@@ -1,6 +1,6 @@
 # Review — open-close-controls
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/open-close-controls.md
 
 ## Departures
@@ -130,4 +130,11 @@ Reads: docs/sdd/plan/open-close-controls.md
 
 ## Summary
 
-—
+Open-close controls for gateway lock 10, gate 20, garage door 30, door lock 90 (binary kind, `OPEN`/`CLOSE`/
+`OPEN_CLOSE`), valve 500 (new `ValveState`, Open enabled only when both flags report false) and roller garage door
+950 (cover, labelled Open/Close/Stop). Every action on these six except `STOP` goes through `confirmAction`
+(ADR-0013), which every sending screen now calls; a per-channel guard keeps one confirmed tap to one action. Fake
+cloud, fixtures, goldens, Patrol and a read-only live valve check cover it; `just check`, `just ux` 20/20 and
+`just live` pass. A pull request reviewer should look first at `ui/confirm_action.dart` (order of checks, repeat
+guard), the four call sites of `list.act`, `ValveState.canOpen` and the card's valve row, and the fake's valve guard
+in `packages/supla_fake_cloud/lib/src/state.dart`.

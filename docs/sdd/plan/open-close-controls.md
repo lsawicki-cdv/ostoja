@@ -251,3 +251,4 @@ characters, `git commit` in its own shell call).
     (open-close-controls design §5.3). An accepted ADR is not annotated; this task is the record.
 
 Feature review: PASS — fd95180
+Consistency review: PASS — eda579d
