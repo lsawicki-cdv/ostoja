@@ -290,3 +290,4 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     the record.
 
 Feature review: PASS — 2d64c9a5d25c97d2833caa86c08995be28a1a8bb
+Consistency review: PASS — f04a0010f16c8ce2bccd28e150f3640bf1c1f8b8

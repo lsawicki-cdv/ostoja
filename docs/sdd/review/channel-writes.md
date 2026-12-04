@@ -1,6 +1,6 @@
 # Review — channel-writes
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/channel-writes.md
 
 ## Departures
@@ -165,4 +165,13 @@ Reads: docs/sdd/plan/channel-writes.md
 
 ## Summary
 
-—
+Channel writes: the token now needs `channels_rw` as well (ADR-0014, supersedes ADR-0002), checked at sign-in and at
+every session start, signing out a token that lacks it. A card's long press renames the channel, and the thermostat
+schedule screen became an editor (week grid painting, "Set hours…" dialog for an accessible path, program
+setpoints), saved with `PUT /channels/{id}` and `configBefore` so a schedule changed elsewhere gives `Conflict` and a
+reload instead of an overwrite. The list controller gained `reload()` with rules that drop stale polls; the fake
+cloud serves `PUT` with the cloud's validation and 409 rule. `just check`, `just ux` (22/22) and `just live` (8
+passed, 1 skipped) pass. A pull request reviewer should look first at `app.dart` (start check and sign-out),
+`channel_list_controller.dart` (reload/poll identity rules), `supla_cloud_rest_client.dart` (`saveSchedule` body built
+from `source`) and `schedule_screen.dart` (Save outcomes and conflict handling). Open Minors are logged above; none
+blocks merging.
