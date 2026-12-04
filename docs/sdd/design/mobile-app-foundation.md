@@ -386,6 +386,11 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 | Live | The integration contract, tagged `live`, against the real cloud: token-info scopes, list, states, `STOP` on the safe roller shutter answered with a 2xx (the cloud sends 202) (nothing to restore; no other action, no other channel) | `test/live/` | `just live` (manual) |
 | UX | Patrol on the emulator against the standalone fake cloud: sign in, see list, toggle a switch, stop a shutter, change a thermostat target, offline device disables controls, revoked token returns to sign-in | `patrol_test/` | `just ux` (local; manual `ux` workflow) |
 
+> Superseded by channel-writes plan T10 · 2026-12-04: the Integration row's "four error mappings" are now five: the
+> adapter maps `Unauthorized`, `NotReachable`, `ServerError`, `ActionRejected` and `Conflict`. A `PUT` answered 409
+> gives `Conflict` and any other 4xx on a write gives `ActionRejected`; both are tested against the fake cloud and with
+> `MockClient` (channel-writes design §5.3).
+
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
 report reads as the broken behaviour.
 

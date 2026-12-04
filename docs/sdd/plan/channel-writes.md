@@ -265,7 +265,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     6. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or host).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
-- [ ] **T10: mobile-app-foundation design §8 Integration row names four error mappings**
+- [x] **T10: mobile-app-foundation design §8 Integration row names four error mappings**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`
   - Test first: none (documentation only)
