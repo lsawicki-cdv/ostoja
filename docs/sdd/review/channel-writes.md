@@ -150,6 +150,13 @@ Reads: docs/sdd/plan/channel-writes.md
   awkwardly on a screen reader — noted, not fixed
 - Feature review 1 · Minor 8 — `README.md:119` has a 125-character line — noted, not fixed
 
+- Consistency review 1 · Important 1 — ADR-0010 Decision lists the `ui/` files and does not name `rename_dialog.dart`
+  or `programColour` — added as T11 (not annotated: ADR)
+- Consistency review 1 · Important 2 — mobile-app-foundation design §8 Integration row names "the four error
+  mappings"; the adapter now maps five, with `Conflict` — added as T10
+- Consistency review 1 · Minor 1 — `app.dart:306` `_checkToken` catches `on Object` (same as Feature review 1 ·
+  Minor 5) — noted, not fixed
+
 ## Summary
 
 —

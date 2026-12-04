@@ -265,4 +265,28 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
     6. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or host).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
 
+- [ ] **T10: mobile-app-foundation design §8 Integration row names four error mappings**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/mobile-app-foundation.md`
+  - Test first: none (documentation only)
+  - Steps: The §8 Testing approach Integration row says "`SuplaCloudRestClient` against the in-process fake cloud:
+    every endpoint, action names per function, rejected action → `ActionRejected`, the four error mappings, timeout".
+    What holds now: the adapter maps five domain errors; a `PUT` answered 409 gives `Conflict` and any other 4xx on a
+    write gives `ActionRejected`, tested against the fake cloud and with `MockClient` (channel-writes design §5.3).
+    Add the plan-task note under that table (`> Superseded by channel-writes plan T10 · <date>: <what holds now>.`,
+    `references/templates/common.md` "Superseded statements"), written with the Edit or Write tool, never a shell
+    command, so the claim guard sees it. If the guard refuses the write, stop and report it without retrying or
+    getting around it. Do not change the row's text.
+  - Done when: the note is committed; `just check` passes.
+
+- [x] **T11: ADR-0010's list of `ui/` files** — not annotated: ADR
+  - Traces: consistency review
+  - Files: none
+  - Test first: none
+  - Steps: ADR-0010 Decision says "The app's look lives in `apps/mobile/lib/entry/flutter/ui/`: `theme.dart` (…),
+    `temperature_tint.dart` (…), `channel_card.dart` (…), `temperature_dial.dart` (…) and `channel_screen.dart` (…)."
+    What holds now: `ui/` also holds `rename_dialog.dart` (`RenameDialog`, T6), and `theme.dart` also gives
+    `programColour`, the schedule programs' fill and text pairs (T7). An accepted ADR is not annotated; this task is
+    the record.
+
 Feature review: PASS — 4c0099593e01c9e2000d62daedd72d54408488dd
