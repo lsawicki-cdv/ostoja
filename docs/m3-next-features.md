@@ -11,8 +11,8 @@ and execution at tier L1 (`docs/sdd/psp.md`). Evidence: `docs/sdd/research/2026-
 | 1 | cover-controls | Done (merged, PR #16) |
 | 2 | lighting-controls | Done (merged, PR #17) |
 | 3 | thermostat-modes | Done (merged, PR #18) |
-| 4 | open-close-controls | Next — not started |
-| 5 | channel-writes | After 4 — not started |
+| 4 | open-close-controls | Done (branch `m3-next-features`, awaiting merge) |
+| 5 | channel-writes | Done (branch `m3-next-features`, awaiting merge) |
 
 Already decided, do not reopen:
 
