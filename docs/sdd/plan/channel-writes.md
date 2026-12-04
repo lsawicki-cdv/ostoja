@@ -264,3 +264,5 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
        endpoint list gains the `PUT`.
     6. Evidence file: `just ux` and `just live` results (pass counts, no ids, captions or host).
   - Done when: `just check`, `just ux` and `just live` pass; evidence committed.
+
+Feature review: PASS — 4c0099593e01c9e2000d62daedd72d54408488dd

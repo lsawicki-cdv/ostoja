@@ -133,6 +133,23 @@ Reads: docs/sdd/plan/channel-writes.md
 - T9 code review 1 · Minor 2 — the evidence file's `just live` section is pending; T9 stays open until it is
   recorded — noted, not fixed: waits for the engineer's new live token
 
+- Feature review 1 · Minor 1 — `schedule_screen.dart:337-338` (T8 Minor 1, ruled): a null setpoint starts the
+  dialog at the range end and OK without a step stores it — noted, not fixed: allowed by design §5.6 and W2, shown
+  before OK and before Save, and the cloud does not send a used setpoint as null
+- Feature review 1 · Minor 2 — `schedule_screen.dart:110-153` `_save` has no `finally`: an error that is not a domain
+  error leaves `_saving` set and the screen cannot be left — noted, not fixed: the design rules these states out
+- Feature review 1 · Minor 3 — the 5–30 °C default range is in `save_schedule.dart`, `schedule_screen.dart` and
+  `thermostat_screen.dart` — noted, not fixed: the three agree today
+- Feature review 1 · Minor 4 — `_days` in `schedule_grid.dart` and `set_hours_dialog.dart`, and the program
+  `ChoiceChip` in `_Palette` and `set_hours_dialog.dart`, are duplicated — noted, not fixed
+- Feature review 1 · Minor 5 — `app.dart:306` `_checkToken` ignores every other error with `on Object`, wider than
+  design §5.1's `NotReachable`/`ServerError` — noted, not fixed
+- Feature review 1 · Minor 6 — fake cloud `state.dart:229` `_equal` treats `21` and `21.0` as equal, unlike the real
+  cloud — noted, not fixed: the adapter's MockClient test pins integer setpoints (W8 accepted)
+- Feature review 1 · Minor 7 — `set_hours_dialog.dart:148,163` tooltips "Earlier From time" / "Later To time" read
+  awkwardly on a screen reader — noted, not fixed
+- Feature review 1 · Minor 8 — `README.md:119` has a 125-character line — noted, not fixed
+
 ## Summary
 
 —
