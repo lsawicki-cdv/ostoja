@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel.dart';
 import '../error_banner.dart';
 import '../ui/channel_card.dart';
+import '../ui/confirm_action.dart';
+import '../ui/rename_dialog.dart';
 import 'channel_list_controller.dart';
 
 /// Channels grouped by location. Polls while it is the top route.
@@ -123,7 +125,7 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
                           Expanded(child: _card(ch)),
                         ],
                         // Keeps a short last row at the column width.
-                        if (!isShutter(row.first))
+                        if (!hasButtonRow(row.first))
                           for (var i = row.length; i < columns; i++) ...[
                             const SizedBox(width: 8),
                             const Spacer(),
@@ -139,12 +141,12 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     );
   }
 
-  /// Rows of [columns] cards; a shutter card takes a row of its own.
+  /// Rows of [columns] cards; a card with buttons takes a row of its own.
   List<List<Channel>> _rows(List<Channel> group, int columns) {
     final rows = <List<Channel>>[];
     var row = <Channel>[];
     for (final ch in group) {
-      if (isShutter(ch)) {
+      if (hasButtonRow(ch)) {
         if (row.isNotEmpty) rows.add(row);
         rows.add([ch]);
         row = [];
@@ -165,7 +167,10 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
     userIcon: _c.icons[ch.userIconId],
     pending: _c.tracker.statusOf(ch.id),
     actionError: _c.actionError(ch.id),
-    onAction: (a) => _c.act(ch, a),
+    onAction: (a) async {
+      if (await confirmAction(context, ch, a) && mounted) _c.act(ch, a);
+    },
+    onLongPress: () => _showSheet(ch),
     onOpenThermostat: () => widget.onOpenThermostat(ch),
     onOpenMeter: () => widget.onOpenMeter(ch),
     onOpenHistory: widget.onOpenHistory == null
@@ -178,4 +183,25 @@ class _ChannelListScreenState extends State<ChannelListScreen> {
         ? null
         : () => widget.onOpenLight!(ch),
   );
+
+  Future<void> _showSheet(Channel ch) async {
+    final rename = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.edit),
+          title: const Text('Rename'),
+          onTap: () => Navigator.of(sheet).pop(true),
+        ),
+      ),
+    );
+    if (rename != true || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => RenameDialog(
+        caption: ch.caption,
+        onSave: (caption) => _c.rename(ch, caption),
+      ),
+    );
+  }
 }

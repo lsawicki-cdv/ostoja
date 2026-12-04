@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
@@ -410,6 +411,148 @@ void main() {
 
     test('program 0 is off and the day ends at 24:00', () {
       expect(text(0, 1320, 1440), '22:00–24:00  off');
+    });
+  });
+
+  group('programText', () {
+    test('HEAT and COOL show the setpoint the mode uses', () {
+      expect(
+        programText(1, const Program(mode: ThermostatMode.heat, heat: 21)),
+        'Program 1 · 21.0 °C',
+      );
+      expect(
+        programText(
+          2,
+          const Program(mode: ThermostatMode.cool, heat: 18, cool: 26),
+        ),
+        'Program 2 · 26.0 °C',
+      );
+    });
+
+    test('HEAT_COOL shows both', () {
+      expect(
+        programText(
+          3,
+          const Program(mode: ThermostatMode.heatCool, heat: 20, cool: 24),
+        ),
+        'Program 3 · heat 20.0 °C, cool 24.0 °C',
+      );
+    });
+
+    test('NOT_SET and OFF show only the number', () {
+      expect(
+        programText(4, const Program(mode: ThermostatMode.notSet)),
+        'Program 4',
+      );
+      expect(
+        programText(5, const Program(mode: ThermostatMode.off, heat: 20)),
+        'Program 5',
+      );
+    });
+  });
+
+  group('open and close functions', () {
+    test('a gate reads Closed, Open or a dash', () {
+      for (final (hi, text) in [
+        (true, 'Closed'),
+        (false, 'Open'),
+        (null, '—'),
+      ]) {
+        final c = _channel(ChannelFunction.gate, BinaryState(hi: hi));
+        expect(tileValueText(c), text);
+        expect(cardSecondary(c), isNull);
+      }
+    });
+
+    test('a valve reads Closed, Open or a dash', () {
+      for (final (closed, text) in [
+        (true, 'Closed'),
+        (false, 'Open'),
+        (null, '—'),
+      ]) {
+        final c = _channel(ChannelFunction.valve, ValveState(closed: closed));
+        expect(cardPrimary(c), text);
+      }
+    });
+
+    test('a valve secondary line is the first true flag', () {
+      String? line(ValveState s) =>
+          cardSecondary(_channel(ChannelFunction.valve, s));
+      expect(
+        line(
+          const ValveState(
+            flooding: true,
+            manuallyClosed: true,
+            motorProblem: true,
+          ),
+        ),
+        'Flood alarm',
+      );
+      expect(
+        line(const ValveState(manuallyClosed: true, motorProblem: true)),
+        'Closed by hand',
+      );
+      expect(line(const ValveState(motorProblem: true)), 'Motor problem');
+      expect(
+        line(
+          const ValveState(
+            flooding: false,
+            manuallyClosed: false,
+            motorProblem: false,
+          ),
+        ),
+        isNull,
+      );
+      expect(line(const ValveState()), isNull);
+    });
+
+    test('the valve secondary line is in the value text', () {
+      final c = _channel(
+        ChannelFunction.valve,
+        const ValveState(closed: true, flooding: true),
+      );
+      expect(tileValueText(c), 'Closed, Flood alarm');
+    });
+
+    test('built-in icons by function', () {
+      expect(builtInIcon(ChannelFunction.gatewayLock), Icons.lock);
+      expect(builtInIcon(ChannelFunction.doorLock), Icons.lock);
+      expect(builtInIcon(ChannelFunction.gate), Icons.fence);
+      expect(builtInIcon(ChannelFunction.garageDoor), Icons.garage);
+      expect(builtInIcon(ChannelFunction.rollerGarageDoor), Icons.garage);
+      expect(builtInIcon(ChannelFunction.valve), Icons.plumbing);
+    });
+  });
+
+  group('actionLabel', () {
+    test('covers say Reveal, Shut, Stop', () {
+      const f = ChannelFunction.rollerShutter;
+      expect(actionLabel(f, ActionKind.reveal), 'Reveal');
+      expect(actionLabel(f, ActionKind.shut), 'Shut');
+      expect(actionLabel(f, ActionKind.stop), 'Stop');
+    });
+
+    test('the roller garage door says Open, Close, Stop', () {
+      const f = ChannelFunction.rollerGarageDoor;
+      expect(actionLabel(f, ActionKind.reveal), 'Open');
+      expect(actionLabel(f, ActionKind.shut), 'Close');
+      expect(actionLabel(f, ActionKind.stop), 'Stop');
+    });
+
+    test('open, close and open/close', () {
+      const f = ChannelFunction.gate;
+      expect(actionLabel(f, ActionKind.open), 'Open');
+      expect(actionLabel(f, ActionKind.close), 'Close');
+      expect(actionLabel(f, ActionKind.openClose), 'Open/close');
+    });
+
+    test('shutPartially is Set position', () {
+      for (final f in [
+        ChannelFunction.rollerShutter,
+        ChannelFunction.rollerGarageDoor,
+      ]) {
+        expect(actionLabel(f, ActionKind.shutPartially), 'Set position');
+      }
     });
   });
 }

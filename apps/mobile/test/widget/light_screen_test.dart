@@ -5,6 +5,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
@@ -17,6 +18,8 @@ import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 import '../support/channel_actions.dart';
@@ -40,6 +43,14 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
     if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
   }
+
+  @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {
@@ -86,6 +97,8 @@ void main() {
       loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: SaveSchedule(repo),
       tracker: tracker,
       onUnauthorized: (_) {},
     );
@@ -276,6 +289,7 @@ void main() {
     await pump(tester, light(on: false));
     await tester.tap(lightSwitch);
     await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
     expect(repo.executed.single.$2, isA<TurnOn>());
     repo.channels = [light(on: true)];
     await controller.poll.refreshNow();

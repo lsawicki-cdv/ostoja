@@ -11,8 +11,15 @@ import '../icons/channel_icon.dart';
 import '../pending_tracker.dart';
 import 'temperature_tint.dart';
 
-/// Whether the channel is a shutter (it offers STOP).
-bool isShutter(Channel channel) => channel.offers(ActionKind.stop);
+/// Whether the card shows a row of buttons, which makes it span the row.
+bool hasButtonRow(Channel channel) => const [
+  ActionKind.reveal,
+  ActionKind.shut,
+  ActionKind.stop,
+  ActionKind.open,
+  ActionKind.close,
+  ActionKind.openClose,
+].any(channel.offers);
 
 enum _Attention { none, alarm, warning }
 
@@ -27,6 +34,7 @@ class ChannelCard extends StatelessWidget {
     this.onOpenHistory,
     this.onOpenCover,
     this.onOpenLight,
+    this.onLongPress,
     this.userIcon,
     this.pending,
     this.actionError,
@@ -49,6 +57,9 @@ class ChannelCard extends StatelessWidget {
   /// Opens the light screen of a light that can be set.
   final VoidCallback? onOpenLight;
 
+  /// Opens the rename sheet; works offline too.
+  final VoidCallback? onLongPress;
+
   VoidCallback? get _onTap => switch (channel.state) {
     ElectricityMeterState() || ImpulseCounterState() => onOpenMeter,
     ClimateState() => onOpenHistory,
@@ -62,13 +73,9 @@ class ChannelCard extends StatelessWidget {
           : null,
   };
 
-  bool get _hasCoverButtons =>
-      channel.offers(ActionKind.reveal) ||
-      channel.offers(ActionKind.shut) ||
-      channel.offers(ActionKind.stop);
-
   _Attention get _attention => switch (channel.state) {
     BinaryState(:final hi) when hi == true && _alarmSensor => _Attention.alarm,
+    ValveState(:final flooding) when flooding == true => _Attention.alarm,
     TankState(:final alarm, :final invalidSensor, :final warning) =>
       alarm == true || invalidSensor == true
           ? _Attention.alarm
@@ -121,6 +128,7 @@ class ChannelCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
+        onLongPress: onLongPress,
         // The caption node below carries the label and the tap action.
         excludeFromSemantics: true,
         child: Padding(
@@ -153,6 +161,8 @@ class ChannelCard extends StatelessWidget {
                   container: true,
                   button: onTap != null,
                   onTap: onTap,
+                  onLongPress: onLongPress,
+                  hint: onLongPress == null ? null : 'Rename',
                   label: '${c.caption}, ${tileValueText(c)}',
                   excludeSemantics: true,
                   child: Column(
@@ -189,7 +199,7 @@ class ChannelCard extends StatelessWidget {
                       Flexible(child: Text(actionError!)),
                     ],
                   ),
-                if (_hasCoverButtons) _coverButtons(),
+                if (hasButtonRow(c)) _buttons(),
               ],
             ),
           ),
@@ -230,20 +240,37 @@ class ChannelCard extends StatelessWidget {
     );
   }
 
-  Widget _coverButtons() {
-    VoidCallback? on(ChannelAction a) =>
-        channel.online ? () => onAction(a) : null;
+  Widget _buttons() {
+    final channel = this.channel;
+    final blocked = switch (channel.state) {
+      ValveState(:final canOpen) => !canOpen,
+      _ => false,
+    };
+    String label(ActionKind k) => actionLabel(channel.function, k);
+    Widget button(
+      ActionKind kind,
+      ChannelAction action, {
+      bool enabled = true,
+    }) => TextButton(
+      onPressed: channel.online && enabled ? () => onAction(action) : null,
+      child: Text(label(kind)),
+    );
     return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (channel.offers(ActionKind.reveal))
-          TextButton(
-            onPressed: on(const Reveal()),
-            child: const Text('Reveal'),
-          ),
+          button(ActionKind.reveal, const Reveal()),
         if (channel.offers(ActionKind.shut))
-          TextButton(onPressed: on(const Shut()), child: const Text('Shut')),
+          button(ActionKind.shut, const Shut()),
         if (channel.offers(ActionKind.stop))
-          TextButton(onPressed: on(const Stop()), child: const Text('Stop')),
+          button(ActionKind.stop, const Stop()),
+        if (channel.offers(ActionKind.open))
+          button(ActionKind.open, const Open(), enabled: !blocked),
+        if (channel.offers(ActionKind.close))
+          button(ActionKind.close, const Close()),
+        if (channel.offers(ActionKind.openClose))
+          button(ActionKind.openClose, const OpenClose()),
+        if (blocked) const Text('Open it at the valve'),
       ],
     );
   }

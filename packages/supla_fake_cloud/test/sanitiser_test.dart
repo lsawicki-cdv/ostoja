@@ -195,7 +195,7 @@ void main() {
     });
     expect(info, {
       'expiresAt': 0,
-      'scope': 'channels_r channels_ea locations_r',
+      'scope': 'channels_r channels_rw channels_ea locations_r',
       'userShortUniqueId': 'user-placeholder',
     });
   });
@@ -381,8 +381,8 @@ void main() {
     });
 
     test('add the seven covers after the user-icon switch', () {
-      final covers = made.sublist(made.length - 14, made.length - 7);
-      expect(made[made.length - 15]['userIconId'], 1);
+      final covers = made.sublist(made.length - 21, made.length - 14);
+      expect(made[made.length - 22]['userIconId'], 1);
       expect(covers.map((c) => c['functionId']), [
         115,
         900,
@@ -426,7 +426,7 @@ void main() {
     });
 
     test('add six lights after the covers', () {
-      final lights = made.sublist(made.length - 7, made.length - 1);
+      final lights = made.sublist(made.length - 14, made.length - 8);
       expect(lights.map((c) => c['functionId']), [
         180,
         185,
@@ -435,7 +435,7 @@ void main() {
         205,
         300,
       ]);
-      expect(made[made.length - 8]['functionId'], 940);
+      expect(made[made.length - 15]['functionId'], 940);
       expect(lights.map((c) => (c['function']! as Map)['name']), [
         'DIMMER',
         'DIMMER_CCT',
@@ -486,11 +486,11 @@ void main() {
     });
 
     test('add the heat/cool thermostat after the lights', () {
-      final t = made.last;
+      final t = made[made.length - 8];
       expect(t['functionId'], 422);
       expect(t['function'], {'id': 422, 'name': 'HVAC_THERMOSTAT_HEAT_COOL'});
       expect(t['type'], {'id': 6100, 'name': 'HVAC'});
-      expect(made[made.length - 2]['functionId'], 300);
+      expect(made[made.length - 9]['functionId'], 300);
       expect(t['possibleActions'], [
         {'id': 60, 'name': 'TURN_ON'},
         {'id': 70, 'name': 'TURN_OFF'},
@@ -557,24 +557,30 @@ void main() {
       // The recording may already have some functions; the covers are never
       // skipped, so the file holds all of them.
       final covers = shapes(
-        made.sublist(made.length - 14, made.length - 7),
+        made.sublist(made.length - 21, made.length - 14),
         (c) => c['state'],
       );
       expect(inFiles, containsAll(covers));
       expect(inFiles.where(covers.contains), hasLength(covers.length));
       final lights = shapes(
-        made.sublist(made.length - 7, made.length - 1),
+        made.sublist(made.length - 14, made.length - 8),
         (c) => c['state'],
       );
       expect(inFiles, containsAll(lights));
       final thermostat = shapes(
-        made.sublist(made.length - 1),
+        made.sublist(made.length - 8, made.length - 7),
         (c) => c['state'],
       );
       expect(inFiles, containsAll(thermostat));
+      final openClose = shapes(
+        made.sublist(made.length - 7),
+        (c) => c['state'],
+      );
+      expect(inFiles, containsAll(openClose));
+      expect(inFiles.where(openClose.contains), hasLength(openClose.length));
       final fileThermostat = fileChannels.where((c) => c['functionId'] == 422);
       expect(fileThermostat, hasLength(1));
-      expect(fileThermostat.single['config'], made.last['config']);
+      expect(fileThermostat.single['config'], made[made.length - 8]['config']);
       expect(shapes(made, (c) => c['state']), containsAll(inFiles));
     });
 
@@ -610,6 +616,30 @@ void main() {
       'shut': 40,
       'tiltPercent': 20,
       'notCalibrated': true,
+    });
+  });
+
+  test('the state allow-list keeps the valve flags', () {
+    final out = Sanitiser().states({
+      'states': [
+        {
+          'id': 1,
+          'iodeviceId': 1,
+          'state': {
+            'closed': true,
+            'manuallyClosed': false,
+            'flooding': true,
+            'motorProblem': false,
+          },
+        },
+      ],
+      'devices': [],
+    });
+    expect(((out['states']! as List).single as Map)['state'], {
+      'closed': true,
+      'manuallyClosed': false,
+      'flooding': true,
+      'motorProblem': false,
     });
   });
 

@@ -114,9 +114,9 @@ CI also runs gitleaks and Trivy (HIGH/CRITICAL) on every push. Every GitHub Acti
 ## Supla Cloud token
 
 Create a personal access token in the Supla Cloud web UI under **Security → Personal access tokens** with exactly
-these scopes: Channels: Read (`channels_r`), Channels: Action execution (`channels_ea`) and Locations: Read
-(`locations_r`). Paste it on the app's sign-in screen. For `just live`, keep it in `~/.config/ostoja.env` (mode 600),
-never in the repository; see [docs/development-setup.md](docs/development-setup.md) §8.
+these scopes: Channels: Read (`channels_r`), Channels: Modification (`channels_rw`), Channels: Action execution
+(`channels_ea`) and Locations: Read (`locations_r`). Paste it on the app's sign-in screen. For `just live`, keep it
+in `~/.config/ostoja.env` (mode 600), never in the repository; see [docs/development-setup.md](docs/development-setup.md) §8.
 
 ## How the work is organised
 

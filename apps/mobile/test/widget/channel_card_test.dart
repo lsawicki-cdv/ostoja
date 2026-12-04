@@ -45,6 +45,7 @@ Future<void> _pump(
   VoidCallback? onOpenMeter,
   VoidCallback? onOpenCover,
   VoidCallback? onOpenLight,
+  VoidCallback? onLongPress,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: ostojaTheme(brightness),
@@ -60,6 +61,7 @@ Future<void> _pump(
           onOpenHistory: onOpenHistory,
           onOpenCover: onOpenCover ?? () {},
           onOpenLight: onOpenLight ?? () {},
+          onLongPress: onLongPress,
         ),
       ),
     ),
@@ -254,6 +256,30 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Reveal'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Shut'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Stop'), findsNothing);
+  });
+
+  testWidgets('a roller garage door card says Open, Close, Stop', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.rollerGarageDoor, const ShutterState()),
+    );
+    for (final t in ['Open', 'Close', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
+    expect(find.text('Reveal'), findsNothing);
+    expect(find.text('Shut'), findsNothing);
+  });
+
+  testWidgets('a roller shutter card keeps Reveal, Shut, Stop', (tester) async {
+    await _pump(
+      tester,
+      _ch(ChannelFunction.rollerShutter, const ShutterState()),
+    );
+    for (final t in ['Reveal', 'Shut', 'Stop']) {
+      expect(find.widgetWithText(TextButton, t), findsOneWidget);
+    }
   });
 
   testWidgets('a thermostat without setTemperature has no tap or chevron', (
@@ -567,6 +593,23 @@ void main() {
         }
       });
 
+      testWidgets('a flooded valve is an alarm, a hand-closed one is not', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _ch(ChannelFunction.valve, const ValveState(flooding: true)),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).errorContainer);
+        await _pump(
+          tester,
+          _ch(ChannelFunction.valve, const ValveState(manuallyClosed: true)),
+          brightness: b,
+        );
+        expect(_color(tester), _scheme(tester).surfaceContainer);
+      });
+
       testWidgets('errorContainer exactly for alarms', (tester) async {
         for (final f in [
           ChannelFunction.floodSensor,
@@ -713,6 +756,36 @@ void main() {
     }
   });
 
+  group('long press', () {
+    testWidgets('calls onLongPress, also when offline', (tester) async {
+      var pressed = 0;
+      await _pump(
+        tester,
+        _ch(ChannelFunction.powerSwitch, const SwitchState(), online: false),
+        onLongPress: () => pressed++,
+      );
+      await tester.longPress(find.text('Cap'));
+      expect(pressed, 1);
+    });
+
+    testWidgets('the semantics offer a long press with hint Rename', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _ch(ChannelFunction.powerSwitch, const SwitchState()),
+        onLongPress: () {},
+      );
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Cap, ')))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.longPress), isTrue);
+      expect(data.hint, 'Rename');
+      handle.dispose();
+    });
+  });
+
   group('caption semantics node', () {
     String label(Channel c) => '${c.caption}, ${tileValueText(c)}';
 
@@ -816,5 +889,78 @@ void main() {
     );
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
+  });
+
+  group('open and close buttons', () {
+    Set<String> labels(WidgetTester tester) => {
+      for (final b in tester.widgetList<TextButton>(find.byType(TextButton)))
+        (b.child! as Text).data!,
+    };
+
+    testWidgets('a gate shows the kinds it offers', (tester) async {
+      await _pump(tester, _ch(ChannelFunction.gate, const BinaryState()));
+      expect(labels(tester), {'Open', 'Close', 'Open/close'});
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.gate,
+          const BinaryState(),
+          actions: {ActionKind.openClose},
+        ),
+      );
+      expect(labels(tester), {'Open/close'});
+    });
+
+    testWidgets('a lock shows Open', (tester) async {
+      await _pump(tester, _ch(ChannelFunction.doorLock, const BinaryState()));
+      expect(labels(tester), {'Open'});
+    });
+
+    testWidgets('buttons are disabled offline', (tester) async {
+      await _pump(
+        tester,
+        _ch(ChannelFunction.gate, const BinaryState(), online: false),
+      );
+      for (final b in tester.widgetList<TextButton>(find.byType(TextButton))) {
+        expect(b.onPressed, isNull);
+      }
+    });
+
+    bool enabled(WidgetTester tester, String label) =>
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, label))
+            .onPressed !=
+        null;
+
+    testWidgets('a valve with both flags false can open and close', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.valve,
+          const ValveState(manuallyClosed: false, flooding: false),
+        ),
+      );
+      expect(enabled(tester, 'Open'), isTrue);
+      expect(enabled(tester, 'Close'), isTrue);
+      expect(find.text('Open it at the valve'), findsNothing);
+    });
+
+    for (final (name, state) in [
+      ('flooding', const ValveState(manuallyClosed: false, flooding: true)),
+      (
+        'closed by hand',
+        const ValveState(manuallyClosed: true, flooding: false),
+      ),
+      ('a missing flag', const ValveState(manuallyClosed: false)),
+    ]) {
+      testWidgets('a valve with $name cannot be opened', (tester) async {
+        await _pump(tester, _ch(ChannelFunction.valve, state));
+        expect(enabled(tester, 'Open'), isFalse);
+        expect(enabled(tester, 'Close'), isTrue);
+        expect(find.text('Open it at the valve'), findsOneWidget);
+      });
+    }
   });
 }

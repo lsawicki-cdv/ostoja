@@ -3,10 +3,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
+import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
@@ -15,6 +17,8 @@ import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/prune_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 import '../use_cases/fake_channel_repository.dart';
@@ -58,17 +62,60 @@ class FakePrune implements PruneHistory {
   }
 }
 
+class FakeSaveSchedule implements SaveSchedule {
+  final saved = <(Channel, WeeklySchedule)>[];
+  Object? error;
+
+  @override
+  Future<void> call(Channel channel, WeeklySchedule edited) async {
+    if (error != null) throw error!;
+    saved.add((channel, edited));
+  }
+}
+
+/// A repository whose list loads and state refreshes wait for the test.
+class GatedRepository extends FakeChannelRepository {
+  final lists = <Completer<List<Channel>>>[];
+  final refreshes = <Completer<void>>[];
+  bool gateLists = false;
+  bool gateRefreshes = false;
+  int listCalls = 0;
+
+  @override
+  Future<List<Channel>> listChannels() {
+    listCalls++;
+    if (!gateLists) return super.listChannels();
+    final c = Completer<List<Channel>>();
+    lists.add(c);
+    return c.future;
+  }
+
+  @override
+  Future<Map<int, ({ChannelState state, bool online})>> channelStates(
+    Map<int, ChannelFunction> functions,
+  ) async {
+    if (gateRefreshes) {
+      final c = Completer<void>();
+      refreshes.add(c);
+      await c.future;
+    }
+    return super.channelStates(functions);
+  }
+}
+
 Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
-  late FakeChannelRepository repo;
+  late GatedRepository repo;
+  late FakeSaveSchedule saveSchedule;
   late FakeLoadIcons icons;
   late FakePrune prune;
   late ChannelListController controller;
   late List<String> unauthorized;
 
   setUp(() {
-    repo = FakeChannelRepository()..channels = [channel(1, 5)];
+    repo = GatedRepository()..channels = [channel(1, 5)];
+    saveSchedule = FakeSaveSchedule();
     icons = FakeLoadIcons();
     prune = FakePrune();
     unauthorized = [];
@@ -79,6 +126,8 @@ void main() {
       pruneHistory: prune,
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: saveSchedule,
       tracker: PendingTracker(),
       onUnauthorized: unauthorized.add,
     );
@@ -91,6 +140,13 @@ void main() {
   }
 
   tearDown(() => controller.dispose());
+
+  test('a Conflict from an action sets no banner', () async {
+    await refresh();
+    repo.error = const Conflict('changed');
+    await controller.act(repo.channels.single, const TurnOn());
+    expect(controller.banner, isNull);
+  });
 
   test('history is pruned once, after the first successful load', () async {
     repo.error = const NotReachable('x');
@@ -175,6 +231,8 @@ void main() {
       loadUserIcons: icons,
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: SaveSchedule(repo),
       tracker: PendingTracker(),
       onUnauthorized: (_) {},
     );
@@ -198,5 +256,266 @@ void main() {
     icons.hang!.complete();
     await settle();
     expect(controller.icons.keys, {5});
+  });
+
+  group('writes', () {
+    final edited = WeeklySchedule(quarters: List.filled(672, 0), programs: {});
+
+    List<Channel> renamed(String caption) => [
+      Channel(
+        id: 1,
+        caption: caption,
+        location: const Location(id: 1, caption: 'Home'),
+        function: ChannelFunction.powerSwitch,
+        state: const SwitchState(on: true),
+        online: true,
+        actions: actionsFor(ChannelFunction.powerSwitch),
+      ),
+    ];
+
+    test('rename writes, then reload replaces the list', () async {
+      await refresh();
+      repo.channels = renamed('New');
+      await controller.rename(controller.channels!.single, 'New');
+      expect(repo.renamed, [(1, 'New')]);
+      expect(controller.channels!.single.caption, 'New');
+    });
+
+    test('saveSchedule writes, then reload replaces the list', () async {
+      await refresh();
+      final loaded = controller.channels!.single;
+      repo.channels = renamed('After');
+      await controller.saveSchedule(loaded, edited);
+      expect(saveSchedule.saved, [(loaded, edited)]);
+      expect(controller.channels!.single.caption, 'After');
+    });
+
+    test(
+      'write done, reload fails: banner, next poll lists and clears',
+      () async {
+        await refresh();
+        final loaded = controller.channels!.single;
+        repo.gateLists = true;
+        final done = controller.rename(loaded, 'New');
+        await settle();
+        repo.lists.single.completeError(const NotReachable('x'));
+        await done;
+        expect(controller.banner, isNotNull);
+        expect(repo.renamed, hasLength(1));
+        repo.gateLists = false;
+        repo.channels = renamed('New');
+        final before = repo.listCalls;
+        await refresh();
+        expect(repo.listCalls, before + 1);
+        expect(controller.banner, isNull);
+        expect(controller.channels!.single.caption, 'New');
+        final after = repo.listCalls;
+        await refresh();
+        expect(repo.listCalls, after);
+      },
+    );
+
+    test(
+      'a poll started before reload and ending after it is dropped',
+      () async {
+        await refresh();
+        var notified = 0;
+        controller.addListener(() => notified++);
+        repo.gateRefreshes = true;
+        final poll = controller.poll.refreshNow();
+        await settle();
+        repo.channels = renamed('New');
+        await controller.rename(controller.channels!.single, 'New');
+        final replaced = controller.channels;
+        final seen = notified;
+        controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
+        repo.refreshes.single.complete();
+        await poll;
+        await settle();
+        expect(controller.channels, same(replaced));
+        expect(notified, seen);
+        expect(controller.tracker.statusOf(1), isNotNull);
+        expect(controller.channels!.single.caption, 'New');
+      },
+    );
+
+    test(
+      'a poll started during reload and ending after it is dropped',
+      () async {
+        await refresh();
+        repo.gateLists = true;
+        repo.gateRefreshes = true;
+        final write = controller.rename(controller.channels!.single, 'New');
+        await settle();
+        final poll = controller.poll.refreshNow();
+        await settle();
+        repo.channels = renamed('New');
+        repo.lists.single.complete(repo.channels);
+        await write;
+        final replaced = controller.channels;
+        controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
+        repo.refreshes.single.complete();
+        await poll;
+        await settle();
+        expect(controller.channels, same(replaced));
+        expect(controller.tracker.statusOf(1), isNotNull);
+        expect(controller.channels!.single.caption, 'New');
+      },
+    );
+
+    test('a poll ending before the reload is replaced by it', () async {
+      await refresh();
+      repo.gateLists = true;
+      final write = controller.rename(controller.channels!.single, 'New');
+      await settle();
+      await refresh();
+      repo.channels = renamed('New');
+      repo.lists.single.complete(repo.channels);
+      await write;
+      expect(controller.channels!.single.caption, 'New');
+    });
+
+    test('of two overlapping reloads only the later one is kept', () async {
+      await refresh();
+      repo.gateLists = true;
+      final first = controller.reload();
+      final second = controller.reload();
+      await settle();
+      repo.lists[1].complete(renamed('second'));
+      await second;
+      repo.lists[0].complete(renamed('first'));
+      await first;
+      expect(controller.channels!.single.caption, 'second');
+    });
+
+    test('a failed reload keeps a state-only poll from clearing it', () async {
+      await refresh();
+      repo.gateRefreshes = true;
+      final poll = controller.poll.refreshNow();
+      await settle();
+      repo.gateLists = true;
+      final reload = controller.reload();
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await reload;
+      expect(controller.banner, isNotNull);
+      repo.refreshes.single.complete();
+      await poll;
+      await settle();
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      repo.gateRefreshes = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+      expect(controller.banner, isNull);
+    });
+
+    test('a full poll started before a failed reload keeps the flag', () async {
+      await refresh();
+      repo.gateLists = true;
+      final first = controller.reload();
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await first;
+      final poll = controller.poll.refreshNow();
+      await settle();
+      final second = controller.reload();
+      await settle();
+      repo.lists[2].completeError(const NotReachable('y'));
+      await second;
+      repo.lists[1].complete(repo.channels);
+      await poll;
+      await settle();
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+    });
+
+    test('Conflict whose reload fails is rethrown, reload pending', () async {
+      await refresh();
+      saveSchedule.error = const Conflict('changed');
+      repo.gateLists = true;
+      final write = controller.saveSchedule(
+        controller.channels!.single,
+        edited,
+      );
+      final thrown = expectLater(write, throwsA(isA<Conflict>()));
+      await settle();
+      repo.lists.single.completeError(const NotReachable('x'));
+      await thrown;
+      expect(controller.banner, isNotNull);
+      repo.gateLists = false;
+      final before = repo.listCalls;
+      await refresh();
+      expect(repo.listCalls, before + 1);
+    });
+
+    test('of two overlapping reloads a stale error is ignored', () async {
+      await refresh();
+      repo.gateLists = true;
+      final first = controller.reload();
+      final second = controller.reload();
+      await settle();
+      repo.lists[1].complete(renamed('second'));
+      await second;
+      repo.lists[0].completeError(const Unauthorized('gone'));
+      await first;
+      expect(unauthorized, isEmpty);
+      expect(controller.banner, isNull);
+    });
+
+    test('Conflict reloads and is rethrown', () async {
+      await refresh();
+      saveSchedule.error = const Conflict('changed');
+      repo.channels = renamed('Newer');
+      await expectLater(
+        controller.saveSchedule(controller.channels!.single, edited),
+        throwsA(isA<Conflict>()),
+      );
+      expect(controller.channels!.single.caption, 'Newer');
+      expect(controller.banner, isNull);
+    });
+
+    test('Unauthorized from a write signs out and is rethrown', () async {
+      await refresh();
+      saveSchedule.error = const Unauthorized('gone');
+      await expectLater(
+        controller.saveSchedule(controller.channels!.single, edited),
+        throwsA(isA<Unauthorized>()),
+      );
+      expect(unauthorized, ['gone']);
+    });
+
+    for (final error in <Object>[
+      const ActionRejected('no'),
+      const NotReachable('x'),
+      const ServerError('x'),
+      const InvalidSchedule('x'),
+    ]) {
+      test('${error.runtimeType} is rethrown with no banner', () async {
+        await refresh();
+        saveSchedule.error = error;
+        await expectLater(
+          controller.saveSchedule(controller.channels!.single, edited),
+          throwsA(isA<Object>()),
+        );
+        expect(controller.banner, isNull);
+        expect(controller.actionError(1), isNull);
+        expect(unauthorized, isEmpty);
+      });
+    }
+
+    test('InvalidCaption is rethrown with no banner', () async {
+      await refresh();
+      await expectLater(
+        controller.rename(controller.channels!.single, '  '),
+        throwsA(isA<InvalidCaption>()),
+      );
+      expect(controller.banner, isNull);
+      expect(repo.renamed, isEmpty);
+    });
   });
 }

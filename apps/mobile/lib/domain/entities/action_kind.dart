@@ -11,4 +11,7 @@ enum ActionKind {
   switchToProgram,
   switchToManual,
   setLight,
+  open,
+  close,
+  openClose,
 }

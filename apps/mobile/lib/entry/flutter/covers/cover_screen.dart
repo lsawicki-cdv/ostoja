@@ -7,6 +7,7 @@ import '../../../domain/entities/channel_state.dart';
 import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/confirm_action.dart';
 import '../ui/channel_screen.dart';
 
 /// Position and tilt sliders with Reveal, Shut, Stop and Set for one cover. It
@@ -91,7 +92,11 @@ class _CoverScreenState extends State<CoverScreen>
     final error = list.actionError(channel.id);
     final theme = Theme.of(context);
 
-    void send(ChannelAction action) => list.act(channel, action);
+    Future<void> send(ChannelAction action) async {
+      if (await confirmAction(context, channel, action) && mounted) {
+        list.act(channel, action);
+      }
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -117,15 +122,15 @@ class _CoverScreenState extends State<CoverScreen>
             ),
           Wrap(
             children: [
-              for (final (kind, action, text) in [
-                (ActionKind.reveal, const Reveal(), 'Reveal'),
-                (ActionKind.shut, const Shut(), 'Shut'),
-                (ActionKind.stop, const Stop(), 'Stop'),
+              for (final (kind, action) in [
+                (ActionKind.reveal, const Reveal()),
+                (ActionKind.shut, const Shut()),
+                (ActionKind.stop, const Stop()),
               ])
                 if (channel.offers(kind))
                   TextButton(
                     onPressed: channel.online ? () => send(action) : null,
-                    child: Text(text),
+                    child: Text(actionLabel(channel.function, kind)),
                   ),
             ],
           ),

@@ -41,6 +41,27 @@ class Stop extends ChannelAction {
   ActionKind get kind => ActionKind.stop;
 }
 
+class Open extends ChannelAction {
+  const Open();
+
+  @override
+  ActionKind get kind => ActionKind.open;
+}
+
+class Close extends ChannelAction {
+  const Close();
+
+  @override
+  ActionKind get kind => ActionKind.close;
+}
+
+class OpenClose extends ChannelAction {
+  const OpenClose();
+
+  @override
+  ActionKind get kind => ActionKind.openClose;
+}
+
 class SetTemperature extends ChannelAction {
   const SetTemperature(this.celsius);
 

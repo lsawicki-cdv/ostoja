@@ -25,7 +25,10 @@ import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/rename_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
@@ -34,7 +37,9 @@ import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
@@ -61,6 +66,14 @@ class _Repo implements ChannelRepository, UserIconRepository {
   ) async => {
     for (final c in channels) c.id: (state: c.state, online: c.online),
   };
+
+  @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}
@@ -250,6 +263,45 @@ final _listChannels = [
   ),
 ];
 
+final _openClose = [
+  _ch(1, 'Driveway gate', ChannelFunction.gate, const BinaryState(hi: false)),
+  _ch(2, 'Gate without sensor', ChannelFunction.gate, const BinaryState()),
+  _ch(
+    3,
+    'Front door lock',
+    ChannelFunction.doorLock,
+    const BinaryState(hi: true),
+  ),
+  _ch(
+    4,
+    'Garden tap',
+    ChannelFunction.valve,
+    const ValveState(
+      closed: false,
+      manuallyClosed: false,
+      flooding: false,
+      motorProblem: false,
+    ),
+  ),
+  _ch(
+    5,
+    'Cellar valve',
+    ChannelFunction.valve,
+    const ValveState(
+      closed: true,
+      manuallyClosed: false,
+      flooding: true,
+      motorProblem: false,
+    ),
+  ),
+  _ch(
+    6,
+    'Garage door',
+    ChannelFunction.rollerGarageDoor,
+    const ShutterState(shutPercent: 100),
+  ),
+];
+
 final _covers = [
   _ch(
     1,
@@ -401,6 +453,8 @@ ChannelListController _newList(List<Channel> channels) {
     loadUserIcons: LoadUserIcons(repo),
     executeAction: ExecuteChannelAction(repo),
     setTemperature: SetThermostatTemperature(repo),
+    renameChannel: RenameChannel(repo),
+    saveSchedule: SaveSchedule(repo),
     tracker: PendingTracker(),
     onUnauthorized: (_) {},
   );
@@ -440,8 +494,9 @@ void _screens(
   String name,
   List<Channel> channels,
   double height,
-  Map<String, Widget Function(ChannelListController)> screens,
-) {
+  Map<String, Widget Function(ChannelListController)> screens, {
+  Future<void> Function(WidgetTester tester)? after,
+}) {
   ChannelListController? list;
   goldenTest(
     name,
@@ -451,6 +506,7 @@ void _screens(
       list!.poll.onCovered();
       await tester.pump();
       await tester.pump();
+      await after?.call(tester);
     },
     builder: () {
       final c = list = _newList(channels);
@@ -483,6 +539,92 @@ void main() {
     ),
   });
 
+  ChannelListScreen openCloseList(ChannelListController c) => ChannelListScreen(
+    controller: c,
+    onOpenThermostat: (_) {},
+    onOpenMeter: (_) {},
+    onOpenHistory: (_) {},
+    onOpenCover: (_) {},
+    onOpenLight: (_) {},
+  );
+
+  _screens('open close', _openClose, 1300, {'channels': openCloseList});
+
+  // The dialog widget itself, so alchemist's wrapper needs no showDialog route.
+  goldenTest(
+    'confirm dialog',
+    fileName: 'confirm_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, verb, caption) in const [
+          ('gate Open', 'Open', 'Driveway gate'),
+          ('950 Set position', 'Set position', 'Roof window'),
+        ])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _phone(
+                b,
+                260,
+                Center(
+                  child: ConfirmActionDialog(verb: verb, caption: caption),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
+  goldenTest(
+    'rename dialog',
+    fileName: 'rename_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _phone(
+              b,
+              360,
+              Center(
+                child: RenameDialog(caption: 'Bedroom', onSave: (_) async {}),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  goldenTest(
+    'set hours dialog',
+    fileName: 'set_hours_dialog',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _phone(
+              b,
+              480,
+              const Center(
+                child: SetHoursDialog(
+                  days: {0, 1, 2, 3, 4},
+                  programs: [1, 2],
+                  program: 1,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   _screens('cover', _covers, 560, {
     'with tilt': (c) => CoverScreen(controller: c, channelId: 1),
     'without tilt': (c) => CoverScreen(controller: c, channelId: 2),
@@ -501,20 +643,37 @@ void main() {
     'heat and cool': (c) => ThermostatScreen(controller: c, channelId: 5),
   });
 
-  goldenTest(
-    'schedule',
-    fileName: 'schedule',
-    builder: () => GoldenTestGroup(
-      columns: 2,
-      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
-      children: [
-        for (final b in Brightness.values)
-          GoldenTestScenario(
-            name: b.name,
-            child: _phone(b, 900, ScheduleScreen(schedule: _schedule)),
-          ),
-      ],
+  _screens('schedule', _thermostats, 900, {
+    // The editor copies its channel when it opens, so wait for the load.
+    'schedule': (c) => ListenableBuilder(
+      listenable: c,
+      builder: (_, _) => c.channels == null
+          ? const SizedBox()
+          : ScheduleScreen(controller: c, channelId: 4),
     ),
+  });
+
+  // The program dialog is private to the editor: open it from the screen.
+  _screens(
+    'setpoint dialog',
+    _thermostats,
+    900,
+    {
+      'program 1': (c) => ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => c.channels == null
+            ? const SizedBox()
+            : ScheduleScreen(controller: c, channelId: 4),
+      ),
+    },
+    after: (tester) async {
+      final rows = find.byKey(const Key('program-1'));
+      for (var i = 0; i < rows.evaluate().length; i++) {
+        // Called directly: the second scenario lies outside the test view.
+        tester.widget<ListTile>(rows.at(i)).onTap!();
+      }
+      await tester.pumpAndSettle();
+    },
   );
 
   _screens('meter', _meters, 640, {

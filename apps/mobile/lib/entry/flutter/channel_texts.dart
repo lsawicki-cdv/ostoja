@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_state.dart';
@@ -79,6 +80,27 @@ String formatImpulseCounter(ImpulseCounterState s) {
   return unit == null || unit.isEmpty ? text : '$text $unit';
 }
 
+/// The button label and confirmation verb of [kind] on [function].
+String actionLabel(ChannelFunction function, ActionKind kind) {
+  final garage = function == ChannelFunction.rollerGarageDoor;
+  return switch (kind) {
+    ActionKind.reveal => garage ? 'Open' : 'Reveal',
+    ActionKind.shut => garage ? 'Close' : 'Shut',
+    ActionKind.stop => 'Stop',
+    ActionKind.shutPartially => 'Set position',
+    ActionKind.open => 'Open',
+    ActionKind.close => 'Close',
+    ActionKind.openClose => 'Open/close',
+    ActionKind.turnOn => 'Turn on',
+    ActionKind.turnOff => 'Turn off',
+    ActionKind.setTemperature ||
+    ActionKind.setTemperatures => 'Set temperature',
+    ActionKind.switchToProgram => 'Switch to schedule',
+    ActionKind.switchToManual => 'Switch to manual',
+    ActionKind.setLight => 'Set light',
+  };
+}
+
 /// The text for a pending action; null when nothing is pending.
 String? pendingText(PendingStatus? status) => switch (status) {
   PendingStatus.pending => 'pending',
@@ -96,6 +118,11 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
   ChannelFunction.icGasMeter ||
   ChannelFunction.icHeatMeter => Icons.local_fire_department,
   ChannelFunction.icWaterMeter => Icons.water,
+  ChannelFunction.gatewayLock || ChannelFunction.doorLock => Icons.lock,
+  ChannelFunction.gate => Icons.fence,
+  ChannelFunction.garageDoor ||
+  ChannelFunction.rollerGarageDoor => Icons.garage,
+  ChannelFunction.valve => Icons.plumbing,
   _ => switch (function.kind) {
     StateKind.switchKind => Icons.power_settings_new,
     StateKind.light => Icons.lightbulb,
@@ -104,6 +131,7 @@ IconData builtInIcon(ChannelFunction function) => switch (function) {
     StateKind.scalar => Icons.straighten,
     StateKind.binary => Icons.sensors,
     StateKind.tank => Icons.propane_tank,
+    StateKind.valve => Icons.plumbing,
     StateKind.electricityMeter || StateKind.impulseCounter => Icons.bolt,
     StateKind.unsupported => Icons.help_outline,
   },
@@ -188,6 +216,7 @@ String tileValueText(Channel channel) => switch (channel.state) {
   ScalarState(:final value) => formatScalar(channel.function, value),
   BinaryState(:final hi) => formatBinary(channel.function, hi),
   final TankState s => formatTank(s),
+  ValveState() => [cardPrimary(channel), ?cardSecondary(channel)].join(', '),
   ElectricityMeterState() =>
     '${cardPrimary(channel)}, ${cardSecondary(channel)}',
   final ImpulseCounterState s => formatImpulseCounter(s),
@@ -200,6 +229,11 @@ String cardPrimary(Channel channel) => switch (channel.state) {
   ClimateState(:final temperature)
       when channel.function == ChannelFunction.humidityAndTemperature =>
     formatTemperature(temperature),
+  ValveState(:final closed) => switch (closed) {
+    true => 'Closed',
+    false => 'Open',
+    null => noValue,
+  },
   ElectricityMeterState(:final totalForwardActiveEnergy) => formatMeasure(
     totalForwardActiveEnergy,
     'kWh',
@@ -219,6 +253,14 @@ String? cardSecondary(Channel channel) => switch (channel.state) {
     'W',
     0,
   ),
+  ValveState(:final flooding, :final manuallyClosed, :final motorProblem) =>
+    flooding == true
+        ? 'Flood alarm'
+        : manuallyClosed == true
+        ? 'Closed by hand'
+        : motorProblem == true
+        ? 'Motor problem'
+        : null,
   _ => null,
 };
 
@@ -259,15 +301,21 @@ String thermostatStateLine(ChannelFunction function, ThermostatState s) {
   return '$base, $mode';
 }
 
-String _clock(int minutes) =>
+/// "06:00" for minutes of the day; 1440 is "24:00".
+String clockText(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
     '${(minutes % 60).toString().padLeft(2, '0')}';
 
 /// "06:00–08:00  Program 1 · 21.0 °C"; program 0 is "off".
 String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
-  final time = '${_clock(range.start)}–${_clock(range.end)}';
+  final time = '${clockText(range.start)}–${clockText(range.end)}';
   if (range.program == 0) return '$time  off';
-  final program = schedule.programs[range.program];
+  return '$time  ${programText(range.program, schedule.programs[range.program])}';
+}
+
+/// "Program 1 · 21.0 °C" (the setpoint the mode uses), "Program 1 · heat
+/// 20.0 °C, cool 24.0 °C" or "Program 1".
+String programText(int key, Program? program) {
   final heat = program?.heat;
   final cool = program?.cool;
   final setpoints = switch (program?.mode) {
@@ -279,6 +327,5 @@ String scheduleRangeText(ScheduleRange range, WeeklySchedule schedule) {
     ],
     _ => <String>[],
   };
-  return '$time  Program ${range.program}'
-      '${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
+  return 'Program $key${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
 }

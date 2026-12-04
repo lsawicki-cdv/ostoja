@@ -2,7 +2,12 @@ import '../domain/entities/cloud_account.dart';
 import '../domain/repositories/access_token_store.dart';
 import '../domain/repositories/cloud_account_verifier.dart';
 
-const requiredScopes = {'channels_r', 'channels_ea', 'locations_r'};
+const requiredScopes = {
+  'channels_r',
+  'channels_rw',
+  'channels_ea',
+  'locations_r',
+};
 
 /// The token lacks scopes the app needs.
 class MissingScopes implements Exception {
@@ -14,6 +19,12 @@ class MissingScopes implements Exception {
   String toString() =>
       'MissingScopes: ${(missing.toList()..sort()).join(', ')}';
 }
+
+/// User-facing text for a token that lacks scopes.
+String missingScopesText(MissingScopes e) =>
+    'The token lacks required scopes: '
+    '${(e.missing.toList()..sort()).join(', ')}. '
+    'Make a new token in Supla Cloud and sign in with it.';
 
 /// Verifies a confirmed account and saves it.
 class SaveAccessToken {

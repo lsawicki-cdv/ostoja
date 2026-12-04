@@ -4,6 +4,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
@@ -17,6 +18,7 @@ import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
@@ -26,7 +28,9 @@ import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
@@ -52,6 +56,14 @@ class _Repo implements ChannelRepository, UserIconRepository {
   };
 
   @override
+  Future<void> rename(int channelId, String caption) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> execute(int channelId, ChannelAction action) async {}
 }
 
@@ -69,6 +81,7 @@ Channel _ch(
   ChannelState state, {
   bool online = true,
   ({double min, double max})? range,
+  WeeklySchedule? schedule,
 }) => Channel(
   id: id,
   caption: caption,
@@ -78,6 +91,7 @@ Channel _ch(
   online: online,
   actions: actionsFor(f),
   temperatureRange: range,
+  schedule: schedule,
 );
 
 const _range = (min: 10.0, max: 25.0);
@@ -224,6 +238,8 @@ void main() {
       loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: SaveSchedule(repo),
       tracker: tracker,
       onUnauthorized: (_) {},
     );
@@ -294,6 +310,34 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('schedule screen', (tester, theme) async {
+    final channel = _ch(
+      4,
+      'Bedroom',
+      ChannelFunction.thermostat,
+      const ThermostatState(
+        temperature: 19.5,
+        targetTemperature: 21,
+        mode: ThermostatMode.heat,
+        scheduleRunning: false,
+      ),
+      range: _range,
+      schedule: WeeklySchedule(
+        quarters: [
+          for (var i = 0; i < 672; i++) (i % 96 >= 24 && i % 96 < 88) ? 1 : 2,
+        ],
+        programs: const {
+          1: Program(mode: ThermostatMode.heat, heat: 21),
+          2: Program(mode: ThermostatMode.heat, heat: 17),
+        },
+      ),
+    );
+    await pumpControlled(tester, theme, [
+      channel,
+    ], (c) => ScheduleScreen(controller: c, channelId: 4));
     await guidelines(tester);
   });
 

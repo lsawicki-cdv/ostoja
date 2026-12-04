@@ -144,10 +144,10 @@ need no token.
 1. In the Supla Cloud web UI open **Security** (shield icon in the top menu) → **Personal access tokens** →
    **Generate new token**.
 2. Name it, for example `ostoja-dev`, and tick only:
-   - **Channels:** Read and Action execution (`channels_r`, `channels_ea`)
+   - **Channels:** Read, Modification and Action execution (`channels_r`, `channels_rw`, `channels_ea`)
    - **Locations:** Read (`locations_r`)
 
-   Leave everything else unticked, in particular Modification, Account, Offline access and MQTT Broker.
+   Leave everything else unticked, in particular Account, Offline access and MQTT Broker.
 3. Copy the token at once; it is shown only once and never expires. Revoke it on the same page when it is no
    longer needed or may have leaked.
 4. Pick the **safe channel** the live suite may act on and note its ID from the channel page URL. The live suite

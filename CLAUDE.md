@@ -46,8 +46,8 @@ The app (`apps/mobile/lib`) follows Clean Architecture (approach B, ADR-0005), w
 library beyond `ChangeNotifier`:
 
 - `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
-  by the channel's function, ADR-0007), the four domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
-  `ActionRejected`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
+  by the channel's function, ADR-0007), the five domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
+  `ActionRejected`, `Conflict`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
   `CloudAccountVerifier`, `AccessTokenStore`, `UserIconRepository`).
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token into a `CloudAccount`
   before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
@@ -101,7 +101,9 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 ## Supla Cloud facts
 
 - Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`,
-  `GET /channels/{id}/measurement-logs`, and `PATCH /channels/{id}` with `{"action": ...}`, which answers 202.
+  `GET /channels/{id}/measurement-logs`, `PATCH /channels/{id}` with `{"action": ...}`, which answers 202, and
+  `PUT /channels/{id}` for the caption and `config.weeklySchedule` (200; 409 with `configBefore` when the schedule
+  changed meanwhile).
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -109,7 +111,7 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   humidity of -1 means no reading.
 - The sanitiser replaces meter numbers with fixed values and clears `userIconId`; a recorded
   `weeklySchedule` is replaced with a made-up one.
-- Required token scopes: exactly `channels_r`, `channels_ea` and `locations_r`.
+- Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
   (nullable) target. Thermostats (420, 422) also take `TURN_ON`/`TURN_OFF`, `SWITCH_TO_PROGRAM_MODE` and
@@ -122,6 +124,11 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   kWh x 100000 (the adapter sums the non-null ones and divides); impulse counters give `calculated_value`.
 - Functions 960/970 (pump, heat-or-cold-source switch) are read-only: `possibleActions` is empty and `state.on` may be
   absent.
+- Gateway lock 10 and door lock 90 take `OPEN`. Gate 20 and garage door 30 take `OPEN`, `CLOSE` and `OPEN_CLOSE` and
+  report only the paired sensor's `hi` (none without a sensor, so the app shows "—"). Valve 500 takes `OPEN`/`CLOSE`;
+  state `closed`, `manuallyClosed`, `flooding`, `motorProblem`. The cloud refuses `OPEN` (409) while the valve is
+  flooded or closed by hand, treating a missing flag as set. Roller garage door 950 uses the cover actions. The app
+  confirms every action on these six except `STOP` (ADR-0013).
 - Lights (180, 185, 190, 200, 205) use `TURN_ON`/`TURN_OFF` and `SET_RGBW_PARAMETERS` (`brightness`,
   `white_temperature` 0–100, `hue` 0–359 with `color_brightness` 0–100); the staircase timer (300) is a switch.
 

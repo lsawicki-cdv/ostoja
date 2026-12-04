@@ -86,9 +86,7 @@ class SignInController extends ChangeNotifier {
       onSignedIn(account);
       return;
     } on MissingScopes catch (e) {
-      error =
-          'The token lacks required scopes: '
-          '${(e.missing.toList()..sort()).join(', ')}';
+      error = missingScopesText(e);
     } on DomainError catch (e) {
       error = e.message;
     } catch (_) {

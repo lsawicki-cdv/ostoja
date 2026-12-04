@@ -156,6 +156,35 @@ final class BinaryState extends ChannelState {
   List<Object?> get _fields => [hi, batteryLevel];
 }
 
+/// A water valve. A flag the cloud did not report is null.
+final class ValveState extends ChannelState {
+  const ValveState({
+    this.closed,
+    this.manuallyClosed,
+    this.flooding,
+    this.motorProblem,
+    super.batteryLevel,
+  });
+
+  final bool? closed;
+  final bool? manuallyClosed;
+  final bool? flooding;
+  final bool? motorProblem;
+
+  /// The cloud refuses to open a valve closed by hand or flooded; a flag not
+  /// reported counts as set.
+  bool get canOpen => manuallyClosed == false && flooding == false;
+
+  @override
+  List<Object?> get _fields => [
+    closed,
+    manuallyClosed,
+    flooding,
+    motorProblem,
+    batteryLevel,
+  ];
+}
+
 final class TankState extends ChannelState {
   const TankState({
     this.fillLevel,

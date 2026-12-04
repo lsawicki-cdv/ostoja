@@ -77,6 +77,18 @@ void main() {
     expect(t.statusOf(2), isNull);
   });
 
+  test('open, close and open-close clear on the first refresh', () {
+    for (final action in [const Open(), const Close(), const OpenClose()]) {
+      for (final hi in [null, true, false]) {
+        final t = PendingTracker()..start(3, action, afterGeneration: 0);
+        t.onRefresh(startedAt: 1, [
+          channel(3, ChannelFunction.powerSwitch, BinaryState(hi: hi)),
+        ]);
+        expect(t.statusOf(3), isNull);
+      }
+    }
+  });
+
   bool clears(ChannelAction a, ThermostatState s) {
     final t = PendingTracker()..start(2, a, afterGeneration: 0);
     t.onRefresh(startedAt: 1, [channel(2, ChannelFunction.thermostat, s)]);
@@ -291,5 +303,29 @@ void main() {
     expect(t.statusOf(3), PendingStatus.pending);
     t.onRefresh([c], startedAt: 3);
     expect(t.statusOf(3), isNull);
+  });
+
+  test('Open and Close on a valve are confirmed by closed', () {
+    for (final (action, closed) in [
+      (const Open(), false),
+      (const Close(), true),
+    ]) {
+      for (final (seen, confirmed) in [
+        (closed, true),
+        (!closed, false),
+        (null, false),
+      ]) {
+        final t = PendingTracker()..start(4, action, afterGeneration: 0);
+        t.onRefresh(startedAt: 1, [
+          channel(4, ChannelFunction.valve, ValveState(closed: seen)),
+        ]);
+        expect(
+          t.statusOf(4),
+          confirmed ? isNull : PendingStatus.pending,
+          reason: '$action seen $seen',
+        );
+        t.dispose();
+      }
+    }
   });
 }

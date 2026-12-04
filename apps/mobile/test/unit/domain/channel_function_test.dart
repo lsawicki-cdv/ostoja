@@ -92,11 +92,8 @@ void main() {
       expect(ChannelFunction.fromId(id), e.$1, reason: '$id');
       expect(e.$1.kind, e.$2, reason: '$id');
     });
-    expect(ChannelFunction.values.length, expected.length + 1);
-  });
-
-  test('950 stays unsupported', () {
-    expect(ChannelFunction.fromId(950), ChannelFunction.unsupported);
+    // The six open and close functions are checked in their own group.
+    expect(ChannelFunction.values.length, expected.length + 7);
   });
 
   test('hasTilt only for facade and vertical blinds', () {
@@ -204,6 +201,12 @@ void main() {
         ChannelFunction.staircaseTimer,
         ...lights,
         ...covers,
+        ChannelFunction.rollerGarageDoor,
+        ChannelFunction.gatewayLock,
+        ChannelFunction.gate,
+        ChannelFunction.garageDoor,
+        ChannelFunction.doorLock,
+        ChannelFunction.valve,
       }.contains(f),
     )) {
       expect(supported(f), isEmpty, reason: '$f');
@@ -226,5 +229,62 @@ void main() {
     }
     expect(ChannelFunction.thermostat.historyKind, isNull);
     expect(ChannelFunction.unsupported.historyKind, isNull);
+  });
+
+  group('open and close functions', () {
+    const six = {
+      10: (ChannelFunction.gatewayLock, StateKind.binary),
+      20: (ChannelFunction.gate, StateKind.binary),
+      30: (ChannelFunction.garageDoor, StateKind.binary),
+      90: (ChannelFunction.doorLock, StateKind.binary),
+      500: (ChannelFunction.valve, StateKind.valve),
+      950: (ChannelFunction.rollerGarageDoor, StateKind.shutter),
+    };
+
+    test('ids map to their function and kind', () {
+      six.forEach((id, e) {
+        expect(ChannelFunction.fromId(id), e.$1);
+        expect(e.$1.kind, e.$2);
+      });
+      expect(ChannelFunction.rollerGarageDoor.hasTilt, isFalse);
+      expect(
+        {
+          for (final k in ActionKind.values)
+            if (ChannelFunction.rollerGarageDoor.supports(k)) k,
+        },
+        {
+          ActionKind.reveal,
+          ActionKind.shut,
+          ActionKind.stop,
+          ActionKind.shutPartially,
+        },
+      );
+    });
+
+    test('supports the open and close kinds per function', () {
+      Set<ActionKind> supported(ChannelFunction f) => {
+        for (final k in ActionKind.values)
+          if (f.supports(k)) k,
+      };
+      const all = {ActionKind.open, ActionKind.close, ActionKind.openClose};
+      expect(supported(ChannelFunction.gatewayLock), {ActionKind.open});
+      expect(supported(ChannelFunction.doorLock), {ActionKind.open});
+      expect(supported(ChannelFunction.gate), all);
+      expect(supported(ChannelFunction.garageDoor), all);
+      expect(supported(ChannelFunction.valve), {
+        ActionKind.open,
+        ActionKind.close,
+      });
+    });
+
+    test('needsConfirmation is true except stop, only on the six', () {
+      for (final f in ChannelFunction.values) {
+        for (final k in ActionKind.values) {
+          final expected =
+              six.values.any((e) => e.$1 == f) && k != ActionKind.stop;
+          expect(f.needsConfirmation(k), expected, reason: '$f $k');
+        }
+      }
+    });
   });
 }

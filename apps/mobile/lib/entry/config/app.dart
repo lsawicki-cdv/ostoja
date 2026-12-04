@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/errors/errors.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
+import '../../use_cases/check_saved_token.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
 import '../../use_cases/list_channels.dart';
@@ -17,7 +19,9 @@ import '../../use_cases/prune_history.dart';
 import '../../use_cases/read_stored_history.dart';
 import '../../use_cases/sync_channel_history.dart';
 import '../../use_cases/refresh_channel_states.dart';
+import '../../use_cases/rename_channel.dart';
 import '../../use_cases/save_access_token.dart';
+import '../../use_cases/save_schedule.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
 import '../adapters/supla_cloud_rest_client.dart';
@@ -114,7 +118,9 @@ class _OstojaAppState extends State<OstojaApp> {
       await WidgetsBinding.instance.endOfFrame;
     }
     if (!mounted) return;
-    account == null ? _showSignIn(reason: reason) : _showList(account);
+    account == null
+        ? _showSignIn(reason: reason)
+        : _showList(account, checkToken: true);
   }
 
   /// Replaces the whole stack so no old route can resume with a dead token.
@@ -133,7 +139,7 @@ class _OstojaAppState extends State<OstojaApp> {
         allowCleartext: widget.allowCleartext,
       ),
       saveAccessToken: SaveAccessToken(verifier, widget.store),
-      onSignedIn: _showList,
+      onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(
       _Owner(
@@ -161,7 +167,8 @@ class _OstojaAppState extends State<OstojaApp> {
     _pendingAccount = null;
   }
 
-  void _showList(CloudAccount account) {
+  /// [checkToken]: a saved token is re-checked; a fresh sign-in just was.
+  void _showList(CloudAccount account, {required bool checkToken}) {
     _inList = true;
     final client = _pendingClient(account);
     // Ownership passes to the signed-in part, which closes it.
@@ -170,6 +177,7 @@ class _OstojaAppState extends State<OstojaApp> {
     _history = widget.historyStoreFactory();
     _replaceStack(
       _SignedIn(
+        account: checkToken ? account : null,
         client: client,
         history: _history!,
         observer: _observer,
@@ -244,6 +252,7 @@ class _OwnerState extends State<_Owner> {
 /// is removed (sign-out or revoked token).
 class _SignedIn extends StatefulWidget {
   const _SignedIn({
+    required this.account,
     required this.client,
     required this.history,
     required this.observer,
@@ -251,6 +260,8 @@ class _SignedIn extends StatefulWidget {
     required this.onSignOut,
   });
 
+  /// The saved account to re-check at start; null after a fresh sign-in.
+  final CloudAccount? account;
   final CloudClient client;
   final HistoryStore history;
   final RouteObserver<ModalRoute<void>> observer;
@@ -270,9 +281,35 @@ class _SignedInState extends State<_SignedIn> {
     pruneHistory: PruneHistory(widget.history),
     executeAction: ExecuteChannelAction(widget.client.repository),
     setTemperature: SetThermostatTemperature(widget.client.repository),
+    renameChannel: RenameChannel(widget.client.repository),
+    saveSchedule: SaveSchedule(widget.client.repository),
     tracker: _tracker,
     onUnauthorized: widget.onUnauthorized,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    final account = widget.account;
+    if (account != null) _checkToken(account);
+  }
+
+  Future<void> _checkToken(CloudAccount account) async {
+    String? reason;
+    try {
+      await CheckSavedToken(widget.client.verifier)(account);
+      return;
+    } on MissingScopes catch (e) {
+      reason = missingScopesText(e);
+    } on Unauthorized catch (e) {
+      reason = e.message;
+    } on Object {
+      // Not reachable or a server error: the list shows its own errors.
+      return;
+    }
+    // A late result must not sign out a later session.
+    if (mounted) widget.onUnauthorized(reason);
+  }
 
   @override
   void dispose() {

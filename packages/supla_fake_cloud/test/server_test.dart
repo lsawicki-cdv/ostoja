@@ -447,6 +447,161 @@ void main() {
     });
   });
 
+  group('open and close actions', () {
+    Future<List<Map<String, dynamic>>> allByFunction(
+      String function, {
+      required bool handmade,
+    }) async {
+      final (_, body) = await call('GET', '/api/3/channels?include=state');
+      return (body as List)
+          .cast<Map<String, dynamic>>()
+          .where(
+            (c) =>
+                c['function']['name'] == function &&
+                (c['_handmade'] == true) == handmade,
+          )
+          .toList();
+    }
+
+    Future<int> send(int id, Map<String, Object?> body) async =>
+        (await call('PATCH', '/api/3/channels/$id', body: body)).$1;
+
+    Future<int> gateWith({required bool hi}) async {
+      final gates = await allByFunction('CONTROLLINGTHEGATE', handmade: true);
+      return gates.firstWhere(
+            (g) => (g['state'] as Map).containsKey('hi') == hi,
+          )['id']
+          as int;
+    }
+
+    test('OPEN, CLOSE and OPEN_CLOSE move the gate sensor', () async {
+      final id = await gateWith(hi: true);
+      expect((await stateOf(id))['hi'], true);
+      expect(await send(id, {'action': 'OPEN'}), 202);
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+      expect(await send(id, {'action': 'OPEN_CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'OPEN_CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('the garage door sensor moves too', () async {
+      final door = (await allByFunction(
+        'CONTROLLINGTHEGARAGEDOOR',
+        handmade: true,
+      )).single;
+      final id = door['id'] as int;
+      expect((await stateOf(id))['hi'], false);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('a gate without a sensor and the locks keep their state', () async {
+      final ids = [
+        await gateWith(hi: false),
+        for (final f in ['CONTROLLINGTHEGATEWAYLOCK', 'CONTROLLINGTHEDOORLOCK'])
+          (await allByFunction(f, handmade: true)).single['id'] as int,
+      ];
+      for (final id in ids) {
+        final before = jsonEncode(await stateOf(id));
+        expect(await send(id, {'action': 'OPEN'}), 202);
+        expect(jsonEncode(await stateOf(id)), before);
+      }
+    });
+
+    test('an extra key is 400', () async {
+      final id = await gateWith(hi: true);
+      for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {
+        expect(await send(id, {'action': a, 'percentage': 5}), 400);
+      }
+      expect((await stateOf(id))['hi'], true);
+    });
+
+    test('OPEN on the flooded valve is 409 and CLOSE is 202', () async {
+      final valve = (await allByFunction(
+        'VALVEOPENCLOSE',
+        handmade: true,
+      )).single;
+      final id = valve['id'] as int;
+      expect(await send(id, {'action': 'OPEN'}), 409);
+      expect((await stateOf(id))['closed'], true);
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['closed'], true);
+    });
+
+    test('the recorded valve closes and opens', () async {
+      final valve = (await allByFunction(
+        'VALVEOPENCLOSE',
+        handmade: false,
+      )).single;
+      final id = valve['id'] as int;
+      expect(await send(id, {'action': 'CLOSE'}), 202);
+      expect((await stateOf(id))['closed'], true);
+      expect(await send(id, {'action': 'OPEN'}), 202);
+      expect((await stateOf(id))['closed'], false);
+    });
+
+    test('OPEN on a valve with a missing flag is 409', () async {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      final valve = state.channels.firstWhere(
+        (c) => c['functionId'] == 500 && c['_handmade'] != true,
+      );
+      final id = valve['id'] as int;
+      (state.states[id]!['state'] as Map).remove('flooding');
+      expect(
+        () => state.apply(id, {'action': 'OPEN'}),
+        throwsA(isA<Rejected>().having((r) => r.status, 'status', 409)),
+      );
+    });
+
+    test('OPEN on a valve with no state is 409 and adds none', () {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      final id =
+          state.channels.firstWhere((c) => c['functionId'] == 500)['id'] as int;
+      state.states[id]!.remove('state');
+      expect(
+        () => state.apply(id, {'action': 'OPEN'}),
+        throwsA(isA<Rejected>().having((r) => r.status, 'status', 409)),
+      );
+      expect(state.states[id]!['state'], isNull);
+    });
+
+    test('a lock with hi true keeps it on every open-close action', () {
+      final dir = Directory.systemTemp.createTempSync('fake-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory('fixtures').listSync().whereType<File>()) {
+        f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      final state = CloudState(dir.path);
+      for (final fn in [10, 90]) {
+        final lock = state.channels.firstWhere((c) => c['functionId'] == fn);
+        // The fixture locks allow only OPEN; widen so the guard is reached.
+        lock['possibleActions'] = [
+          for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {'name': a},
+        ];
+        final id = lock['id'] as int;
+        final s = (state.states[id]!['state'] ??= <String, dynamic>{}) as Map;
+        s['hi'] = true;
+        for (final a in ['OPEN', 'CLOSE', 'OPEN_CLOSE']) {
+          state.apply(id, {'action': a});
+          expect(s['hi'], true, reason: '$fn $a');
+        }
+      }
+    });
+  });
+
   test('TURN_ON on an off thermostat with no stored mode gives HEAT', () {
     final dir = Directory.systemTemp.createTempSync('fake-cloud-');
     addTearDown(() => dir.deleteSync(recursive: true));
@@ -661,6 +816,188 @@ void main() {
         lessThan(rows[2]['calculated_value'] as num),
       );
       expect(rows.first.keys.where((k) => k.contains('_fae')), isEmpty);
+    });
+  });
+
+  group('PUT /channels/{id}', () {
+    late int id;
+    late Map<String, dynamic> schedule;
+
+    Map<String, dynamic> copy(Object? v) =>
+        jsonDecode(jsonEncode(v)) as Map<String, dynamic>;
+
+    Future<Map<String, dynamic>> channel() async {
+      final (_, body) = await call('GET', '/api/3/channels');
+      return (body as List).cast<Map<String, dynamic>>().firstWhere(
+        (c) => c['id'] == id,
+      );
+    }
+
+    Future<Map<String, dynamic>> stored() async =>
+        copy((await channel())['config']['weeklySchedule']);
+
+    Future<int> put(Object? body, {int? channelId}) async => (await call(
+      'PUT',
+      '/api/3/channels/${channelId ?? id}',
+      body: body,
+    )).$1;
+
+    Future<int> save(
+      Map<String, dynamic> next, {
+      Map<String, dynamic>? before,
+    }) => put({
+      'config': {'weeklySchedule': next},
+      if (before != null) 'configBefore': {'weeklySchedule': before},
+    });
+
+    // The schedule with program 1 set to [heat].
+    Map<String, dynamic> withHeat(num heat) {
+      final s = copy(schedule);
+      s['programSettings']['1']['setpointTemperatureHeat'] = heat;
+      return s;
+    }
+
+    setUp(() async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: ['channels_r', 'channels_rw', 'channels_ea'],
+      );
+      final c = await channelByFunction(
+        'HVAC_THERMOSTAT_HEAT_COOL',
+        handmade: true,
+      );
+      id = c['id'] as int;
+      schedule = copy(c['config']['weeklySchedule']);
+      for (final p in schedule['programSettings'].values) {
+        p['setpointTemperatureCool'] = null;
+      }
+    });
+
+    test('renames and the next list shows the caption', () async {
+      final (status, body) = await call(
+        'PUT',
+        '/api/3/channels/$id',
+        body: {'caption': 'Salon'},
+      );
+      expect(status, 200);
+      expect((body as Map)['caption'], 'Salon');
+      expect((await channel())['caption'], 'Salon');
+    });
+
+    test('rejects bad captions, extra keys and unknown ids', () async {
+      expect(await put({'caption': 'x' * 100}), 200);
+      expect(await put({'caption': 'x' * 101}), 400);
+      expect(await put({'caption': 5}), 400);
+      expect(await put({'caption': 'a', 'other': 1}), 400);
+      expect(await put({'other': 1}), 400);
+      expect(await put({'caption': 'a'}, channelId: 999999), 404);
+    });
+
+    test(
+      'rejects config other than a schedule on a channel with one',
+      () async {
+        expect(
+          await put({
+            'config': {'weeklySchedule': schedule, 'other': 1},
+          }),
+          400,
+        );
+        expect(
+          await put({
+            'config': {'other': 1},
+          }),
+          400,
+        );
+        final plain = await channelByFunction('HVAC_THERMOSTAT');
+        expect(
+          await put({
+            'config': {'weeklySchedule': schedule},
+          }, channelId: plain['id'] as int),
+          400,
+        );
+      },
+    );
+
+    test('rejects an invalid schedule', () async {
+      final short = copy(schedule);
+      (short['quarters'] as List).removeLast();
+      expect(await save(short), 400);
+
+      final unknown = copy(schedule);
+      unknown['quarters'][0] = 9;
+      expect(await save(unknown), 400);
+
+      final text = copy(schedule);
+      text['quarters'][0] = 'a';
+      expect(await save(text), 400);
+
+      final missing = copy(schedule);
+      (missing['programSettings']['1'] as Map).remove(
+        'setpointTemperatureCool',
+      );
+      expect(await save(missing), 400);
+
+      expect(await save(withHeat(4)), 400);
+      expect(await save(withHeat(31)), 400);
+
+      final gap = copy(schedule);
+      gap['programSettings']['1'] = {
+        'mode': 'HEAT_COOL',
+        'setpointTemperatureHeat': 20,
+        'setpointTemperatureCool': 21,
+      };
+      expect(await save(gap), 400);
+      gap['programSettings']['1']['setpointTemperatureCool'] = 22;
+      expect(await save(gap), 200);
+    });
+
+    test('stores a valid save with a matching configBefore', () async {
+      final next = withHeat(22);
+      expect(await save(next, before: await stored()), 200);
+      expect(await stored(), next);
+    });
+
+    test('answers 409 when the schedule changed since it was loaded', () async {
+      final loaded = await stored();
+      final other = withHeat(19);
+      cloud.setSchedule(id, other);
+      expect(await save(withHeat(23), before: loaded), 409);
+      expect(await stored(), other);
+    });
+
+    test('a save equal to the stored schedule is a no-op', () async {
+      final loaded = await stored();
+      cloud.setSchedule(id, withHeat(19));
+      expect(await save(withHeat(19), before: loaded), 200);
+      expect(await stored(), withHeat(19));
+    });
+
+    test('a save equal to configBefore keeps the stored schedule', () async {
+      final loaded = copy(schedule);
+      cloud.setSchedule(id, withHeat(19));
+      expect(await save(loaded, before: loaded), 200);
+      expect(await stored(), withHeat(19));
+    });
+
+    test('answers 403 without channels_rw', () async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: ['channels_r', 'channels_ea'],
+      );
+      expect(await put({'caption': 'a'}), 403);
+      expect(await save(schedule), 403);
+    });
+
+    test('reset restores the fixture caption and schedule', () async {
+      final caption = (await channel())['caption'];
+      final original = await stored();
+      expect(await put({'caption': 'Salon'}), 200);
+      expect(await save(withHeat(22)), 200);
+      expect((await call('POST', '/_control/reset')).$1, 204);
+      expect((await channel())['caption'], caption);
+      expect(await stored(), original);
     });
   });
 }

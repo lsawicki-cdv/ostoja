@@ -30,3 +30,17 @@ ThemeData ostojaTheme(Brightness brightness) {
 Color iconBackdrop() => _lightBackdrop;
 
 final _lightBackdrop = ostojaTheme(Brightness.light).colorScheme.surfaceBright;
+
+/// Fill and text colour of a schedule program; 0 is Off. Keys above 4 reuse
+/// the pairs of 1 to 4 in turn.
+({Color fill, Color text}) programColour(ColorScheme scheme, int program) {
+  if (program <= 0) {
+    return (fill: scheme.surfaceContainerHighest, text: scheme.onSurface);
+  }
+  return switch ((program - 1) % 4) {
+    0 => (fill: scheme.primary, text: scheme.onPrimary),
+    1 => (fill: scheme.tertiary, text: scheme.onTertiary),
+    2 => (fill: scheme.secondary, text: scheme.onSecondary),
+    _ => (fill: scheme.primaryContainer, text: scheme.onPrimaryContainer),
+  };
+}

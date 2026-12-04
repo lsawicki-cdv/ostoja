@@ -29,6 +29,9 @@ Goals:
 - G6 "Pending" after each of these clears only when the thermostat reports the requested state.
 - G7 Fake cloud, fixtures, Patrol, goldens and a read-only live check cover the above.
 
+> Superseded by channel-writes design §11 · 2026-12-03: G5: the schedule is edited on a week grid and saved
+> (channel-writes design §2 G2–G4).
+
 Non-goals:
 
 - Editing the schedule (channel-writes, needs `channels_rw`), `altWeeklySchedule`, and the cooling subfunction of
@@ -63,6 +66,9 @@ Non-goals:
 **Scope (engineer, 2026-11-30).** On/off and schedule/manual, the heat/cool thermostat 422, and a read-only schedule
 view are all in.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the schedule is edited since channel-writes (channel-writes
+> design §2 G2–G4).
+
 **Schedule switch while off.** The selector is disabled while the thermostat is off: whether
 `SWITCH_TO_PROGRAM_MODE` also turns it on is not known (§12), so the result would be a guess.
 
@@ -81,6 +87,10 @@ one dial switched between heat and cool. (a) keeps both targets visible and chec
 **Schedule view (engineer, 2026-11-30).** (a) Per-day time ranges as text (chosen); (b) a coloured 7×96 grid. (a) is
 readable on a phone, accessible and needs no colours outside the theme.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the schedule screen is a 7×96 week grid editor coloured by
+> `programColour` in `ui/theme.dart`; chips are numbered, grid runs only from 16 logical pixels tall, and each day's
+> ranges are named in its column's semantics value and in the program list (channel-writes design §4, §5.6).
+
 **State model (engineer, 2026-11-30).**
 
 | Option | For | Against |
@@ -91,6 +101,9 @@ readable on a phone, accessible and needs no colours outside the theme.
 ADR-0007 holds with A: the cloud returns the same keys for 420 and 422, so they are one kind. The schedule is
 configuration, loaded with the channel list once per session as `temperatureRange` is, so it lives on `Channel`, not
 in the polled state.
+
+> Superseded by channel-writes design §11 · 2026-12-03: the list, schedules included, also reloads after each rename,
+> schedule save and schedule conflict (channel-writes design §5.4).
 
 ## 5. Chosen design
 
@@ -190,6 +203,10 @@ heat setpoint, a cool program its cool setpoint, a heat-and-cool program "heat 2
 setpoint is left out) and "22:00–24:00  off". It shows no controls and does not refresh: it is the schedule as loaded at
 sign-in or app start.
 
+> Superseded by channel-writes design §11 · 2026-12-03: `ScheduleScreen` is the editor of channel-writes design §5.6:
+> a week grid and a program list, no per-day range texts; it shows the schedule as last loaded, which includes
+> reloads after saves and conflicts.
+
 ### 5.6 Pending
 
 `PendingTracker._confirms`:
@@ -241,6 +258,10 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Fake cloud | `packages/supla_fake_cloud/` | `lib/src/sanitiser.dart`, `lib/src/state.dart`, `fixtures/channels.json`, `fixtures/states.json` |
 | Docs | `CLAUDE.md` | thermostat line in "Supla Cloud facts" |
 
+> Superseded by channel-writes design §11 · 2026-12-03: `channel_texts.dart` also gives `programText`;
+> `scheduleRangeText` now feeds the day columns' semantics values, and `ScheduleScreen` uses `schedule_grid.dart` and
+> `set_hours_dialog.dart` (channel-writes design §5.6, §6).
+
 `architecture_test.dart` still applies.
 
 ## 7. Security-relevant surface
@@ -266,6 +287,9 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Fake cloud | `apply` for the four actions and `HVAC_SET_TEMPERATURES` limits; sanitiser replaces a recorded schedule with the made-up one; hand-made 422 matches the fixture files | `packages/supla_fake_cloud/test/` |
 | Live | Read-only: a thermostat's state parses with a mode and `scheduleRunning`, and, when present, its schedule parses; prints no caption, id, host or schedule content; no action on any thermostat | `test/live/` |
 | UX | Patrol: switch a 420 to schedule and back, see pending clear; set both 422 targets; open the 422 schedule; switch a thermostat off from its card | `patrol_test/` |
+
+> Superseded by channel-writes design §11 · 2026-12-03: the schedule screen widget tests and golden are replaced by
+> the editor's tests and goldens; the schedule range text unit tests stay (channel-writes design §8).
 
 ## 9. Open questions
 

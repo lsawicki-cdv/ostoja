@@ -56,6 +56,9 @@ Non-goals:
 - Live tests send only `STOP` to the safe roller shutter (CLAUDE.md "Safety rules").
 - Supla code is GPL-2.0; nothing is copied. Tier L1.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
+> (ADR-0014).
+
 ## 4. Options considered
 
 **Colour control (engineer, 2026-11-30).** (a) Hue slider and colour-brightness slider, sent as `hue` and

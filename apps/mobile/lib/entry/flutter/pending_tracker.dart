@@ -81,7 +81,15 @@ class PendingTracker extends ChangeNotifier {
       LightState() => _lightMatches(action, c.state as LightState),
       _ => false,
     },
-    Reveal() || Shut() || Stop() || ShutPartially() => true,
+    Open() => _closed(c, false),
+    Close() => _closed(c, true),
+    Reveal() || Shut() || Stop() || ShutPartially() || OpenClose() => true,
+  };
+
+  /// A valve is confirmed by `closed`; any other state by the next refresh.
+  bool _closed(Channel c, bool expected) => switch (c.state) {
+    ValveState(:final closed) => closed == expected,
+    _ => true,
   };
 
   bool _scheduleRunning(Channel c, bool expected) => switch (c.state) {

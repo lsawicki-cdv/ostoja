@@ -36,6 +36,9 @@ kinds of cover (research K14: medium risk, moving parts) and a new cloud input, 
 - (C8) `possibleActions` going stale within a session (a device changed in the cloud): a removed action answers 400,
   shown as the action error; the next sign-in or app start reads the new list.
 
+> Superseded by channel-writes design §11 · 2026-12-03: the list is also read again after each rename, schedule save
+> and schedule conflict (channel-writes design §5.4).
+
 The engineer added no threats. The design does not change.
 
 Accepted: C1 — Reveal and Shut send at once from the card without a confirmation step, as for the roller shutter

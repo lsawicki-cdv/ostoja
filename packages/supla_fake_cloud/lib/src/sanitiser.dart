@@ -4,7 +4,7 @@
 /// field, and every string outside a fixed pattern, is dropped.
 library;
 
-const _scope = 'channels_r channels_ea locations_r';
+const _scope = 'channels_r channels_rw channels_ea locations_r';
 
 // State fields the app and the fake cloud read.
 const _stateKeys = {
@@ -30,6 +30,9 @@ const _stateKeys = {
   'tiltPercent',
   'notCalibrated',
   'closed',
+  'manuallyClosed',
+  'flooding',
+  'motorProblem',
   'hi',
   'value',
   'depth',
@@ -115,7 +118,8 @@ class Sanitiser {
   };
 
   /// Appends one channel per function the recording lacks, one switch with a
-  /// user icon, and the cover functions the account has none of. Meter values equal the sanitiser's fixed values.
+  /// user icon, and the cover, light, thermostat and open-close functions the
+  /// account has none of. Meter values equal the sanitiser's fixed values.
   void addHandmade(
     List<Map<String, Object?>> channels,
     Map<String, Object?> states,
@@ -160,9 +164,56 @@ class Sanitiser {
       if (!recorded.contains(h.id)) add(h);
     }
     add(handmade.first, userIconId: 1);
-    for (final h in [..._covers(), ..._lights(), ..._thermostats()]) {
+    for (final h in [
+      ..._covers(),
+      ..._lights(),
+      ..._thermostats(),
+      ..._openClose(),
+    ]) {
       add(h);
     }
+  }
+
+  // Gates, locks, valves and the roller garage door; always added, last.
+  List<_Handmade> _openClose() {
+    const relay = {'id': 2900, 'name': 'RELAY'};
+    const open = {'id': 10, 'name': 'OPEN'};
+    const close = {'id': 20, 'name': 'CLOSE'};
+    const openClose = {'id': 90, 'name': 'OPEN_CLOSE'};
+    const gateActions = [open, close, openClose];
+    Map<String, Object?> Function() on(Map<String, Object?> extra) =>
+        () => {'connected': true, 'connectedCode': 'CONNECTED', ...extra};
+    _Handmade lock(int id, String name) =>
+        _Handmade(id, name, relay, const [open], on({}));
+    _Handmade gate(int id, String name, Map<String, Object?> extra) =>
+        _Handmade(id, name, relay, gateActions, on(extra));
+    return [
+      lock(10, 'CONTROLLINGTHEGATEWAYLOCK'),
+      lock(90, 'CONTROLLINGTHEDOORLOCK'),
+      gate(20, 'CONTROLLINGTHEGATE', {'hi': true}),
+      gate(20, 'CONTROLLINGTHEGATE', {}),
+      gate(30, 'CONTROLLINGTHEGARAGEDOOR', {'hi': false}),
+      _Handmade(
+        500,
+        'VALVEOPENCLOSE',
+        const {'id': 7000, 'name': 'VALVEOPENCLOSE'},
+        const [open, close],
+        on({
+          'closed': true,
+          'manuallyClosed': false,
+          'flooding': true,
+          'motorProblem': false,
+        }),
+      ),
+      _Handmade(950, 'ROLLER_GARAGE_DOOR', relay, const [
+        {'id': 40, 'name': 'REVEAL'},
+        {'id': 30, 'name': 'SHUT'},
+        {'id': 50, 'name': 'REVEAL_PARTIALLY'},
+        {'id': 51, 'name': 'SHUT_PARTIALLY'},
+        {'id': 100, 'name': 'STOP'},
+        {'id': 10100, 'name': 'COPY'},
+      ], on({'shut': 100})),
+    ];
   }
 
   // The heat/cool thermostat; always added, after the lights.

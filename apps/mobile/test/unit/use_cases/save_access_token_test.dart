@@ -34,6 +34,35 @@ final _account = CloudAccount(
 );
 
 void main() {
+  test('refuses a token lacking only channels_rw', () async {
+    final store = _Store();
+    final useCase = SaveAccessToken(
+      _Verifier({'channels_r', 'channels_ea', 'locations_r'}),
+      store,
+    );
+    await expectLater(
+      useCase(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'channels_rw',
+        }),
+      ),
+    );
+    expect(store.saved, isNull);
+  });
+
+  test('missingScopesText names the sorted scopes and the remedy', () {
+    expect(
+      missingScopesText(const MissingScopes({'channels_rw'})),
+      'The token lacks required scopes: channels_rw. '
+      'Make a new token in Supla Cloud and sign in with it.',
+    );
+    expect(
+      missingScopesText(const MissingScopes({'locations_r', 'channels_ea'})),
+      contains('channels_ea, locations_r.'),
+    );
+  });
+
   test('names the missing scopes and saves nothing', () async {
     final store = _Store();
     final useCase = SaveAccessToken(_Verifier({'channels_r'}), store);
@@ -41,6 +70,7 @@ void main() {
       useCase(_account),
       throwsA(
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'channels_rw',
           'channels_ea',
           'locations_r',
         }),
@@ -59,7 +89,13 @@ void main() {
   test('saves the account when all scopes are present', () async {
     final store = _Store();
     final useCase = SaveAccessToken(
-      _Verifier({'channels_r', 'channels_ea', 'locations_r', 'extra'}),
+      _Verifier({
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'extra',
+      }),
       store,
     );
     await useCase(_account);

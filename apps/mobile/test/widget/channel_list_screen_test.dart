@@ -9,6 +9,7 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 import 'package:ostoja_mobile/entry/flutter/icons/channel_icon.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
@@ -23,6 +24,8 @@ import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
+import 'package:ostoja_mobile/use_cases/rename_channel.dart';
+import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
 import '../support/channel_actions.dart';
@@ -56,7 +59,8 @@ Channel ch(
 
 ChannelState _emptyState(ChannelFunction f) => switch (f) {
   ChannelFunction.thermostat => const ThermostatState(),
-  ChannelFunction.rollerShutter => const ShutterState(),
+  ChannelFunction.rollerShutter ||
+  ChannelFunction.rollerGarageDoor => const ShutterState(),
   ChannelFunction.thermometer => const ClimateState(),
   ChannelFunction.unsupported => const UnsupportedState(),
   _ => const SwitchState(),
@@ -72,6 +76,8 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
   Object? listFailure;
   Object? statesFailure;
   Object? executeFailure;
+  Object? renameFailure;
+  final renamed = <(int, String)>[];
   int stateCalls = 0;
   final stateGates = <Future<void>>[];
   final executed = <(int, ChannelAction)>[];
@@ -91,6 +97,16 @@ class FakeRepo implements ChannelRepository, UserIconRepository {
     if (statesFailure != null) throw statesFailure!;
     return {for (final c in channels) c.id: (state: c.state, online: c.online)};
   }
+
+  @override
+  Future<void> rename(int channelId, String caption) async {
+    if (renameFailure != null) throw renameFailure!;
+    renamed.add((channelId, caption));
+  }
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async =>
+      throw UnimplementedError();
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {
@@ -126,6 +142,8 @@ void main() {
       loadUserIcons: LoadUserIcons(repo),
       executeAction: ExecuteChannelAction(repo),
       setTemperature: SetThermostatTemperature(repo),
+      renameChannel: RenameChannel(repo),
+      saveSchedule: SaveSchedule(repo),
       tracker: tracker,
       onUnauthorized: unauthorized.add,
     );
@@ -172,6 +190,33 @@ void main() {
       tracker.dispose();
     });
   }
+
+  screenTest('long press on an offline card opens the rename sheet', (
+    tester,
+  ) async {
+    await pump(tester, [
+      ch(1, 'Lamp', ChannelFunction.powerSwitch, online: false),
+    ]);
+    await tester.longPress(find.text('Lamp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename'), findsOneWidget);
+  });
+
+  screenTest('renaming from the sheet saves and closes the dialog', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Lamp', ChannelFunction.powerSwitch)]);
+    await tester.longPress(find.text('Lamp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  Desk lamp ');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(repo.renamed, [(1, 'Desk lamp')]);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 
   screenTest('every tile has the built-in icon of its function', (
     tester,
@@ -333,7 +378,7 @@ void main() {
     expect(tester.getSize(blind).width, 360 - 2 * 16);
   });
 
-  screenTest('a shutter without stop is not row-wide', (tester) async {
+  screenTest('a shutter without stop is row-wide too', (tester) async {
     await pump(tester, [
       ch(
         1,
@@ -344,7 +389,7 @@ void main() {
     ], width: 360);
     expect(
       tester.getSize(find.byKey(const Key('channel-card-1'))).width,
-      lessThan(360 - 2 * 16),
+      360 - 2 * 16,
     );
   });
 
@@ -612,6 +657,104 @@ void main() {
     expect(repo.executed.single.$2, isA<TurnOn>());
     expect(repo.stateCalls, greaterThan(before));
     expect(find.text('pending'), findsOneWidget);
+  });
+
+  screenTest('opening a roller garage door sends Reveal once confirmed', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Door', ChannelFunction.rollerGarageDoor)]);
+    await tester.tap(find.widgetWithText(TextButton, 'Open'));
+    await tester.pumpAndSettle();
+    expect(repo.executed, isEmpty);
+    expect(find.text('Open Door?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Open'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Reveal>()]);
+  });
+
+  screenTest('cancelling the dialog sends nothing, Stop sends at once', (
+    tester,
+  ) async {
+    await pump(tester, [ch(1, 'Door', ChannelFunction.rollerGarageDoor)]);
+    await tester.tap(find.widgetWithText(TextButton, 'Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.executed, isEmpty);
+    await tester.tap(find.widgetWithText(TextButton, 'Stop'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Stop>()]);
+  });
+
+  screenTest('gate, lock and valve cards span the full row', (tester) async {
+    await pump(tester, [
+      ch(1, 'Gate', ChannelFunction.gate, state: const BinaryState()),
+      ch(2, 'Lock', ChannelFunction.doorLock, state: const BinaryState()),
+      ch(
+        3,
+        'Valve',
+        ChannelFunction.valve,
+        state: const ValveState(manuallyClosed: false, flooding: false),
+      ),
+      ch(
+        4,
+        'Cover',
+        ChannelFunction.rollerShutter,
+        actions: {ActionKind.reveal, ActionKind.shut},
+        state: const ShutterState(),
+      ),
+      ch(5, 'Lamp', ChannelFunction.lightSwitch),
+    ]);
+    final width = tester.getSize(find.byType(ListView)).width - 32;
+    for (final id in [1, 2, 3, 4]) {
+      expect(
+        tester.getSize(find.byKey(Key('channel-card-$id'))).width,
+        width,
+        reason: 'channel $id',
+      );
+    }
+    expect(
+      tester.getSize(find.byKey(const Key('channel-card-5'))).width,
+      lessThan(width),
+    );
+  });
+
+  screenTest('confirming Open on a gate and a valve sends one Open each', (
+    tester,
+  ) async {
+    await pump(tester, [
+      ch(1, 'Gate', ChannelFunction.gate, state: const BinaryState()),
+      ch(
+        2,
+        'Valve',
+        ChannelFunction.valve,
+        state: const ValveState(manuallyClosed: false, flooding: false),
+      ),
+    ]);
+    for (final caption in ['Gate', 'Valve']) {
+      final card = find.ancestor(
+        of: find.text(caption),
+        matching: find.byType(Card),
+      );
+      await tester.tap(find.descendant(of: card, matching: find.text('Open')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Open'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(repo.executed.map((e) => e.$1).toList(), [1, 2]);
+    expect(repo.executed.map((e) => e.$2).toList(), [isA<Open>(), isA<Open>()]);
   });
 
   screenTest('shutter buttons reveal, shut and stop', (tester) async {

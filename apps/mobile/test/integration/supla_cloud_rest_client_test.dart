@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -49,12 +50,13 @@ void main() {
       await cloud.close();
       cloud = await FakeSuplaCloud.start(
         token: _token,
-        scopes: ['channels_r', 'channels_ea', 'locations_r'],
+        scopes: ['channels_r', 'channels_rw', 'channels_ea', 'locations_r'],
       );
       account = CloudAccount(baseUrl: Uri.parse(cloud.url), token: _token);
       client = SuplaCloudRestClient(account);
       expect(await client.verify(account), {
         'channels_r',
+        'channels_rw',
         'channels_ea',
         'locations_r',
       });
@@ -190,6 +192,17 @@ void main() {
           );
         },
       );
+
+      test('OPEN, CLOSE and OPEN_CLOSE give the three kinds', () async {
+        expect(
+          await actionsOf([
+            {'name': 'OPEN'},
+            {'name': 'CLOSE'},
+            {'name': 'OPEN_CLOSE'},
+          ]),
+          {ActionKind.open, ActionKind.close, ActionKind.openClose},
+        );
+      });
 
       test('unknown names are ignored', () async {
         expect(
@@ -534,6 +547,25 @@ void main() {
       });
     });
 
+    test('Open, Close and OpenClose send their names only', () async {
+      final bodies = <Object?>[];
+      final mock = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          bodies.add(jsonDecode(r.body));
+          return http.Response('', 202);
+        }),
+      );
+      await mock.execute(1, const Open());
+      await mock.execute(1, const Close());
+      await mock.execute(1, const OpenClose());
+      expect(bodies, [
+        {'action': 'OPEN'},
+        {'action': 'CLOSE'},
+        {'action': 'OPEN_CLOSE'},
+      ]);
+    });
+
     test('thermostat mode and heat/cool actions send their bodies', () async {
       final bodies = <Object?>[];
       final mock = SuplaCloudRestClient(
@@ -607,6 +639,222 @@ void main() {
       final c = await byFunction(ChannelFunction.thermometer);
       expect(
         client.execute(c.id, const TurnOn()),
+        throwsA(isA<ActionRejected>()),
+      );
+    });
+  });
+
+  group('open-close functions against the fake', () {
+    Future<List<Channel>> all(ChannelFunction f) async =>
+        (await client.listChannels()).where((c) => c.function == f).toList();
+
+    test('gates, garage door and locks parse with their actions', () async {
+      final gates = await all(ChannelFunction.gate);
+      final withSensor = gates.firstWhere(
+        (c) => (c.state as BinaryState).hi != null,
+      );
+      final without = gates.firstWhere(
+        (c) => (c.state as BinaryState).hi == null,
+      );
+      const three = {ActionKind.open, ActionKind.close, ActionKind.openClose};
+      expect(withSensor.actions, three);
+      expect(without.actions, three);
+      final garage = (await all(ChannelFunction.garageDoor)).single;
+      expect((garage.state as BinaryState).hi, isFalse);
+      expect(garage.actions, three);
+      for (final f in [ChannelFunction.gatewayLock, ChannelFunction.doorLock]) {
+        final lock = (await all(f)).single;
+        expect(lock.state, isA<BinaryState>());
+        expect((lock.state as BinaryState).hi, isNull);
+        expect(lock.actions, {ActionKind.open});
+      }
+    });
+
+    test('the valves carry their flags and the 950 its position', () async {
+      final valves = (await all(ChannelFunction.valve))
+          .map((c) => c.state as ValveState)
+          .toList();
+      final flooded = valves.singleWhere((v) => v.flooding == true);
+      expect(flooded.closed, isTrue);
+      expect(flooded.canOpen, isFalse);
+      final normal = valves.singleWhere((v) => v.flooding == false);
+      expect((normal.manuallyClosed, normal.motorProblem), (false, false));
+      expect(normal.canOpen, isTrue);
+      final valve = (await all(ChannelFunction.valve)).first;
+      expect(valve.actions, {ActionKind.open, ActionKind.close});
+      final roller = (await all(ChannelFunction.rollerGarageDoor)).single;
+      expect((roller.state as ShutterState).shutPercent, 100);
+      expect(
+        roller.actions,
+        containsAll([ActionKind.reveal, ActionKind.shut, ActionKind.stop]),
+      );
+    });
+
+    test('OPEN on the flooded valve is ActionRejected', () async {
+      final valves = await all(ChannelFunction.valve);
+      final flooded = valves.firstWhere(
+        (c) => (c.state as ValveState).flooding == true,
+      );
+      expect(
+        client.execute(flooded.id, const Open()),
+        throwsA(isA<ActionRejected>()),
+      );
+      final normal = valves.firstWhere(
+        (c) => (c.state as ValveState).flooding == false,
+      );
+      await client.execute(normal.id, const Close());
+      await client.execute(normal.id, const Open());
+    });
+  });
+
+  group('writes', () {
+    final sourceJson = {
+      'quarters': List.filled(672, 1),
+      'extra': {'k': 1},
+      'programSettings': {
+        '1': {
+          'mode': 'HEAT',
+          'setpointTemperatureHeat': 21,
+          'setpointTemperatureCool': null,
+          'unknown': 'x',
+        },
+      },
+    };
+
+    (SuplaCloudRestClient, List<http.Request>) mock(
+      int status, {
+      Object? reply,
+    }) {
+      final seen = <http.Request>[];
+      final c = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient((r) async {
+          seen.add(r);
+          if (reply is Exception) throw reply;
+          return http.Response('', status);
+        }),
+      );
+      return (c, seen);
+    }
+
+    Future<WeeklySchedule> loaded() async {
+      final c = SuplaCloudRestClient(
+        account,
+        httpClient: MockClient(
+          (_) async => http.Response(
+            jsonEncode([
+              {
+                'id': 1,
+                'functionId': 422,
+                'caption': 'T',
+                'state': {'connected': true},
+                'config': {'weeklySchedule': sourceJson},
+              },
+            ]),
+            200,
+          ),
+        ),
+      );
+      return (await c.listChannels()).single.schedule!;
+    }
+
+    test('rename sends PUT with only the caption', () async {
+      final (c, seen) = mock(200);
+      await c.rename(7, 'Hall');
+      expect(seen.single.method, 'PUT');
+      expect(seen.single.url.path, endsWith('/api/3/channels/7'));
+      expect(seen.single.body, '{"caption":"Hall"}');
+    });
+
+    test('a parsed schedule keeps the decoded map as source', () async {
+      expect((await loaded()).source, sourceJson);
+    });
+
+    test('saveSchedule sends the edit and the loaded schedule', () async {
+      final s = await loaded();
+      final quarters = [...s.quarters]..[3] = 0;
+      final edited = s.copyWith(
+        quarters: quarters,
+        programs: {1: const Program(mode: ThermostatMode.heat, heat: 22.5)},
+      );
+      final (c, seen) = mock(200);
+      await c.saveSchedule(7, edited);
+      final body = jsonDecode(seen.single.body) as Map<String, dynamic>;
+      expect(body.keys, {'config', 'configBefore'});
+      expect(body['configBefore'], {'weeklySchedule': sourceJson});
+      expect(body['config'], {
+        'weeklySchedule': {
+          ...sourceJson,
+          'quarters': quarters,
+          'programSettings': {
+            '1': {
+              'mode': 'HEAT',
+              'setpointTemperatureHeat': 22.5,
+              'setpointTemperatureCool': null,
+              'unknown': 'x',
+            },
+          },
+        },
+      });
+    });
+
+    test('an unedited integer setpoint stays an integer', () async {
+      final s = await loaded();
+      final (c, seen) = mock(200);
+      await c.saveSchedule(7, s.copyWith());
+      expect(seen.single.body, contains('"setpointTemperatureHeat":21,'));
+      expect(seen.single.body, isNot(contains('21.0')));
+    });
+
+    test('saveSchedule without a source throws StateError', () async {
+      final (c, _) = mock(200);
+      expect(
+        c.saveSchedule(
+          7,
+          WeeklySchedule(quarters: List.filled(672, 0), programs: const {}),
+        ),
+        throwsStateError,
+      );
+    });
+
+    for (final (status, matcher) in <(int, Matcher)>[
+      (204, completes),
+      (400, throwsA(isA<ActionRejected>())),
+      (422, throwsA(isA<ActionRejected>())),
+      (401, throwsA(isA<Unauthorized>())),
+      (403, throwsA(isA<Unauthorized>())),
+      (409, throwsA(isA<Conflict>())),
+      (500, throwsA(isA<ServerError>())),
+    ]) {
+      test('PUT answered $status', () async {
+        final (c, _) = mock(status);
+        await expectLater(c.rename(7, 'Hall'), matcher);
+      });
+    }
+
+    test('a rejected PUT carries the fixed message', () async {
+      final (c, _) = mock(422);
+      await expectLater(
+        c.rename(7, 'Hall'),
+        throwsA(
+          isA<ActionRejected>().having(
+            (e) => e.message,
+            'message',
+            'The cloud rejected the change.',
+          ),
+        ),
+      );
+    });
+
+    test('a PUT timeout is NotReachable', () async {
+      final (c, _) = mock(200, reply: TimeoutException('t'));
+      await expectLater(c.rename(7, 'Hall'), throwsA(isA<NotReachable>()));
+    });
+
+    test('a PATCH answered 409 is still ActionRejected', () async {
+      final (c, _) = mock(409);
+      await expectLater(
+        c.execute(7, const TurnOn()),
         throwsA(isA<ActionRejected>()),
       );
     });
@@ -949,6 +1197,59 @@ void main() {
         expect(
           await parsed(ChannelFunction.icGasMeter, '{}'),
           const ImpulseCounterState(),
+        );
+      });
+
+      test('a valve parses its four flags; missing keys give null', () async {
+        expect(
+          await parsed(
+            ChannelFunction.valve,
+            '{"closed":true,"manuallyClosed":false,"flooding":false,'
+            '"motorProblem":true}',
+          ),
+          const ValveState(
+            closed: true,
+            manuallyClosed: false,
+            flooding: false,
+            motorProblem: true,
+          ),
+        );
+        expect(await parsed(ChannelFunction.valve, '{}'), const ValveState());
+      });
+
+      test('a wrongly typed valve flag is ServerError', () {
+        expect(
+          parsed(ChannelFunction.valve, '{"closed":"yes"}'),
+          throwsA(isA<ServerError>()),
+        );
+        expect(
+          parsed(ChannelFunction.valve, '{"flooding":1}'),
+          throwsA(isA<ServerError>()),
+        );
+      });
+
+      test('gates and locks read hi and ignore partial_hi', () async {
+        expect(
+          await parsed(ChannelFunction.gate, '{"hi":true,"partial_hi":false}'),
+          const BinaryState(hi: true),
+        );
+        expect(
+          await parsed(ChannelFunction.doorLock, '{}'),
+          const BinaryState(hi: null),
+        );
+        expect(
+          await parsed(ChannelFunction.garageDoor, '{"partial_hi":true}'),
+          const BinaryState(),
+        );
+      });
+
+      test('a roller garage door parses as a shutter without tilt', () async {
+        expect(
+          await parsed(
+            ChannelFunction.rollerGarageDoor,
+            '{"shut":100,"tiltPercent":20}',
+          ),
+          const ShutterState(shutPercent: 100),
         );
       });
 
@@ -1612,6 +1913,75 @@ void main() {
         throwsArgumentError,
       );
       expect(requests, isEmpty);
+    });
+  });
+
+  group('writes against the fake cloud', () {
+    Future<void> restart(List<String>? scopes) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(token: _token, scopes: scopes);
+      account = CloudAccount(baseUrl: Uri.parse(cloud.url), token: _token);
+      client = SuplaCloudRestClient(account);
+    }
+
+    Future<Channel> thermostat() =>
+        byFunction(ChannelFunction.thermostatHeatCool);
+
+    // The schedule with program 1 heating to [heat].
+    WeeklySchedule withHeat(WeeklySchedule s, double heat) => s.copyWith(
+      programs: {
+        ...s.programs,
+        1: Program(mode: s.programs[1]!.mode, heat: heat),
+      },
+    );
+
+    test('rename then listChannels shows the caption', () async {
+      final id = (await thermostat()).id;
+      await client.rename(id, 'Salon');
+      expect((await thermostat()).caption, 'Salon');
+    });
+
+    test('load, edit, save, load shows the edit with a new source', () async {
+      final loaded = await thermostat();
+      await client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 22));
+      final again = (await thermostat()).schedule!;
+      expect(again.programs[1]!.heat, 22);
+      expect(again.source, isNot(loaded.schedule!.source));
+    });
+
+    test('a schedule changed meanwhile is a Conflict', () async {
+      final loaded = await thermostat();
+      cloud.setSchedule(loaded.id, {
+        'quarters': List.filled(672, 2),
+        'programSettings': {
+          '2': {
+            'mode': 'HEAT',
+            'setpointTemperatureHeat': 18,
+            'setpointTemperatureCool': null,
+          },
+        },
+      });
+      await expectLater(
+        client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 22)),
+        throwsA(isA<Conflict>()),
+      );
+    });
+
+    test('an invalid schedule is ActionRejected', () async {
+      final loaded = await thermostat();
+      await expectLater(
+        client.saveSchedule(loaded.id, withHeat(loaded.schedule!, 40)),
+        throwsA(isA<ActionRejected>()),
+      );
+    });
+
+    test('scopes without channels_rw are Unauthorized', () async {
+      await restart(['channels_r', 'channels_ea', 'locations_r']);
+      final id = (await thermostat()).id;
+      await expectLater(
+        client.rename(id, 'Salon'),
+        throwsA(isA<Unauthorized>()),
+      );
     });
   });
 }

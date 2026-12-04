@@ -100,6 +100,9 @@ class SuplaCloudRestClient
         SwitchToManual() => 'SWITCH_TO_MANUAL_MODE',
         SetTemperatures() => 'HVAC_SET_TEMPERATURES',
         SetLight() => 'SET_RGBW_PARAMETERS',
+        Open() => 'OPEN',
+        Close() => 'CLOSE',
+        OpenClose() => 'OPEN_CLOSE',
       },
       if (action is SetTemperatures) ...{
         'temperatureHeat': ?action.heat,
@@ -119,6 +122,52 @@ class SuplaCloudRestClient
     };
     await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
   }
+
+  @override
+  Future<void> rename(int channelId, String caption) =>
+      _send('PUT', 'channels/$channelId', body: {'caption': caption});
+
+  @override
+  Future<void> saveSchedule(int channelId, WeeklySchedule schedule) async {
+    final source = schedule.source;
+    if (source is! Map<String, dynamic>) {
+      throw StateError('The schedule was not loaded from the cloud.');
+    }
+    final settings = source['programSettings'] as Map<String, dynamic>;
+    final edited = <String, Object?>{
+      ...source,
+      'quarters': schedule.quarters,
+      'programSettings': {
+        for (final MapEntry(:key, :value) in settings.entries)
+          key: {
+            ...(value as Map<String, dynamic>),
+            if (schedule.programs[int.parse(key)] case final p?) ...{
+              'setpointTemperatureHeat': _setpoint(
+                value['setpointTemperatureHeat'],
+                p.heat,
+              ),
+              'setpointTemperatureCool': _setpoint(
+                value['setpointTemperatureCool'],
+                p.cool,
+              ),
+            },
+          },
+      },
+    };
+    await _send(
+      'PUT',
+      'channels/$channelId',
+      body: {
+        'config': {'weeklySchedule': edited},
+        'configBefore': {'weeklySchedule': source},
+      },
+    );
+  }
+
+  /// The loaded value when the edit left it equal, so `21` is not sent as
+  /// `21.0`.
+  Object? _setpoint(Object? loaded, double? edited) =>
+      loaded is num && loaded == edited ? loaded : edited;
 
   @override
   Future<List<HistorySample>> measurementLogs(
@@ -254,6 +303,9 @@ class SuplaCloudRestClient
     'SWITCH_TO_PROGRAM_MODE': ActionKind.switchToProgram,
     'SWITCH_TO_MANUAL_MODE': ActionKind.switchToManual,
     'SET_RGBW_PARAMETERS': ActionKind.setLight,
+    'OPEN': ActionKind.open,
+    'CLOSE': ActionKind.close,
+    'OPEN_CLOSE': ActionKind.openClose,
   };
 
   /// Tolerant on purpose: a bad list means no controls, not a failed load.
@@ -337,7 +389,11 @@ class SuplaCloudRestClient
       if (q is! int || (q != 0 && !programs.containsKey(q))) return null;
       ints.add(q);
     }
-    return WeeklySchedule(quarters: ints, programs: programs);
+    return WeeklySchedule(
+      quarters: ints,
+      programs: programs,
+      source: Map<String, dynamic>.from(raw),
+    );
   }
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
@@ -368,6 +424,13 @@ class SuplaCloudRestClient
       ),
       StateKind.binary => BinaryState(
         hi: s['hi'] as bool?,
+        batteryLevel: battery,
+      ),
+      StateKind.valve => ValveState(
+        closed: s['closed'] as bool?,
+        manuallyClosed: s['manuallyClosed'] as bool?,
+        flooding: s['flooding'] as bool?,
+        motorProblem: s['motorProblem'] as bool?,
         batteryLevel: battery,
       ),
       StateKind.tank => TankState(
@@ -539,7 +602,7 @@ class SuplaCloudRestClient
     String method,
     String path, {
     CloudAccount? account,
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
     bool isAction = false,
   }) async {
     final acct = account ?? _account;
@@ -568,6 +631,12 @@ class SuplaCloudRestClient
     final status = response.statusCode;
     if (status == 401 || status == 403) {
       throw Unauthorized('The cloud refused the token (HTTP $status).');
+    }
+    if (method == 'PUT') {
+      if (status == 409) throw const Conflict('Changed elsewhere.');
+      if (status >= 400 && status < 500) {
+        throw const ActionRejected('The cloud rejected the change.');
+      }
     }
     if (status >= 500) throw ServerError('The cloud failed (HTTP $status).');
     if (status >= 400) {
