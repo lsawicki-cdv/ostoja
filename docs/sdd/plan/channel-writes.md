@@ -238,7 +238,7 @@ with `NO_TICKET`, at most 72 characters, `git commit` in its own shell call). Th
   - Done when: `just check` passes; `just goldens` run and the `schedule` images (button and program list now shown)
     committed.
 
-- [ ] **T9: Goldens, Patrol, live check and docs**
+- [x] **T9: Goldens, Patrol, live check and docs**
   - Traces: design §2 G6; §5.8 Live check; §5.9 Docs; §8 Golden, UX, Live; threats W9
   - Files: `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/` (images),
     `apps/mobile/patrol_test/app_test.dart`, `CLAUDE.md`, `README.md`, `apps/mobile/README.md`,

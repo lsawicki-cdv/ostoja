@@ -21,4 +21,7 @@ Date: 2026-12-04. Counts only; no ids, captions or hosts.
 
 ## `just live`
 
-Pending: run after the engineer regenerates the live token with channels_rw.
+- Run with the regenerated live token (Channels: Read, Modification, Action execution; Locations: Read).
+- 8 passed, 1 skipped, 0 failed. "token-info grants the four required scopes" passed. Skipped: "user icons of the
+  account pass validation" (no channel of the account has a user icon). Only `STOP` was sent to the safe shutter; no
+  `PUT` was sent.
