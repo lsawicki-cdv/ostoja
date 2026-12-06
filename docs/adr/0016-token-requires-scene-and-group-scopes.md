@@ -41,7 +41,18 @@ than make scenes and groups optional per token.
     scopes;
   - or the user pastes one made in the Supla Cloud web UI.
 
-  The e-mail sign-in flow, the session, polling and SRPC stay as ADR-0015 decided.
+- **E-mail sign-in flow** (unchanged from ADR-0015). The app sends the e-mail and password once, to
+  `POST /api/webapp-auth` on the server shown to the user: `cloud.supla.org` by default, or an https address the
+  user types. It then uses the short-lived token from the answer, on the account's cloud, to do three things:
+  - create the PAT;
+  - after the PAT is verified and saved, delete this install's earlier PATs, which carry the same name;
+  - drop the short-lived token, which then expires on its own.
+
+  The password and the short-lived token are never stored or logged.
+- **Session** (unchanged). The PAT stays until the user signs out, revokes it, or the start check fails. Sign-out
+  forgets the PAT on the phone only.
+- **Polling and SRPC** (unchanged). State is kept fresh by polling the REST API while a screen is visible, and native
+  SRPC remains a later milestone (roadmap M5) that arrives as an additional adapter.
 
 ## Consequences
 

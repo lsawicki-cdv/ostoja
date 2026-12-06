@@ -31,8 +31,9 @@ The engineer chose (2026-12-06) to confirm groups by their function and every sc
 
 - **Taps.** A scene run takes two taps. A group of gates, doors, locks or valves takes two taps for every action
   except `STOP`. Other groups are unchanged.
-- **The valve guard.** For a valve group, the confirmation is the only guard against opening a flooded valve, because
-  the cloud does not check it.
+- **The valve guard.** The cloud does not refuse a group `OPEN` on a flooded valve. The group card disables Open while
+  an online member is flooded or closed by hand, as a valve card does. An offline member's flags are unknown, so for
+  it the confirmation is the only guard.
 - **New entry points.** A new screen, widget or entry point that runs scenes or acts on groups must call the helper;
   a widget test per screen checks it.
 - **What it guards against.** As in ADR-0013, the confirmation guards against mistakes. It is not an authorisation.

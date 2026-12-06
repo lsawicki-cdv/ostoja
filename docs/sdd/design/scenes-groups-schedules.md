@@ -78,7 +78,8 @@ Neither official app has schedules (research K10), so they wait for their own mi
 
 - **Optional per feature.** Scenes and groups would appear only when `token-info` lists their scopes. No user is
   signed out, but every new route needs a "feature off" path, and a 403 must not sign the user out.
-- **Optional, with read-only fallbacks.**
+- **Optional, with read-only fallbacks.** As above, but `_r` and `_ea` would be handled separately, for example
+  scenes shown without Run. This means more states to build and test, for a token few users would make.
 
 Requiring all eight costs one re-sign-in per user and keeps one simple rule.
 
@@ -86,7 +87,8 @@ Requiring all eight costs one re-sign-in per user and keeps one simple rule.
 
 - **Mixed into the channel list's room sections.** One screen, but a busier list, and the channel list's code would
   have to handle three item types.
-- **Scenes in a tab, groups in rooms.**
+- **Scenes in a tab, groups in rooms.** Groups sit next to their channels, but this mixes the two weaknesses: the
+  channel list still handles a second item type, and the app has a tab bar for a single tab.
 
 **Code structure** (chosen: A). The alternatives were:
 
@@ -102,12 +104,14 @@ were:
 
 - **Derive it from `/channels/states` plus each group's members.** Fewer cloud queries, but two data sources and one
   extra request per group.
-- **Show no state.**
+- **Show no state.** The simplest option, but the user gets no feedback after an action, and pending tracking is
+  impossible.
 
 **Scene state** (chosen: poll the list with `include=state` and count down locally). The alternatives were:
 
-- **Poll without a countdown.**
-- **Read the list once, with no running state.**
+- **Poll without a countdown.** Same requests, slightly less code, but "Running" alone does not say when a scene ends.
+- **Read the list once, with no running state.** Fewest requests, but the user cannot see that a scene runs, and
+  Stop would always be shown.
 
 ## 5. Chosen design
 
@@ -133,6 +137,9 @@ ADRs:
   - `state` (`SceneState`).
 
   `SceneActionKind` is an enum with `execute` and `interrupt`. The adapter ignores `INTERRUPT_AND_EXECUTE`.
+  `canRun` is true when the scene is `enabled`, idle and offers `execute`. `canStop` is true when it is running and
+  offers `interrupt`. `RunScene` and `InterruptScene` refuse a scene that cannot, with `ActionRejected`, before any
+  request.
 - **`SceneState`**, sealed:
   - `SceneIdle`;
   - `SceneRunning(Duration? left)`. `left` is null when the cloud reports 0 left while the scene still runs
@@ -144,13 +151,27 @@ ADRs:
     by the group's function as ADR-0007 does for channels).
   - `offers(kind)` returns `function.supports(kind) && actions.contains(kind)`, minus the kinds a card cannot send in
     one tap (`shutPartially`, `setLight`, the thermostat kinds).
-- **`GroupSummary`**, computed from the members (`summary` getter):
-  - `total`, `online` and `active?`, where `active` counts online members in the function's "active" state:
-    - switch and light kinds: `on`;
-    - shutter kind: closed, meaning `shutPercent` ≥ 98;
-    - valve kind: `closed`;
-    - binary kind, for gates, garage doors and locks with a sensor: `hi`.
-  - `active` is null for kinds with no such state, and for members whose value is null.
+- **`GroupSummary`**, computed from the members (`summary` getter), with four fields:
+  - **`total`:** the number of members.
+  - **`offline`:** the members whose `online` is false.
+  - **`known`:** the online members whose "active" value is not null.
+  - **`active`:** how many of the `known` members are active, by the group's state kind:
+    - switch and light kinds: `on`, shown with the word "on";
+    - shutter kind: `shutPercent` ≥ 98, shown as "closed";
+    - valve kind: `closed`, shown as "closed";
+    - binary kind (gates, garage doors and locks with a sensor, where `hi` true means closed as in the fake and
+      the cloud): `hi`, shown as "closed".
+  - Other kinds have no "active" value, so `known` is 0. An online member whose value is null is left out of `known`.
+- **`GroupSummary` text** (`entry/flutter/channel_texts.dart`, `groupSummaryText`), built from these parts, in order:
+  - when `known` > 0: "`<active>` of `<known>` `<word>`";
+  - when `offline` > 0: "`<offline>` offline";
+  - when `offline` equals `total`: only "All offline";
+  - when nothing else applies: "No state".
+
+  The parts are joined with " · ". Examples: "2 of 3 on", "3 of 3 closed · 1 offline", "All offline".
+- **`ChannelGroup.canOpen`:** false when the group's function is the valve and any online member's `ValveState`
+  has `canOpen` false (flooding or closed by hand, or the flag unknown). This is the rule a valve card already uses
+  (`channel_card.dart`, `ValveState.canOpen`).
 - **Ports:**
   - `SceneRepository`: `listScenes()`, `execute(int sceneId)`, `interrupt(int sceneId)`;
   - `ChannelGroupRepository`: `listGroups()`, `execute(int groupId, ChannelAction action)`.
@@ -167,9 +188,11 @@ filled by the same client.
 - **`listScenes()`.** `GET scenes?include=location,state`.
   - Drops scenes with `hidden: true`.
   - Maps `possibleActions` names `EXECUTE` and `INTERRUPT`, ignoring others.
-  - Reads `state.executing` and `millisecondsToEnd` into `SceneState`.
+  - Reads `state.executing` and `millisecondsToEnd` into `SceneState`. The time left is clamped to 0–24 h, so a
+    hostile value cannot freeze the countdown.
   - Reads `location`, falling back to `locationId` as `_channel` does.
-  - A scene with a missing or non-int `id` is dropped. A body that cannot be parsed is `ServerError` (ADR-0005).
+  - A scene with a missing or non-int `id`, or without a location, is dropped. A body that is not a JSON list is
+    `ServerError` (ADR-0005).
 - **`execute` and `interrupt` (scenes).** `PATCH scenes/{id}` with `{"action":"EXECUTE"}` or
   `{"action":"INTERRUPT"}`, answering 202.
   - 409 gives `ActionRejected('The scene is running or cannot run now.')`.
@@ -180,7 +203,10 @@ filled by the same client.
   - `function` comes from `functionId` through `ChannelFunction.fromId`. A group whose function is `unsupported` is
     kept, with no actions.
   - `state` is the member map: each key is a member channel id. The value is parsed with today's `_state(function,
-    value)`, and `online` comes from `connected`. A missing `connected` counts as offline.
+    value)`, and `online` comes from `connected`. A missing `connected` counts as offline. A key that is not an int
+    is skipped. A missing `state` gives a group with no members.
+  - A group with a missing or non-int `id`, or without a location, is dropped. A body that is not a JSON list is
+    `ServerError`.
 - **`execute` (groups).** `PATCH channel-groups/{id}` with the body today's channel `execute` builds for the action
   (a shared helper). It answers 202, and errors map as for channel actions.
 - The 10 s timeout and the transport errors are unchanged (`sendMapped`).
@@ -192,9 +218,11 @@ filled by the same client.
   - It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab
     screens. Each tab keeps its own app bar with the sign-out action.
   - Channels is selected at start. The selected tab is not stored across sessions.
-- **`PollController`** gains `onTabShown()` and `onTabHidden()`. It is active only when resumed, on the top route
-  and shown, and shown defaults to true, so the channel screens are unchanged. `HomeScreen` calls them on tab
-  changes.
+- **`PollController`** gains `onTabShown()`, `onTabHidden()` and a constructor flag `shown` (default true, so the
+  channel screens are unchanged). It is active only when resumed, on the top route and shown.
+  - The scene and group controllers create their `PollController` with `shown: false`, so they do not poll until
+    their tab is first selected. `IndexedStack` builds all three tabs at once, and all three subscribe to the route.
+  - `HomeScreen` calls `onTabShown()` on the selected tab and `onTabHidden()` on the one it leaves.
   - Each tab's controller has its own `PollController`, so a failing scenes poll never backs off the channel list.
   - The three tabs subscribe to the same route, so a pushed channel screen pauses all of them.
 - **`SceneListController`** and **`GroupListController`** (`entry/flutter/scenes/`, `entry/flutter/groups/`) are
@@ -204,18 +232,25 @@ filled by the same client.
   - `Unauthorized` calls `onUnauthorized`, which signs the user out;
   - `actionError(id)` holds the message of the last rejected action.
   - Each controller is created once per session in `_SignedInState` and disposed with it.
-- **Icons.** `LoadUserIcons` also collects `userIconId` from scenes and groups. Each tab passes its ids, and the icon
-  map is shared through the channel controller's `icons`. With no user icon, a built-in icon is used: a scene icon,
-  or the function's channel icon for a group.
+- **Icons.**
+  - `LoadUserIcons.call` takes the icon ids (`Iterable<int?>`) instead of `List<Channel>`. `ChannelListController`
+    passes its channels' `userIconId`s, and its budget is unchanged: the first load plus one retry after the next
+    successful poll.
+  - `SceneListController` and `GroupListController` each keep their own icon map and follow the same rule, after
+    their own first successful load. Errors are never shown.
+  - So each tab asks for its own icons at most twice per session. An id shared between tabs may be fetched twice,
+    which is accepted.
+  - With no user icon, a built-in icon is used: a new scene icon (`Icons.play_circle_outline`), or the function's
+    channel icon for a group. A user icon always shows its first image for scenes and groups.
 
 ### 5.4 Scenes tab
 
 - **`SceneListScreen`.** Scenes grouped by location, with captions as section headers, in the channel list's grid.
   The cards are `SceneCard` (`entry/flutter/ui/scene_card.dart`).
 - **`SceneCard`.** Shows the icon and caption, plus a state line and buttons that depend on the scene:
-  - **idle, enabled:** a "Run" button;
-  - **running:** "Running · m:ss left" (or "Running" when the time is unknown) and a "Stop" button. Run is hidden
-    while the scene runs.
+  - **idle:** a "Run" button when `canRun`;
+  - **running:** "Running · m:ss left" (or "Running" when the time is unknown) and a "Stop" button when `canStop`.
+    Run is hidden while the scene runs.
   - **disabled:** greyed, with a "Disabled" line and no Run button. Stop is still shown if the scene is running.
   - **a rejected action:** the card shows the controller's message under the buttons, as channel cards do.
 - **Countdown.** `SceneCountdown` is a widget with one `Ticker` per running card. It computes the time left as the
@@ -230,10 +265,12 @@ filled by the same client.
 
 - **`GroupListScreen`.** Groups grouped by location, with `GroupCard`s (`entry/flutter/ui/group_card.dart`).
 - **`GroupCard`.** Shows the icon, caption, summary line and buttons:
-  - **summary line, examples:** "2 of 3 on", "3 of 3 closed", "1 offline"; or "No state" for a kind with no
-    `active` value; or "All offline". The verb comes from the function: on, closed or open.
-  - **buttons:** one per offered kind, labelled with `actionLabel` (On/Off, Reveal/Shut/Stop, Open/Close,
-    Open/Close/Open-close, Open). They are disabled when no member is online.
+  - **summary line:** `groupSummaryText` (§5.1).
+  - **buttons:** one per offered kind, labelled with today's `actionLabel`: "Turn on" and "Turn off"; "Reveal",
+    "Shut" and "Stop" ("Open" and "Close" for roller garage doors); "Open", "Close" and "Open/close"; "Open".
+    - All buttons are disabled when no member is online.
+    - On a valve group, "Open" is also disabled while `canOpen` is false, as on a valve card. The cloud does not
+      guard a group `OPEN` (research K5), so the app does.
   - **pending and errors:** the pending line ("pending" or "Not confirmed by the device") and the action-error line
     reuse the channel card's parts.
 - **Actions.** They go through `confirmSubject` with `group.function.needsConfirmation(kind)` (ADR-0017). Then:
@@ -282,9 +319,16 @@ filled by the same client.
   - `PATCH /api/3/scenes/{id}` with `EXECUTE`: 409 when the scene is running, otherwise 202. The scene is then marked
     running for its `estimatedExecutionTime` (fixed per fixture), using the server's clock.
   - `PATCH /api/3/scenes/{id}` with `INTERRUPT`: 202, and the scene becomes idle.
-  - `PATCH /api/3/channel-groups/{id}`: checked against the group's `possibleActions` (400 otherwise). The action is
-    applied to every online member through today's `CloudState.apply`, and the call answers 202.
-  - Both PATCH routes are logged in `/_control/actions` with a `subject` field (`scene` or `group`).
+  - `PATCH /api/3/channel-groups/{id}`: checked only against the group's `possibleActions`, which gives 400 before
+    anything changes. The action's state change is then applied to every online member. This uses a new
+    `CloudState.applyToMember`, the state part of `apply` without its per-channel checks:
+    - members' own `possibleActions` are not checked;
+    - the valve's flooding and manual-close 409 is skipped, as in the cloud (research K5);
+    - nothing is logged per member.
+
+    The call answers 202. Offline members are left unchanged.
+  - Both PATCH routes add one entry to `/_control/actions`: `{subject: 'scene' | 'group', id, action}`. Channel
+    entries keep their `{channelId, action}` shape, so the tests that read the log are unchanged.
 - **Scope checks.** The new GET routes check `_r` and the PATCH routes check `_ea` (403 otherwise), as the cloud does
   (research 99 C6). The channel `PATCH` keeps its current behaviour.
 - **Scope names.** `_scopeNames` gains `scenes_r`, `scenes_rw`, `scenes_ea`, `channelgroups_r`, `channelgroups_rw`
@@ -300,8 +344,8 @@ filled by the same client.
 - **Sanitiser.** New allow-list functions:
   - **`_scene`:** keeps `id`, `caption` (replaced by `Scene <id>`), `locationId`, `location` (caption replaced),
     `enabled`, `hidden`, `altIcon`, `estimatedExecutionTime` and `possibleActions`, and sets `userIconId` to null.
-  - **`_group`:** keeps `id`, `caption` (replaced by `Group <id>`), `locationId`, `location`, `functionId`,
-    `function`, `hidden`, `altIcon`, `possibleActions` and `userIconId` (set to null).
+  - **`_group`:** keeps `id`, `caption` (replaced by `Group <id>`), `locationId`, `location` (caption replaced),
+    `functionId`, `function`, `hidden`, `altIcon`, `possibleActions` and `userIconId` (set to null).
   - Members are not in the list answer. The fake gives recorded groups members by function: the hand-made channels
     of the same function, or none.
   - Operations, activity windows and initiators are dropped.
@@ -323,7 +367,9 @@ scopes before the next `just live`.
   - the scopes line (eight);
   - the endpoints used;
   - the Supla Cloud facts for scenes and groups (research K1–K5);
-  - the Architecture paragraph: tabs, ports, controllers, the group tracker and `confirmSubject`;
+  - the Architecture paragraph: tabs, ports, controllers, the group tracker and `confirmSubject`. "`PendingTracker`
+    (one per app)" becomes one for channels and one for groups per session. The class comment in
+    `pending_tracker.dart` ("One app-wide instance") changes the same way;
   - the fake cloud's routes and controls;
   - the safety rule: the live suite never runs a scene or acts on a group.
 - **`README.md`.** The token section names the eight scopes.
@@ -351,13 +397,15 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
   - captions are shown only through `Text`;
   - unknown action names are ignored;
   - malformed entries are dropped, and an unreadable body is `ServerError`;
-  - `millisecondsToEnd` is clamped to 0–24 h, so a hostile value cannot freeze the countdown.
+  - `millisecondsToEnd` is clamped to 0–24 h (§5.2).
 - **The token's power grows.** The PAT on the phone can run any scene and act on any group (ADR-0016). This moves
   real devices, including gates, locks, valves and heating. It is stored, logged and revoked as today. It cannot
   create, change or delete scenes, groups or schedules.
 - **Indirect device control.** A scene or group reaches devices that the channel tab guards (ADR-0013):
   - every scene run is confirmed, and group actions are confirmed by function (ADR-0017);
-  - for a valve group, the confirmation is the only guard against opening a flooded valve (research K5).
+  - the cloud does not refuse a group `OPEN` on a flooded valve (research K5), so the group card disables Open while
+    any online member cannot open (§5.5). An offline member's flags are unknown, and the app cannot guard it.
+  - A scene's own operations are not checked at all: the confirmation is the only guard.
 - **Live suite.** It only reads scenes and groups. Running a scene or acting on a group live could move the safe
   shutter or any other device.
 - **Trust boundaries.** Unchanged: the phone and the account's cloud over HTTPS.
@@ -369,14 +417,15 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `GroupSummary` per kind (on, closed, open, null values, offline members); `ChannelGroup.offers`; `SceneState` from `left` | `test/unit/domain/` |
-| Unit | Use cases with in-memory fakes: `RunScene`, `InterruptScene`, `ExecuteGroupAction` (refuses an unoffered kind before any request), `ListScenes`, `ListChannelGroups`; `requiredScopes` is the eight; `SignInWithPassword` mints eight | `test/unit/use_cases/` |
+| Unit | `GroupSummary` per kind (switch, light, shutter, valve, binary, a kind with no value), null values left out, offline count, all offline; `groupSummaryText` for each case; `ChannelGroup.offers` and `canOpen`; `Scene.canRun` and `canStop`; `SceneState` from `left` | `test/unit/domain/` |
+| Unit | Use cases with in-memory fakes: `RunScene` and `InterruptScene` (refuse a scene that cannot, before any request), `ExecuteGroupAction` (refuses an unoffered kind before any request), `ListScenes`, `ListChannelGroups`; `LoadUserIcons` with ids (distinct, none without ids); `requiredScopes` is the eight; `SignInWithPassword` mints eight | `test/unit/use_cases/` |
 | Unit | `PendingTracker.onGroupRefresh`: confirmed only when all online members match, not by an earlier generation, timeout; channel behaviour unchanged | `test/unit/entry/` |
-| Unit | `PollController` tab visibility | `test/unit/entry/` |
+| Unit | `PollController` tab visibility and the `shown: false` start | `test/unit/entry/` |
+| Unit | `SceneListController` and `GroupListController`: banner on `NotReachable` and `ServerError`, `onUnauthorized` on `Unauthorized`, `actionError` on `ActionRejected`, pending start and refresh after a group action, icon rounds (first load plus one retry) | `test/unit/entry/` |
 | Adapter (`MockClient`) | `listScenes` and `listGroups` parsing, hidden dropped, unknown action names ignored, missing `connected`, bad bodies → `ServerError`, scene 409 → `ActionRejected` with its text, 403 → `Unauthorized`, request paths and bodies | `test/integration/` |
 | Integration (fake cloud, `test()`) | List, run, 409 while running, interrupt, group action changes member states, scope 403 on the new routes, a PAT minted with the eight scopes works on all routes | `test/integration/` |
 | Fake cloud package | Routes, scope checks, controls, `reset`, sanitiser functions for scenes and groups | `packages/supla_fake_cloud/test/` |
-| Widget | `HomeScreen` tabs and per-tab polling; `SceneCard` states (idle, running with countdown, disabled, rejected); `GroupCard` summary, buttons, pending; confirm on scene Run, on valve/gate groups, none on Stop/interrupt and switch groups; empty lists; existing channel tests pass inside `HomeScreen` | `test/widget/` |
+| Widget | `HomeScreen` tabs and per-tab polling (hidden tabs do not poll at start); `SceneCard` states (idle, running with countdown, disabled, rejected); `GroupCard` summary, buttons, pending, Open disabled on a valve group with a flooded member; confirm on scene Run, on valve/gate groups, none on Stop/interrupt and switch groups; `confirmSubject` keeps channel 5 and group 5 apart; empty lists; the sign-in hint names the eight scopes; existing channel tests pass inside `HomeScreen` | `test/widget/` |
 | Accessibility | Both tabs, light and dark | `test/widget/accessibility_test.dart` |
 | Golden | `SceneCard` (idle, running, disabled), `GroupCard` (mixed, all on, offline, pending), both tab screens, light and dark | `test/goldens/` |
 | Patrol | Scenes tab: run (confirm), see running, stop. Groups tab: switch group on, card shows "3 of 3 on" | `patrol_test/` |
@@ -418,10 +467,29 @@ None. Settled during the design (2026-12-06):
 - **The signed-in home has three tabs.**
   - Before: the channel list was the whole screen.
   - Now: `HomeScreen` holds Channels, Groups and Scenes, with Channels first.
-  - Who relies on it: `app_test.dart`, the Patrol tests, the accessibility test and the list goldens. All of them
-    find the channel list after sign-in.
+  - Who relies on it: `app_test.dart`, the Patrol tests, the accessibility test and the list goldens, all of which
+    find the channel list after sign-in; and the ux-refresh design, whose non-goals ruled out a bottom bar and tabs.
   - Consequence: the channel list is unchanged inside the first tab. Tests that look for it keep working, and the
-    goldens of the full screen are regenerated with the navigation bar.
+    goldens of the full screen are regenerated with the navigation bar. §11 records the ux-refresh line.
+- **The sign-in hint names eight scopes.**
+  - Before: "Make a token with Channels: Read, Modification, Action execution and Locations: Read".
+  - Now: the §5.7 text.
+  - Who relies on it: the sign-in widget tests that check the hint, and the token-mode sign-in goldens.
+  - Consequence: those tests expect the new text, and the goldens are regenerated.
+- **`LoadUserIcons` takes ids.**
+  - Before: `LoadUserIcons(channels)`, called by the channel list once after its first load, with one retry.
+  - Now: it takes icon ids. The channel list keeps its rule, and the scene and group controllers each follow the
+    same rule for their own ids (§5.3).
+  - Who relies on it: the sensors-meters-icons design §5.3, `load_user_icons_test.dart` and the list controller's
+    icon tests.
+  - Consequence: those tests pass ids. Each tab asks for its icons at most twice per session. §11 records the
+    sensors-meters-icons line.
+- **There is a second `PendingTracker` per session.**
+  - Before: one tracker, keyed by channel id, shared by the list and the channel screens.
+  - Now: the channels keep theirs, and the Groups tab has its own.
+  - Who relies on it: CLAUDE.md ("one per app"), the class comment, and the mobile-app-foundation plan T13 (a
+    finished task record).
+  - Consequence: CLAUDE.md and the comment change (§5.11). The plan record stays.
 - **Polling depends on the selected tab.**
   - Before: the channel list polled whenever it was the top route.
   - Now: each tab polls only while it is shown.
@@ -443,7 +511,8 @@ None. Settled during the design (2026-12-06):
   - Now: §5.8.
   - Who relies on it: the integration and fake-cloud tests, the e-mail sign-in tests, and `just ux`.
   - Consequence: `start(token:)` without `scopes:` reports the fixture's eight scopes, so tests that pass explicit
-    four-scope lists to test `MissingScopes` keep working.
+    four-scope lists to test `MissingScopes` keep working. `/_control/actions` gains scene and group entries with a
+    `subject` field. Channel entries are unchanged.
 - **The recorder writes two more files.**
   - Before: three GETs and three files.
   - Now: five, with the sanitiser functions of §5.9.
@@ -468,17 +537,32 @@ None. Settled during the design (2026-12-06):
 | docs/sdd/design/email-sign-in.md | 2 Goals and non-goals, G3 | "The phone keeps only a token with exactly the four scopes of ADR-0014." | stale | The phone keeps only a token with exactly the eight scopes of ADR-0016 (scenes-groups-schedules §5.7) |
 | docs/sdd/design/email-sign-in.md | 4 Options considered, A | "the app uses it to create a PAT with the four scopes, and keeps only the PAT" | stale | The PAT has the eight scopes of ADR-0016 |
 | docs/sdd/design/email-sign-in.md | 5.3 Use case `SignInWithPassword`, step 6 | "`saveAccessToken(account)` checks the four scopes with `token-info`" | stale | It checks the eight scopes of ADR-0016 |
+| docs/sdd/design/email-sign-in.md | 5.4 Adapter `SuplaPasswordSignInClient` | "`POST` sends `{"name": name, "scope": "channels_r channels_rw channels_ea locations_r"}`" | stale | The scope string holds the eight scopes of ADR-0016 |
 | docs/sdd/design/email-sign-in.md | 5.7 Live suite, step 1 | "runs `SignInWithPassword` and checks the four scopes with `token-info`" | stale | It checks the eight scopes |
 | docs/sdd/design/email-sign-in.md | 7 Security-relevant surface | "**The PAT.** Exactly four scopes, never expires, stored as today (ADR-0015)." | stale | Exactly eight scopes (ADR-0016); it can also run scenes and act on channel groups |
 | docs/sdd/design/email-sign-in.md | 7 Security-relevant surface | "it keeps only the four-scope PAT" | stale | It keeps only the eight-scope PAT |
 | docs/sdd/design/email-sign-in.md | 8 Testing approach, Unit row | "exactly the four scopes" | stale | Exactly the eight scopes |
-| docs/sdd/design/channel-writes.md | 5.2 Domain, sign-in screen | "the hint names the four scopes as the Supla web app labels them, "Make a token with Channels: Read, Modification, Action execution and Locations: Read"" | stale | The hint names the eight scopes (scenes-groups-schedules §5.7) |
+| docs/sdd/plan/email-sign-in.md | Summary | "With it the app creates its own PAT, `Ostoja · <install id>`, with exactly the four scopes." | stale | The PAT has the eight scopes of ADR-0016 |
+| docs/sdd/design/channel-writes.md | 5.1 Scopes and session start | "`requiredScopes` becomes `channels_r`, `channels_rw`, `channels_ea`, `locations_r`." | stale | `requiredScopes` is the eight scopes of ADR-0016 |
+| docs/sdd/design/channel-writes.md | 5.1 Scopes and session start | "the hint names the four scopes as the Supla web app labels them, "Make a token with Channels: Read, Modification, Action execution and Locations: Read"" | stale | The hint names the eight scopes (scenes-groups-schedules §5.7) |
 | docs/sdd/design/channel-writes.md | 5.8 Live check | "The `token-info` test checks that the token grants all four required scopes." | stale | It checks the eight scopes; the live suite also reads scenes and groups, read-only (scenes-groups-schedules §5.10) |
 | docs/sdd/design/channel-writes.md | 8 Testing approach, Live row | "`token-info` grants the four scopes" | stale | It grants the eight scopes |
-| docs/sdd/threats/channel-writes.md | W6 | "Covered by the sign-in hint naming exactly the four scopes by their web-app labels." | stale | The hint names the eight scopes; an over-scoped token still works (W6 stays accepted) |
+| docs/sdd/threats/channel-writes.md | W6 | "Covered by the sign-in hint naming exactly the four scopes by their web-app labels." | stale | The hint names the eight scopes; an over-scoped token still works |
+| docs/sdd/threats/channel-writes.md | Accepted | "Accepted: W6 — a token with more scopes than the four required is accepted without a warning." | stale | A token with more scopes than the eight required is accepted without a warning; the acceptance stands |
+| docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "history charts, scenes, groups, schedules, notifications, …" (non-goals) | stale | Scenes and channel groups are goals of scenes-groups-schedules; cloud schedules move to roadmap M4b |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned scope, sign-in fails and names the missing scopes" | stale | Sign-in checks the eight scopes of ADR-0016 |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Poll | "A `PollController` runs it every 10 s while the app is in the foreground … and a channel screen is the top route" | stale | Each tab of the home screen has its own `PollController`, which also needs its tab to be shown (scenes-groups-schedules §5.3) |
+| docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves the scene and channel-group GET and PATCH routes and their controls (scenes-groups-schedules §5.8) |
+| docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`" (Domain / Repositories row); "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, …" (UseCases row) | stale | Also `SceneRepository` and `ChannelGroupRepository`, and the use cases `ListScenes`, `RunScene`, `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction` (scenes-groups-schedules §6) |
 | docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`" | stale | The app requires the eight scopes of ADR-0016 |
-| docs/adr/0010-ostoja-ui-kit-and-theme.md | Decision | "`channel_card.dart` (the card for every channel kind)" | stale | Scenes and groups have their own cards in the kit, `scene_card.dart` and `group_card.dart` (ADR, not annotated) |
-| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "rejecting actions the real cloud would reject" | stale | The fake checks the `_ea` scope on scene and group actions but not on channel actions (research 99 C6) (ADR, not annotated) |
+| docs/sdd/design/ux-refresh.md | 2 Goals and non-goals | "New navigation: no bottom bar, tabs or room screen; the push routes stay." | contradiction | The signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay (scenes-groups-schedules §5.3) |
+| docs/sdd/design/sensors-meters-icons.md | 5.3 User icons | "New use case `LoadUserIcons(channels)` asks the repository for every distinct non-null `userIconId` of the channels" | stale | `LoadUserIcons` takes icon ids; the channel list, the Scenes tab and the Groups tab each call it with their own ids, under the same once-plus-one-retry rule (scenes-groups-schedules §5.3) |
+| docs/sdd/design/open-close-controls.md | 5.3 Confirmation | "Repeat guard: `confirmAction` keeps the ids of channels whose dialog is open" | stale | `confirmAction` wraps `confirmSubject`, whose guard keeps `(kind, id)` keys, so channels, groups and scenes are kept apart (scenes-groups-schedules §5.6) |
+| docs/sdd/design/open-close-controls.md | 5.3 Confirmation | "so every place that sends an action goes through it, as ADR-0013 says" | stale | Channel actions go through `confirmAction`; group actions and scene runs go through `confirmSubject`, the same helper underneath (ADR-0017) |
+| docs/adr/0013-confirm-gate-lock-and-valve-actions.md | Decision | "Every place in the app that sends a `ChannelAction` goes through one UI helper, `confirmAction`" | stale | Group actions send a `ChannelAction` through `confirmSubject`, which `confirmAction` also uses (ADR-0017) (ADR, not annotated) |
+| docs/adr/0013-confirm-gate-lock-and-valve-actions.md | Consequences | "A new screen or entry point that sends actions must call `confirmAction`" | stale | It calls `confirmAction` for channels or `confirmSubject` for groups and scenes (ADR-0017) (ADR, not annotated) |
+| docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "each new endpoint is added with a fake-cloud fixture and a contract test" | stale | `PATCH scenes/{id}` and `PATCH channel-groups/{id}` have fake-cloud tests only; the live suite never sends them, because they move real devices (scenes-groups-schedules §5.10) (ADR, not annotated) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "The same contract tests, tagged `live`, run on demand against the real cloud" | stale | The scene and group action tests are not run live; only their list reads are (scenes-groups-schedules §5.10) (ADR, not annotated) |
 
 ADR-0015's token decision changes: ADR-0016 supersedes it (§5). ADR-0013 stands. ADR-0017 adds scenes and groups
 without changing ADR-0013's channel rule.
