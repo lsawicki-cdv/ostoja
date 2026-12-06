@@ -160,7 +160,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Tests. 2. Move the channel action body into the shared helper. 3. The four port methods.
   - Done when: `just check` passes.
 
-- [ ] **T5: Fake cloud: fixtures, sanitiser and recorder for scenes and groups**
+- [x] **T5: Fake cloud: fixtures, sanitiser and recorder for scenes and groups**
   - Traces: design §5.8 Fixtures; §5.9; §10 "The recorder writes two more files"; threats G9
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`_scene`, `_group`, and the hand-made scenes and
     groups added by `addHandmade`), `packages/supla_fake_cloud/bin/record.dart` (two more GETs, two more files),

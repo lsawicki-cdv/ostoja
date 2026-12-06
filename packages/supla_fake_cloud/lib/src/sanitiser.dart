@@ -97,8 +97,14 @@ class _Handmade {
 
 // A hand-made group: [members] channels, the i-th made by [member].
 class _GroupKind {
-  const _GroupKind(this.members, this.member, {this.hidden = false});
+  const _GroupKind(
+    this.caption,
+    this.members,
+    this.member, {
+    this.hidden = false,
+  });
 
+  final String caption;
   final int members;
   final _Handmade Function(int) member;
   final bool hidden;
@@ -200,7 +206,7 @@ class Sanitiser {
         groups.add({
           '_handmade': true,
           'id': id,
-          'caption': 'Group $id',
+          'caption': g.caption,
           'locationId': location,
           'location': {'id': location, 'caption': 'Location $location'},
           'functionId': g.member(0).id,
@@ -221,7 +227,8 @@ class Sanitiser {
       {'id': 3000, 'name': 'EXECUTE'},
       {'id': 3001, 'name': 'INTERRUPT'},
     ];
-    Map<String, Object?> scene({
+    Map<String, Object?> scene(
+      String caption, {
       bool enabled = true,
       bool hidden = false,
       int? runningMs,
@@ -230,7 +237,7 @@ class Sanitiser {
       return {
         '_handmade': true,
         'id': id,
-        'caption': 'Scene $id',
+        'caption': caption,
         'locationId': location,
         'location': {'id': location, 'caption': 'Location $location'},
         'enabled': enabled,
@@ -244,10 +251,10 @@ class Sanitiser {
     }
 
     return [
-      scene(),
-      scene(runningMs: 120000),
-      scene(enabled: false),
-      scene(hidden: true),
+      scene('Hand-made idle scene'),
+      scene('Hand-made running scene', runningMs: 120000),
+      scene('Hand-made disabled scene', enabled: false),
+      scene('Hand-made hidden scene', hidden: true),
     ];
   }
 
@@ -298,10 +305,10 @@ class Sanitiser {
       on({'shut': 0}),
     );
     return [
-      _GroupKind(3, (_) => power),
-      _GroupKind(2, (_) => shutter),
-      _GroupKind(2, (i) => valve(flooded: i == 0)),
-      _GroupKind(2, (_) => power, hidden: true),
+      _GroupKind('Hand-made switch group', 3, (_) => power),
+      _GroupKind('Hand-made shutter group', 2, (_) => shutter),
+      _GroupKind('Hand-made valve group', 2, (i) => valve(flooded: i == 0)),
+      _GroupKind('Hand-made hidden group', 2, (_) => power, hidden: true),
     ];
   }
 

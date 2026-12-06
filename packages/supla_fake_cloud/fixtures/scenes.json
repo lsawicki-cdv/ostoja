@@ -2,7 +2,7 @@
   {
     "_handmade": true,
     "id": 1,
-    "caption": "Scene 1",
+    "caption": "Hand-made idle scene",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -27,7 +27,7 @@
   {
     "_handmade": true,
     "id": 2,
-    "caption": "Scene 2",
+    "caption": "Hand-made running scene",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -53,7 +53,7 @@
   {
     "_handmade": true,
     "id": 3,
-    "caption": "Scene 3",
+    "caption": "Hand-made disabled scene",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -78,7 +78,7 @@
   {
     "_handmade": true,
     "id": 4,
-    "caption": "Scene 4",
+    "caption": "Hand-made hidden scene",
     "locationId": 9,
     "location": {
       "id": 9,

@@ -43,7 +43,7 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Planned: the files in T5's multi-line `Files:` list; the hand-made member channels are appended so that existing
     `firstWhere` lookups do not change.
   - Done: those files, and two existing tests that assumed one hand-made valve now take the first one (`.first`,
-    `firstWhere`), because the valve group adds two more hand-made valves. In `sanitiser_test.dart` the hand-made
+    `firstWhere`), because the valve group adds two more hand-made valves (the change in `apps/mobile/test/integration/supla_cloud_rest_client_test.dart` is outside the plan's Files). In `sanitiser_test.dart` the hand-made
     positional tests skip the group members, and the committed-fixtures test counts one more valve-shaped entry.
   - Why: a `.single` over hand-made valves cannot hold with the valve group the plan requires. This is also a
     plan-sync tooling issue: the hook did not read T5's multi-line `Files:` list.
@@ -62,6 +62,10 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T4 code review 1 · Minor 1 — `_scene` and `_group` hard-cast `caption`, `userIconId`, `altIcon`, `enabled`, `functionId`, so one wrongly typed field makes the whole list `ServerError` instead of dropping that entry (supla_cloud_rest_client.dart ~165-250) — noted, not fixed: fail-safe, and the channel parser treats wrong types the same way; the design's dropped cases (bad id, no location) are met
 - T4 code review 1 · Minor 2 — `_send` gained `conflictMessage` for the scene 409; group and channel 409s keep the generic text, as designed — noted, not fixed: no change needed
 - T4 code review 1 · Minor 3 — the wrapper departure is clean; the reviewer could not read review.md — noted, not fixed: the T4 bullet is in Departures
+- T5 code review 1 · Important 1 — hand-made scenes and groups were captioned `Scene <id>`/`Group <id>`, not the plan's "Hand-made … scene/group" captions later tests look up (sanitiser.dart:198-200, 233-235) — fixed in T5
+- T5 code review 1 · Minor 1 — the T5 departure did not say the supla_cloud_rest_client_test.dart change is outside Files — fixed in T5
+- T5 code review 1 · Minor 2 — the hidden group reuses the switch group's first two members, which the plan does not specify (sanitiser.dart:240) — noted, not fixed: harmless
+- T5 code review 2 · Minor 1 — the T5 departure line with the added parenthetical is long — noted, not fixed: cosmetic
 
 ## Summary
 

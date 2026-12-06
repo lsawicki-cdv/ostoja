@@ -627,10 +627,12 @@ void main() {
 
     test('hand-made scenes', () {
       expect(scenes, hasLength(4));
-      expect(
-        scenes.map((s) => s['caption']),
-        everyElement(startsWith('Scene ')),
-      );
+      expect(scenes.map((s) => s['caption']), [
+        'Hand-made idle scene',
+        'Hand-made running scene',
+        'Hand-made disabled scene',
+        'Hand-made hidden scene',
+      ]);
       for (final s in scenes) {
         expect(s['_handmade'], isTrue);
         expect(s['estimatedExecutionTime'], 120000);
@@ -657,10 +659,15 @@ void main() {
         ['OPEN', 'CLOSE'],
         ['TURN_ON', 'TURN_OFF'],
       ];
+      expect(groups.map((g) => g['caption']), [
+        'Hand-made switch group',
+        'Hand-made shutter group',
+        'Hand-made valve group',
+        'Hand-made hidden group',
+      ]);
       for (var i = 0; i < groups.length; i++) {
         final g = groups[i];
         expect(g['_handmade'], isTrue);
-        expect(g['caption'], 'Group ${g['id']}');
         expect(g['userIconId'], isNull);
         expect(
           (g['possibleActions']! as List).map((a) => (a as Map)['name']),

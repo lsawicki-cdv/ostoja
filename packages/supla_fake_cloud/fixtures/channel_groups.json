@@ -2,7 +2,7 @@
   {
     "_handmade": true,
     "id": 1,
-    "caption": "Group 1",
+    "caption": "Hand-made switch group",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -35,7 +35,7 @@
   {
     "_handmade": true,
     "id": 2,
-    "caption": "Group 2",
+    "caption": "Hand-made shutter group",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -71,7 +71,7 @@
   {
     "_handmade": true,
     "id": 3,
-    "caption": "Group 3",
+    "caption": "Hand-made valve group",
     "locationId": 9,
     "location": {
       "id": 9,
@@ -103,7 +103,7 @@
   {
     "_handmade": true,
     "id": 4,
-    "caption": "Group 4",
+    "caption": "Hand-made hidden group",
     "locationId": 9,
     "location": {
       "id": 9,
