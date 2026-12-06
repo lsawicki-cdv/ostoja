@@ -45,6 +45,10 @@ other than actions: a channel's caption and a thermostat's weekly schedule (`PUT
   and `STOP` on the safe shutter remaining the only live action.
 - (W10) A repeated save: Save is disabled while saving; an identical repeated `PUT` is a no-op in the cloud's merge.
 
+> Superseded by email-sign-in design §11 · 2026-12-06: the live suite still sends no `PUT`; its opt-in e-mail test
+> also creates and deletes `Ostoja · live-test` PATs, and `~/.config/ostoja.env` may hold the account password
+> (email-sign-in design §5.7).
+
 The engineer added no threats. The design does not change.
 
 Accepted: W1 — a token taken from the phone can rename and reconfigure any channel of the account until revoked.

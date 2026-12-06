@@ -41,6 +41,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by open-close-controls design §11 · 2026-12-03: gates, garage doors, locks, the open-close valve and the
 > roller garage door are supported (open-close-controls design §2).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: e-mail sign-in is a goal of email-sign-in (G1); Access ID and
+> OAuth login stay later milestones.
 
 ## 3. Constraints
 
@@ -166,6 +169,9 @@ ChannelRepository   listChannels() -> List<Channel>
 >
 > Superseded by channel-writes design §11 · 2026-12-03: `ChannelRepository` also has `rename(channelId, caption)` and
 > `saveSchedule(channelId, WeeklySchedule)` (channel-writes design §5.2).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: `AccessTokenStore` also has `installId()`; a new port
+> `PasswordSignIn` signs in with e-mail and password and manages the account's PATs (email-sign-in design §5.1).
 
 `SuplaCloudRestClient` implements `CloudAccountVerifier` and `ChannelRepository`. The composition root creates one
 `SuplaCloudRestClient` per signed-in `CloudAccount` (at start-up from `AccessTokenStore.load()`, and after sign-in);
@@ -274,6 +280,11 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 >
 > Superseded by channel-writes design §11 · 2026-12-03: while a reload is pending the poll runs `listChannels`
 > instead, and a poll whose list was replaced while it ran drops its result (channel-writes design §5.4).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: the user signs in with e-mail and password, from which the app
+> creates its own PAT, or pastes a PAT. For e-mail sign-in the user confirms the sign-in server; the account's cloud
+> comes from that server's answer and must be a `*.supla.org` host (when the sign-in server is `cloud.supla.org`) and
+> equal the URL in the minted PAT (email-sign-in design §5.3, §7; ADR-0015).
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
@@ -310,6 +321,10 @@ with placeholders; the engineer reviews the diff before committing.
 >
 > Superseded by channel-writes design §11 · 2026-12-03: it also serves `PUT /channels/{id}` for caption and
 > `weeklySchedule` (channel-writes design §5.7).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: it also serves `POST /api/webapp-auth` and the
+> `oauth-personal-tokens` routes, built in memory, and accepts the webapp tokens and PATs it mints (email-sign-in
+> design §5.6).
 
 ### 5.5 Feedback loop
 
@@ -320,6 +335,9 @@ with placeholders; the engineer reviews the diff before committing.
 | `just live` | Contract tests tagged `live` against the real cloud (`OSTOJA_LIVE_TOKEN`, `OSTOJA_LIVE_SAFE_CHANNEL_ID`, a roller shutter that only ever receives `STOP`) | < 1 min |
 | `just record-fixtures` | Refresh fake-cloud fixtures from the real cloud | on demand |
 | `just setup-hooks` | Install the gitleaks pre-commit hook | once |
+
+> Superseded by email-sign-in design §11 · 2026-12-06: optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`
+> enable the e-mail sign-in live test (email-sign-in design §5.7).
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
 Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass
@@ -351,6 +369,9 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 
 > Superseded by channel-writes design §11 · 2026-12-03: `Conflict` is a fifth domain error; the use cases also
 > include `CheckSavedToken`, `RenameChannel` and `SaveSchedule` (channel-writes design §6).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: also `PasswordSignIn` (port), `SignInWithPassword` (use case)
+> and `SuplaPasswordSignInClient` (adapter) (email-sign-in design §6).
 
 Domain and use cases import no Flutter or HTTP packages. The project uses no dependency-injection or
 state-management library: `main.dart` constructs the adapters and use cases and hands them to the controllers.
@@ -375,6 +396,15 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 
 > Superseded by channel-writes design §11 · 2026-12-03: the app requests and checks `channels_r`, `channels_rw`,
 > `channels_ea`, `locations_r` (ADR-0014).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: inputs also include the e-mail, the password, the sign-in
+> server address and the `webapp-auth` answer (email-sign-in design §7).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: secrets also include the password, the e-mail and the
+> short-lived webapp token, held in memory for one sign-in and never stored (email-sign-in design §7).
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: during an e-mail sign-in the app holds the webapp token's
+> broad scopes, uses them only for the PAT routes and keeps only the four-scope PAT (email-sign-in design §7).
 
 ## 8. Testing approach
 

@@ -193,6 +193,9 @@ answers every HTTP request with 400); widget tests use fakes, not HTTP. A task t
        (for Patrol: `http://10.0.2.2:<p>`), which is the only token it accepts.
   - Done when: the package tests pass under `just check` in a few seconds.
 
+> Superseded by email-sign-in design §11 · 2026-12-06: `serve.dart` also prints an e-mail and password, and the fake
+> accepts the webapp tokens and PATs minted through them (email-sign-in design §5.6).
+
 - [x] **T9: Supla Cloud REST adapter** — ad1c58f
   - Traces: design.md §5.2 Ports and domain types, §5.3 Flows (Load, Poll, Act, Errors), §8 Testing approach
     (Integration); ADR-0002

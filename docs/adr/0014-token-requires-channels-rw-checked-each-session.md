@@ -1,7 +1,7 @@
 # 0014. The app's token also needs channels_rw, checked at every session start
 
 Date: 2026-12-03
-Status: accepted, supersedes ADR-0002
+Status: superseded by ADR-0015
 Feature: channel-writes
 
 ## Context

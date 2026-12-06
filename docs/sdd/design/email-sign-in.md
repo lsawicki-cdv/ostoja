@@ -1,6 +1,7 @@
 # Design — email-sign-in
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-06
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-06-email-sign-in/research.md,
 docs/sdd/research/2026-12-06-email-sign-in/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-06-email-sign-in/analysis/findings/99-verification.md,
@@ -93,7 +94,7 @@ Smaller choices, made in dialogue on 2026-12-06:
 ![Sign in with e-mail and password](../diagrams/email-sign-in/sign-in-with-password.svg)
 
 Diagram source: [sign-in-with-password.puml](../diagrams/email-sign-in/sign-in-with-password.puml).
-ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-0015] (proposed, supersedes ADR-0014).
+ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-0015] (accepted, supersedes ADR-0014).
 
 [adr-0015]: ../../adr/0015-email-sign-in-creates-own-pat.md
 
