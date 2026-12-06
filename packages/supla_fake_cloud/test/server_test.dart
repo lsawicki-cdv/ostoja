@@ -1163,6 +1163,32 @@ void main() {
       }
     });
 
+    test('a PAT may carry the eight required scopes', () async {
+      await startWith();
+      final t = await webapp();
+      final scope =
+          'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea '
+          'channelgroups_r channelgroups_ea';
+      final (status, _) = await call(
+        'POST',
+        pats,
+        body: {'name': 'n', 'scope': scope},
+        token: t,
+      );
+      expect(status, 200);
+    });
+
+    test('start(token:) reports the fixture\'s eight scopes', () async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(token: _token);
+      final (_, info) = await call('GET', '/api/3/token-info');
+      expect(
+        (info as Map)['scope'],
+        'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea '
+        'channelgroups_r channelgroups_ea',
+      );
+    });
+
     test('a PAT works as bearer with its scopes until deleted', () async {
       await startWith();
       final t = await webapp();

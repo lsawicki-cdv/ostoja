@@ -245,17 +245,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('https://my.example.test'), findsOneWidget);
+    await tester.ensureVisible(find.text('Confirm and sign in'));
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
     expect(save.saved.single.baseUrl, Uri.parse('https://my.example.test'));
   });
 
-  testWidgets('hints at the four scopes', (tester) async {
+  testWidgets('hints at the eight scopes', (tester) async {
     await pump(tester);
     expect(
       find.text(
-        'Make a token with Channels: Read, Modification, Action execution '
-        'and Locations: Read',
+        'Make a token with Channels: Read, Modification, Action execution; '
+        'Locations: Read; Scenes: Read, Action execution; '
+        'Channel groups: Read, Action execution',
       ),
       findsOneWidget,
     );

@@ -7,6 +7,10 @@ const requiredScopes = {
   'channels_rw',
   'channels_ea',
   'locations_r',
+  'scenes_r',
+  'scenes_ea',
+  'channelgroups_r',
+  'channelgroups_ea',
 };
 
 /// The token lacks scopes the app needs.

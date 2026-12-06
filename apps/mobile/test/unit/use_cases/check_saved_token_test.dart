@@ -23,19 +23,36 @@ final _account = CloudAccount(
 );
 
 void main() {
-  test('returns when the four scopes are granted', () async {
+  test('returns when the scopes are granted', () async {
     await CheckSavedToken(_Verifier({...requiredScopes, 'extra'}))(_account);
   });
 
   test('throws MissingScopes naming the missing one', () async {
     final check = CheckSavedToken(
-      _Verifier({'channels_r', 'channels_ea', 'locations_r'}),
+      _Verifier(requiredScopes.difference({'channels_rw'})),
     );
     await expectLater(
       check(_account),
       throwsA(
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
           'channels_rw',
+        }),
+      ),
+    );
+  });
+
+  test('today\'s four scopes miss the scene and group ones', () async {
+    final check = CheckSavedToken(
+      _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+    );
+    await expectLater(
+      check(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'scenes_r',
+          'scenes_ea',
+          'channelgroups_r',
+          'channelgroups_ea',
         }),
       ),
     );

@@ -63,6 +63,12 @@ class FakeSuplaCloud {
     'iodevices_r',
     'iodevices_rw',
     'offline_access',
+    'scenes_r',
+    'scenes_rw',
+    'scenes_ea',
+    'channelgroups_r',
+    'channelgroups_rw',
+    'channelgroups_ea',
   };
 
   /// The package's own `fixtures/`, independent of the working directory.

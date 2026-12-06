@@ -20,6 +20,8 @@ import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/use_cases/save_access_token.dart'
+    show requiredScopes;
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
@@ -72,12 +74,7 @@ class FakeClient
   Object? listFailure;
   Object? verifyFailure;
   int verifies = 0;
-  Set<String> scopes = {
-    'channels_r',
-    'channels_rw',
-    'channels_ea',
-    'locations_r',
-  };
+  Set<String> scopes = {...requiredScopes};
 
   /// Holds the next `verify` until completed with the scopes to return.
   Completer<Set<String>>? verifyGate;
@@ -415,7 +412,7 @@ void main() {
       tester,
     ) async {
       store.account = account;
-      client.scopes = {'channels_r', 'channels_ea', 'locations_r'};
+      client.scopes = requiredScopes.difference({'channels_rw'});
       await pump(tester);
       expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
       expect(

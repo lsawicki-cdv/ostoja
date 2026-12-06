@@ -97,7 +97,16 @@ void main() {
       'deletePersonalToken',
     ]);
     expect(api.createdName, 'Ostoja · a1b2c3d4');
-    expect(api.createdScopes, requiredScopes);
+    expect(api.createdScopes, {
+      'channels_r',
+      'channels_rw',
+      'channels_ea',
+      'locations_r',
+      'scenes_r',
+      'scenes_ea',
+      'channelgroups_r',
+      'channelgroups_ea',
+    });
     expect(account.token, api.token);
     expect(account.baseUrl, Uri.parse('https://svr9.supla.org'));
     expect(store.saved, same(account));

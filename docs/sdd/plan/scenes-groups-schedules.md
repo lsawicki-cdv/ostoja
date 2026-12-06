@@ -106,7 +106,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Fakes and tests. 2. The five use cases. 3. `LoadUserIcons` by ids and the channel list's call.
   - Done when: `just check` passes.
 
-- [ ] **T3: Eight required scopes, the sign-in hint and the fake's scope names**
+- [x] **T3: Eight required scopes, the sign-in hint and the fake's scope names**
   - Traces: design §5.1 Scopes; §5.7; §5.8 Scope names and `token_info.json`; §10 first, second and fourth entries;
     ADR-0016; threats G7
   - Files:

@@ -24,6 +24,12 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Why: this is a plan-sync tooling issue: the hook did not read T2's multi-line `Files:` list. The use-case
     signatures follow from the refusal rule in design §5.1.
   - Files: `apps/mobile/lib/use_cases/list_scenes.dart`, `apps/mobile/lib/use_cases/run_scene.dart`, `apps/mobile/lib/use_cases/interrupt_scene.dart`, `apps/mobile/lib/use_cases/list_channel_groups.dart`, `apps/mobile/lib/use_cases/execute_group_action.dart`, `apps/mobile/lib/use_cases/load_user_icons.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/test/unit/use_cases/fake_scene_repository.dart`, `apps/mobile/test/unit/use_cases/fake_channel_group_repository.dart`, `apps/mobile/test/unit/use_cases/run_scene_test.dart`, `apps/mobile/test/unit/use_cases/interrupt_scene_test.dart`, `apps/mobile/test/unit/use_cases/list_scenes_test.dart`, `apps/mobile/test/unit/use_cases/list_channel_groups_test.dart`, `apps/mobile/test/unit/use_cases/execute_group_action_test.dart`, `apps/mobile/test/unit/use_cases/load_user_icons_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
+- T3
+  - Planned: the files in T3's multi-line `Files:` list.
+  - Done: those files, as planned. `sign_in_screen_test.dart` also scrolls to "Confirm and sign in" before tapping,
+    because the longer hint pushes the button off the test surface.
+  - Why: this is a plan-sync tooling issue: the hook did not read T3's multi-line `Files:` list.
+  - Files: `apps/mobile/README.md`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/use_cases/save_access_token.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
 
 ## Findings
 
@@ -32,6 +38,9 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T1 code review 1 · Minor 3 — no test for a shutter with null `shutPercent` or a valve with null `closed` left out of `known` (channel_group_test.dart) — noted, not fixed: the rule is shared and covered by the switch case
 - T2 code review 1 · Minor 1 — no test for `ListScenes`/`ListChannelGroups` passing a domain error through — noted, not fixed: already covered in list_scenes_test.dart:37 and list_channel_groups_test.dart:30
 - T2 code review 1 · Minor 2 — `ActionRejected` wording differs per use case (run_scene.dart:13, interrupt_scene.dart:13, execute_group_action.dart:14) — noted, not fixed: checked against the cards in T10–T12
+- T3 code review 1 · Minor 1 — apps/mobile/README.md:10 is 166 characters, neighbours wrap at 120 — noted, not fixed: cosmetic, the README has no wrap check
+- T3 code review 1 · Minor 2 — the eight-scope string is one long literal in sanitiser.dart:8 and sanitiser_test.dart:198 — noted, not fixed: style only
+- T3 code review 1 · Minor 3 — live test name still says "four required scopes" (test/live/supla_cloud_live_test.dart:42) — noted, not fixed: T15 replaces that test
 
 ## Summary
 
