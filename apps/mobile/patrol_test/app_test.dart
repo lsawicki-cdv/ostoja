@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
+import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
@@ -94,6 +95,8 @@ Future<void> _launch(PatrolIntegrationTester $) async {
       key: UniqueKey(),
       store: store,
       clientFactory: restClientFactory,
+      passwordSignInFactory: () =>
+          SuplaPasswordSignInClient(allowCleartext: true),
       historyStoreFactory: () => FileHistoryStore(support),
       allowCleartext: true,
     ),

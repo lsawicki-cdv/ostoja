@@ -29,6 +29,18 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Why: plan-sync reads only the first path of the wrapped `Files:` entry.
   - Files: `apps/mobile/lib/entry/adapters/http_errors.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/test/integration/supla_password_sign_in_client_test.dart`
 
+- T7: the port gains `close()`, which the plan's `Files:` does not list.
+  - Planned: `Files:` names the controller, `app.dart`, `main.dart`, the Patrol and widget tests and the new controller test.
+  - Done: those changed as planned, and `void close()` was added to the `PasswordSignIn` port and its implementers.
+  - Why: design §5.5 has the controller close a client that the factory types as the port.
+  - Files: `apps/mobile/lib/domain/repositories/password_sign_in.dart`, `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/test/unit/use_cases/fake_password_sign_in.dart`
+
+- T7 (hook): the plan lists these files on wrapped lines of `Files:`, which plan-sync did not read.
+  - Planned: the T7 `Files:` line, wrapped over several lines, lists these files.
+  - Done: all of them changed as planned; none is outside the plan.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
+  - Files: `apps/mobile/lib/main.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/unit/entry/sign_in_controller_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `parseCloudUrl` returns the URL as typed, path included (design §5.2); callers in later tasks must apply `origin()` (apps/mobile/lib/use_cases/decode_cloud_account.dart) — noted, not fixed: by design, T3 and T4 apply origin
@@ -47,6 +59,11 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T6 code review 1 · Important 2 — the T6 commit also rewrote the T1 Departures `Why:` line, an unrelated edit (docs/sdd/review/email-sign-in.md) — fixed in T6
 - T6 code review 1 · Minor 1 — the `SuplaCloudRestClient` instances and default-client `http.get` calls in the test are never closed (apps/mobile/test/integration/sign_in_with_password_test.dart:63) — noted, not fixed: harmless in a test
 - T6 code review 1 · Minor 2 — the happy-path test checks the PAT name but not its scopes; `SaveAccessToken` covers the scope check (apps/mobile/test/integration/sign_in_with_password_test.dart:80) — noted, not fixed: covered elsewhere
+- T7 code review 1 · Minor 1 — `onSignedIn(account)` runs inside the `try`, so a throw from it after a successful sign-in shows "Could not sign in"; the token path has the same shape (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart) — noted, not fixed: matches the existing token path, low risk
+- T7 code review 1 · Minor 2 — `defaultSignInServer ?? suplaCloud` is defaulted in both `OstojaApp` and `SignInController` (apps/mobile/lib/entry/config/app.dart) — noted, not fixed: harmless duplication
+- T7 code review 1 · Minor 3 — `OstojaApp` is no longer `const` because of that default (apps/mobile/lib/entry/config/app.dart) — noted, not fixed: no caller needs `const`
+- T7 code review 1 · Minor 4 — the "e-mail is not kept" test's `store.toString()` assertion proves little; the saved-value check and the empty e-mail suffice (apps/mobile/test/unit/entry/sign_in_controller_test.dart) — noted, not fixed: the meaningful checks are present
+- T7 code review 1 · Minor 5 — `setMode` is not named in the task's steps; the design needs it (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart) — noted, not fixed: required by design §5.5
 
 ## Summary
 

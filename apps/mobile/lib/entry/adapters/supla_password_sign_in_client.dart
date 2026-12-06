@@ -22,6 +22,7 @@ class SuplaPasswordSignInClient implements PasswordSignIn {
   final http.Client _http;
 
   /// Releases the HTTP connections; the client is unusable afterwards.
+  @override
   void close() => _http.close();
 
   @override

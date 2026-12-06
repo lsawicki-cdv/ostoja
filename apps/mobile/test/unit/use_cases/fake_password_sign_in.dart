@@ -16,6 +16,7 @@ class FakePasswordSignIn implements PasswordSignIn {
   String? createdName;
   Set<String>? createdScopes;
   final deleted = <int>[];
+  int closes = 0;
 
   @override
   Future<WebappSession> signIn(
@@ -53,4 +54,7 @@ class FakePasswordSignIn implements PasswordSignIn {
     deleted.add(id);
     if (deleteError != null) throw deleteError!;
   }
+
+  @override
+  void close() => closes++;
 }

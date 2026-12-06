@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -24,6 +25,7 @@ import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../unit/use_cases/fake_password_sign_in.dart';
 import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
@@ -180,6 +182,13 @@ void main() {
           histories.add(h);
           return h;
         },
+        passwordSignInFactory: () => FakePasswordSignIn(
+          session: WebappSession(
+            baseUrl: Uri.parse('https://x.test'),
+            token: 't',
+          ),
+          token: 'unused',
+        ),
         clientFactory: (a) {
           created.add(a);
           return (

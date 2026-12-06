@@ -211,7 +211,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
   - Steps: 1. Write the tests; fix any mismatch as Files says.
   - Done when: `just check` passes.
 
-- [ ] **T7: `SignInController` e-mail mode and `OstojaApp` wiring**
+- [x] **T7: `SignInController` e-mail mode and `OstojaApp` wiring**
   - Traces: design §5.5 (controller, messages, wiring); §10 "`OstojaApp` needs a password sign-in factory"; threats
     E1, E6
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/config/app.dart`

@@ -31,6 +31,9 @@ import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/rename_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
+import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
@@ -44,6 +47,7 @@ import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../unit/use_cases/fake_password_sign_in.dart';
 import '../support/channel_actions.dart';
 
 /// In-memory data only, with made-up captions (ADR-0011).
@@ -78,6 +82,22 @@ class _Repo implements ChannelRepository, UserIconRepository {
   @override
   Future<void> execute(int channelId, ChannelAction action) async {}
 }
+
+class _Store implements AccessTokenStore {
+  @override
+  Future<CloudAccount?> load() async => null;
+  @override
+  Future<void> save(CloudAccount account) async {}
+  @override
+  Future<String> installId() async => 'a1b2c3d4';
+  @override
+  Future<void> clear() async {}
+}
+
+FakePasswordSignIn _fakeSignIn() => FakePasswordSignIn(
+  session: WebappSession(baseUrl: Uri.parse('https://x.test'), token: 't'),
+  token: 'unused',
+);
 
 class _NoSave implements SaveAccessToken {
   @override
@@ -718,6 +738,8 @@ void main() {
       final controller = SignInController(
         decodeCloudAccount: const DecodeCloudAccount(),
         saveAccessToken: _NoSave(),
+        store: _Store(),
+        passwordSignInFactory: _fakeSignIn,
         onSignedIn: (_) {},
       );
       addTearDown(controller.dispose);

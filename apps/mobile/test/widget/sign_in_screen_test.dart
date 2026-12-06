@@ -5,12 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+
+import '../unit/use_cases/fake_password_sign_in.dart';
 
 class FakeSave implements SaveAccessToken {
   final saved = <CloudAccount>[];
@@ -24,6 +28,22 @@ class FakeSave implements SaveAccessToken {
     saved.add(account);
   }
 }
+
+class _Store implements AccessTokenStore {
+  @override
+  Future<CloudAccount?> load() async => null;
+  @override
+  Future<void> save(CloudAccount account) async {}
+  @override
+  Future<String> installId() async => 'a1b2c3d4';
+  @override
+  Future<void> clear() async {}
+}
+
+FakePasswordSignIn _fakeSignIn() => FakePasswordSignIn(
+  session: WebappSession(baseUrl: Uri.parse('https://x.test'), token: 't'),
+  token: 'unused',
+);
 
 final cloud = base64.encode(utf8.encode('https://cloud.example.test'));
 final fakeToken = 'FAKE-TOKEN-NOT-REAL.$cloud';
@@ -61,6 +81,8 @@ void main() {
     final controller = SignInController(
       decodeCloudAccount: const DecodeCloudAccount(),
       saveAccessToken: save,
+      store: _Store(),
+      passwordSignInFactory: _fakeSignIn,
       onSignedIn: signedIn.add,
     );
     addTearDown(controller.dispose);
@@ -310,6 +332,8 @@ void main() {
     final controller = SignInController(
       decodeCloudAccount: const DecodeCloudAccount(),
       saveAccessToken: save,
+      store: _Store(),
+      passwordSignInFactory: _fakeSignIn,
       onSignedIn: signedIn.add,
     );
     addTearDown(controller.dispose);

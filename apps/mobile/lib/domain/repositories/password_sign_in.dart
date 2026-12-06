@@ -13,6 +13,9 @@ abstract interface class PasswordSignIn {
   Future<List<PersonalToken>> personalTokens(WebappSession session);
 
   Future<void> deletePersonalToken(WebappSession session, int id);
+
+  /// Releases the adapter's resources.
+  void close();
 }
 
 enum SignInRefusal { wrongCredentials, locked, notConfirmed }
