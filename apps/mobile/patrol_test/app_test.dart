@@ -17,6 +17,8 @@ import 'package:path_provider/path_provider.dart';
 /// from the emulator (`http://10.0.2.2:<port>`).
 const _token = String.fromEnvironment('FAKE_CLOUD_TOKEN');
 const _cloud = String.fromEnvironment('FAKE_CLOUD_CONTROL_URL');
+const _email = String.fromEnvironment('FAKE_CLOUD_EMAIL');
+const _password = String.fromEnvironment('FAKE_CLOUD_PASSWORD');
 
 /// Calls the fake cloud: `/_control/*` sets state, `/api/3/*` reads it back.
 Future<Object?> _call(
@@ -99,6 +101,7 @@ Future<void> _launch(PatrolIntegrationTester $) async {
           SuplaPasswordSignInClient(allowCleartext: true),
       historyStoreFactory: () => FileHistoryStore(support),
       allowCleartext: true,
+      defaultSignInServer: Uri.parse(_cloud),
     ),
   );
 }
@@ -158,6 +161,14 @@ void main() {
     await _until($, () => current().value);
 
     expect(await _countOn(), onBefore + 1);
+  });
+
+  patrolTest('sign in with e-mail and password, see list', ($) async {
+    await _launch($);
+    await $(TextField).at(0).enterText(_email);
+    await $(TextField).at(1).enterText(_password);
+    await $(FilledButton).$('Sign in').tap();
+    await $('Channels').waitUntilVisible();
   });
 
   patrolTest('stop a shutter', ($) async {

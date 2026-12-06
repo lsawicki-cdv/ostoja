@@ -286,7 +286,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
     3. `just goldens`, and review and commit the images.
   - Done when: `just check` passes, with the new goldens committed.
 
-- [ ] **T9: Patrol: e-mail sign-in, `just ux` passes the fake's credentials**
+- [x] **T9: Patrol: e-mail sign-in, `just ux` passes the fake's credentials**
   - Traces: design §5.5 wiring (dart-defines); §8 Patrol row; §10 the `ux` recipe
   - Files: `justfile` (`ux` recipe: parse `email:` and `password:` and add
     `--dart-define=FAKE_CLOUD_EMAIL`/`FAKE_CLOUD_PASSWORD`), `apps/mobile/patrol_test/app_test.dart`, new

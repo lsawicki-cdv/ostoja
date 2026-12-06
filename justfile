@@ -50,11 +50,16 @@ ux:
     for _ in $(seq 60); do grep -q '^listening:' "$log" && break; sleep 0.5; done
     token=$(sed -n 's/^token: //p' "$log")
     [ -n "$token" ] || { echo "fake cloud did not start" >&2; cat "$log" >&2; exit 1; }
+    email=$(sed -n 's/^email: //p' "$log")
+    password=$(sed -n 's/^password: //p' "$log")
+    [ -n "$email" ] && [ -n "$password" ] || { echo "fake cloud printed no e-mail and password" >&2; exit 1; }
     device=${ANDROID_SERIAL:-$(adb devices | awk '$2 == "device" {print $1; exit}')}
     [ -n "$device" ] || { echo "no running emulator or device (adb devices)" >&2; exit 1; }
     cd apps/mobile
     patrol test --device "$device" </dev/null \
         --dart-define=FAKE_CLOUD_TOKEN="$token" \
+        --dart-define=FAKE_CLOUD_EMAIL="$email" \
+        --dart-define=FAKE_CLOUD_PASSWORD="$password" \
         --dart-define=FAKE_CLOUD_CONTROL_URL="http://10.0.2.2:$port"
 
 # Install the gitleaks pre-commit hook.

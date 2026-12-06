@@ -47,6 +47,12 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
   - Files: `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/patrol_test/app_test.dart`
 
+- T9 (hook): the plan lists these files on wrapped lines of `Files:`, which plan-sync did not read.
+  - Planned: the T9 `Files:` line, wrapped over several lines, lists these files.
+  - Done: all of them changed as planned; none is outside the plan.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
+  - Files: `justfile`, `apps/mobile/patrol_test/app_test.dart`, `docs/sdd/evidence/email-sign-in/ux.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `parseCloudUrl` returns the URL as typed, path included (design §5.2); callers in later tasks must apply `origin()` (apps/mobile/lib/use_cases/decode_cloud_account.dart) — noted, not fixed: by design, T3 and T4 apply origin
@@ -75,6 +81,8 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T8 code review 1 · Minor 3 — `_serverError` re-parses with `parseCloudUrl`, while the controller's `_serverUri` catches any `Exception`; an unknown exception would disable "Sign in" with no error text (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart) — noted, not fixed: agrees with the controller for every exception `parseCloudUrl` throws
 - T8 code review 1 · Minor 4 — the screen's `_password.clear()` before `dispose()` does nothing useful, and the dispose test checks the controller copy, not the screen (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart) — noted, not fixed: the controller copy is what E1 requires cleared
 - T8 code review 1 · Minor 5 — the `sign_in_email` golden is cropped at 640 px, so the form's lower part and the footer are not visible (apps/mobile/test/goldens/goldens/ci/sign_in_email.png) — noted, not fixed: the widget tests cover the footer
+- T9 code review 1 · Minor 1 — the new Patrol test was not run before the recipe change, so its failing first is unverified; without the dart-defines "Sign in" stays disabled and it would time out (apps/mobile/patrol_test/app_test.dart) — noted, not fixed: the final state is correct and `just ux` passes 23/23
+- T9 code review 1 · Minor 2 — the new test picks the e-mail and password fields by `TextField` order (apps/mobile/patrol_test/app_test.dart:166) — noted, not fixed: stable while "Other server" is collapsed by default
 
 ## Summary
 
