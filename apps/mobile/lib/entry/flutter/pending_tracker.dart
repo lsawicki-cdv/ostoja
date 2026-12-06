@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
+import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
 
 enum PendingStatus { pending, notConfirmed }
 
 /// Tracks actions the cloud accepted (202) until a refresh confirms them.
-/// One app-wide instance, shared by the channel list and every channel screen.
+/// The channel list and channel screens share one instance; the groups tab has
+/// its own, so group ids never meet channel ids.
 class PendingTracker extends ChangeNotifier {
   static const timeout = Duration(seconds: 30);
   static const _targetTolerance = 0.05;
@@ -48,7 +50,7 @@ class PendingTracker extends ChangeNotifier {
       final entry = _entries[c.id];
       if (entry != null &&
           startedAt > entry.afterGeneration &&
-          _confirms(entry.action, c)) {
+          _confirms(entry.action, c.state)) {
         entry.timer.cancel();
         _entries.remove(c.id);
         changed = true;
@@ -57,42 +59,62 @@ class PendingTracker extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  bool _confirms(ChannelAction action, Channel c) => switch (action) {
-    TurnOn() => _isOn(c, true),
-    TurnOff() => _isOn(c, false),
-    SetTemperature(:final celsius) => switch (c.state) {
+  /// Clears the entries that [groups], fetched by the refresh numbered
+  /// [startedAt], confirm: every online member must satisfy the rule, and at
+  /// least one must be online.
+  void onGroupRefresh(List<ChannelGroup> groups, {required int startedAt}) {
+    var changed = false;
+    for (final g in groups) {
+      final entry = _entries[g.id];
+      final online = g.members.where((m) => m.online);
+      if (entry != null &&
+          startedAt > entry.afterGeneration &&
+          online.isNotEmpty &&
+          online.every((m) => _confirms(entry.action, m.state))) {
+        entry.timer.cancel();
+        _entries.remove(g.id);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  bool _confirms(ChannelAction action, ChannelState state) => switch (action) {
+    TurnOn() => _isOn(state, true),
+    TurnOff() => _isOn(state, false),
+    SetTemperature(:final celsius) => switch (state) {
       ThermostatState(:final targetTemperature?) =>
         (targetTemperature - celsius).abs() <= _targetTolerance,
       _ => false,
     },
-    SwitchToProgram() => _scheduleRunning(c, true),
-    SwitchToManual() => _scheduleRunning(c, false),
-    SetTemperatures(:final heat, :final cool) => switch (c.state) {
+    SwitchToProgram() => _scheduleRunning(state, true),
+    SwitchToManual() => _scheduleRunning(state, false),
+    SetTemperatures(:final heat, :final cool) => switch (state) {
       ThermostatState(:final targetTemperature, :final targetCool) =>
         _within(heat, targetTemperature) && _within(cool, targetCool),
       _ => false,
     },
-    ShutPartially(:final percent?) => switch (c.state) {
+    ShutPartially(:final percent?) => switch (state) {
       ShutterState(:final shutPercent?) =>
         (shutPercent - percent).abs() <= _shutTolerance,
       _ => false,
     },
-    SetLight() => switch (c.state) {
-      LightState() => _lightMatches(action, c.state as LightState),
+    SetLight() => switch (state) {
+      LightState() => _lightMatches(action, state),
       _ => false,
     },
-    Open() => _closed(c, false),
-    Close() => _closed(c, true),
+    Open() => _closed(state, false),
+    Close() => _closed(state, true),
     Reveal() || Shut() || Stop() || ShutPartially() || OpenClose() => true,
   };
 
   /// A valve is confirmed by `closed`; any other state by the next refresh.
-  bool _closed(Channel c, bool expected) => switch (c.state) {
+  bool _closed(ChannelState state, bool expected) => switch (state) {
     ValveState(:final closed) => closed == expected,
     _ => true,
   };
 
-  bool _scheduleRunning(Channel c, bool expected) => switch (c.state) {
+  bool _scheduleRunning(ChannelState state, bool expected) => switch (state) {
     ThermostatState(:final scheduleRunning) => scheduleRunning == expected,
     _ => false,
   };
@@ -115,7 +137,7 @@ class PendingTracker extends ChangeNotifier {
     return d < 360 - d ? d : 360 - d;
   }
 
-  bool _isOn(Channel c, bool expected) => switch (c.state) {
+  bool _isOn(ChannelState state, bool expected) => switch (state) {
     SwitchState(:final on) || LightState(:final on) => on == expected,
     ThermostatState(:final isOn) => isOn == expected,
     _ => false,

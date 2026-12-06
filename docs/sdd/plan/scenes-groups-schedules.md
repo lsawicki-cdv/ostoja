@@ -262,7 +262,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Tests. 2. The `shown` flag and the two methods. 3. `confirmSubject`, and `confirmAction` over it.
   - Done when: `just check` passes.
 
-- [ ] **T9: `PendingTracker`: rule on `ChannelState`, `onGroupRefresh`**
+- [x] **T9: `PendingTracker`: rule on `ChannelState`, `onGroupRefresh`**
   - Traces: design §5.5 Pending; §10 "`PendingTracker`'s rule takes a state" and "There is a second `PendingTracker`
     per session"; threats G4
   - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart` (the rule takes a `ChannelState`; `onGroupRefresh`;

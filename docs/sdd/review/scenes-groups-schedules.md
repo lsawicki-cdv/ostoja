@@ -63,6 +63,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Done: those files, as planned.
   - Why: this is a plan-sync tooling issue: the hook did not read T8's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/lib/entry/flutter/ui/confirm_action.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/test/widget/confirm_action_test.dart`
+- T9
+  - Planned: the files in T9's multi-line `Files:` list.
+  - Done: those files, as planned.
+  - Why: this is a plan-sync tooling issue: the hook did not read T9's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`
 
 ## Findings
 
@@ -89,6 +94,7 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T7 code review 1 · Minor 3 — the T7 departure would need the use-case deviation if it stayed — noted, not fixed: the deviation was removed
 - T8 code review 1 · Minor 1 — no test for `onTabHidden` while a refresh runs, or `onTabShown` after dispose (poll_controller_test.dart:178-231) — noted, not fixed: the reviewer confirmed both paths are safe in the code
 - T8 code review 1 · Minor 2 — the `PollController` class comment does not name `onTabShown` as a start trigger (poll_controller.dart:7-10) — noted, not fixed: wording only
+- T9 code review 1 · Minor 1 — CLAUDE.md still says `PendingTracker` is one per app, while the class comment now names two instances (pending_tracker.dart:12-13) — noted, not fixed: T16 updates CLAUDE.md (design §5.11)
 
 ## Summary
 
