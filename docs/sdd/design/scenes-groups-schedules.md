@@ -5,7 +5,8 @@ Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-06-scenes-gro
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/99-verification.md,
 docs/sdd/design/email-sign-in.md, docs/sdd/design/channel-writes.md, docs/sdd/threats/channel-writes.md,
-docs/sdd/design/open-close-controls.md, docs/sdd/design/mobile-app-foundation.md,
+docs/sdd/design/open-close-controls.md, docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/ux-refresh.md,
+docs/sdd/design/sensors-meters-icons.md, docs/sdd/plan/email-sign-in.md,
 docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
 docs/adr/0007-channel-state-sealed-per-kind.md, docs/adr/0010-ostoja-ui-kit-and-theme.md,
 docs/adr/0012-controls-offered-from-possible-actions.md, docs/adr/0013-confirm-gate-lock-and-valve-actions.md,
@@ -165,7 +166,7 @@ ADRs:
 - **`GroupSummary` text** (`entry/flutter/channel_texts.dart`, `groupSummaryText`), built from these parts, in order:
   - when `known` > 0: "`<active>` of `<known>` `<word>`";
   - when `offline` > 0: "`<offline>` offline";
-  - when `offline` equals `total`: only "All offline";
+  - when `total` > 0 and `offline` equals `total`: only "All offline";
   - when nothing else applies: "No state".
 
   The parts are joined with " · ". Examples: "2 of 3 on", "3 of 3 closed · 1 offline", "All offline".
@@ -417,7 +418,7 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 | Level | What | Where |
 | --- | --- | --- |
-| Unit | `GroupSummary` per kind (switch, light, shutter, valve, binary, a kind with no value), null values left out, offline count, all offline; `groupSummaryText` for each case; `ChannelGroup.offers` and `canOpen`; `Scene.canRun` and `canStop`; `SceneState` from `left` | `test/unit/domain/` |
+| Unit | `GroupSummary` per kind (switch, light, shutter, valve, binary, a kind with no value), null values left out, offline count, all offline; `groupSummaryText` for each case, including a group with no members ("No state"); `ChannelGroup.offers` and `canOpen`; `Scene.canRun` and `canStop`; `SceneState` from `left` | `test/unit/domain/` |
 | Unit | Use cases with in-memory fakes: `RunScene` and `InterruptScene` (refuse a scene that cannot, before any request), `ExecuteGroupAction` (refuses an unoffered kind before any request), `ListScenes`, `ListChannelGroups`; `LoadUserIcons` with ids (distinct, none without ids); `requiredScopes` is the eight; `SignInWithPassword` mints eight | `test/unit/use_cases/` |
 | Unit | `PendingTracker.onGroupRefresh`: confirmed only when all online members match, not by an earlier generation, timeout; channel behaviour unchanged | `test/unit/entry/` |
 | Unit | `PollController` tab visibility and the `shown: false` start | `test/unit/entry/` |
@@ -494,8 +495,9 @@ None. Settled during the design (2026-12-06):
   - Before: the channel list polled whenever it was the top route.
   - Now: each tab polls only while it is shown.
   - Who relies on it: `PollController` users and the 10 s cadence.
-  - Consequence: `onTabShown` and `onTabHidden` default to shown, so channel screens are unchanged. With the
-    Groups tab open, the channel list does not poll.
+  - Consequence: the constructor flag `shown` defaults to true, so channel screens are unchanged. The Groups and
+    Scenes tabs pass false and do not poll until first selected. With the Groups tab open, the channel list does
+    not poll.
 - **The confirm helper is keyed by subject.**
   - Before: `confirmAction(context, channel, action)` kept its open set by channel id.
   - Now: `confirmSubject` keys by kind and id, and `confirmAction` wraps it.
@@ -550,13 +552,14 @@ None. Settled during the design (2026-12-06):
 | docs/sdd/threats/channel-writes.md | W6 | "Covered by the sign-in hint naming exactly the four scopes by their web-app labels." | stale | The hint names the eight scopes; an over-scoped token still works |
 | docs/sdd/threats/channel-writes.md | Accepted | "Accepted: W6 — a token with more scopes than the four required is accepted without a warning." | stale | A token with more scopes than the eight required is accepted without a warning; the acceptance stands |
 | docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "history charts, scenes, groups, schedules, notifications, …" (non-goals) | stale | Scenes and channel groups are goals of scenes-groups-schedules; cloud schedules move to roadmap M4b |
-| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned scope, sign-in fails and names the missing scopes" | stale | Sign-in checks the eight scopes of ADR-0016 |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "if any of `channels_r`, `channels_ea`, `locations_r` is missing from the returned scope, sign-in fails and names the missing scopes" | stale | Sign-in, and the check at every session start, need the eight scopes of ADR-0016 |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Poll | "A `PollController` runs it every 10 s while the app is in the foreground … and a channel screen is the top route" | stale | Each tab of the home screen has its own `PollController`, which also needs its tab to be shown (scenes-groups-schedules §5.3) |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures" | stale | It also serves the scene and channel-group GET and PATCH routes and their controls (scenes-groups-schedules §5.8) |
 | docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`" (Domain / Repositories row); "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, …" (UseCases row) | stale | Also `SceneRepository` and `ChannelGroupRepository`, and the use cases `ListScenes`, `RunScene`, `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction` (scenes-groups-schedules §6) |
 | docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`" | stale | The app requires the eight scopes of ADR-0016 |
 | docs/sdd/design/ux-refresh.md | 2 Goals and non-goals | "New navigation: no bottom bar, tabs or room screen; the push routes stay." | contradiction | The signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay (scenes-groups-schedules §5.3) |
-| docs/sdd/design/sensors-meters-icons.md | 5.3 User icons | "New use case `LoadUserIcons(channels)` asks the repository for every distinct non-null `userIconId` of the channels" | stale | `LoadUserIcons` takes icon ids; the channel list, the Scenes tab and the Groups tab each call it with their own ids, under the same once-plus-one-retry rule (scenes-groups-schedules §5.3) |
+| docs/sdd/design/sensors-meters-icons.md | 5.3 User icons | "New use case `LoadUserIcons(channels)` asks the repository for every distinct non-null `userIconId` of the channels" | stale | `LoadUserIcons` takes icon ids; the channel list, the Scenes tab and the Groups tab each call it with their own ids, under the same once-plus-one-retry rule, so a session sends at most two rounds of icon requests per tab (scenes-groups-schedules §5.3) |
+| docs/sdd/design/sensors-meters-icons.md | 3 Constraints | "icons add one request per 50 icon ids after the first load of a session, and at most one more round if that fails (§5.3)" | stale | This holds per tab: the channel list, the Scenes tab and the Groups tab each load their own icons (scenes-groups-schedules §5.3) |
 | docs/sdd/design/open-close-controls.md | 5.3 Confirmation | "Repeat guard: `confirmAction` keeps the ids of channels whose dialog is open" | stale | `confirmAction` wraps `confirmSubject`, whose guard keeps `(kind, id)` keys, so channels, groups and scenes are kept apart (scenes-groups-schedules §5.6) |
 | docs/sdd/design/open-close-controls.md | 5.3 Confirmation | "so every place that sends an action goes through it, as ADR-0013 says" | stale | Channel actions go through `confirmAction`; group actions and scene runs go through `confirmSubject`, the same helper underneath (ADR-0017) |
 | docs/adr/0013-confirm-gate-lock-and-valve-actions.md | Decision | "Every place in the app that sends a `ChannelAction` goes through one UI helper, `confirmAction`" | stale | Group actions send a `ChannelAction` through `confirmSubject`, which `confirmAction` also uses (ADR-0017) (ADR, not annotated) |
