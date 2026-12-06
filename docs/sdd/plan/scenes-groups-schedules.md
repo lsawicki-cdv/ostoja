@@ -277,7 +277,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Tests. 2. Refactor the rule to take a `ChannelState`. 3. `onGroupRefresh`. 4. The class comment.
   - Done when: `just check` passes.
 
-- [ ] **T10: `SceneListController` and `GroupListController`**
+- [x] **T10: `SceneListController` and `GroupListController`**
   - Traces: design §5.3 controllers and Icons; §5.4 Run and Stop; §5.5 Actions; §8 controller Unit row
   - Files: new `apps/mobile/lib/entry/flutter/scenes/scene_list_controller.dart`, new
     `apps/mobile/lib/entry/flutter/groups/group_list_controller.dart`, new

@@ -68,6 +68,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Done: those files, as planned.
   - Why: this is a plan-sync tooling issue: the hook did not read T9's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/pending_tracker.dart`, `apps/mobile/test/unit/entry/pending_tracker_test.dart`
+- T10
+  - Planned: the files in T10's multi-line `Files:` list.
+  - Done: those files, as planned.
+  - Why: this is a plan-sync tooling issue: the hook did not read T10's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/scenes/scene_list_controller.dart`, `apps/mobile/lib/entry/flutter/groups/group_list_controller.dart`, `apps/mobile/test/unit/entry/scene_list_controller_test.dart`, `apps/mobile/test/unit/entry/group_list_controller_test.dart`
 
 ## Findings
 
@@ -95,6 +100,9 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T8 code review 1 · Minor 1 — no test for `onTabHidden` while a refresh runs, or `onTabShown` after dispose (poll_controller_test.dart:178-231) — noted, not fixed: the reviewer confirmed both paths are safe in the code
 - T8 code review 1 · Minor 2 — the `PollController` class comment does not name `onTabShown` as a start trigger (poll_controller.dart:7-10) — noted, not fixed: wording only
 - T9 code review 1 · Minor 1 — CLAUDE.md still says `PendingTracker` is one per app, while the class comment now names two instances (pending_tracker.dart:12-13) — noted, not fixed: T16 updates CLAUDE.md (design §5.11)
+- T10 code review 1 · Minor 1 — the group test "act executes, starts the tracker, refreshes; a match confirms" would pass without `tracker.start` (group_list_controller_test.dart) — noted, not fixed: "a poll feeds the tracker" covers the behaviour
+- T10 code review 1 · Minor 2 — no tests for a non-rejected domain error from `run`/`stop`/`act`, an in-flight poll not confirming, or `onCovered` on `Unauthorized` — noted, not fixed: the code matches `ChannelListController`, whose tests cover the same paths
+- T10 code review 1 · Minor 3 — the two controllers repeat `_handle`, `_notify`, `dispose` and the icon rounds of `ChannelListController` — noted, not fixed: the design asks for controllers built like it
 
 ## Summary
 
