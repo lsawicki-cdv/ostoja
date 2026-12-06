@@ -379,7 +379,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. `HomeScreen`. 2. Wiring. 3. Tests. 4. `just goldens`; review and commit the images.
   - Done when: `just check` passes, with the regenerated goldens committed.
 
-- [ ] **T14: Patrol: scenes and groups on the fake cloud**
+- [x] **T14: Patrol: scenes and groups on the fake cloud**
   - Traces: design §8 Patrol row
   - Files: `apps/mobile/patrol_test/app_test.dart`, new `docs/sdd/evidence/scenes-groups-schedules/ux.md`
   - Test first:

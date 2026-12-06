@@ -115,6 +115,14 @@ Future<void> _signIn(PatrolIntegrationTester $) async {
   await $('Channels').waitUntilVisible();
 }
 
+/// Selects a tab of the home navigation bar.
+Future<void> _openTab(PatrolIntegrationTester $, String label) async {
+  await $.tester.tap(
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+  );
+  await $.pump(const Duration(milliseconds: 500));
+}
+
 /// Signs in and opens the schedule editor of the heat-and-cool thermostat.
 Future<void> _openSchedule(PatrolIntegrationTester $) async {
   await _launch($);
@@ -761,5 +769,77 @@ void main() {
       findsOneWidget,
     );
     expect(await _call('GET', '/_control/actions') as List, isEmpty);
+  });
+
+  patrolTest('run a scene after confirming, then stop it', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final scenes = await _call('GET', '/api/3/scenes') as List;
+    final scene = scenes.cast<Map<String, dynamic>>().firstWhere(
+      (s) => s['caption'] == 'Hand-made idle scene',
+    );
+    await _openTab($, 'Scenes');
+    final card = find.byKey(Key('scene-card-${scene['id']}'));
+    await $(card).waitUntilVisible();
+    final run = find.descendant(of: card, matching: find.text('Run'));
+    final dialog = find.byType(AlertDialog);
+
+    await $.tester.tap(run);
+    await $.pump(const Duration(milliseconds: 500));
+    expect(find.descendant(of: dialog, matching: find.text('Run')), findsOne);
+    await $.tester.tap(find.descendant(of: dialog, matching: find.text('Run')));
+    await $.pump(const Duration(seconds: 2));
+
+    final running = find.descendant(
+      of: card,
+      matching: find.textContaining('Running'),
+    );
+    await _until($, () => running.evaluate().isNotEmpty);
+    final stop = find.descendant(of: card, matching: find.text('Stop'));
+    expect(stop, findsOneWidget);
+
+    await $.tester.tap(stop);
+    await $.pump(const Duration(seconds: 2));
+    await _until($, () => running.evaluate().isEmpty);
+    expect(run, findsOneWidget);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions.map((a) => (a as Map)['action']).toList(), [
+      'EXECUTE',
+      'INTERRUPT',
+    ]);
+    expect(actions.every((a) => (a as Map)['subject'] == 'scene'), isTrue);
+  });
+
+  patrolTest('turn on a switch group', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final groups = await _call('GET', '/api/3/channel-groups') as List;
+    final group = groups.cast<Map<String, dynamic>>().firstWhere(
+      (g) => g['caption'] == 'Hand-made switch group',
+    );
+    await _openTab($, 'Groups');
+    final card = find.byKey(Key('group-card-${group['id']}'));
+    await $(card).waitUntilVisible();
+    await $.tester.tap(
+      find.descendant(of: card, matching: find.text('Turn on')),
+    );
+    await _until(
+      $,
+      () => find
+          .descendant(of: card, matching: find.text('3 of 3 on'))
+          .evaluate()
+          .isNotEmpty,
+    );
+    await _until($, () => find.text('pending').evaluate().isEmpty);
+
+    final actions = await _call('GET', '/_control/actions') as List;
+    expect(actions, hasLength(1));
+    final sent = actions.single as Map<String, dynamic>;
+    expect(sent['subject'], 'group');
+    expect(sent['action'], 'TURN_ON');
+    expect(sent['id'], group['id']);
   });
 }

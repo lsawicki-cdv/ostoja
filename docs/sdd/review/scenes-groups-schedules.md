@@ -134,6 +134,8 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T12 code review 1 · Minor 4 — no test of a usable group with some members offline — fixed in T12
 - T13 code review 1 · Minor 1 — the test 'sign-out stops every poll' checks the polls, not that both trackers are disposed (app_test.dart) — noted, not fixed: `_SignedInState.dispose` (app.dart:354-363) disposes all five objects
 - T13 code review 1 · Minor 2 — "a pushed channel screen pauses all tabs" is tested with a plain route over the Scenes tab, not a real channel screen (app_test.dart:371) — noted, not fixed: channel screens open only from the Channels tab and keep its poll as before; the hidden tabs are `shown: false`
+- T14 code review 1 · Minor 1 — the group test's `find.text('pending')` is not scoped to the card (patrol_test/app_test.dart, ~line 836) — noted, not fixed: harmless with one pending card on screen
+- T14 code review 1 · Minor 2 — a fixed `$.pump(2s)` after Stop precedes `_until` in the scene test — noted, not fixed: it only adds time; `_until` does the waiting
 
 ## Summary
 
