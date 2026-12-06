@@ -198,7 +198,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     3. The fixture files. `just record-fixtures` is not run in this task.
   - Done when: `just check` passes.
 
-- [ ] **T6: Fake cloud: scene and group routes, scope checks, controls**
+- [x] **T6: Fake cloud: scene and group routes, scope checks, controls**
   - Traces: design §5.8 Routes, Scope checks, Controls; §10 "The fake cloud gains routes…"; threats G10
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart` (scene
     running state on the server clock, members from `_members` or, for recorded groups, by function,

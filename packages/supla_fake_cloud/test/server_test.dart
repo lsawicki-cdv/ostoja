@@ -1207,4 +1207,310 @@ void main() {
       expect((await call('GET', '/api/3/token-info', token: pat)).$1, 401);
     });
   });
+
+  group('scenes and groups', () {
+    const all = [
+      'channels_r',
+      'channels_rw',
+      'channels_ea',
+      'locations_r',
+      'scenes_r',
+      'scenes_ea',
+      'channelgroups_r',
+      'channelgroups_ea',
+    ];
+
+    Future<void> startWith(List<String> scopes, {String? dir}) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: scopes,
+        fixturesDir: dir,
+      );
+    }
+
+    Future<Map<String, dynamic>> byCaption(String path, String caption) async {
+      final (_, body) = await call('GET', '$path?include=state');
+      return (body as List).cast<Map<String, dynamic>>().firstWhere(
+        (e) => e['caption'] == caption,
+      );
+    }
+
+    Future<Map<String, dynamic>> scene(String caption) =>
+        byCaption('/api/3/scenes', caption);
+    Future<Map<String, dynamic>> grp(String caption) =>
+        byCaption('/api/3/channel-groups', caption);
+
+    Future<int> execute(Map<String, dynamic> scene, String action) async =>
+        (await call(
+          'PATCH',
+          '/api/3/scenes/${scene['id']}',
+          body: {'action': action},
+        )).$1;
+
+    Future<int> groupAction(Map<String, dynamic> g, String action) async =>
+        (await call(
+          'PATCH',
+          '/api/3/channel-groups/${g['id']}',
+          body: {'action': action},
+        )).$1;
+
+    Future<Map<String, dynamic>> member(Map<String, dynamic> g, int i) async {
+      final state = (g['state'] as Map);
+      return (state['${(g['state'] as Map).keys.toList()[i]}'])
+          as Map<String, dynamic>;
+    }
+
+    setUp(() => startWith(all));
+
+    test('lists serve the entries without the fake-only keys', () async {
+      for (final path in ['/api/3/scenes', '/api/3/channel-groups']) {
+        final (status, body) = await call('GET', '$path?include=state');
+        expect(status, 200);
+        for (final e in (body as List).cast<Map<String, dynamic>>()) {
+          expect(e.keys, isNot(contains('_handmade')));
+          expect(e.keys, isNot(contains('_members')));
+          expect(e.keys, isNot(contains('_runningMs')));
+          expect(e['state'], isA<Map>());
+        }
+        final (_, bare) = await call('GET', path);
+        expect((bare as List).first, isNot(contains('state')));
+      }
+      expect(
+        (await channelByFunction('POWERSWITCH', handmade: true))['_handmade'],
+        isTrue,
+      );
+    });
+
+    test(
+      'a group state is built from its members and follows actions',
+      () async {
+        final g = await grp('Hand-made switch group');
+        expect((g['state'] as Map).keys, hasLength(3));
+        final id = int.parse((g['state'] as Map).keys.first as String);
+        expect((await member(g, 0))['on'], false);
+        await call('PATCH', '/api/3/channels/$id', body: {'action': 'TURN_ON'});
+        final after = await grp('Hand-made switch group');
+        expect((after['state'] as Map)['$id']['on'], true);
+      },
+    );
+
+    test('a recorded group gets hand-made channels of its function', () async {
+      final dir = Directory.systemTemp.createTempSync('fake_groups');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      for (final f in Directory(
+        await FakeSuplaCloud.defaultFixturesDir(),
+      ).listSync()) {
+        if (f is File) f.copySync('${dir.path}/${f.uri.pathSegments.last}');
+      }
+      Map<String, dynamic> recorded(int id, int function, String caption) => {
+        'id': id,
+        'caption': caption,
+        'functionId': function,
+        'hidden': false,
+        'possibleActions': [
+          {'id': 60, 'name': 'TURN_ON'},
+        ],
+      };
+      File('${dir.path}/channel_groups.json').writeAsStringSync(
+        jsonEncode([
+          recorded(1, 130, 'Recorded switch'),
+          recorded(2, 999, 'Recorded other'),
+        ]),
+      );
+      await startWith(all, dir: dir.path);
+      final switches = await grp('Recorded switch');
+      final handmade = (await call('GET', '/api/3/channels')).$2 as List;
+      final expected = {
+        for (final c in handmade.cast<Map>())
+          if (c['_handmade'] == true && c['functionId'] == 130) '${c['id']}',
+      };
+      expect(expected, isNotEmpty);
+      expect((switches['state'] as Map).keys.toSet(), expected);
+      expect((await grp('Recorded other'))['state'], isEmpty);
+    });
+
+    test(
+      'scenes start idle except the running one, also after reset',
+      () async {
+        Future<void> check() async {
+          expect(
+            (await scene('Hand-made running scene'))['state']['executing'],
+            true,
+          );
+          for (final c in ['idle', 'disabled', 'hidden']) {
+            expect(
+              (await scene('Hand-made $c scene'))['state']['executing'],
+              false,
+            );
+          }
+        }
+
+        await check();
+        final idle = await scene('Hand-made idle scene');
+        expect(await execute(idle, 'EXECUTE'), 202);
+        await call(
+          'POST',
+          '/_control/scenes/${idle['id']}/running',
+          body: {'ms': 0},
+        );
+        await call('POST', '/_control/reset');
+        await check();
+      },
+    );
+
+    test('EXECUTE runs the scene for its time, then it is idle', () async {
+      final idle = await scene('Hand-made idle scene');
+      expect(await execute(idle, 'EXECUTE'), 202);
+      final running = (await scene('Hand-made idle scene'))['state'] as Map;
+      expect(running['executing'], true);
+      expect(
+        running['millisecondsToEnd'],
+        inInclusiveRange(1, idle['estimatedExecutionTime'] as int),
+      );
+      expect(await execute(idle, 'EXECUTE'), 409);
+      await call(
+        'POST',
+        '/_control/scenes/${idle['id']}/running',
+        body: {'ms': 50},
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(
+        (await scene('Hand-made idle scene'))['state']['executing'],
+        false,
+      );
+      expect(await execute(idle, 'EXECUTE'), 202);
+    });
+
+    test('INTERRUPT makes the scene idle', () async {
+      final running = await scene('Hand-made running scene');
+      expect(await execute(running, 'EXECUTE'), 409);
+      expect(await execute(running, 'INTERRUPT'), 202);
+      expect(
+        (await scene('Hand-made running scene'))['state']['executing'],
+        false,
+      );
+    });
+
+    test('the running control sets and clears the state', () async {
+      final idle = await scene('Hand-made idle scene');
+      final path = '/_control/scenes/${idle['id']}/running';
+      expect((await call('POST', path, body: {'ms': 60000})).$1, 204);
+      expect((await scene('Hand-made idle scene'))['state']['executing'], true);
+      expect((await call('POST', path, body: {'ms': 0})).$1, 204);
+      expect(
+        (await scene('Hand-made idle scene'))['state']['executing'],
+        false,
+      );
+      expect(
+        (await call(
+          'POST',
+          '/_control/scenes/9999/running',
+          body: {'ms': 1},
+        )).$1,
+        404,
+      );
+    });
+
+    test('a group action not offered gives 400 and changes nothing', () async {
+      final g = await grp('Hand-made switch group');
+      expect(await groupAction(g, 'OPEN'), 400);
+      expect(await groupAction(g, 'SHUT'), 400);
+      final after = await grp('Hand-made switch group');
+      expect(after['state'], g['state']);
+      expect((await call('GET', '/_control/actions')).$2, isEmpty);
+    });
+
+    test('an accepted group action changes online members only', () async {
+      final g = await grp('Hand-made switch group');
+      final ids = (g['state'] as Map).keys.cast<String>().toList();
+      final device = (await call('GET', '/api/3/channels')).$2 as List;
+      final offlineDevice = device.cast<Map>().firstWhere(
+        (c) => '${c['id']}' == ids.last,
+      )['iodeviceId'];
+      await call('POST', '/_control/devices/$offlineDevice/offline');
+      expect(await groupAction(g, 'TURN_ON'), 202);
+      final after = (await grp('Hand-made switch group'))['state'] as Map;
+      for (final id in ids.take(ids.length - 1)) {
+        expect(after[id]['on'], true);
+      }
+      expect(after[ids.last]['on'], false);
+    });
+
+    test('OPEN on a valve group with a flooded member opens it', () async {
+      final g = await grp('Hand-made valve group');
+      final members = (g['state'] as Map).values.cast<Map>();
+      expect(members.any((m) => m['flooding'] == true), isTrue);
+      expect(await groupAction(g, 'OPEN'), 202);
+      final after = (await grp('Hand-made valve group'))['state'] as Map;
+      expect(after.values.every((m) => (m as Map)['closed'] == false), isTrue);
+    });
+
+    test(
+      'each PATCH adds one entry; channel entries keep their shape',
+      () async {
+        final g = await grp('Hand-made switch group');
+        final s = await scene('Hand-made idle scene');
+        final id = int.parse((g['state'] as Map).keys.first as String);
+        await groupAction(g, 'TURN_ON');
+        await execute(s, 'EXECUTE');
+        await call(
+          'PATCH',
+          '/api/3/channels/$id',
+          body: {'action': 'TURN_OFF'},
+        );
+        expect((await call('GET', '/_control/actions')).$2, [
+          {'subject': 'group', 'id': g['id'], 'action': 'TURN_ON'},
+          {'subject': 'scene', 'id': s['id'], 'action': 'EXECUTE'},
+          {'channelId': id, 'action': 'TURN_OFF'},
+        ]);
+      },
+    );
+
+    test('reset restores scenes and members', () async {
+      final g = await grp('Hand-made switch group');
+      await groupAction(g, 'TURN_ON');
+      await call('POST', '/_control/reset');
+      expect((await grp('Hand-made switch group'))['state'], g['state']);
+    });
+
+    test('scopes: GET needs _r and PATCH needs _ea', () async {
+      final s = await scene('Hand-made idle scene');
+      final g = await grp('Hand-made switch group');
+      for (final (missing, kind) in [
+        ('scenes_r', 'scenes'),
+        ('channelgroups_r', 'channel-groups'),
+      ]) {
+        await startWith(all.where((x) => x != missing).toList());
+        expect((await call('GET', '/api/3/$kind')).$1, 403);
+      }
+      await startWith(all.where((x) => x != 'scenes_ea').toList());
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/scenes/${s['id']}',
+          body: {'action': 'EXECUTE'},
+        )).$1,
+        403,
+      );
+      await startWith(all.where((x) => x != 'channelgroups_ea').toList());
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/channel-groups/${g['id']}',
+          body: {'action': 'TURN_ON'},
+        )).$1,
+        403,
+      );
+      final sw = await channelByFunction('POWERSWITCH', handmade: true);
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/channels/${sw['id']}',
+          body: {'action': 'TURN_ON'},
+        )).$1,
+        202,
+      );
+    });
+  });
 }

@@ -48,6 +48,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Why: a `.single` over hand-made valves cannot hold with the valve group the plan requires. This is also a
     plan-sync tooling issue: the hook did not read T5's multi-line `Files:` list.
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/bin/record.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/fixtures/scenes.json`, `packages/supla_fake_cloud/fixtures/channel_groups.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
+- T6
+  - Planned: the files in T6's multi-line `Files:` list.
+  - Done: those files, as planned.
+  - Why: this is a plan-sync tooling issue: the hook did not read T6's multi-line `Files:` list.
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`
 
 ## Findings
 
@@ -66,6 +71,8 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T5 code review 1 · Minor 1 — the T5 departure did not say the supla_cloud_rest_client_test.dart change is outside Files — fixed in T5
 - T5 code review 1 · Minor 2 — the hidden group reuses the switch group's first two members, which the plan does not specify (sanitiser.dart:240) — noted, not fixed: harmless
 - T5 code review 2 · Minor 1 — the T5 departure line with the added parenthetical is long — noted, not fixed: cosmetic
+- T6 code review 1 · Minor 1 — `groupAction` checks only the action name; a malformed body (HVAC or `SHUT_PARTIALLY` parameters) can fail on a later member after earlier members changed (state.dart ~226-233) — noted, not fixed: the app sends groups only one-tap actions without parameters, so the 400-before-change rule holds for every body it sends
+- T6 code review 1 · Minor 2 — `sceneAction` does not reject extra body keys — noted, not fixed: consistent with `apply` for some channel actions
 
 ## Summary
 

@@ -28,6 +28,11 @@ class CloudState {
   late List<Map<String, dynamic>> devices;
   late Map<String, dynamic> tokenInfo;
   late List<Map<String, dynamic>> userIcons;
+  late List<Map<String, dynamic>> scenes;
+  late List<Map<String, dynamic>> groups;
+
+  // When each running scene ends, on the server's clock.
+  final Map<int, DateTime> _sceneEnds = {};
 
   /// Actions accepted since the last reset, oldest first.
   final List<Map<String, Object?>> actions = [];
@@ -56,6 +61,12 @@ class CloudState {
   Object? _load(String name) =>
       jsonDecode(File('$_dir/$name').readAsStringSync());
 
+  // A fixtures directory without the file has none of that kind.
+  List<Map<String, dynamic>> _loadList(String name) =>
+      File('$_dir/$name').existsSync()
+      ? (_load(name) as List).cast<Map<String, dynamic>>()
+      : [];
+
   void reset() {
     actions.clear();
     authFailures = 0;
@@ -64,6 +75,7 @@ class CloudState {
     personalTokens.clear();
     _lastLevels.clear();
     _lastModes.clear();
+    _sceneEnds.clear();
     channels = (_load('channels.json') as List).cast<Map<String, dynamic>>();
     final all = _load('states.json') as Map<String, dynamic>;
     final list = (all['states'] as List).cast<Map<String, dynamic>>();
@@ -71,6 +83,15 @@ class CloudState {
     devices = (all['devices'] as List).cast<Map<String, dynamic>>();
     tokenInfo = _load('token_info.json') as Map<String, dynamic>;
     userIcons = (_load('user_icons.json') as List).cast<Map<String, dynamic>>();
+    scenes = _loadList('scenes.json');
+    groups = _loadList('channel_groups.json');
+    final now = DateTime.now();
+    for (final s in scenes) {
+      final ms = s['_runningMs'] as int?;
+      if (ms != null && ms > 0) {
+        _sceneEnds[s['id'] as int] = now.add(Duration(milliseconds: ms));
+      }
+    }
     // The channel list serves the state held in [states].
     for (final c in channels) {
       final s = c.remove('state');
@@ -90,6 +111,99 @@ class CloudState {
     for (final c in channels)
       {...c, if (states[c['id']] != null) 'state': states[c['id']]!['state']},
   ];
+
+  static const _fakeOnly = ['_handmade', '_members', '_runningMs'];
+
+  /// The scenes as the cloud lists them, running ones with their time left.
+  List<Map<String, dynamic>> scenesWithState() {
+    final now = DateTime.now();
+    return [
+      for (final s in scenes)
+        {
+          for (final e in s.entries)
+            if (!_fakeOnly.contains(e.key)) e.key: e.value,
+          'state': _sceneState(s['id'] as int, now),
+        },
+    ];
+  }
+
+  Map<String, dynamic> _sceneState(int id, DateTime now) {
+    final left = _sceneEnds[id]?.difference(now).inMilliseconds ?? 0;
+    return left > 0
+        ? {'executing': true, 'millisecondsToEnd': left}
+        : {'executing': false};
+  }
+
+  /// The groups as the cloud lists them; each state maps a member's id to
+  /// that channel's current state.
+  List<Map<String, dynamic>> groupsWithState() => [
+    for (final g in groups)
+      {
+        for (final e in g.entries)
+          if (!_fakeOnly.contains(e.key)) e.key: e.value,
+        'state': {
+          for (final id in _memberIds(g))
+            if (states[id]?['state'] != null) '$id': states[id]!['state'],
+        },
+      },
+  ];
+
+  // A recorded group has no `_members`; it gets the hand-made channels of its
+  // function.
+  List<int> _memberIds(Map<String, dynamic> group) {
+    final listed = group['_members'] as List?;
+    if (listed != null) return listed.cast<int>();
+    return [
+      for (final c in channels)
+        if (c['_handmade'] == true && c['functionId'] == group['functionId'])
+          c['id'] as int,
+    ];
+  }
+
+  Map<String, dynamic> _find(List<Map<String, dynamic>> list, int id) =>
+      list.where((e) => e['id'] == id).firstOrNull ?? (throw Rejected(404));
+
+  /// Runs or interrupts scene [id]; throws [Rejected].
+  void sceneAction(int id, Map<String, dynamic> body) {
+    final scene = _find(scenes, id);
+    final action = body['action'];
+    final allowed = (scene['possibleActions'] as List).map((a) => a['name']);
+    if (!allowed.contains(action)) throw Rejected(400);
+    final now = DateTime.now();
+    if (action == 'EXECUTE') {
+      if (_sceneState(id, now)['executing'] == true) throw Rejected(409);
+      final ms = scene['estimatedExecutionTime'] as int? ?? 0;
+      setSceneRunning(id, ms);
+    } else {
+      _sceneEnds.remove(id);
+    }
+    actions.add({'subject': 'scene', 'id': id, 'action': action});
+  }
+
+  /// Marks scene [id] running for [ms] milliseconds, or idle when 0.
+  void setSceneRunning(int id, int ms) {
+    _find(scenes, id);
+    if (ms > 0) {
+      _sceneEnds[id] = DateTime.now().add(Duration(milliseconds: ms));
+    } else {
+      _sceneEnds.remove(id);
+    }
+  }
+
+  /// Applies [body] to the online members of group [id]; throws [Rejected]
+  /// when the action is not one of the group's.
+  void groupAction(int id, Map<String, dynamic> body) {
+    final group = _find(groups, id);
+    final action = body['action'];
+    final allowed = (group['possibleActions'] as List).map((a) => a['name']);
+    if (!allowed.contains(action)) throw Rejected(400);
+    for (final m in _memberIds(group)) {
+      final state = states[m]?['state'] as Map?;
+      if (state?['connected'] == false) continue;
+      applyToMember(m, body);
+    }
+    actions.add({'subject': 'group', 'id': id, 'action': action});
+  }
 
   /// The icons named in [ids]; unknown ids are left out.
   List<Map<String, dynamic>> iconsFor(Set<int> ids, {required bool images}) => [
@@ -123,9 +237,24 @@ class CloudState {
   void apply(int id, Map<String, dynamic> body) {
     final channel = channels.where((c) => c['id'] == id).firstOrNull;
     if (channel == null) throw Rejected(404);
-    final action = body['action'];
     final allowed = (channel['possibleActions'] as List).map((a) => a['name']);
-    if (!allowed.contains(action)) throw Rejected(400);
+    if (!allowed.contains(body['action'])) throw Rejected(400);
+    _change(channel, body, checkValve: true);
+    actions.add({'channelId': id, 'action': body['action']});
+  }
+
+  /// The state part of [apply] for a group member: no check against the
+  /// member's own actions, no valve 409, nothing logged.
+  void applyToMember(int id, Map<String, dynamic> body) =>
+      _change(_channel(id), body, checkValve: false);
+
+  void _change(
+    Map<String, dynamic> channel,
+    Map<String, dynamic> body, {
+    required bool checkValve,
+  }) {
+    final id = channel['id'] as int;
+    final action = body['action'];
     final state = states[id]?['state'] as Map<String, dynamic>?;
     switch (action) {
       case 'TURN_ON' || 'TURN_OFF':
@@ -148,7 +277,7 @@ class CloudState {
         _shutPartially(channel, state, body);
       case 'OPEN' || 'CLOSE' || 'OPEN_CLOSE':
         if (body.length != 1) throw Rejected(400);
-        _openClose(channel, state, action as String);
+        _openClose(channel, state, action as String, checkValve);
       case 'HVAC_SET_TEMPERATURE':
         final t = body['temperature'];
         final c = (channel['config']?['temperatureConstraints']) as Map?;
@@ -161,7 +290,6 @@ class CloudState {
       case 'HVAC_SET_TEMPERATURES':
         _setTemperatures(channel, state, body);
     }
-    actions.add({'channelId': id, 'action': action});
   }
 
   /// Sets the caption of channel [id]; throws [Rejected].
@@ -372,11 +500,14 @@ class CloudState {
     Map<String, dynamic> channel,
     Map<String, dynamic>? state,
     String action,
+    bool checkValve,
   ) {
     final function = channel['functionId'];
     if (function == 500) {
       if (action == 'OPEN') {
-        if (state?['flooding'] != false || state?['manuallyClosed'] != false) {
+        if (checkValve &&
+            (state?['flooding'] != false ||
+                state?['manuallyClosed'] != false)) {
           throw Rejected(409);
         }
         state?['closed'] = false;
