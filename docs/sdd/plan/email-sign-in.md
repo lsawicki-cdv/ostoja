@@ -68,7 +68,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
     2. `DecodeCloudAccount.call` uses `parseCloudUrl` for its URL rules; its behaviour is unchanged.
   - Done when: `just check` passes.
 
-- [ ] **T2: Domain types and `installId()` in the store**
+- [x] **T2: Domain types and `installId()` in the store**
   - Traces: design §5.1 Domain; §10 "The app stores an install id"; threats E4 (a separate type, never stored)
   - Files:
     - new: `apps/mobile/lib/domain/entities/personal_token.dart` (`WebappSession`, `PersonalToken`),

@@ -42,6 +42,8 @@ class MemoryStore implements AccessTokenStore {
   Future<void> save(CloudAccount a) async => account = a;
 
   @override
+  Future<String> installId() async => 'a1b2c3d4';
+  @override
   Future<void> clear() async {
     clears++;
     if (clearFails) throw StateError('secret-token-text');
