@@ -1,0 +1,103 @@
+[
+  {
+    "_handmade": true,
+    "id": 1,
+    "caption": "Scene 1",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "enabled": true,
+    "hidden": false,
+    "altIcon": 0,
+    "estimatedExecutionTime": 120000,
+    "possibleActions": [
+      {
+        "id": 3000,
+        "name": "EXECUTE"
+      },
+      {
+        "id": 3001,
+        "name": "INTERRUPT"
+      }
+    ],
+    "userIconId": null
+  },
+  {
+    "_handmade": true,
+    "id": 2,
+    "caption": "Scene 2",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "enabled": true,
+    "hidden": false,
+    "altIcon": 0,
+    "estimatedExecutionTime": 120000,
+    "possibleActions": [
+      {
+        "id": 3000,
+        "name": "EXECUTE"
+      },
+      {
+        "id": 3001,
+        "name": "INTERRUPT"
+      }
+    ],
+    "userIconId": null,
+    "_runningMs": 120000
+  },
+  {
+    "_handmade": true,
+    "id": 3,
+    "caption": "Scene 3",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "enabled": false,
+    "hidden": false,
+    "altIcon": 0,
+    "estimatedExecutionTime": 120000,
+    "possibleActions": [
+      {
+        "id": 3000,
+        "name": "EXECUTE"
+      },
+      {
+        "id": 3001,
+        "name": "INTERRUPT"
+      }
+    ],
+    "userIconId": null
+  },
+  {
+    "_handmade": true,
+    "id": 4,
+    "caption": "Scene 4",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "enabled": true,
+    "hidden": true,
+    "altIcon": 0,
+    "estimatedExecutionTime": 120000,
+    "possibleActions": [
+      {
+        "id": 3000,
+        "name": "EXECUTE"
+      },
+      {
+        "id": 3001,
+        "name": "INTERRUPT"
+      }
+    ],
+    "userIconId": null
+  }
+]

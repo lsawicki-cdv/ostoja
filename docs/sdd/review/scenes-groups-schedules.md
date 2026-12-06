@@ -39,6 +39,15 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Why: the three ports each declare `execute`, and Dart has no overloading, so one class cannot implement them all.
     The plan-sync hook also did not read T4's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_scenes_groups_test.dart`
+- T5
+  - Planned: the files in T5's multi-line `Files:` list; the hand-made member channels are appended so that existing
+    `firstWhere` lookups do not change.
+  - Done: those files, and two existing tests that assumed one hand-made valve now take the first one (`.first`,
+    `firstWhere`), because the valve group adds two more hand-made valves. In `sanitiser_test.dart` the hand-made
+    positional tests skip the group members, and the committed-fixtures test counts one more valve-shaped entry.
+  - Why: a `.single` over hand-made valves cannot hold with the valve group the plan requires. This is also a
+    plan-sync tooling issue: the hook did not read T5's multi-line `Files:` list.
+  - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/bin/record.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/fixtures/scenes.json`, `packages/supla_fake_cloud/fixtures/channel_groups.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
 
 ## Findings
 

@@ -2065,12 +2065,12 @@
       "connected": true,
       "connectedCode": "CONNECTED",
       "closed": false,
-      "extendedState": {
-        "batteryLevel": 100
-      },
       "manuallyClosed": false,
       "flooding": false,
-      "motorProblem": false
+      "motorProblem": false,
+      "extendedState": {
+        "batteryLevel": 100
+      }
     }
   },
   {
@@ -4405,6 +4405,265 @@
       "connected": true,
       "connectedCode": "CONNECTED",
       "shut": 100
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 86,
+    "caption": "Channel 86",
+    "iodeviceId": 44,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 87,
+    "caption": "Channel 87",
+    "iodeviceId": 45,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 88,
+    "caption": "Channel 88",
+    "iodeviceId": 46,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "on": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 89,
+    "caption": "Channel 89",
+    "iodeviceId": 47,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 90,
+    "caption": "Channel 90",
+    "iodeviceId": 48,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "type": {
+      "id": 2900,
+      "name": "RELAY"
+    },
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "shut": 0
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 91,
+    "caption": "Channel 91",
+    "iodeviceId": 49,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 500,
+    "function": {
+      "id": 500,
+      "name": "VALVEOPENCLOSE"
+    },
+    "type": {
+      "id": 7000,
+      "name": "VALVEOPENCLOSE"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "closed": true,
+      "manuallyClosed": false,
+      "flooding": true,
+      "motorProblem": false
+    }
+  },
+  {
+    "_handmade": true,
+    "id": 92,
+    "caption": "Channel 92",
+    "iodeviceId": 50,
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 500,
+    "function": {
+      "id": 500,
+      "name": "VALVEOPENCLOSE"
+    },
+    "type": {
+      "id": 7000,
+      "name": "VALVEOPENCLOSE"
+    },
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      }
+    ],
+    "state": {
+      "connected": true,
+      "connectedCode": "CONNECTED",
+      "closed": false,
+      "manuallyClosed": false,
+      "flooding": false,
+      "motorProblem": false
     }
   }
 ]

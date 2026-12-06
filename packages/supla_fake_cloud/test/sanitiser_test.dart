@@ -267,14 +267,22 @@ void main() {
 
   group('hand-made entries', () {
     late List<Map<String, Object?>> made;
+    late List<Map<String, Object?>> all;
+    late List<Map<String, Object?>> scenes;
+    late List<Map<String, Object?>> groups;
     Map<String, Object?> byFunction(int id) =>
         made.firstWhere((c) => c['functionId'] == id);
     Map<String, Object?> stateOf(int id) =>
         byFunction(id)['state']! as Map<String, Object?>;
 
     setUp(() {
-      sanitiser.addHandmade(channels, states);
-      made = channels.where((c) => c['_handmade'] == true).toList();
+      scenes = [];
+      groups = [];
+      sanitiser.addHandmade(channels, states, scenes: scenes, groups: groups);
+      all = channels.where((c) => c['_handmade'] == true).toList();
+      final memberIds = {for (final g in groups) ...(g['_members']! as List)};
+      // The group members come last; the tests below look at the others.
+      made = all.where((c) => !memberIds.contains(c['id'])).toList();
     });
 
     test('cover every kind the recording lacks, marked and consistent', () {
@@ -577,11 +585,125 @@ void main() {
         (c) => c['state'],
       );
       expect(inFiles, containsAll(openClose));
-      expect(inFiles.where(openClose.contains), hasLength(openClose.length));
+      // The valve group's flooded member has the same shape as the valve.
+      expect(
+        inFiles.where(openClose.contains),
+        hasLength(openClose.length + 1),
+      );
       final fileThermostat = fileChannels.where((c) => c['functionId'] == 422);
       expect(fileThermostat, hasLength(1));
       expect(fileThermostat.single['config'], made[made.length - 8]['config']);
-      expect(shapes(made, (c) => c['state']), containsAll(inFiles));
+      expect(shapes(all, (c) => c['state']), containsAll(inFiles));
+    });
+
+    test('the committed files equal the output of addHandmade', () {
+      Object? read(String name) =>
+          jsonDecode(File('fixtures/$name').readAsStringSync());
+      bool recorded(Object? e) => (e! as Map)['_handmade'] != true;
+      final fileStates = (read('states.json')! as Map).cast<String, Object?>();
+      // Recorded entries go through a fresh sanitiser, so ids line up.
+      final again = Sanitiser();
+      final rebuilt = again.channels(
+        (read('channels.json')! as List).where(recorded).toList(),
+      );
+      final rebuiltStates = again.states({
+        'states': (fileStates['states']! as List).where(recorded).toList(),
+        'devices': (fileStates['devices']! as List).where(recorded).toList(),
+      });
+      final rebuiltScenes = <Map<String, Object?>>[];
+      final rebuiltGroups = <Map<String, Object?>>[];
+      again.addHandmade(
+        rebuilt,
+        rebuiltStates,
+        scenes: rebuiltScenes,
+        groups: rebuiltGroups,
+      );
+      Object? json(Object? v) => jsonDecode(jsonEncode(v));
+      expect(read('channels.json'), json(rebuilt));
+      expect(read('states.json'), json(rebuiltStates));
+      expect(read('scenes.json'), json(rebuiltScenes));
+      expect(read('channel_groups.json'), json(rebuiltGroups));
+    });
+
+    test('hand-made scenes', () {
+      expect(scenes, hasLength(4));
+      expect(
+        scenes.map((s) => s['caption']),
+        everyElement(startsWith('Scene ')),
+      );
+      for (final s in scenes) {
+        expect(s['_handmade'], isTrue);
+        expect(s['estimatedExecutionTime'], 120000);
+        expect((s['possibleActions']! as List).map((a) => (a as Map)['name']), [
+          'EXECUTE',
+          'INTERRUPT',
+        ]);
+        expect(s['locationId'], all.first['locationId']);
+        expect(s['userIconId'], isNull);
+      }
+      expect(scenes.map((s) => s['_runningMs']), [null, 120000, null, null]);
+      expect(scenes.map((s) => s['enabled']), [true, true, false, true]);
+      expect(scenes.map((s) => s['hidden']), [false, false, false, true]);
+    });
+
+    test('hand-made groups hold hand-made members of their function', () {
+      expect(groups, hasLength(4));
+      expect(groups.map((g) => (g['_members']! as List).length), [3, 2, 2, 2]);
+      expect(groups.map((g) => g['functionId']), [130, 110, 500, 130]);
+      expect(groups.map((g) => g['hidden']), [false, false, false, true]);
+      final actions = [
+        ['TURN_ON', 'TURN_OFF'],
+        ['REVEAL', 'SHUT', 'STOP'],
+        ['OPEN', 'CLOSE'],
+        ['TURN_ON', 'TURN_OFF'],
+      ];
+      for (var i = 0; i < groups.length; i++) {
+        final g = groups[i];
+        expect(g['_handmade'], isTrue);
+        expect(g['caption'], 'Group ${g['id']}');
+        expect(g['userIconId'], isNull);
+        expect(
+          (g['possibleActions']! as List).map((a) => (a as Map)['name']),
+          actions[i],
+        );
+        for (final id in g['_members']! as List) {
+          final m = all.singleWhere((c) => c['id'] == id);
+          expect(m['functionId'], g['functionId']);
+        }
+      }
+      Map<String, Object?> state(Object? id) =>
+          all.singleWhere((c) => c['id'] == id)['state']!
+              as Map<String, Object?>;
+      final switchMembers = groups[0]['_members']! as List;
+      expect(switchMembers.map((id) => state(id)['on']), [false, false, false]);
+      expect((groups[1]['_members']! as List).map((id) => state(id)['shut']), [
+        0,
+        0,
+      ]);
+      final valves = (groups[2]['_members']! as List).map(state).toList();
+      expect([valves[0]['flooding'], valves[0]['closed']], [true, true]);
+      expect([valves[1]['flooding'], valves[1]['closed']], [false, false]);
+    });
+
+    test('only hand-made entries carry _members or _runningMs', () {
+      final recorded = Sanitiser();
+      final rs = recorded.scenes([
+        {'id': 5, 'enabled': true},
+      ]);
+      final rg = recorded.groups([
+        {'id': 6, 'functionId': 130},
+      ]);
+      recorded.addHandmade(
+        [],
+        {'states': [], 'devices': []},
+        scenes: rs,
+        groups: rg,
+      );
+      for (final e in [rs.first, rg.first]) {
+        expect(e.containsKey('_members'), isFalse);
+        expect(e.containsKey('_runningMs'), isFalse);
+        expect(e.containsKey('_handmade'), isFalse);
+      }
     });
 
     test('skip functions the recording already has', () {
@@ -598,6 +720,87 @@ void main() {
       ]);
       again.addHandmade(recorded, {'states': [], 'devices': []});
       expect(recorded.where((c) => c['functionId'] == 310), hasLength(1));
+    });
+  });
+
+  group('scenes and groups', () {
+    final rawLocation = {'id': 77, 'caption': 'Dom Kowalskich', 'x': _email};
+
+    test('_scene keeps only the allowed keys', () {
+      final out = Sanitiser().scenes([
+        {
+          'id': 4711,
+          'caption': 'Wieczor Kowalski',
+          'userIconId': 12,
+          'locationId': 77,
+          'location': rawLocation,
+          'enabled': true,
+          'hidden': false,
+          'altIcon': 2,
+          'estimatedExecutionTime': 5000,
+          'possibleActions': [
+            {'id': 3000, 'name': 'EXECUTE', 'caption': 'Run'},
+          ],
+          'operations': [
+            {'subjectId': 9, 'actionId': 60},
+          ],
+          'activityConditions': {'from': 'x'},
+          'initiatorId': 8,
+          'initiatorNameForLog': _email,
+          'state': {'executing': true},
+        },
+      ]).single;
+      expect(out, {
+        'id': 1,
+        'caption': 'Scene 1',
+        'locationId': 1,
+        'location': {'id': 1, 'caption': 'Location 1'},
+        'enabled': true,
+        'hidden': false,
+        'altIcon': 2,
+        'estimatedExecutionTime': 5000,
+        'possibleActions': [
+          {'id': 3000, 'name': 'EXECUTE'},
+        ],
+        'userIconId': null,
+      });
+      expect(jsonEncode(out), isNot(contains('Kowalsk')));
+    });
+
+    test('_group keeps only the allowed keys', () {
+      final out = Sanitiser().groups([
+        {
+          'id': 4711,
+          'caption': 'Swiatla Kowalski',
+          'userIconId': 12,
+          'locationId': 77,
+          'location': rawLocation,
+          'functionId': 130,
+          'function': {'id': 130, 'name': 'POWERSWITCH', 'caption': 'x'},
+          'hidden': true,
+          'altIcon': 1,
+          'possibleActions': [
+            {'id': 60, 'name': 'TURN_ON'},
+          ],
+          'channelIds': [1, 2],
+          'state': {'on': true},
+        },
+      ]).single;
+      expect(out, {
+        'id': 1,
+        'caption': 'Group 1',
+        'locationId': 1,
+        'location': {'id': 1, 'caption': 'Location 1'},
+        'functionId': 130,
+        'function': {'id': 130, 'name': 'POWERSWITCH'},
+        'hidden': true,
+        'altIcon': 1,
+        'possibleActions': [
+          {'id': 60, 'name': 'TURN_ON'},
+        ],
+        'userIconId': null,
+      });
+      expect(jsonEncode(out), isNot(contains('Kowalsk')));
     });
   });
 

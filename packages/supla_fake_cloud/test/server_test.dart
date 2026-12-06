@@ -520,10 +520,11 @@ void main() {
     });
 
     test('OPEN on the flooded valve is 409 and CLOSE is 202', () async {
+      // The first hand-made valve; the groups' members come after it.
       final valve = (await allByFunction(
         'VALVEOPENCLOSE',
         handmade: true,
-      )).single;
+      )).first;
       final id = valve['id'] as int;
       expect(await send(id, {'action': 'OPEN'}), 409);
       expect((await stateOf(id))['closed'], true);

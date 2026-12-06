@@ -636,12 +636,12 @@
         "connected": true,
         "connectedCode": "CONNECTED",
         "closed": false,
-        "extendedState": {
-          "batteryLevel": 100
-        },
         "manuallyClosed": false,
         "flooding": false,
-        "motorProblem": false
+        "motorProblem": false,
+        "extendedState": {
+          "batteryLevel": 100
+        }
       },
       "checksum": "checksum-40"
     },
@@ -1177,6 +1177,89 @@
         "shut": 100
       },
       "checksum": "checksum-85"
+    },
+    {
+      "_handmade": true,
+      "id": 86,
+      "iodeviceId": 44,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": false
+      },
+      "checksum": "checksum-86"
+    },
+    {
+      "_handmade": true,
+      "id": 87,
+      "iodeviceId": 45,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": false
+      },
+      "checksum": "checksum-87"
+    },
+    {
+      "_handmade": true,
+      "id": 88,
+      "iodeviceId": 46,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "on": false
+      },
+      "checksum": "checksum-88"
+    },
+    {
+      "_handmade": true,
+      "id": 89,
+      "iodeviceId": 47,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "shut": 0
+      },
+      "checksum": "checksum-89"
+    },
+    {
+      "_handmade": true,
+      "id": 90,
+      "iodeviceId": 48,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "shut": 0
+      },
+      "checksum": "checksum-90"
+    },
+    {
+      "_handmade": true,
+      "id": 91,
+      "iodeviceId": 49,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "closed": true,
+        "manuallyClosed": false,
+        "flooding": true,
+        "motorProblem": false
+      },
+      "checksum": "checksum-91"
+    },
+    {
+      "_handmade": true,
+      "id": 92,
+      "iodeviceId": 50,
+      "state": {
+        "connected": true,
+        "connectedCode": "CONNECTED",
+        "closed": false,
+        "manuallyClosed": false,
+        "flooding": false,
+        "motorProblem": false
+      },
+      "checksum": "checksum-92"
     }
   ],
   "devices": [
@@ -1436,6 +1519,48 @@
       "id": 43,
       "connected": true,
       "checksum": "checksum-43"
+    },
+    {
+      "_handmade": true,
+      "id": 44,
+      "connected": true,
+      "checksum": "checksum-44"
+    },
+    {
+      "_handmade": true,
+      "id": 45,
+      "connected": true,
+      "checksum": "checksum-45"
+    },
+    {
+      "_handmade": true,
+      "id": 46,
+      "connected": true,
+      "checksum": "checksum-46"
+    },
+    {
+      "_handmade": true,
+      "id": 47,
+      "connected": true,
+      "checksum": "checksum-47"
+    },
+    {
+      "_handmade": true,
+      "id": 48,
+      "connected": true,
+      "checksum": "checksum-48"
+    },
+    {
+      "_handmade": true,
+      "id": 49,
+      "connected": true,
+      "checksum": "checksum-49"
+    },
+    {
+      "_handmade": true,
+      "id": 50,
+      "connected": true,
+      "checksum": "checksum-50"
     }
   ]
 }

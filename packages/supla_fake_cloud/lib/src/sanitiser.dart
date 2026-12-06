@@ -95,6 +95,15 @@ class _Handmade {
   final Map<String, Object?> Function()? config;
 }
 
+// A hand-made group: [members] channels, the i-th made by [member].
+class _GroupKind {
+  const _GroupKind(this.members, this.member, {this.hidden = false});
+
+  final int members;
+  final _Handmade Function(int) member;
+  final bool hidden;
+}
+
 class Sanitiser {
   final _ids = <String, Map<int, int>>{};
 
@@ -121,13 +130,17 @@ class Sanitiser {
   /// Appends one channel per function the recording lacks, one switch with a
   /// user icon, and the cover, light, thermostat and open-close functions the
   /// account has none of. Meter values equal the sanitiser's fixed values.
+  /// With [scenes] and [groups] it also appends the hand-made scenes and the
+  /// groups, whose member channels go after the channels above.
   void addHandmade(
     List<Map<String, Object?>> channels,
-    Map<String, Object?> states,
-  ) {
+    Map<String, Object?> states, {
+    List<Map<String, Object?>>? scenes,
+    List<Map<String, Object?>>? groups,
+  }) {
     final location = _fresh('location');
     final recorded = {for (final c in channels) c['functionId']};
-    void add(_Handmade h, {int? userIconId}) {
+    int add(_Handmade h, {int? userIconId}) {
       final id = _fresh('channel');
       final device = _fresh('iodevice');
       channels.add({
@@ -158,6 +171,7 @@ class Sanitiser {
         'connected': true,
         'checksum': 'checksum-$device',
       });
+      return id;
     }
 
     final handmade = _handmade();
@@ -173,6 +187,122 @@ class Sanitiser {
     ]) {
       add(h);
     }
+    if (scenes != null) scenes.addAll(_handmadeScenes(location));
+    if (groups != null) {
+      final switches = <int>[];
+      for (final g in _groupKinds()) {
+        // The hidden group shares the switch group's first members.
+        final members = g.hidden
+            ? switches.take(g.members).toList()
+            : [for (var i = 0; i < g.members; i++) add(g.member(i))];
+        if (switches.isEmpty) switches.addAll(members);
+        final id = _fresh('group');
+        groups.add({
+          '_handmade': true,
+          'id': id,
+          'caption': 'Group $id',
+          'locationId': location,
+          'location': {'id': location, 'caption': 'Location $location'},
+          'functionId': g.member(0).id,
+          'function': {'id': g.member(0).id, 'name': g.member(0).name},
+          'hidden': g.hidden,
+          'altIcon': 0,
+          'possibleActions': g.member(0).actions,
+          'userIconId': null,
+          '_members': members,
+        });
+      }
+    }
+  }
+
+  // Hand-made scenes; the running one is started by the fake (`_runningMs`).
+  List<Map<String, Object?>> _handmadeScenes(int location) {
+    const actions = [
+      {'id': 3000, 'name': 'EXECUTE'},
+      {'id': 3001, 'name': 'INTERRUPT'},
+    ];
+    Map<String, Object?> scene({
+      bool enabled = true,
+      bool hidden = false,
+      int? runningMs,
+    }) {
+      final id = _fresh('scene');
+      return {
+        '_handmade': true,
+        'id': id,
+        'caption': 'Scene $id',
+        'locationId': location,
+        'location': {'id': location, 'caption': 'Location $location'},
+        'enabled': enabled,
+        'hidden': hidden,
+        'altIcon': 0,
+        'estimatedExecutionTime': 120000,
+        'possibleActions': actions,
+        'userIconId': null,
+        if (runningMs != null) '_runningMs': runningMs,
+      };
+    }
+
+    return [
+      scene(),
+      scene(runningMs: 120000),
+      scene(enabled: false),
+      scene(hidden: true),
+    ];
+  }
+
+  // The hand-made groups: a switch group of three, a shutter group and a
+  // valve group of two, and a hidden group of the switch group's first two.
+  List<_GroupKind> _groupKinds() {
+    const relay = {'id': 2900, 'name': 'RELAY'};
+    Map<String, Object?> Function() on(Map<String, Object?> extra) =>
+        () => {'connected': true, 'connectedCode': 'CONNECTED', ...extra};
+    const switchActions = [
+      {'id': 60, 'name': 'TURN_ON'},
+      {'id': 70, 'name': 'TURN_OFF'},
+    ];
+    const shutterActions = [
+      {'id': 40, 'name': 'REVEAL'},
+      {'id': 30, 'name': 'SHUT'},
+      {'id': 100, 'name': 'STOP'},
+    ];
+    const valveActions = [
+      {'id': 10, 'name': 'OPEN'},
+      {'id': 20, 'name': 'CLOSE'},
+    ];
+    const valveType = {'id': 7000, 'name': 'VALVEOPENCLOSE'};
+    _Handmade valve({required bool flooded}) => _Handmade(
+      500,
+      'VALVEOPENCLOSE',
+      valveType,
+      valveActions,
+      on({
+        'closed': flooded,
+        'manuallyClosed': false,
+        'flooding': flooded,
+        'motorProblem': false,
+      }),
+    );
+    final power = _Handmade(
+      130,
+      'POWERSWITCH',
+      relay,
+      switchActions,
+      on({'on': false}),
+    );
+    final shutter = _Handmade(
+      110,
+      'CONTROLLINGTHEROLLERSHUTTER',
+      relay,
+      shutterActions,
+      on({'shut': 0}),
+    );
+    return [
+      _GroupKind(3, (_) => power),
+      _GroupKind(2, (_) => shutter),
+      _GroupKind(2, (i) => valve(flooded: i == 0)),
+      _GroupKind(2, (_) => power, hidden: true),
+    ];
   }
 
   // Gates, locks, valves and the roller garage door; always added, last.
@@ -438,6 +568,59 @@ class Sanitiser {
       }),
       scalar(290, 'DIGIGLASS_HORIZONTAL', {}),
     ];
+  }
+
+  List<Map<String, Object?>> scenes(List<Object?> raw) => [
+    for (final item in raw) _scene(item! as Map),
+  ];
+
+  List<Map<String, Object?>> groups(List<Object?> raw) => [
+    for (final item in raw) _group(item! as Map),
+  ];
+
+  Map<String, Object?> _scene(Map raw) {
+    final id = _id('scene', raw['id']);
+    return {
+      'id': id,
+      'caption': 'Scene $id',
+      ..._listed(raw),
+      if (raw['enabled'] is bool) 'enabled': raw['enabled'],
+      if (raw['estimatedExecutionTime'] is int)
+        'estimatedExecutionTime': raw['estimatedExecutionTime'],
+      'userIconId': null,
+    };
+  }
+
+  Map<String, Object?> _group(Map raw) {
+    final id = _id('group', raw['id']);
+    return {
+      'id': id,
+      'caption': 'Group $id',
+      ..._listed(raw),
+      if (raw['functionId'] is int) 'functionId': raw['functionId'],
+      if (_named(raw['function']) case final function?) 'function': function,
+      'userIconId': null,
+    };
+  }
+
+  // Keys scenes and groups share.
+  Map<String, Object?> _listed(Map raw) {
+    final out = <String, Object?>{};
+    if (raw['locationId'] != null) {
+      out['locationId'] = _id('location', raw['locationId']);
+    }
+    final location = raw['location'];
+    if (location is Map && location['id'] != null) {
+      final locationId = _id('location', location['id']);
+      out['location'] = {'id': locationId, 'caption': 'Location $locationId'};
+    }
+    if (raw['hidden'] is bool) out['hidden'] = raw['hidden'];
+    if (raw['altIcon'] is int) out['altIcon'] = raw['altIcon'];
+    out['possibleActions'] = [
+      for (final a in (raw['possibleActions'] as List? ?? const []))
+        if (_named(a) case final named?) named,
+    ];
+    return out;
   }
 
   Map<String, Object?> _channel(Map raw) {
