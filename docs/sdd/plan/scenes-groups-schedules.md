@@ -53,7 +53,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
 
 ## Tasks
 
-- [ ] **T1: Domain: scenes, channel groups, summary, ports**
+- [x] **T1: Domain: scenes, channel groups, summary, ports**
   - Traces: design §5.1; §6 Domain rows; §8 first Unit row
   - Files:
     - new: `apps/mobile/lib/domain/entities/scene.dart` (`Scene`, `SceneState`, `SceneIdle`, `SceneRunning`,

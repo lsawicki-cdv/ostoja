@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_function.dart';
+import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/state_kind.dart';
@@ -328,4 +329,14 @@ String programText(int key, Program? program) {
     _ => <String>[],
   };
   return 'Program $key${setpoints.isEmpty ? '' : ' · ${setpoints.join(', ')}'}';
+}
+
+/// One line for a group card, from its [GroupSummary].
+String groupSummaryText(GroupSummary s) {
+  if (s.total > 0 && s.offline == s.total) return 'All offline';
+  final parts = [
+    if (s.known > 0) '${s.active} of ${s.known} ${s.word}',
+    if (s.offline > 0) '${s.offline} offline',
+  ];
+  return parts.isEmpty ? 'No state' : parts.join(' · ');
 }
