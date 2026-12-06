@@ -326,7 +326,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Widgets and screen. 2. Tests. 3. `just goldens`; review and commit the images.
   - Done when: `just check` passes, with the new goldens committed.
 
-- [ ] **T12: Groups tab: `GroupCard`, `GroupListScreen`**
+- [x] **T12: Groups tab: `GroupCard`, `GroupListScreen`**
   - Traces: design §5.5; §5.3 Icons (group icon); §5.6 Groups; §8 Widget, Accessibility and Golden rows (groups);
     ADR-0017; threats G3, G4
   - Files:

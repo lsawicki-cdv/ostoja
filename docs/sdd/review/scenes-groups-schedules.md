@@ -119,6 +119,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T11 code review 1 · Minor 2 — imports in scene_countdown.dart:1-2 are not alphabetical — noted, not fixed: the analyzer does not flag it
 - T11 code review 1 · Minor 3 — location grouping and grid rows duplicate `ChannelListScreen` (scene_list_screen.dart:90-129) — noted, not fixed: the design asks to follow the channel list; reconsider a shared helper in T12
 - T11 code review 1 · Minor 4 — no test that the ticker stops when a card leaves the tree (scene_list_screen_test.dart) — noted, not fixed: disposal is correct in code and the plan does not require the test
+- T12 code review 1 · Important 1 — `dart format --set-exit-if-changed` failed on group_card.dart:68 and group_list_screen_test.dart:128, :254, :266, :329, so `just check` did not pass — fixed in T12
+- T12 code review 1 · Minor 1 — the group-card golden showed "all offline" and "pending" as one combined case — fixed in T12
+- T12 code review 1 · Minor 2 — group_list_screen.dart:94-130 repeats the location grouping and grid of `SceneListScreen` — noted, not fixed: the design asks to follow the channel list; a shared helper is left for later
+- T12 code review 1 · Minor 3 — the new imports in screens_golden_test.dart and accessibility_test.dart were not alphabetical — fixed in T12
+- T12 code review 1 · Minor 4 — no test of a usable group with some members offline — fixed in T12
 
 ## Summary
 

@@ -65,10 +65,7 @@ class GroupCard extends StatelessWidget {
               UserIconImage(
                 icon: userIcon,
                 index: 0,
-                fallback: Icon(
-                  builtInIcon(g.function),
-                  size: ChannelIcon.size,
-                ),
+                fallback: Icon(builtInIcon(g.function), size: ChannelIcon.size),
               ),
               const SizedBox(height: 8),
               Text(g.caption, maxLines: 2, overflow: TextOverflow.ellipsis),

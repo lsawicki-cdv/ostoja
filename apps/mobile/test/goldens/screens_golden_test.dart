@@ -4,17 +4,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
-import 'package:ostoja_mobile/domain/entities/channel_state.dart';
-import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel_group.dart';
-import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
-import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
-import 'package:ostoja_mobile/entry/flutter/ui/group_card.dart';
-import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
-import 'package:ostoja_mobile/use_cases/list_channel_groups.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/scene.dart';
@@ -24,6 +19,8 @@ import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
@@ -39,6 +36,7 @@ import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/group_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/rename_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
@@ -47,7 +45,9 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
 import 'package:ostoja_mobile/use_cases/interrupt_scene.dart';
+import 'package:ostoja_mobile/use_cases/list_channel_groups.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
 import 'package:ostoja_mobile/use_cases/list_scenes.dart';
 import 'package:ostoja_mobile/use_cases/run_scene.dart';
@@ -60,9 +60,9 @@ import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
+import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
-import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
@@ -691,7 +691,8 @@ void main() {
         for (final (name, group, pending) in [
           ('mixed', _groups[0], null),
           ('all on', _groups[1], null),
-          ('offline, pending', _groups[2], PendingStatus.pending),
+          ('all offline', _groups[2], null),
+          ('pending', _groups[1], PendingStatus.pending),
         ])
           for (final b in Brightness.values)
             GoldenTestScenario(

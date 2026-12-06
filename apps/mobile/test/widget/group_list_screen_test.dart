@@ -125,9 +125,8 @@ void main() {
     await tester.pump();
   }
 
-  bool enabled(WidgetTester tester, String label) => tester
-      .widget<TextButton>(find.widgetWithText(TextButton, label))
-      .enabled;
+  bool enabled(WidgetTester tester, String label) =>
+      tester.widget<TextButton>(find.widgetWithText(TextButton, label)).enabled;
 
   testWidgets('groups are in sections by location', (tester) async {
     await show(tester, [
@@ -235,6 +234,28 @@ void main() {
     expect(enabled(tester, 'Turn off'), isFalse);
   });
 
+  testWidgets('a group with some members offline is still usable', (
+    tester,
+  ) async {
+    await show(tester, [
+      _group(
+        1,
+        'Lamps',
+        members: const [
+          GroupMember(channelId: 1, online: true, state: SwitchState(on: true)),
+          GroupMember(
+            channelId: 2,
+            online: false,
+            state: SwitchState(on: false),
+          ),
+        ],
+      ),
+    ]);
+    expect(find.textContaining('1 offline'), findsOneWidget);
+    expect(enabled(tester, 'Turn on'), isTrue);
+    expect(enabled(tester, 'Turn off'), isTrue);
+  });
+
   testWidgets('a valve group with a flooded member cannot open', (
     tester,
   ) async {
@@ -252,9 +273,7 @@ void main() {
     await tester.pump(PendingTracker.timeout);
   });
 
-  testWidgets('a valve group asks first; Cancel sends nothing', (
-    tester,
-  ) async {
+  testWidgets('a valve group asks first; Cancel sends nothing', (tester) async {
     await show(tester, [_valve(false)]);
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
@@ -266,7 +285,10 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Open'));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byType(AlertDialog), matching: find.text('Open')),
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Open'),
+      ),
     );
     await tester.pumpAndSettle();
     expect(repo.executed, [(1, const Open())]);
@@ -326,6 +348,9 @@ void main() {
     await show(tester, [_group(1, 'Lamps'), _group(2, 'Spare', iconId: 5)]);
     await tester.pump();
     expect(find.byType(Image), findsOneWidget);
-    expect(find.byIcon(builtInIcon(ChannelFunction.powerSwitch)), findsOneWidget);
+    expect(
+      find.byIcon(builtInIcon(ChannelFunction.powerSwitch)),
+      findsOneWidget,
+    );
   });
 }
