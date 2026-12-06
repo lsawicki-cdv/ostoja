@@ -1,6 +1,8 @@
 # Threats — scenes-groups-schedules
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-06
+Risk-accepted-by: Łukasz Sawicki · 2026-12-06
 Reads: docs/sdd/design/scenes-groups-schedules.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/channel-writes.md, docs/sdd/threats/open-close-controls.md, docs/sdd/threats/email-sign-in.md,
 docs/adr/0016-token-requires-scene-and-group-scopes.md, docs/adr/0017-confirm-scene-runs-and-group-actions.md,
