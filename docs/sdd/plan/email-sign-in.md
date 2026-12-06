@@ -195,7 +195,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        e-mail `ux@ostoja.test`, and prints `email:` and `password:` lines after `token:`.
   - Done when: `just check` passes.
 
-- [ ] **T6: End-to-end sign-in against the fake cloud**
+- [x] **T6: End-to-end sign-in against the fake cloud**
   - Traces: design §8 Integration row; §5.3; §5.4; §5.6
   - Files: new `apps/mobile/test/integration/sign_in_with_password_test.dart` (it defines its own small in-memory
     `AccessTokenStore` with a fixed install id). A mismatch found here is fixed in this task's commit, only in

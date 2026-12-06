@@ -43,6 +43,10 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T5 code review 1 · Minor 3 — the `personal-tokens` control and the PAT list route build the same `{id, name}` list (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: two short lines
 - T5 code review 1 · Minor 4 — `_scopeNames` has 10 names; design §5.6 says only "the cloud's scope names", so six of them cannot be checked against the design (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: the four the app requires are present
 - T5 code review 1 · Minor 5 — no test for `DELETE` of an unknown id (404) or a webapp token on a non-PAT route (401) (packages/supla_fake_cloud/test/server_test.dart) — noted, not fixed: both outside the planned test list
+- T6 code review 1 · Important 1 — a T6 Departures bullet recorded a plan-sync denial as a departure, with a guessed cause, although the commit changed only the planned file (docs/sdd/review/email-sign-in.md) — fixed in T6
+- T6 code review 1 · Important 2 — the T6 commit also rewrote the T1 Departures `Why:` line, an unrelated edit (docs/sdd/review/email-sign-in.md) — fixed in T6
+- T6 code review 1 · Minor 1 — the `SuplaCloudRestClient` instances and default-client `http.get` calls in the test are never closed (apps/mobile/test/integration/sign_in_with_password_test.dart:63) — noted, not fixed: harmless in a test
+- T6 code review 1 · Minor 2 — the happy-path test checks the PAT name but not its scopes; `SaveAccessToken` covers the scope check (apps/mobile/test/integration/sign_in_with_password_test.dart:80) — noted, not fixed: covered elsewhere
 
 ## Summary
 
