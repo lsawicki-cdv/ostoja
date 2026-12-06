@@ -53,6 +53,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Done: those files, as planned.
   - Why: this is a plan-sync tooling issue: the hook did not read T6's multi-line `Files:` list.
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`
+- T7
+  - Planned: the file in T7's multi-line `Files:` list.
+  - Done: that file, as planned. No mismatch was found, so no client or fake-cloud code changed.
+  - Why: this is a plan-sync tooling issue: the hook did not read T7's multi-line `Files:` list.
+  - Files: `apps/mobile/test/integration/scenes_groups_fake_cloud_test.dart`
 
 ## Findings
 
