@@ -146,4 +146,69 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('confirmSubject with needed false returns true, no dialog', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    final result = await confirmSubject(
+      context,
+      key: ('scene', 1),
+      needed: false,
+      verb: 'Run',
+      caption: 'Evening',
+    );
+    expect(result, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('confirmSubject asks "<verb> <caption>?" and blocks a repeat', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    bool? first;
+    Future<bool> ask() => confirmSubject(
+      context,
+      key: ('scene', 1),
+      needed: true,
+      verb: 'Run',
+      caption: 'Evening',
+    );
+    ask().then((v) => first = v);
+    await tester.pumpAndSettle();
+    expect(find.text('Run Evening?'), findsOneWidget);
+    expect(await ask(), isFalse);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Run'));
+    await tester.pumpAndSettle();
+    expect(first, isTrue);
+  });
+
+  testWidgets('a channel and a group with the same id each get a dialog', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    confirmSubject(
+      context,
+      key: ('channel', 5),
+      needed: true,
+      verb: 'Open',
+      caption: 'A',
+    );
+    await tester.pumpAndSettle();
+    confirmSubject(
+      context,
+      key: ('group', 5),
+      needed: true,
+      verb: 'Open',
+      caption: 'B',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Open A?'), findsOneWidget);
+    expect(find.text('Open B?'), findsOneWidget);
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
 }

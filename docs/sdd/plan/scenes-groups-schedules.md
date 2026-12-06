@@ -246,7 +246,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Write the tests. 2. Fix any mismatch as Files says.
   - Done when: `just check` passes.
 
-- [ ] **T8: `PollController` tab visibility and `confirmSubject`**
+- [x] **T8: `PollController` tab visibility and `confirmSubject`**
   - Traces: design §5.3 `PollController`; §5.6; §10 "Polling depends on the selected tab" and "The confirm helper is
     keyed by subject"; ADR-0017
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`,

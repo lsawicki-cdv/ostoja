@@ -58,6 +58,11 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Done: that file, as planned. No mismatch was found, so no client or fake-cloud code changed.
   - Why: this is a plan-sync tooling issue: the hook did not read T7's multi-line `Files:` list.
   - Files: `apps/mobile/test/integration/scenes_groups_fake_cloud_test.dart`
+- T8
+  - Planned: the files in T8's multi-line `Files:` list.
+  - Done: those files, as planned.
+  - Why: this is a plan-sync tooling issue: the hook did not read T8's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`, `apps/mobile/lib/entry/flutter/ui/confirm_action.dart`, `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/test/widget/confirm_action_test.dart`
 
 ## Findings
 
@@ -82,6 +87,8 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T7 code review 1 · Minor 1 — the e-mail-minted PAT test did not call `listScenes` or `channelStates` — fixed in T7
 - T7 code review 1 · Minor 2 — the four-scope test did not check `scenes.interrupt` — fixed in T7
 - T7 code review 1 · Minor 3 — the T7 departure would need the use-case deviation if it stayed — noted, not fixed: the deviation was removed
+- T8 code review 1 · Minor 1 — no test for `onTabHidden` while a refresh runs, or `onTabShown` after dispose (poll_controller_test.dart:178-231) — noted, not fixed: the reviewer confirmed both paths are safe in the code
+- T8 code review 1 · Minor 2 — the `PollController` class comment does not name `onTabShown` as a start trigger (poll_controller.dart:7-10) — noted, not fixed: wording only
 
 ## Summary
 

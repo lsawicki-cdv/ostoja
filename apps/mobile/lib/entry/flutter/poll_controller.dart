@@ -9,7 +9,8 @@ import 'package:flutter/widgets.dart';
 /// [bindLifecycle] once; tests call the `on*` methods directly. Polling starts
 /// only after `didPush`/[onTopRoute].
 class PollController implements RouteAware {
-  PollController(this._refresh);
+  /// [shown] false keeps a tab silent until [onTabShown].
+  PollController(this._refresh, {this._shown = true});
 
   static const _normal = Duration(seconds: 10);
   static const _backoff = Duration(seconds: 60);
@@ -20,6 +21,7 @@ class PollController implements RouteAware {
   Timer? _timer;
   bool _resumed = true;
   bool _top = false;
+  bool _shown;
   bool _running = false;
   bool _queued = false;
   bool _disposed = false;
@@ -28,7 +30,7 @@ class PollController implements RouteAware {
   Duration get interval =>
       _failures >= _failuresBeforeBackoff ? _backoff : _normal;
 
-  bool get _active => _resumed && _top && !_disposed;
+  bool get _active => _resumed && _top && _shown && !_disposed;
 
   void bindLifecycle() {
     _lifecycle ??= AppLifecycleListener(onResume: onResumed, onPause: onPaused);
@@ -51,6 +53,16 @@ class PollController implements RouteAware {
 
   void onCovered() {
     _top = false;
+    _timer?.cancel();
+  }
+
+  void onTabShown() {
+    _shown = true;
+    _startIfActive();
+  }
+
+  void onTabHidden() {
+    _shown = false;
     _timer?.cancel();
   }
 
