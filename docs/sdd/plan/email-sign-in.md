@@ -95,7 +95,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
     3. Update the store fakes.
   - Done when: `just check` passes, `architecture_test.dart` included.
 
-- [ ] **T3: Use case `SignInWithPassword`**
+- [x] **T3: Use case `SignInWithPassword`**
   - Traces: design §5.3 (steps 1–9); §5.2; threats E3, E4, E7, E8
   - Files: new `apps/mobile/lib/use_cases/sign_in_with_password.dart`, new
     `apps/mobile/test/unit/use_cases/fake_password_sign_in.dart` (it records calls and is scriptable per method), new
