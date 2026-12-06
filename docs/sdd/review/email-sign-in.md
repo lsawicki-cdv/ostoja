@@ -38,6 +38,11 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T4 code review 1 · Minor 1 — `close()` has no test, and the tests were written after the adapter, so none was seen failing first (apps/mobile/test/integration/supla_password_sign_in_client_test.dart) — noted, not fixed: every planned case is covered; T7's controller test checks that the client is closed
 - T4 code review 1 · Minor 2 — `close()` is not on the `PasswordSignIn` port, while design §5.5 types the factory as `PasswordSignIn Function()` and has the controller call `close()` (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart) — noted, not fixed: handed to T7 to settle
 - T4 code review 1 · Minor 3 — design §5.4 says "library-private helper"; the plan asks for a public `sendMapped`, which the code follows because both adapters share it (apps/mobile/lib/entry/adapters/http_errors.dart) — noted, not fixed: the approved plan settles it
+- T5 code review 1 · Minor 1 — the T5 Departures bullet recorded a departure that did not happen: plan-sync did not deny the commit and only planned files changed (docs/sdd/review/email-sign-in.md) — fixed in T5
+- T5 code review 1 · Minor 2 — a webapp token gets 401 on every route outside `oauth-personal-tokens`, which design §5.6 does not state and no test pins (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: the stricter choice; it does not affect the app, which sends webapp tokens only to the PAT routes
+- T5 code review 1 · Minor 3 — the `personal-tokens` control and the PAT list route build the same `{id, name}` list (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: two short lines
+- T5 code review 1 · Minor 4 — `_scopeNames` has 10 names; design §5.6 says only "the cloud's scope names", so six of them cannot be checked against the design (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: the four the app requires are present
+- T5 code review 1 · Minor 5 — no test for `DELETE` of an unknown id (404) or a webapp token on a non-PAT route (401) (packages/supla_fake_cloud/test/server_test.dart) — noted, not fixed: both outside the planned test list
 
 ## Summary
 

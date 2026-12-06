@@ -164,7 +164,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        `target_url`.
   - Done when: `just check` passes.
 
-- [ ] **T5: Fake cloud: `advertiseUrl`, `webapp-auth`, PAT routes, controls, `serve.dart`**
+- [x] **T5: Fake cloud: `advertiseUrl`, `webapp-auth`, PAT routes, controls, `serve.dart`**
   - Traces: design §5.6; §10 "The fake cloud gains routes"; threats E12
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart` (the
     credential, lock, disabled flag and minted-token state, cleared by `reset()`),
