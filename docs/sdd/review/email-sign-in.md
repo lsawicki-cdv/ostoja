@@ -96,6 +96,19 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T11 code review 1 · Minor 1 — the roadmap intro line still says "Next after M3: M3b…", stale now that M3b is done on the branch (docs/roadmap.md:15) — noted, not fixed: outside the task's steps; to settle at merge
 - T11 code review 1 · Minor 2 — the rewrap of the `use_cases/` bullet breaks one line early and runs the next past 120 columns (CLAUDE.md) — noted, not fixed: whitespace only
 - T11 code review 1 · Minor 3 — the `SignInWithPassword` description reads as if the PAT is created before the cloud check (CLAUDE.md) — noted, not fixed: wording only; design §5.3 gives the order
+- feature review 1 · Important 1 — CLAUDE.md says the webapp token "works only for `/api/3/oauth-personal-tokens`", a fake-cloud limit copied into the real-cloud facts; the real token has nearly every scope (design §3, threats E4), and the `SignInWithPassword` sentence misorders the checks (CLAUDE.md:136) — added as T12
+- feature review 1 · Important 2 — controller comments made stale by the feature (class doc, `busy`, `error`), and the screen's comment above a no-op `_password.clear()` before `dispose()` (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart:13) — added as T13
+- feature review 1 · Minor 1 — step 8 wraps the whole delete loop in one `try`, so the first failed delete leaves the remaining same-name PATs; design §5.3 says each failure is ignored (apps/mobile/lib/use_cases/sign_in_with_password.dart:55) — noted, not fixed: the next sign-in deletes the rest; accepted E7 covers leftovers
+- feature review 1 · Minor 2 — the live e-mail test has never run against the real cloud, so design §12's assumptions are unverified (docs/sdd/evidence/email-sign-in/live.md) — noted, not fixed: needs OSTOJA_LIVE_EMAIL/PASSWORD from the engineer; run `just live` before release
+- feature review 1 · Minor 3 — the "Other server" address is parsed in the screen for the error text and in the controller for the button, with different catch sets (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart:62) — noted, not fixed: they agree for every exception `parseCloudUrl` throws
+- feature review 1 · Minor 4 — `origin(...)` around `sameCloud`'s arguments and on an already-reduced session URL does nothing (apps/mobile/lib/use_cases/sign_in_with_password.dart:44) — noted, not fixed: harmless
+- feature review 1 · Minor 5 — the "Unexpected answer from the cloud." `ServerError` is repeated in the adapter and the use case (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart) — noted, not fixed: harmless duplication
+- feature review 1 · Minor 6 — token minting is duplicated in `serve.dart` and the fake server (packages/supla_fake_cloud/bin/serve.dart:28) — noted, not fixed: test tooling only
+- feature review 1 · Minor 7 — `AccessTokenStore` fakes with a fixed `installId` are copied across seven test files (apps/mobile/test/widget/sign_in_screen_test.dart) — noted, not fixed: test-only duplication
+- feature review 1 · Minor 8 — no CI-run widget test signs in with e-mail through `OstojaApp` to the list; only Patrol covers the wiring (apps/mobile/test/widget/app_test.dart) — noted, not fixed: `just ux` passed 23/23 with that test
+- feature review 1 · Minor 9 — the e-mail path's comment cites "threats T1", copied from design §5.5, while this feature's password threat is E1 (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart:139) — noted, not fixed: follows the approved design text
+- feature review 1 · Minor 10 — commit subjects are noun phrases, not imperative (commits.md) — noted, not fixed: pushed history is not rewritten
+- feature review 1 · Minor 11 — still open at merge: roadmap "Next after M3: M3b" (T11 Minor 1), and the footer's "named Ostoja" without the id until it loads, or for good if `installId()` throws (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart) — noted, not fixed: as logged for T8 and T11
 
 ## Summary
 

@@ -337,3 +337,25 @@ No UI reaches the cloud before its use case, adapter and fake exist.
     2. Roadmap: M3b marked done on this branch with the route (password once, then the app's own PAT; ADR-0015), and
        M5's note that e-mail login moved to M3b kept.
   - Done when: `just check` passes.
+
+- [ ] **T12: CLAUDE.md: the webapp token's real scope and the sign-in order**
+  - Traces: feature review
+  - Files: `CLAUDE.md`
+  - Test first: none (docs only); `just check` stays green.
+  - Steps:
+    1. Replace "That token works only for `/api/3/oauth-personal-tokens`" with the real-cloud fact (design §3, threats
+       E4): the webapp token has every scope except `offline_access`, `state_webhook` and `mqtt_broker`; the app uses
+       it only for `/api/3/oauth-personal-tokens`. Say that only the fake cloud refuses it elsewhere.
+    2. Reorder the `SignInWithPassword` sentence to design §5.3's order: the `*.supla.org` check, then create the PAT,
+       decode and compare it with the session (`CloudMismatch`), save, then delete the install's earlier PATs.
+  - Done when: `just check` passes.
+
+- [ ] **T13: Sign-in comments made stale by the feature**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`
+  - Test first: none (comments, and removal of a no-op line); `just check` stays green.
+  - Steps:
+    1. Controller: the class doc covers both modes (e-mail sign-in by default, token form one tap away); `busy`
+       covers the e-mail sign-in too; `error` never contains the token or the password.
+    2. Screen: remove `_password.clear()` just before `_password.dispose()` and the comment above it.
+  - Done when: `just check` passes.
