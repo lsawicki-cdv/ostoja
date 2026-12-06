@@ -93,6 +93,9 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T10 code review 1 · Minor 1 — a failing call could surface `CloudMismatch`, whose message names a cloud host, in the test output (apps/mobile/test/live/supla_cloud_live_test.dart) — fixed in T10
 - T10 code review 1 · Minor 2 — under `--run-skipped` the `markTestSkipped` path reports the test as passed, not skipped (apps/mobile/test/live/supla_cloud_live_test.dart) — noted, not fixed: the comment explains it and the skip reason is printed
 - T10 code review 2 · Minor 1 — the cleanup teardown makes a fourth password POST per run where design §5.7 says three, and development-setup still says "signs in three times" (docs/development-setup.md) — fixed in T10
+- T11 code review 1 · Minor 1 — the roadmap intro line still says "Next after M3: M3b…", stale now that M3b is done on the branch (docs/roadmap.md:15) — noted, not fixed: outside the task's steps; to settle at merge
+- T11 code review 1 · Minor 2 — the rewrap of the `use_cases/` bullet breaks one line early and runs the next past 120 columns (CLAUDE.md) — noted, not fixed: whitespace only
+- T11 code review 1 · Minor 3 — the `SignInWithPassword` description reads as if the PAT is created before the cloud check (CLAUDE.md) — noted, not fixed: wording only; design §5.3 gives the order
 
 ## Summary
 

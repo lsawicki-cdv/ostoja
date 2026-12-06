@@ -321,7 +321,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        only) in `docs/sdd/evidence/email-sign-in/live.md`; otherwise record that it was skipped.
   - Done when: `just check` passes, and `just live` passes, or skips the e-mail test without the variables.
 
-- [ ] **T11: Docs: CLAUDE.md and roadmap**
+- [x] **T11: Docs: CLAUDE.md and roadmap**
   - Traces: design §5.8 Docs
   - Files: `CLAUDE.md`, `docs/roadmap.md`
   - Test first: none (docs only). The check is `just check` staying green, plus gitleaks.
