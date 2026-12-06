@@ -81,7 +81,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     2. `groupSummaryText` in `channel_texts.dart`.
   - Done when: `just check` passes, `architecture_test.dart` included.
 
-- [ ] **T2: Use cases and `LoadUserIcons` by ids**
+- [x] **T2: Use cases and `LoadUserIcons` by ids**
   - Traces: design §5.1 Use cases; §5.3 Icons; §10 "`LoadUserIcons` takes ids"; §8 second Unit row
   - Files:
     - new: `apps/mobile/lib/use_cases/list_scenes.dart`, `run_scene.dart`, `interrupt_scene.dart`,
