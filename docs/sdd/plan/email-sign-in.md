@@ -359,3 +359,5 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        covers the e-mail sign-in too; `error` never contains the token or the password.
     2. Screen: remove `_password.clear()` just before `_password.dispose()` and the comment above it.
   - Done when: `just check` passes.
+
+Feature review: PASS — 4a411cf

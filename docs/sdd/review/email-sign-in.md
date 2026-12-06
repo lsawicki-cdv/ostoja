@@ -110,6 +110,9 @@ Reads: docs/sdd/plan/email-sign-in.md
 - feature review 1 · Minor 10 — commit subjects are noun phrases, not imperative (commits.md) — noted, not fixed: pushed history is not rewritten
 - feature review 1 · Minor 11 — still open at merge: roadmap "Next after M3: M3b" (T11 Minor 1), and the footer's "named Ostoja" without the id until it loads, or for good if `installId()` throws (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart) — noted, not fixed: as logged for T8 and T11
 - T13 code review 1 · Minor 1 — the new class doc joins the two modes with a colon and reads muddled (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart:13) — noted, not fixed: style only
+- feature review 2 · Minor 1 — the "signs in four times" line added by the T10 fix runs to about 140 columns (docs/development-setup.md:177) — noted, not fixed: whitespace only
+- feature review 2 · Minor 2 — CLAUDE.md says the `*.supla.org` check applies to "the default cloud's session", narrower than design §5.3, which applies it whenever the server is `cloud.supla.org`, typed or default (CLAUDE.md:59) — noted, not fixed: wording only; the code follows the design
+- feature review 2 · Minor 3 — the subjects of the T12 and T13 commits are noun phrases, not imperative (commits.md) — noted, not fixed: pushed history is not rewritten
 
 ## Summary
 
