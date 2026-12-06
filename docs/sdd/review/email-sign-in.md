@@ -1,6 +1,6 @@
 # Review — email-sign-in
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/email-sign-in.md
 
 ## Departures
@@ -58,6 +58,13 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Done: a teardown opens a fourth session to delete every `Ostoja · live-test` PAT, so a run makes four password POSTs.
   - Why: the T10 code review found PATs left in the real account when a step failed; the teardown cleans them up on every path.
 
+- T13
+  - Planned: design §5.5 and threats E1, "the screen clears the field, on success and when the screen is disposed".
+  - Done: the field is cleared on success; on dispose the screen only disposes its text controller, and the
+    `SignInController` clears its own password copy.
+  - Why: feature review 1 found the `clear()` before `dispose()` a no-op, since the disposed text controller is
+    unreachable; plan T13 removed it.
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `parseCloudUrl` returns the URL as typed, path included (design §5.2); callers in later tasks must apply `origin()` (apps/mobile/lib/use_cases/decode_cloud_account.dart) — noted, not fixed: by design, T3 and T4 apply origin
@@ -113,7 +120,20 @@ Reads: docs/sdd/plan/email-sign-in.md
 - feature review 2 · Minor 1 — the "signs in four times" line added by the T10 fix runs to about 140 columns (docs/development-setup.md:177) — noted, not fixed: whitespace only
 - feature review 2 · Minor 2 — CLAUDE.md says the `*.supla.org` check applies to "the default cloud's session", narrower than design §5.3, which applies it whenever the server is `cloud.supla.org`, typed or default (CLAUDE.md:59) — noted, not fixed: wording only; the code follows the design
 - feature review 2 · Minor 3 — the subjects of the T12 and T13 commits are noun phrases, not imperative (commits.md) — noted, not fixed: pushed history is not rewritten
+- branch check 1 · Minor 1 — T13 removed the screen's password `clear()` on dispose, which design §5.5 and threats E1 still describe (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart:26) — noted, not fixed: recorded as a T13 departure; nothing observable changes
+- branch check 1 · Minor 2 — design §5.4 calls the transport helper library-private; the code has the public `sendMapped` the plan asks for (apps/mobile/lib/entry/adapters/http_errors.dart) — noted, not fixed: as T4 Minor 3
+- branch check 1 · Minor 3 — design §5.6 does not say how the fake answers a webapp token outside the PAT routes; it answers 401 (packages/supla_fake_cloud/lib/src/server.dart) — noted, not fixed: as T5 Minor 2
 
 ## Summary
 
-—
+E-mail sign-in (roadmap M3b, ADR-0015). The sign-in screen opens on e-mail, password and server
+(`cloud.supla.org` or an https "Other server"). The app posts once to `/api/webapp-auth`, uses the short-lived
+webapp token to create its own four-scope PAT `Ostoja · <install id>`, checks and saves it as before, deletes the
+install's earlier PATs, and drops the password and the webapp token. The token form stays one tap away. The fake
+cloud gained `webapp-auth`, the PAT routes and controls; Patrol signs in by e-mail (`just ux` 23/23); an opt-in live
+test exists but has not yet run against the real cloud (needs `OSTOJA_LIVE_EMAIL`/`OSTOJA_LIVE_PASSWORD`).
+
+Look first at `use_cases/sign_in_with_password.dart` (the `*.supla.org` check, `CloudMismatch`, cleanup of the new
+PAT on failure and of earlier PATs), `entry/adapters/supla_password_sign_in_client.dart` (status mapping, no secrets
+in errors) and `PasswordSignIn.close()` added to the port (T7 departure). Departures T1–T4 and the "(hook)" entries
+record a plan-sync limitation with wrapped `Files:` lines, not changes to the plan.

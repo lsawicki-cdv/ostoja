@@ -361,3 +361,4 @@ No UI reaches the cloud before its use case, adapter and fake exist.
   - Done when: `just check` passes.
 
 Feature review: PASS — 4a411cf
+Consistency review: PASS — 90554ec
