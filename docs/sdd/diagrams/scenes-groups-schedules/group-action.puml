@@ -1,0 +1,37 @@
+@startuml
+title scenes-groups-schedules: act on a channel group (ADR-0017)
+participant "GroupListScreen" as screen
+participant "confirmSubject\n(ui/confirm_action.dart)" as confirm
+participant "GroupListController" as ctrl
+participant "PendingTracker\n(groups' own instance)" as tracker
+participant "ExecuteGroupAction" as uc
+participant "SuplaCloudRestClient\n(ChannelGroupRepository)" as rest
+participant "Supla Cloud" as cloud
+
+== Poll while the Groups tab is shown and on top ==
+ctrl -> rest : listGroups()
+rest -> cloud : GET /api/3/channel-groups?include=location,state
+cloud --> rest : groups; state = {memberId: member state}
+rest --> ctrl : List<ChannelGroup>, members parsed by the group's function
+ctrl -> tracker : onGroupRefresh(groups, startedAt)
+ctrl -> screen : GroupSummary, e.g. "2 of 3 on · 1 offline"
+
+== Action ==
+screen -> confirm : button (kind offered by the group)
+alt group.function.needsConfirmation(kind)
+  confirm -> screen : "<Verb> <group>?"
+end
+confirm -> ctrl : act(group, action)
+ctrl -> uc : ExecuteGroupAction(id, action)
+uc -> rest : execute(id, action)
+rest -> cloud : PATCH /api/3/channel-groups/{id} {"action": ...}
+alt 202 (no per-member result)
+  cloud --> rest : accepted
+  ctrl -> tracker : start(group id, action)
+  ctrl -> ctrl : poll.refreshNow()
+  note over tracker : pending until every online member\nmatches; "Not confirmed by the device" after 30 s
+else other 4xx
+  rest --> ctrl : ActionRejected
+  ctrl -> screen : message on the card
+end
+@enduml

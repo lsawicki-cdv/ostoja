@@ -1,0 +1,48 @@
+@startuml
+title scenes-groups-schedules: run and stop a scene (ADR-0016, ADR-0017)
+participant "SceneListScreen" as screen
+participant "confirmSubject\n(ui/confirm_action.dart)" as confirm
+participant "SceneListController" as ctrl
+participant "RunScene /\nInterruptScene" as uc
+participant "SuplaCloudRestClient\n(SceneRepository)" as rest
+participant "Supla Cloud" as cloud
+
+== Poll while the Scenes tab is shown and on top ==
+ctrl -> uc : ListScenes()
+uc -> rest : listScenes()
+rest -> cloud : GET /api/3/scenes?include=location,state
+cloud --> rest : scenes (hidden ones dropped by the adapter)
+rest --> ctrl : List<Scene> with SceneState
+ctrl -> screen : running scene: "Running · m:ss left",\ncounted down locally each second
+
+== Run ==
+screen -> confirm : Run on an enabled, idle scene
+confirm -> screen : "Run <scene>?"
+alt Cancel / back / tap outside
+  confirm --> screen : nothing sent
+else Run
+  confirm -> ctrl : run(scene)
+  ctrl -> uc : RunScene(id)
+  uc -> rest : execute(id)
+  rest -> cloud : PATCH /api/3/scenes/{id} {"action":"EXECUTE"}
+  alt 202
+    cloud --> rest : accepted
+    ctrl -> ctrl : poll.refreshNow()
+  else 409 (already running or outside its active hours)
+    cloud --> rest : refused
+    rest --> ctrl : ActionRejected("The scene is running or cannot run now.")
+    ctrl -> screen : the message on the card
+  else 401 / 403
+    rest --> ctrl : Unauthorized
+    ctrl -> screen : sign out with the reason
+  end
+end
+
+== Stop (never confirmed) ==
+screen -> ctrl : Stop on a running scene
+ctrl -> uc : InterruptScene(id)
+uc -> rest : interrupt(id)
+rest -> cloud : PATCH /api/3/scenes/{id} {"action":"INTERRUPT"}
+cloud --> rest : 202
+ctrl -> ctrl : poll.refreshNow()
+@enduml
