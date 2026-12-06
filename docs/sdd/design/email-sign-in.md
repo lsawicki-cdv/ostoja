@@ -1,13 +1,13 @@
-# Design: email-sign-in
+# Design — email-sign-in
 
 Status: draft
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-06-email-sign-in/research.md,
 docs/sdd/research/2026-12-06-email-sign-in/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-06-email-sign-in/analysis/findings/99-verification.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/threats/mobile-app-foundation.md,
-docs/sdd/design/channel-writes.md, docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md,
-docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
-docs/adr/0014-token-requires-channels-rw-checked-each-session.md
+docs/sdd/design/channel-writes.md, docs/sdd/threats/channel-writes.md, docs/sdd/design/ux-refresh.md,
+docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md, docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md,
+docs/adr/0005-flutter-app-structure-and-rest-client.md, docs/adr/0014-token-requires-channels-rw-checked-each-session.md
 
 ## 1. Problem
 
@@ -24,8 +24,8 @@ Goals:
   user types.
 - **G2: stay signed in.** The user stays signed in until they sign out, revoke access in Supla Cloud, or the
   session-start check fails, as with a PAT today.
-- **G3: what the phone keeps.** The password is never stored or logged. The phone keeps only a token with exactly
-  the four scopes of ADR-0014.
+- **G3: what the phone keeps.** Neither the password nor the e-mail is stored or logged. The phone keeps only a token
+  with exactly the four scopes of ADR-0014.
 - **G4: one PAT per install.** Each install keeps at most one live PAT of its own in the account: an e-mail sign-in
   deletes the PATs that earlier sign-ins on the same install created.
 - **G5: PAT sign-in stays.** Signing in with a pasted PAT keeps working as today, as the second option on the screen.
@@ -48,15 +48,17 @@ Non-goals:
   - Its answer holds `access_token`, `expires_in`, `target_url` and more. The token has every scope except
     `offline_access`, `state_webhook` and `mqtt_broker`, lasts about 1200 s, and cannot be refreshed.
   - `oauth-personal-tokens` (create, list, delete) accepts only such a webapp token, never a PAT.
-- **Refusals** (K4): 401 means a wrong e-mail or password. 429 `locked` comes after 3 failures for the same e-mail
-  and IP, and lasts 1200 s. 409 `disabled` means the account is not confirmed.
+- **Refusals** (K4): 401 means a wrong e-mail or password, 429 `locked` comes after 3 failures and lasts 1200 s, and
+  409 `disabled` means the account is not confirmed. The lock is keyed by e-mail and the client IP the account's
+  cloud sees. Behind `cloud.supla.org` that may be the broker's IP, not the phone's (research C7, unresolved).
 - **Tokens:** a PAT never expires (`expiresAt` 0), and every Supla token is `<random>.<base64(cloud url)>`
   (research G5), which `DecodeCloudAccount` already reads.
 - **Architecture:** Clean Architecture B (ADR-0005). `domain/` and `use_cases/` import no Flutter, no
   `package:http` and nothing from `entry/` (`architecture_test.dart`).
 - **Release builds** accept only `https://` (debug builds also allow `http://10.0.2.2`). The live suite's safe
   channel receives `STOP` only.
-- **Safety:** never print or commit the token, the password, the e-mail or the cloud host.
+- **Safety:** never print or commit the token, the password, the e-mail or the account's cloud host.
+  `cloud.supla.org` is Supla's public default, named in code and docs.
 
 ## 4. Options considered
 
@@ -105,8 +107,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
   - `deletePersonalToken(WebappSession, int id)`.
 - **New entities** (`domain/entities/personal_token.dart`):
   - `WebappSession(baseUrl, token)` is the short-lived webapp token and the account's cloud URL. Its `toString`
-    shows only the host. It is never stored, and it is a separate type from `CloudAccount`, so it cannot reach
-    `AccessTokenStore.save`.
+    shows neither the token nor the host. It is never stored, and it is a separate type from `CloudAccount`, so it
+    cannot reach `AccessTokenStore.save`.
   - `PersonalToken(id, name)` is an entry in the account's PAT list.
 - **New exception `SignInRefused(reason)`**, with `reason` one of `wrongCredentials`, `locked` or `notConfirmed`. It
   lives in the port file, next to the port, as `MissingScopes` lives next to `SaveAccessToken`. It implements
@@ -116,37 +118,56 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
   first use and kept in secure storage under `ostoja.installId`. `clear()` does not remove it, so sign-out keeps it,
   and uninstalling removes it (`allowBackup="false"`).
 
-### 5.2 Use case `SignInWithPassword`
+### 5.2 URLs
+
+- **`parseCloudUrl(String text, {required bool allowCleartext}) -> Uri`** becomes a top-level function in
+  `use_cases/decode_cloud_account.dart`. It holds the URL rules `DecodeCloudAccount` applies today:
+  - http or https only, and `http` only when cleartext is allowed;
+  - a host is required, and user info is refused.
+
+  It throws the existing `UrlNeeded`, `CleartextRejected` and `SuspiciousAddress`. `DecodeCloudAccount` calls it
+  and behaves as before.
+- **`sameCloud(Uri a, Uri b) -> bool`**, in the same file: true when scheme, lower-cased host and effective port
+  (443 for https, 80 for http when no port is given) are equal. Path, query and a trailing slash are ignored.
+
+### 5.3 Use case `SignInWithPassword`
 
 `use_cases/sign_in_with_password.dart`, built from `PasswordSignIn`, `AccessTokenStore`, `DecodeCloudAccount` and
-`SaveAccessToken`. `call(server, email, password) -> CloudAccount` runs:
+`SaveAccessToken`. `call(Uri server, String email, String password) -> CloudAccount` runs:
 
 1. `name = 'Ostoja · ${await store.installId()}'`.
 2. `session = signIn(server, email, password)`. `SignInRefused`, `NotReachable` and `ServerError` pass through.
-3. `(id, token) = createPersonalToken(session, name, requiredScopes)`.
-4. `account = decodeCloudAccount(token)`, which gives the cloud URL from the PAT's suffix. Its exceptions, a
-   suspicious address or a refused cleartext URL, become `ServerError('Unexpected answer from the cloud.')`. The URL
-   decoded from the PAT must equal `session.baseUrl`; otherwise the result is also `ServerError`, and the PAT is
-   never used.
-5. `saveAccessToken(account)` checks the four scopes with `token-info` and saves the account (`MissingScopes`
+3. **Check where the session lives** (threats T2, §7). When `server` is the default `https://cloud.supla.org`, the
+   session's host must be `cloud.supla.org` or end with `.supla.org`. Otherwise the result is
+   `ServerError('Unexpected answer from the cloud.')` and nothing more is sent.
+4. `(id, token) = createPersonalToken(session, name, requiredScopes)`.
+5. `account = decodeCloudAccount(token)`, which gives the cloud URL from the PAT's suffix.
+   - Its exceptions, a suspicious address or a refused cleartext URL, become
+     `ServerError('Unexpected answer from the cloud.')`.
+   - If `sameCloud(account.baseUrl, session.baseUrl)` is false, the result is `CloudMismatch(host)`, a new exception
+     next to `SignInRefused` carrying the PAT's host. Its message is "The server reports its address as `<host>`.
+     Enter `<host>` as the server." This happens when an "Other server" address differs from the address the cloud
+     is configured with. The PAT is never used against the other host.
+6. `saveAccessToken(account)` checks the four scopes with `token-info` and saves the account (`MissingScopes`
    passes through).
-6. Best effort, with every failure ignored: for each `personalTokens(session)` entry with the same `name` and an id
-   other than the new PAT's, `deletePersonalToken(session, id)`.
-7. Return `account`. `session` goes out of scope and expires in the cloud.
+7. If step 5 or 6 fails, `deletePersonalToken(session, id)` is attempted, best effort, so an unsaved PAT does not
+   stay in the account. The original error is then rethrown.
+8. Best effort, with every failure ignored: for each `personalTokens(session)` entry with the same `name` and an id
+   other than `id`, `deletePersonalToken(session, id)`.
+9. Return `account`. `session` goes out of scope and expires in the cloud.
 
-A failure after step 3 leaves the new PAT unsaved. It carries the install's name, so the next e-mail sign-in deletes
-it.
+### 5.4 Adapter `SuplaPasswordSignInClient`
 
-### 5.3 Adapter `SuplaPasswordSignInClient`
-
-`entry/adapters/supla_password_sign_in_client.dart` implements `PasswordSignIn` with its own `http.Client`, created
-for one sign-in attempt and closed after it. Requests:
-
+- **Construction:** `entry/adapters/supla_password_sign_in_client.dart` implements `PasswordSignIn`.
+  - Constructor: `SuplaPasswordSignInClient({required bool allowCleartext, Duration timeout = 10 s, http.Client?
+    httpClient})`.
+  - One instance serves one sign-in attempt. `close()` releases its `http.Client`, and `SignInController` calls it
+    when the attempt ends.
 - **`signIn`:** `POST <server>/api/webapp-auth` with the JSON body `{"username": email, "password": password}`.
   Answers:
   - 200 with `access_token` and `target_url`: `WebappSession(target_url, access_token)`. A missing `target_url`
-    means the server itself. `target_url` is parsed by the same URL rules as `DecodeCloudAccount`: https only unless
-    cleartext is allowed, and no user info. A failure is `ServerError`.
+    means the server itself. `target_url` goes through `parseCloudUrl(…, allowCleartext)`, and a failure is
+    `ServerError`.
   - 401: `wrongCredentials`. 429: `locked`. 409: `notConfirmed`.
   - Other statuses map as in `SuplaCloudRestClient`: 5xx and other 4xx to `ServerError`, transport errors to
     `NotReachable`.
@@ -163,82 +184,95 @@ for one sign-in attempt and closed after it. Requests:
 - **What the adapter keeps out of errors:** no request or answer body, header, e-mail, password or token appears in
   an exception message.
 
-### 5.4 Sign-in screen and controller
+### 5.5 Sign-in screen and controller
 
 - **Two modes, e-mail first.** `SignInScreen` opens in e-mail mode. A text button, "Sign in with an access token
-  instead", switches to today's token form, unchanged. The token form's matching button is "Sign in with e-mail
-  instead".
+  instead", switches to today's token form, whose fields, texts and host confirmation stay as they are. The token
+  form's matching button is "Sign in with e-mail instead".
 - **E-mail mode fields:**
   - E-mail, with `keyboardType: emailAddress`, `autocorrect: false` and the autofill hint `email`.
   - Password, with `obscureText: true`, `enableSuggestions: false`, `autocorrect: false` and the autofill hint
     `password`. It has no paste button, so the clipboard is never read; keyboard paste and password managers work.
   - Server: the line "Server: cloud.supla.org" with an "Other server" button. The button shows a URL field, checked
-    by the same URL rules as `DecodeCloudAccount`.
+    with `parseCloudUrl` when "Sign in" is tapped. The checks give "Enter a valid server URL starting with
+    https://", "Only https:// server URLs are accepted." and "This server address looks suspicious".
 - **Before sending:** above the button the screen states "Your e-mail and password will be sent to `<host>`.",
   using the host from the server field (threats T2). The "Sign in" button stays disabled while the e-mail or password
   is empty, or a request is in flight.
 - **`SignInController`** gains:
   - `setEmail`, `setPassword` and `setServer`;
-  - `signInWithPassword()`, which calls `SignInWithPassword` and on success calls `onSignedIn(account)` as the token
-    path does;
+  - `signInWithPassword()`, which builds a `SignInWithPassword` with a fresh client from `passwordSignInFactory`,
+    runs it, closes the client, and on success calls `onSignedIn(account)` as the token path does;
   - `mode` (`email` or `token`), defaulting to `email`.
 
-  The password is held only in the `TextEditingController` and in the call. The controller clears its copy when the
-  call returns.
+  The password is held only in the password field and in the call: the controller drops its copy when the call
+  returns. After a failure the fields keep their text, so the user can correct and retry. The e-mail is not stored
+  or pre-filled at the next sign-in.
 - **Messages:**
 
   | Outcome | Message |
   | --- | --- |
   | `wrongCredentials` | "Wrong e-mail or password." |
-  | `locked` | "Too many failed attempts. Supla Cloud blocks sign-in from this network for 20 minutes." |
+  | `locked` | "Too many failed attempts. Supla Cloud blocks sign-in for this e-mail for 20 minutes." |
   | `notConfirmed` | "This Supla account is not activated yet. Open the link in the e-mail from Supla." |
-  | `MissingScopes` | `missingScopesText`, as today |
+  | `CloudMismatch` | its message (§5.3 step 5) |
+  | `MissingScopes` | "Supla Cloud gave the new token fewer permissions than needed: `<names>`." |
   | Other `DomainError` | its message |
   | Anything else | the fixed text "Could not sign in" (threats T1) |
 
-- **Revoke hint:** the footer text becomes: "Signing in with e-mail adds an access token named `Ostoja · <id>` to
-  your Supla Cloud account (Security → Personal access tokens). Signing out keeps it there until you sign in with
-  e-mail again on this phone, or revoke it." `<id>` is the install id, read from the store when the screen opens.
-  The line about revoking a pasted token stays.
-- **`OstojaApp`:** builds a `SignInWithPassword` with a new `SuplaPasswordSignInClient` per attempt, through a
-  `passwordSignInFactory` parameter, as `restClientFactory` works. `main.dart` passes the production factory.
-  - The default server comes from `OstojaApp.defaultSignInServer`, `https://cloud.supla.org` in production.
-  - Patrol passes the fake cloud's address through `--dart-define`, as it does the token today.
+- **Revoke hint:** the footer, shown in both modes, becomes: "Signing in with e-mail adds an access token named
+  `Ostoja · <id>` to your Supla Cloud account (Security → Personal access tokens). Signing out keeps it there until
+  you sign in with e-mail again on this phone, or revoke it." `<id>` is the install id, read from the store when the
+  screen opens. The existing line about revoking a pasted token stays.
+- **`OstojaApp` wiring:**
+  - New parameters `passwordSignInFactory` (`PasswordSignIn Function()`, alongside `clientFactory`) and
+    `defaultSignInServer` (`Uri`, default `https://cloud.supla.org`).
+  - `main.dart` passes `() => SuplaPasswordSignInClient(allowCleartext: kDebugMode)`.
+  - Patrol passes the fake cloud's address as the default server, plus its e-mail and password, through the new
+    `--dart-define`s `FAKE_CLOUD_EMAIL` and `FAKE_CLOUD_PASSWORD` next to `FAKE_CLOUD_TOKEN`. The `just ux` recipe
+    reads them from `serve.dart`'s output.
 
-### 5.5 Fake cloud
+### 5.6 Fake cloud
 
-- **Start parameters:** `FakeSuplaCloud.start` gains `email` and `password`, both optional. When they are set,
-  `POST /api/webapp-auth` is served. It answers:
-  - for the right credentials, 200 with a fresh webapp token, which is `<random>.<base64 advertise url>`, along with
-    `expires_in` 1200 and `target_url`;
+- **Start parameters:** `FakeSuplaCloud.start` gains:
+  - `email` and `password`, both optional;
+  - `advertiseUrl`, which defaults to the server's own `url` and is set by `serve.dart` from `--advertise-url`. The
+    webapp tokens, `target_url` and the PATs the fake mints use it.
+- **`POST /api/webapp-auth`** is served when `email` and `password` are set. It answers:
+  - for the right credentials, 200 with a fresh webapp token, which is `<random>.<base64 advertiseUrl>`, along with
+    `expires_in` 1200 and `target_url` = `advertiseUrl`;
   - otherwise 401, or 429 `locked` after 3 consecutive failures, until `/_control/reset`;
   - 409 when `/_control/account-disabled` is set.
 - **PAT routes:** `GET`, `POST` and `DELETE /api/3/oauth-personal-tokens` accept only a webapp token, and answer 403
   to a PAT.
   - `POST` validates the name and the scope string, and returns `{id, name, token}`. The new token is
-    `<random>.<base64 advertise url>`.
+    `<random>.<base64 advertiseUrl>`.
   - A created PAT is accepted as a bearer token with its scopes, so `token-info` returns them.
   - `DELETE` removes the token, which then gets 401.
+- **Answers are built in memory.** They are not recorded fixtures: the cloud's `webapp-auth` and PAT answers carry
+  live secrets, and the fields used are those in the cloud's source (research K1, K9).
 - **Unchanged:** the token passed to `start(token:)` still works as today.
 - **`/_control/` additions:** the new `account-disabled` control. `GET /_control/personal-tokens` lists names and
   ids for assertions.
-- **`bin/serve.dart`:** prints a made-up e-mail and a random password next to the token, for `just ux`.
+- **`bin/serve.dart`:** prints `email:` (a made-up address) and `password:` (random) lines next to `token:`.
 
-### 5.6 Live suite
+### 5.7 Live suite
 
 - **New opt-in test:** `test/live/supla_cloud_live_test.dart` gains a test that runs only when both
-  `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` are set, and is skipped otherwise. It:
-  1. runs `SignInWithPassword` against `https://cloud.supla.org`, with a test-only install id `live-test`, so the
-     PAT is named `Ostoja · live-test`;
-  2. checks the four scopes with `token-info`;
-  3. signs in again, which deletes the first PAT, and checks through `personalTokens` that only the second PAT
-     remains;
-  4. deletes the second PAT with that session.
+  `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` are set, and is skipped otherwise. It uses an in-memory store
+  whose `installId()` returns `live-test`, so the PAT is named `Ostoja · live-test`. Against
+  `https://cloud.supla.org` it:
+  1. runs `SignInWithPassword` and checks the four scopes with `token-info`;
+  2. runs `SignInWithPassword` again, which deletes the first PAT;
+  3. opens its own session with `PasswordSignIn.signIn`, checks with `personalTokens` that exactly one
+     `Ostoja · live-test` PAT remains, and deletes it.
+
+  That makes three password POSTs, all with the right password.
 - **What it sends:** no action. It prints nothing about the account.
 - **Setup:** `just live` still requires `OSTOJA_LIVE_TOKEN`. `docs/development-setup.md` §8 documents the two
   optional variables in `~/.config/ostoja.env` (mode 600).
 
-### 5.7 Docs
+### 5.8 Docs
 
 - **CLAUDE.md:** the Supla Cloud facts gain `POST /api/webapp-auth` and the PAT routes. The safety rules add the
   password and the e-mail to what is never printed or committed.
@@ -252,13 +286,14 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Layer | Directory | New or changed |
 | --- | --- | --- |
 | Domain / Entities | `lib/domain/entities/` | `personal_token.dart`: `WebappSession`, `PersonalToken` |
-| Domain / Repositories (ports) | `lib/domain/repositories/` | `password_sign_in.dart`: `PasswordSignIn`, `SignInRefused`; `access_token_store.dart`: `installId()` |
-| UseCases | `lib/use_cases/` | `SignInWithPassword` (new); `DecodeCloudAccount` exposes its URL check as `parseCloudUrl(text, allowCleartext)` for the server field and `target_url` |
+| Domain / Repositories (ports) | `lib/domain/repositories/` | `password_sign_in.dart`: `PasswordSignIn`, `SignInRefused`, `CloudMismatch`; `access_token_store.dart`: `installId()` |
+| UseCases | `lib/use_cases/` | `SignInWithPassword` (new); `parseCloudUrl` and `sameCloud` in `decode_cloud_account.dart` |
 | Entry / Adapters | `lib/entry/adapters/` | `SuplaPasswordSignInClient` (new); `SecureAccessTokenStore.installId`; the shared transport-error helper |
 | Entry / Framework | `lib/entry/flutter/sign_in/` | `SignInScreen` (e-mail mode), `SignInController` |
 | Entry / Config | `lib/entry/config/app.dart`, `lib/main.dart` | `passwordSignInFactory`, `defaultSignInServer` |
 | Tests | `test/unit`, `test/widget`, `test/integration`, `test/goldens`, `patrol_test`, `test/live` | see §8 |
-| Fake cloud | `packages/supla_fake_cloud` | `webapp-auth`, PAT routes, controls, `serve.dart` |
+| Fake cloud | `packages/supla_fake_cloud` | `webapp-auth`, PAT routes, `advertiseUrl`, controls, `serve.dart` |
+| Tooling | `justfile` | the `ux` recipe passes `FAKE_CLOUD_EMAIL` and `FAKE_CLOUD_PASSWORD` |
 
 ## 7. Security-relevant surface
 
@@ -266,23 +301,33 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
   - the e-mail, password and server address typed by the user;
   - the `webapp-auth` answer (`access_token`, `target_url`);
   - the PAT list and the created PAT, all parsed defensively.
-
-  `target_url` and the PAT's cloud URL come from the server, so both must pass the URL rules and must agree (§5.2
-  step 4).
 - **Trust boundaries:**
   - phone ↔ the sign-in server over HTTPS, with platform certificate validation as today;
   - sign-in server ↔ the account's cloud, which is Supla's broker forwarding the password, outside Ostoja's control;
-  - phone ↔ the account's cloud for the PAT routes;
+  - phone ↔ the account's cloud for the PAT routes and `token-info`;
   - developer machine ↔ the real cloud in the opt-in live test.
+- **Host confirmation (threats T2):**
+  - The user sees and accepts the sign-in server before the password is sent.
+  - The account's cloud is not shown. It comes from that server's HTTPS answer (`target_url`), and the app uses it
+    only when it is a `*.supla.org` host (for the default server) and equals the URL in the minted PAT (§5.3 steps 3
+    and 5).
+  - The pasted-token path keeps its confirmation unchanged.
 - **Secrets:**
   - **The password.** It is held in memory for one sign-in, sent only in the body of one POST to the host shown on
     screen, and never stored, logged, put in an error text or put on the clipboard by the app.
+  - **The e-mail.** Personal data, held like the password and never stored.
   - **The webapp token.** It has every scope but three (account, devices, client apps, PATs …) and lasts about
     20 min. It is held in memory for one sign-in, never stored, and left to expire.
   - **The PAT.** Exactly four scopes, never expires, stored as today (ADR-0015).
   - **The live suite's password.** It sits in `~/.config/ostoja.env` (mode 600) next to the token.
-- **Brute force:** the cloud locks an e-mail and IP pair after 3 failures. The app adds no retry: one tap sends one
-  attempt.
+- **Least privilege:** during one sign-in the app holds the webapp token's broad scopes. It uses them only for the
+  three PAT routes, and it keeps only the four-scope PAT.
+- **Brute force and lockout:** the app adds no retry; one tap sends one attempt.
+  - Whether the cloud's lock (3 failures, 1200 s) is per phone IP or shared behind Supla's broker is unresolved
+    (research C7, §12). If shared, anyone could lock an account's e-mail sign-in for 20 minutes with three wrong
+    passwords through `cloud.supla.org`.
+  - Pasting a PAT still works during a lock. This is a lockout (denial of service) consideration for the threat
+    model.
 - **Network exposure:** unchanged. The app opens no ports.
 - **PSP §3 data:** the PSP §3 table is still empty. This feature adds the account's e-mail (personal data) and
   password (credential).
@@ -294,15 +339,18 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 | Level | What |
 | --- | --- |
-| Unit | `SignInWithPassword` with in-memory fakes: step order, the PAT name, exactly the four scopes, deleting only same-name, other-id PATs, ignored delete failures, a URL mismatch giving `ServerError`, refusals passing through; `parseCloudUrl`; `SecureAccessTokenStore.installId` (created once, kept by `clear`) |
-| Adapter edge cases (`MockClient`) | `webapp-auth` 200/401/409/429/500, a missing `target_url`, an http `target_url` in release mode, bodies that cannot be decoded, PAT create/list/delete bodies and statuses, no secret in any error message |
+| Unit | `SignInWithPassword` with in-memory fakes: step order, the PAT name, exactly the four scopes, the `*.supla.org` check, `CloudMismatch`, deleting the new PAT when save fails, deleting only same-name other-id PATs, ignored delete failures, refusals passing through; `parseCloudUrl` and `sameCloud`; `SecureAccessTokenStore.installId` (created once, kept by `clear`); `SignInController`: mode defaults to e-mail, the client is closed after each attempt, and the password copy is dropped after the call |
+| Adapter edge cases (`MockClient`) | `webapp-auth` 200/401/409/429/500, a missing `target_url`, an http `target_url` with cleartext off, bodies that cannot be decoded, PAT create/list/delete bodies and statuses, no secret in any error message |
 | Integration (fake cloud, `test()`) | Full sign-in against the fake: the created PAT lists channels, a second sign-in deletes the first PAT, the lock after 3 failures, 409 |
-| Fake-cloud package | The new routes and controls, a PAT refused on the PAT routes, a deleted PAT refused |
-| Widget | E-mail mode first, mode switch, button enablement, host line, "Other server" validation, each message, the token form unchanged |
-| Golden | The sign-in screen's e-mail mode, light and dark (the token-mode golden stays) |
-| Patrol (`just ux`) | One test signs in with the fake's e-mail and password and reaches the list; the existing tests keep the token helper |
-| Live (opt-in) | §5.6 |
+| Fake-cloud package | The new routes and controls, `advertiseUrl`, a PAT refused on the PAT routes, a deleted PAT refused |
+| Widget | E-mail mode first, mode switch, button enablement, host line, "Other server" validation, each message, the footer, the token form unchanged; `app_test.dart` sign-in cases switch to token mode first |
+| Accessibility | `accessibility_test.dart` checks the sign-in screen in both modes, light and dark |
+| Golden | New goldens for the e-mail mode, light and dark. The token-mode goldens are regenerated for the new footer. |
+| Patrol (`just ux`) | One test signs in with the fake's e-mail and password and reaches the list; the `_signIn` helper switches to token mode first |
+| Live (opt-in) | §5.7 |
 | Architecture | `architecture_test.dart` unchanged and passing |
+
+The new endpoints have no recorded fixture. Their contract test is the opt-in live test (§5.6, §5.7, §11).
 
 ## 9. Open questions
 
@@ -314,8 +362,15 @@ None. The engineer answered the purpose, session length, approach, earlier PATs,
 - **The sign-in screen opens in e-mail mode.**
   - Before: it asked only for a PAT.
   - Now: it opens with e-mail and password; the token form is one tap away.
-  - Who relies on it: users, the Patrol `_signIn` helper, the sign-in widget tests and the golden.
-  - Consequence: the Patrol helper and the widget tests switch to token mode first, and the golden is regenerated.
+  - Who relies on it: users, the Patrol `_signIn` helper, `sign_in_screen_test.dart`, `app_test.dart` (signs in
+    through the screen), `accessibility_test.dart` and the sign-in goldens.
+  - Consequence: the helper and the tests switch to token mode first, the accessibility test covers both modes, and
+    the goldens are regenerated.
+- **The sign-in footer changes.**
+  - Before: it said only how to revoke a pasted token.
+  - Now: it also names the `Ostoja · <id>` token an e-mail sign-in creates, in both modes.
+  - Who relies on it: the sign-in widget test that checks the revoke text.
+  - Consequence: that test checks both lines.
 - **E-mail sign-ins create PATs in the account.**
   - Before: the app never wrote to the account's PAT list.
   - Now: an e-mail sign-in creates `Ostoja · <install id>` and deletes the install's earlier ones.
@@ -325,28 +380,45 @@ None. The engineer answered the purpose, session length, approach, earlier PATs,
 - **The app stores an install id.**
   - Before: the store held only the URL and the token.
   - Now: it also holds `ostoja.installId`, which survives sign-out.
-  - Who relies on it: the backup exclusions (`android_config_test.dart`).
-  - Consequence: no change there. The key is in secure storage, which is already excluded from backup.
+  - Who relies on it:
+    - the backup exclusions (`android_config_test.dart`), which need no change: the key is in secure storage,
+      already excluded from backup;
+    - every implementation of `AccessTokenStore`, such as `MemoryStore` in `app_test.dart` and the use-case test
+      fakes.
+  - Consequence: each of those gains `installId()`.
 - **The fake cloud gains routes.**
   - Before: one fixed bearer token, and no `webapp-auth` or PAT routes.
-  - Now: it has the §5.5 routes and controls, and `serve.dart` also prints an e-mail and a password.
-  - Who relies on it: the integration and fake-cloud tests, and `just ux`.
-  - Consequence: existing tests keep working, because `start(token:)` is unchanged.
+  - Now: it has the §5.6 routes and controls, and `serve.dart` also prints an e-mail and a password.
+  - Who relies on it: the integration and fake-cloud tests, the `just ux` recipe and the Patrol tests.
+  - Consequence: existing tests keep working, because `start(token:)` is unchanged. The `ux` recipe parses the two
+    new lines and passes them as `--dart-define`s.
 - **The live suite has an opt-in password test.**
   - Before: it used only the PAT.
   - Now: with the two variables set, it signs in and creates and deletes PATs on the account.
-  - Who relies on it: the engineer's account.
-  - Consequence: each run adds an `Ostoja · live-test` PAT and removes it. Three wrong passwords lock sign-in from
-    the machine's IP for 20 minutes.
+  - Who relies on it: the engineer's account and `~/.config/ostoja.env`.
+  - Consequence: each run adds `Ostoja · live-test` PATs and removes them. The file now holds the account password.
+    Three wrong passwords lock e-mail sign-in for 20 minutes.
 
 ## 11. Effect on existing specs
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "The user pastes a PAT." | stale | The user signs in with e-mail and password, from which the app creates its own PAT, or pastes a PAT (email-sign-in §5.2, §5.4; ADR-0015) |
+| docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "Non-goals (each is a later roadmap milestone): iOS build; native SRPC protocol and live push updates; e-mail/Access ID or OAuth login" | stale | E-mail sign-in is a goal of email-sign-in (G1); Access ID and OAuth login stay later milestones |
+| docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "AccessTokenStore    load() -> CloudAccount?;  save(CloudAccount);  clear()" | stale | `AccessTokenStore` also has `installId()`; a new port `PasswordSignIn` signs in with e-mail and password and manages the account's PATs (email-sign-in §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in | "The user pastes a PAT." … "This happens before any request, so the screen can show the host for confirmation (threats T2)" | stale | The user signs in with e-mail and password, from which the app creates its own PAT, or pastes a PAT. For e-mail sign-in the user confirms the sign-in server; the account's cloud comes from that server's answer and must be a `*.supla.org` host (default server) and equal the URL in the minted PAT (email-sign-in §5.3, §7; ADR-0015) |
+| docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "It serves `/token-info`, `/channels`, `/channels/states` and `PATCH /channels/{id}` from JSON fixtures; checks the bearer token" | stale | It also serves `POST /api/webapp-auth` and the `oauth-personal-tokens` routes, built in memory, and accepts the webapp tokens and PATs it mints (email-sign-in §5.6) |
+| docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`" (Domain / Repositories row); "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, …" (UseCases row); "`SuplaCloudRestClient` (…), `SecureAccessTokenStore` (…)" (Entry / Adapters row) | stale | Also `PasswordSignIn` (port), `SignInWithPassword` (use case) and `SuplaPasswordSignInClient` (adapter) (email-sign-in §6) |
 | docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Inputs:** the pasted PAT and the cloud URL decoded from it (or typed)" | stale | Also the e-mail, the password and the sign-in server address, and the `webapp-auth` answer (email-sign-in §7) |
-| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Secrets:** the PAT (control of the account's channels within its scopes; never expires)." | stale | Also the password and the short-lived webapp token, held in memory for one sign-in and never stored (email-sign-in §7) |
-| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "The same contract tests, tagged `live`, run on demand against the real cloud with a token" | stale | An opt-in live test also uses the account's e-mail and password, creating and deleting a PAT (email-sign-in §5.6) (ADR, not annotated) |
+| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Secrets:** the PAT (control of the account's channels within its scopes; never expires)." | stale | Also the password, the e-mail and the short-lived webapp token, held in memory for one sign-in and never stored (email-sign-in §7) |
+| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Least privilege:** the app requests and checks only `channels_r`, `channels_ea`, `locations_r`" | stale | During an e-mail sign-in the app holds the webapp token's broad scopes, uses them only for the PAT routes and keeps only the four-scope PAT (email-sign-in §7) |
+| docs/sdd/design/mobile-app-foundation.md | 5.5 Feedback loop | "`just live` … (`OSTOJA_LIVE_TOKEN`, `OSTOJA_LIVE_SAFE_CHANNEL_ID`, …)" | stale | Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in live test (email-sign-in §5.7) |
+| docs/sdd/threats/mobile-app-foundation.md | Discussion (changes the plan carries) | "on sign-in, show the cloud host decoded from the token and require confirmation before the first request (T2)" | stale | Still true for a pasted token. For e-mail sign-in the sign-in server is shown and confirmed before the password is sent; the account's cloud is accepted only as described in email-sign-in §7 |
+| docs/sdd/plan/mobile-app-foundation.md | T8 step 2 | "`bin/serve.dart --port <p> --advertise-url <url>` prints a test token … which is the only token it accepts" | stale | It also prints an e-mail and password, and accepts the webapp tokens and PATs minted through them (email-sign-in §5.6) |
+| docs/sdd/design/ux-refresh.md | 5.5 Meter, history and sign-in screens | "Sign-in: the token field, host confirmation and errors inside one card, centred, with the app name above; texts and field labels unchanged." | stale | The card opens on e-mail, password and server, with the token form one tap away; the footer names the `Ostoja · <id>` token (email-sign-in §5.5) |
+| docs/sdd/threats/channel-writes.md | W9 | "Covered by the live suite sending no `PUT` (only the `token-info` scope check)" | stale | The live suite still sends no `PUT`; its opt-in e-mail test also creates and deletes `Ostoja · live-test` PATs, and `~/.config/ostoja.env` may hold the account password (email-sign-in §5.7) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "The same contract tests, tagged `live`, run on demand against the real cloud with a token" | stale | An opt-in live test also uses the account's e-mail and password, creating and deleting a PAT (email-sign-in §5.7) (ADR, not annotated) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "`packages/supla_fake_cloud`, a Dart HTTP server replaying sanitised fixtures recorded from the real cloud" | stale | The `webapp-auth` and PAT answers are built in memory from the cloud's source, not recorded (they carry live secrets) (email-sign-in §5.6) (ADR, not annotated) |
+| docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "each new endpoint is added with a fake-cloud fixture and a contract test" | stale | `webapp-auth` and the PAT routes have no recorded fixture; their contract test is the opt-in live test, skipped without the e-mail and password (email-sign-in §5.6, §5.7) (ADR, not annotated) |
 
 ADR-0014's decision on how the user gets the PAT changes: ADR-0015 supersedes it (§5). ADR-0002 is already
 superseded by ADR-0014.
@@ -361,8 +433,12 @@ superseded by ADR-0014.
   - `DELETE /<id>` removes the token.
 
   This is from code read in the M1 research (`cloudrest-auth.md` §3.3) and is not run; the live test verifies it.
-- A PAT made through `webapp-auth` on `cloud.supla.org` carries the account's own cloud URL (`svrN`) in its suffix,
-  equal to `target_url`.
+- A PAT minted through `cloud.supla.org` carries the account's own cloud URL, a `*.supla.org` host equal to
+  `target_url`, in its suffix.
+- A self-hosted cloud reached through "Other server" encodes in its PATs the same scheme, host and port the user
+  typed. If not, sign-in stops with `CloudMismatch` naming the address to type.
+- The cloud's lock after 3 failures is per e-mail and the phone's IP. Behind Supla's broker it may instead be shared
+  by every brokered sign-in, or may never fire (research C7). The app's behaviour does not depend on which.
 - The webapp token expires on its own after about 20 minutes. Supla offers no logout call that the app should make.
 - Supla keeps `webapp-auth` and the PAT routes open to non-browser clients. If not, e-mail sign-in fails with a
   message, and PAT sign-in still works.
