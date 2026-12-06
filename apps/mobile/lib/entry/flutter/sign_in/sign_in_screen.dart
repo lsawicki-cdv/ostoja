@@ -24,8 +24,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
-    // The controller clears its own copy when it is disposed (threats E1).
-    _password.clear();
     _token.dispose();
     _url.dispose();
     _email.dispose();

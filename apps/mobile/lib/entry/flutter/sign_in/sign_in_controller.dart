@@ -10,8 +10,9 @@ import '../../../use_cases/sign_in_with_password.dart';
 
 enum SignInMode { email, token }
 
-/// State of the sign-in screen: decode the token, let the user confirm the
-/// host (threats T2), then verify and save.
+/// State of the sign-in screen. E-mail sign-in is the default; the token form
+/// is one tap away: decode the token, let the user confirm the host
+/// (threats T2), then verify and save.
 class SignInController extends ChangeNotifier {
   SignInController({
     required this.decodeCloudAccount,
@@ -54,10 +55,10 @@ class SignInController extends ChangeNotifier {
   /// The token has no cloud address, so the URL field is shown.
   bool needsUrl = false;
 
-  /// A verification request is in flight.
+  /// A token verification or e-mail sign-in request is in flight.
   bool busy = false;
 
-  /// User-facing failure text; never contains the token.
+  /// User-facing failure text; never contains the token or the password.
   String? error;
 
   String get email => _email;

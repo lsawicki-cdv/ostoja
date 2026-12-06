@@ -350,7 +350,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        decode and compare it with the session (`CloudMismatch`), save, then delete the install's earlier PATs.
   - Done when: `just check` passes.
 
-- [ ] **T13: Sign-in comments made stale by the feature**
+- [x] **T13: Sign-in comments made stale by the feature**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`
   - Test first: none (comments, and removal of a no-op line); `just check` stays green.
