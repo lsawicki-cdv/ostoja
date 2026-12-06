@@ -30,6 +30,15 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
     because the longer hint pushes the button off the test surface.
   - Why: this is a plan-sync tooling issue: the hook did not read T3's multi-line `Files:` list.
   - Files: `apps/mobile/README.md`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/use_cases/save_access_token.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+- T4
+  - Planned: "`SuplaCloudRestClient` (… implements `SceneRepository` and `ChannelGroupRepository` …)" (design §5.2, T4)
+  - Done: `SuplaCloudRestClient` keeps the HTTP code as private methods. Two small private wrapper classes in the same
+    file implement `SceneRepository` and `ChannelGroupRepository` over the one client, and the client exposes them as
+    `scenes` and `groups`. `CloudClient.scenes` and `.groups` (T13) take those views. The scene 409 text comes from a
+    `conflictMessage` argument of `_send`.
+  - Why: the three ports each declare `execute`, and Dart has no overloading, so one class cannot implement them all.
+    The plan-sync hook also did not read T4's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_scenes_groups_test.dart`
 
 ## Findings
 
@@ -41,6 +50,9 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T3 code review 1 · Minor 1 — apps/mobile/README.md:10 is 166 characters, neighbours wrap at 120 — noted, not fixed: cosmetic, the README has no wrap check
 - T3 code review 1 · Minor 2 — the eight-scope string is one long literal in sanitiser.dart:8 and sanitiser_test.dart:198 — noted, not fixed: style only
 - T3 code review 1 · Minor 3 — live test name still says "four required scopes" (test/live/supla_cloud_live_test.dart:42) — noted, not fixed: T15 replaces that test
+- T4 code review 1 · Minor 1 — `_scene` and `_group` hard-cast `caption`, `userIconId`, `altIcon`, `enabled`, `functionId`, so one wrongly typed field makes the whole list `ServerError` instead of dropping that entry (supla_cloud_rest_client.dart ~165-250) — noted, not fixed: fail-safe, and the channel parser treats wrong types the same way; the design's dropped cases (bad id, no location) are met
+- T4 code review 1 · Minor 2 — `_send` gained `conflictMessage` for the scene 409; group and channel 409s keep the generic text, as designed — noted, not fixed: no change needed
+- T4 code review 1 · Minor 3 — the wrapper departure is clean; the reviewer could not read review.md — noted, not fixed: the T4 bullet is in Departures
 
 ## Summary
 

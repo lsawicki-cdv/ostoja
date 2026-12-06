@@ -8,17 +8,21 @@ import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
+import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
+import '../../domain/entities/scene.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
 import '../../domain/entities/weekly_schedule.dart';
 import '../../domain/errors/errors.dart';
+import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
+import '../../domain/repositories/scene_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import 'http_errors.dart';
 
@@ -87,7 +91,16 @@ class SuplaCloudRestClient
 
   @override
   Future<void> execute(int channelId, ChannelAction action) async {
-    final body = <String, Object>{
+    await _send(
+      'PATCH',
+      'channels/$channelId',
+      body: _actionBody(action),
+      isAction: true,
+    );
+  }
+
+  Map<String, Object> _actionBody(ChannelAction action) {
+    return <String, Object>{
       'action': switch (action) {
         TurnOn() => 'TURN_ON',
         TurnOff() => 'TURN_OFF',
@@ -120,7 +133,126 @@ class SuplaCloudRestClient
         'color_brightness': ?action.colorBrightness,
       },
     };
-    await _send('PATCH', 'channels/$channelId', body: body, isAction: true);
+  }
+
+  /// The scene routes as a [SceneRepository]; Dart cannot overload `execute`.
+  SceneRepository get scenes => _Scenes(this);
+
+  /// The group routes as a [ChannelGroupRepository].
+  ChannelGroupRepository get groups => _Groups(this);
+
+  Future<List<Scene>> _listScenes() => _read(
+    'scenes?include=location,state',
+    (list) => [for (final raw in (list as List)) ?_scene(raw)],
+  );
+
+  Future<void> _sceneAction(int sceneId, String name) async {
+    await _send(
+      'PATCH',
+      'scenes/$sceneId',
+      body: {'action': name},
+      isAction: true,
+      conflictMessage: 'The scene is running or cannot run now.',
+    );
+  }
+
+  static const _maxSceneLeft = Duration(hours: 24);
+  static const _sceneActionNames = {
+    'EXECUTE': SceneActionKind.execute,
+    'INTERRUPT': SceneActionKind.interrupt,
+  };
+
+  /// Null for a hidden or malformed entry; it is dropped.
+  Scene? _scene(Object? raw) {
+    if (raw is! Map || raw['hidden'] == true) return null;
+    final id = raw['id'];
+    final location = _location(raw);
+    if (id is! int || location == null) return null;
+    final state = raw['state'];
+    final executing = state is Map && state['executing'] == true;
+    final ms = state is Map ? state['millisecondsToEnd'] : null;
+    return Scene(
+      id: id,
+      caption: raw['caption'] as String? ?? '',
+      location: location,
+      enabled: raw['enabled'] as bool? ?? false,
+      userIconId: raw['userIconId'] as int?,
+      altIcon: raw['altIcon'] as int? ?? 0,
+      actions: {
+        if (raw['possibleActions'] case final List list)
+          for (final item in list)
+            if (item is Map && item['name'] is String)
+              ?_sceneActionNames[item['name']],
+      },
+      state: !executing
+          ? const SceneIdle()
+          : SceneRunning(
+              left: ms is! num || ms == 0
+                  ? null
+                  : Duration(
+                      milliseconds: ms.toInt().clamp(
+                        0,
+                        _maxSceneLeft.inMilliseconds,
+                      ),
+                    ),
+            ),
+    );
+  }
+
+  /// The location, or null when the entry names none.
+  Location? _location(Map raw) {
+    final location = raw['location'];
+    final id = (location is Map ? location['id'] : null) ?? raw['locationId'];
+    if (id is! int) return null;
+    return Location(
+      id: id,
+      caption: (location is Map ? location['caption'] as String? : null) ?? '',
+    );
+  }
+
+  Future<List<ChannelGroup>> _listGroups() => _read(
+    'channel-groups?include=location,state',
+    (list) => [for (final raw in (list as List)) ?_group(raw)],
+  );
+
+  Future<void> _groupAction(int groupId, ChannelAction action) async {
+    await _send(
+      'PATCH',
+      'channel-groups/$groupId',
+      body: _actionBody(action),
+      isAction: true,
+    );
+  }
+
+  /// Null for a hidden or malformed entry; it is dropped.
+  ChannelGroup? _group(Object? raw) {
+    if (raw is! Map || raw['hidden'] == true) return null;
+    final id = raw['id'];
+    final location = _location(raw);
+    if (id is! int || location == null) return null;
+    final function = ChannelFunction.fromId(raw['functionId'] as int? ?? -1);
+    final state = raw['state'];
+    return ChannelGroup(
+      id: id,
+      caption: raw['caption'] as String? ?? '',
+      location: location,
+      function: function,
+      userIconId: raw['userIconId'] as int?,
+      altIcon: raw['altIcon'] as int? ?? 0,
+      actions: function == ChannelFunction.unsupported
+          ? const {}
+          : _actions(raw['possibleActions']),
+      members: [
+        if (state is Map)
+          for (final MapEntry(:key, :value) in state.entries)
+            if (key is String && int.tryParse(key) != null && value is Map)
+              GroupMember(
+                channelId: int.parse(key),
+                online: value['connected'] as bool? ?? false,
+                state: _state(function, Map<String, dynamic>.from(value)),
+              ),
+      ],
+    );
   }
 
   @override
@@ -604,6 +736,7 @@ class SuplaCloudRestClient
     CloudAccount? account,
     Map<String, Object?>? body,
     bool isAction = false,
+    String? conflictMessage,
   }) async {
     final acct = account ?? _account;
     final base = acct.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
@@ -627,9 +760,41 @@ class SuplaCloudRestClient
     }
     if (status >= 500) throw ServerError('The cloud failed (HTTP $status).');
     if (status >= 400) {
+      if (isAction && status == 409 && conflictMessage != null) {
+        throw ActionRejected(conflictMessage);
+      }
       if (isAction) throw ActionRejected('The cloud rejected the action.');
       throw ServerError('Unexpected answer from the cloud (HTTP $status).');
     }
     return response.bodyBytes;
   }
+}
+
+class _Scenes implements SceneRepository {
+  const _Scenes(this._client);
+
+  final SuplaCloudRestClient _client;
+
+  @override
+  Future<List<Scene>> listScenes() => _client._listScenes();
+
+  @override
+  Future<void> execute(int sceneId) => _client._sceneAction(sceneId, 'EXECUTE');
+
+  @override
+  Future<void> interrupt(int sceneId) =>
+      _client._sceneAction(sceneId, 'INTERRUPT');
+}
+
+class _Groups implements ChannelGroupRepository {
+  const _Groups(this._client);
+
+  final SuplaCloudRestClient _client;
+
+  @override
+  Future<List<ChannelGroup>> listGroups() => _client._listGroups();
+
+  @override
+  Future<void> execute(int groupId, ChannelAction action) =>
+      _client._groupAction(groupId, action);
 }

@@ -136,7 +136,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     2. Update the tests; `just goldens` for the token-mode sign-in images.
   - Done when: `just check` passes, with the regenerated goldens committed.
 
-- [ ] **T4: Adapter: scene and group routes in `SuplaCloudRestClient`**
+- [x] **T4: Adapter: scene and group routes in `SuplaCloudRestClient`**
   - Traces: design §5.2; §7 Inputs; §8 Adapter row; ADR-0005; threats G6
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart` (implements `SceneRepository` and
     `ChannelGroupRepository`; the channel `execute` body moves into a shared private helper used by both `execute`
