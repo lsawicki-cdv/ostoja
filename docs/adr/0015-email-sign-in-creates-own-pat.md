@@ -1,7 +1,7 @@
 # 0015. E-mail sign-in creates the app's own personal access token
 
 Date: 2026-12-06
-Status: accepted, supersedes ADR-0014
+Status: superseded by ADR-0016
 Feature: email-sign-in
 
 ## Context

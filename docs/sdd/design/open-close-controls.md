@@ -166,6 +166,12 @@ ValveState      closed: bool?, manuallyClosed: bool?, flooding: bool?, motorProb
 - After confirming, the action is sent with the channel as it is then; an offline or flooded state that arrived while
   the dialog was open is left to the cloud (it answers 4xx), as for every action today.
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: `confirmAction` wraps `confirmSubject`, whose repeat
+> guard keeps `(kind, id)` keys, so channels, groups and scenes are kept apart (scenes-groups-schedules design §5.6).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: channel actions go through `confirmAction`; group
+> actions and scene runs go through `confirmSubject`, the same helper underneath (ADR-0017).
+
 ### 5.4 Card, list and cover screen
 
 - Button row: `hasButtonRow(channel)` in `ui/channel_card.dart` is true when the channel offers any of `reveal`,

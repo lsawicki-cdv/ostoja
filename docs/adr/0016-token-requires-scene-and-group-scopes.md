@@ -1,7 +1,7 @@
 # 0016. The app's token also needs the scene and channel-group scopes
 
 Date: 2026-12-06
-Status: proposed, supersedes ADR-0015
+Status: accepted, supersedes ADR-0015
 Feature: scenes-groups-schedules
 
 ## Context

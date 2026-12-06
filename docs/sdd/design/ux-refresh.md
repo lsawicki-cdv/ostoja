@@ -43,6 +43,9 @@ Non-goals:
   > now shown and controlled (thermostat-modes design §2).
 
 - New navigation: no bottom bar, tabs or room screen; the push routes stay.
+
+  > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the signed-in home has a navigation bar with
+  > Channels, Groups and Scenes; the push routes stay (scenes-groups-schedules design §5.3).
 - Wallpaper-based dynamic colour, custom fonts, illustrations, and animation beyond Flutter's defaults.
 - The `material_ui` migration (research K14); it waits until the Flutter upgrade that deprecates the old import.
 - Anything of tado's: name, logo, orange colouring, its green / yellow-orange / grey mapping, "Skills", Quick Actions

@@ -1,7 +1,7 @@
 # 0017. Confirm every scene run, and group actions as for channels
 
 Date: 2026-12-06
-Status: proposed
+Status: accepted
 Feature: scenes-groups-schedules
 
 ## Context

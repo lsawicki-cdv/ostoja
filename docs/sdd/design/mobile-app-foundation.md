@@ -44,6 +44,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by email-sign-in design §11 · 2026-12-06: e-mail sign-in is a goal of email-sign-in (G1); Access ID and
 > OAuth login stay later milestones.
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: scenes and channel groups are goals of
+> scenes-groups-schedules; cloud schedules move to roadmap M4b.
 
 ## 3. Constraints
 
@@ -285,6 +288,12 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 > creates its own PAT, or pastes a PAT. For e-mail sign-in the user confirms the sign-in server; the account's cloud
 > comes from that server's answer and must be a `*.supla.org` host (when the sign-in server is `cloud.supla.org`) and
 > equal the URL in the minted PAT (email-sign-in design §5.3, §7; ADR-0015).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: sign-in, and the check at every session start, need
+> the eight scopes of ADR-0016.
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
+> `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
@@ -325,6 +334,9 @@ with placeholders; the engineer reviews the diff before committing.
 > Superseded by email-sign-in design §11 · 2026-12-06: it also serves `POST /api/webapp-auth` and the
 > `oauth-personal-tokens` routes, built in memory, and accepts the webapp tokens and PATs it mints (email-sign-in
 > design §5.6).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: it also serves the scene and channel-group GET and
+> PATCH routes and their controls (scenes-groups-schedules design §5.8).
 
 ### 5.5 Feedback loop
 
@@ -372,6 +384,10 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 >
 > Superseded by email-sign-in design §11 · 2026-12-06: also `PasswordSignIn` (port), `SignInWithPassword` (use case)
 > and `SuplaPasswordSignInClient` (adapter) (email-sign-in design §6).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: also `SceneRepository` and `ChannelGroupRepository`,
+> and the use cases `ListScenes`, `RunScene`, `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`
+> (scenes-groups-schedules design §6).
 
 Domain and use cases import no Flutter or HTTP packages. The project uses no dependency-injection or
 state-management library: `main.dart` constructs the adapters and use cases and hands them to the controllers.
@@ -405,6 +421,8 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 >
 > Superseded by email-sign-in design §11 · 2026-12-06: during an e-mail sign-in the app holds the webapp token's
 > broad scopes, uses them only for the PAT routes and keeps only the four-scope PAT (email-sign-in design §7).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app requires the eight scopes of ADR-0016.
 
 ## 8. Testing approach
 

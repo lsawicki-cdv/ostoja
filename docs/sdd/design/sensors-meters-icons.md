@@ -62,6 +62,9 @@ Non-goals:
 
 > Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
 > (ADR-0014).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the icon rule holds per tab: the channel list, the
+> Scenes tab and the Groups tab each load their own icons (scenes-groups-schedules design §5.3).
 
 ## 4. Options considered
 
@@ -240,6 +243,10 @@ Parsing rules:
 >
 > Superseded by open-close-controls design §11 · 2026-12-03: a `ValveState` also uses image 1 when `closed` is true
 > (open-close-controls design §5.4).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: `LoadUserIcons` takes icon ids; the channel list,
+> the Scenes tab and the Groups tab each call it with their own ids, under the same once-plus-one-retry rule, so a
+> session sends at most two rounds of icon requests per tab (scenes-groups-schedules design §5.3).
 
 ### 5.4 Pending, polling and actions
 

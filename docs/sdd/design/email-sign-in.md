@@ -33,6 +33,9 @@ Goals:
 - **G6: clear errors.** A wrong e-mail or password, a sign-in blocked after failed attempts, an account not yet
   activated, and an unreachable server each show their own message.
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: G3 — the phone keeps only a token with exactly the
+> eight scopes of ADR-0016.
+
 Non-goals:
 
 - **Other routes:** OAuth (authorization code or a public client) and SRPC, both left for later (research K5–K8).
@@ -78,6 +81,8 @@ Options (research comparison table; chosen by the engineer, 2026-12-06):
     expiry and single-flight refresh in the client, plus new packages.
 - **C. Keep the webapp token.** To stay signed in, the app would store the password and sign in again every ~20 min.
   - Against: a password at rest and an all-scope token on the phone.
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: option A's PAT has the eight scopes of ADR-0016.
 
 Smaller choices, made in dialogue on 2026-12-06:
 
@@ -162,6 +167,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
    other than `id`, `deletePersonalToken(session, id)`.
 9. Return `account`. `session` goes out of scope and expires in the cloud.
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 6 checks the eight scopes of ADR-0016.
+
 ### 5.4 Adapter `SuplaPasswordSignInClient`
 
 - **Construction:** `entry/adapters/supla_password_sign_in_client.dart` implements `PasswordSignIn`.
@@ -189,6 +196,9 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
   adapters.
 - **What the adapter keeps out of errors:** no request or answer body, header, e-mail, password or token appears in
   an exception message.
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the `POST` scope string holds the eight scopes of
+> ADR-0016.
 
 ### 5.5 Sign-in screen and controller
 
@@ -288,6 +298,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 - **Setup:** `just live` still requires `OSTOJA_LIVE_TOKEN`. `docs/development-setup.md` §8 documents the two
   optional variables in `~/.config/ostoja.env` (mode 600).
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 1 checks the eight scopes with `token-info`.
+
 ### 5.8 Docs
 
 - **CLAUDE.md:**
@@ -350,6 +362,10 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
   - Pasting a PAT still works during a lock. This is a lockout (denial of service) consideration for the threat
     model.
 - **Network exposure:** unchanged. The app opens no ports.
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the PAT has exactly eight scopes (ADR-0016) and can
+> also run scenes and act on channel groups.
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app keeps only the eight-scope PAT.
 - **PSP §3 data:** the PSP §3 table is still empty. This feature adds the account's e-mail (personal data) and
   password (credential).
 - **PSP §2 context:** the engineer intends to share the app with other users later, which would change the security
@@ -370,6 +386,8 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Patrol (`just ux`) | One test signs in with the fake's e-mail and password and reaches the list; the `_signIn` helper switches to token mode first |
 | Live (opt-in) | §5.7 |
 | Architecture | `architecture_test.dart` unchanged and passing |
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Unit row checks exactly the eight scopes.
 
 The new endpoints have no recorded fixture. Their contract test is the opt-in live test (§5.6, §5.7, §11).
 

@@ -14,6 +14,8 @@ app creates its own PAT, `Ostoja · <install id>`, with exactly the four scopes.
 today, deletes the install's earlier PATs, and drops the password and the webapp token. The PAT path stays one tap
 away. The threat model changes nothing in the design (E5, E7, E8, E9 and E10 accepted).
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the PAT has the eight scopes of ADR-0016.
+
 **Local checks** come from `docs/sdd/pipeline-review.md` §2. Every task runs `just check` before its commit: format,
 `flutter analyze`, `just lint-ci`, the unit, widget, integration, golden and fake-cloud tests, and
 `architecture_test.dart`. Beyond that:

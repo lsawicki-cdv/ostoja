@@ -1,6 +1,7 @@
 # Design — scenes-groups-schedules
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-06
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-06-scenes-groups-schedules/research.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/99-verification.md,
@@ -124,8 +125,8 @@ Diagram sources: [run-scene.puml](../diagrams/scenes-groups-schedules/run-scene.
 [group-action.puml](../diagrams/scenes-groups-schedules/group-action.puml).
 ADRs:
 
-- [0016. The app's token also needs the scene and channel-group scopes][adr-0016] (proposed, supersedes ADR-0015);
-- [0017. Confirm every scene run, and group actions as for channels][adr-0017] (proposed).
+- [0016. The app's token also needs the scene and channel-group scopes][adr-0016] (accepted, supersedes ADR-0015);
+- [0017. Confirm every scene run, and group actions as for channels][adr-0017] (accepted).
 
 [adr-0016]: ../../adr/0016-token-requires-scene-and-group-scopes.md
 [adr-0017]: ../../adr/0017-confirm-scene-runs-and-group-actions.md
