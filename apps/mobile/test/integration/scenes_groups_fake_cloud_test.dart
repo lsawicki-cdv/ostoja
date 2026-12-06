@@ -8,6 +8,7 @@ import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
+import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
 import 'package:ostoja_mobile/use_cases/interrupt_scene.dart';
 import 'package:ostoja_mobile/use_cases/run_scene.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
@@ -93,7 +94,7 @@ void main() {
 
     var g = groups.firstWhere((g) => g.caption == 'Hand-made switch group');
     expect(g.members, hasLength(3));
-    await client.groups.execute(g.id, const TurnOn());
+    await ExecuteGroupAction(client.groups)(g, const TurnOn());
 
     g = (await client.groups.listGroups()).firstWhere(
       (x) => x.caption == 'Hand-made switch group',
@@ -119,6 +120,7 @@ void main() {
     await expectLater(client.scenes.listScenes(), throwsA(isA<Unauthorized>()));
     await expectLater(client.groups.listGroups(), throwsA(isA<Unauthorized>()));
     await expectLater(client.scenes.execute(1), throwsA(isA<Unauthorized>()));
+    await expectLater(client.scenes.interrupt(1), throwsA(isA<Unauthorized>()));
     await expectLater(
       client.groups.execute(1, const TurnOn()),
       throwsA(isA<Unauthorized>()),
@@ -145,13 +147,19 @@ void main() {
     )(Uri.parse(cloud.url), _email, _password);
     final client = SuplaCloudRestClient(account);
 
-    expect(await client.listChannels(), isNotEmpty);
+    final channels = await client.listChannels();
+    expect(channels, isNotEmpty);
+    expect(
+      await client.channelStates({for (final c in channels) c.id: c.function}),
+      isNotEmpty,
+    );
+    expect(await client.scenes.listScenes(), isNotEmpty);
     final s = await scene(client, 'Hand-made idle scene');
     await client.scenes.execute(s.id);
     await client.scenes.interrupt(s.id);
     final g = (await client.groups.listGroups()).firstWhere(
       (g) => g.caption == 'Hand-made switch group',
     );
-    await client.groups.execute(g.id, const TurnOff());
+    await ExecuteGroupAction(client.groups)(g, const TurnOff());
   });
 }

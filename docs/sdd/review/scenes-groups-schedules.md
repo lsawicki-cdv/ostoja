@@ -78,6 +78,10 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T5 code review 2 · Minor 1 — the T5 departure line with the added parenthetical is long — noted, not fixed: cosmetic
 - T6 code review 1 · Minor 1 — `groupAction` checks only the action name; a malformed body (HVAC or `SHUT_PARTIALLY` parameters) can fail on a later member after earlier members changed (state.dart ~226-233) — noted, not fixed: the app sends groups only one-tap actions without parameters, so the 400-before-change rule holds for every body it sends
 - T6 code review 1 · Minor 2 — `sceneAction` does not reject extra body keys — noted, not fixed: consistent with `apply` for some channel actions
+- T7 code review 1 · Important 1 — the group tests called `client.groups.execute` directly, so `ExecuteGroupAction` never ran against the fake (scenes_groups_fake_cloud_test.dart:98) — fixed in T7
+- T7 code review 1 · Minor 1 — the e-mail-minted PAT test did not call `listScenes` or `channelStates` — fixed in T7
+- T7 code review 1 · Minor 2 — the four-scope test did not check `scenes.interrupt` — fixed in T7
+- T7 code review 1 · Minor 3 — the T7 departure would need the use-case deviation if it stayed — noted, not fixed: the deviation was removed
 
 ## Summary
 
