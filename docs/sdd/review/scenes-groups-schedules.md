@@ -79,6 +79,12 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
     has no images, so `ChannelIcon` and the scene card share one path.
   - Why: this is a plan-sync tooling issue: the hook did not read T11's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/ui/scene_card.dart`, `apps/mobile/lib/entry/flutter/ui/scene_countdown.dart`, `apps/mobile/lib/entry/flutter/scenes/scene_list_screen.dart`, `apps/mobile/test/widget/scene_list_screen_test.dart`, `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/scene_card.png`, `apps/mobile/test/goldens/goldens/ci/scenes.png`
+- T12
+  - Planned: the files in T12's multi-line `Files:` list.
+  - Done: those files, as planned. The pending line is a public `PendingLine(status)` in `channel_card.dart`, used by
+    `ChannelCard` and `GroupCard`. The location-grouping code of the scene screen is copied, not shared.
+  - Why: this is a plan-sync tooling issue: the hook did not read T12's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/ui/group_card.dart`, `apps/mobile/lib/entry/flutter/groups/group_list_screen.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/group_list_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/group_card.png`, `apps/mobile/test/goldens/goldens/ci/groups.png`
 
 ## Findings
 

@@ -8,6 +8,13 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/group_card.dart';
+import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
+import 'package:ostoja_mobile/use_cases/list_channel_groups.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/scene.dart';
@@ -55,6 +62,7 @@ import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
@@ -576,6 +584,33 @@ final _scenes = [
   _scene(4, 'Night', enabled: false, state: const SceneRunning()),
 ];
 
+ChannelGroup _group(
+  int id,
+  String caption,
+  List<bool?> on, {
+  List<bool> online = const [],
+}) => ChannelGroup(
+  id: id,
+  caption: caption,
+  location: const Location(id: 1, caption: 'Home'),
+  function: ChannelFunction.powerSwitch,
+  actions: const {ActionKind.turnOn, ActionKind.turnOff},
+  members: [
+    for (var i = 0; i < on.length; i++)
+      GroupMember(
+        channelId: id * 10 + i,
+        online: i >= online.length || online[i],
+        state: SwitchState(on: on[i]),
+      ),
+  ],
+);
+
+final _groups = [
+  _group(1, 'Lamps', [true, false, true]),
+  _group(2, 'Garden', [true, true, true]),
+  _group(3, 'Porch', [true, false], online: [false, false]),
+];
+
 void main() {
   goldenTest(
     'scene card',
@@ -640,6 +675,78 @@ void main() {
             GoldenTestScenario(
               name: b.name,
               child: _phone(b, 520, SceneListScreen(controller: c)),
+            ),
+        ],
+      );
+    },
+  );
+
+  goldenTest(
+    'group card',
+    fileName: 'group_card',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, group, pending) in [
+          ('mixed', _groups[0], null),
+          ('all on', _groups[1], null),
+          ('offline, pending', _groups[2], PendingStatus.pending),
+        ])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _phone(
+                b,
+                260,
+                Center(
+                  child: SizedBox(
+                    width: 170,
+                    child: GroupCard(
+                      group: group,
+                      pending: pending,
+                      onAction: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
+  GroupListController? groupList;
+  goldenTest(
+    'groups tab',
+    fileName: 'groups',
+    pumpBeforeTest: (tester) async {
+      await groupList!.poll.refreshNow();
+      groupList!.poll.onCovered();
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () {
+      final repo = FakeChannelGroupRepository()..groups = _groups;
+      final tracker = PendingTracker();
+      final c = groupList = GroupListController(
+        listGroups: ListChannelGroups(repo),
+        executeAction: ExecuteGroupAction(repo),
+        loadUserIcons: LoadUserIcons(_Repo([])),
+        tracker: tracker,
+        onUnauthorized: (_) {},
+      );
+      addTearDown(() {
+        c.dispose();
+        tracker.dispose();
+      });
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _phone(b, 640, GroupListScreen(controller: c)),
             ),
         ],
       );

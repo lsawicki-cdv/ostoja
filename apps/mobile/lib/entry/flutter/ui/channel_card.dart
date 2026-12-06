@@ -37,6 +37,19 @@ class ActionErrorLine extends StatelessWidget {
   );
 }
 
+/// "pending" or "Not confirmed by the device" under a card; nothing when [status] is null.
+class PendingLine extends StatelessWidget {
+  const PendingLine(this.status, {super.key});
+
+  final PendingStatus? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = pendingText(status);
+    return text == null ? const SizedBox.shrink() : Text(text);
+  }
+}
+
 enum _Attention { none, alarm, warning }
 
 /// A channel on the home screen: icon, caption, values, state lines, controls.
@@ -135,7 +148,6 @@ class ChannelCard extends StatelessWidget {
     };
     final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
     final secondary = cardSecondary(c);
-    final pendingLine = pendingText(pending);
     final onTap = _onTap;
     return Card(
       key: Key('channel-card-${c.id}'),
@@ -206,7 +218,7 @@ class ChannelCard extends StatelessWidget {
                   ),
                 ),
                 if (!c.online) const Text('offline'),
-                if (pendingLine != null) Text(pendingLine),
+                if (pending != null) PendingLine(pending),
                 if (actionError != null) ActionErrorLine(actionError!),
                 if (hasButtonRow(c)) _buttons(),
               ],

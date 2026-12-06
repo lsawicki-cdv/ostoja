@@ -4,6 +4,12 @@ import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
+import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
+import 'package:ostoja_mobile/use_cases/list_channel_groups.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
@@ -45,6 +51,7 @@ import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
@@ -379,6 +386,79 @@ void main() {
       MaterialApp(
         theme: theme,
         home: SceneListScreen(controller: scenes),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('groups tab with mixed, valve and offline groups', (
+    tester,
+    theme,
+  ) async {
+    const home = Location(id: 1, caption: 'Home');
+    GroupMember m(int id, bool online, ChannelState state) =>
+        GroupMember(channelId: id, online: online, state: state);
+    final repo = FakeChannelGroupRepository()
+      ..groups = [
+        ChannelGroup(
+          id: 1,
+          caption: 'Lamps',
+          location: home,
+          function: ChannelFunction.powerSwitch,
+          actions: const {ActionKind.turnOn, ActionKind.turnOff},
+          members: [
+            m(1, true, const SwitchState(on: true)),
+            m(2, true, const SwitchState(on: false)),
+            m(3, true, const SwitchState(on: true)),
+          ],
+        ),
+        ChannelGroup(
+          id: 2,
+          caption: 'Water',
+          location: home,
+          function: ChannelFunction.valve,
+          actions: const {ActionKind.open, ActionKind.close},
+          members: [
+            m(
+              4,
+              true,
+              const ValveState(
+                closed: true,
+                manuallyClosed: false,
+                flooding: true,
+              ),
+            ),
+          ],
+        ),
+        ChannelGroup(
+          id: 3,
+          caption: 'Blinds',
+          location: home,
+          function: ChannelFunction.rollerShutter,
+          actions: const {ActionKind.reveal, ActionKind.shut, ActionKind.stop},
+          members: [m(5, false, const ShutterState(shutPercent: 0))],
+        ),
+      ];
+    final tracker = PendingTracker();
+    final groups = GroupListController(
+      listGroups: ListChannelGroups(repo),
+      executeAction: ExecuteGroupAction(repo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      tracker: tracker,
+      onUnauthorized: (_) {},
+    );
+    addTearDown(() {
+      groups.dispose();
+      tracker.dispose();
+    });
+    await groups.poll.refreshNow();
+    groups.poll.onCovered();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: GroupListScreen(controller: groups),
       ),
     );
     await tester.pump();
