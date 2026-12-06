@@ -338,7 +338,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        M5's note that e-mail login moved to M3b kept.
   - Done when: `just check` passes.
 
-- [ ] **T12: CLAUDE.md: the webapp token's real scope and the sign-in order**
+- [x] **T12: CLAUDE.md: the webapp token's real scope and the sign-in order**
   - Traces: feature review
   - Files: `CLAUDE.md`
   - Test first: none (docs only); `just check` stays green.

@@ -56,10 +56,10 @@ library beyond `ChangeNotifier`:
   `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token
   into a `CloudAccount` before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
-  unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password, creates
-  the PAT `Ostoja · <installId>` with the required scopes, decodes and saves it through `SaveAccessToken` (deleting the
-  PAT if that fails), then deletes the install's older PATs; `CloudMismatch` is thrown when the PAT's cloud differs from
-  the session's, and for the default cloud the session must be on `*.supla.org`.
+  unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password. It checks
+  first that the default cloud's session is on `*.supla.org`, then creates the PAT `Ostoja · <installId>` with the
+  required scopes, decodes it and compares its cloud with the session's (`CloudMismatch` when they differ), saves it
+  through `SaveAccessToken` (deleting the PAT if that fails), then deletes the install's earlier PATs.
 - `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements
   `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain
   error. Any 2xx body that cannot be decoded or parsed becomes `ServerError`.
@@ -133,9 +133,10 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `weeklySchedule` is replaced with a made-up one.
 - `POST /api/webapp-auth` (public, under `/api/`, not `/api/3/`) takes `{username, password}`: 401 wrong credentials,
   409 account not confirmed or disabled, 429 locked (three wrong passwords, 20 minutes). It returns `access_token`
-  (about 1200 s, no refresh) and `target_url`, the account's own cloud. That token works only for
-  `/api/3/oauth-personal-tokens` (GET, `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`); the app uses
-  it once, then keeps only the PAT it created.
+  (about 1200 s, no refresh) and `target_url`, the account's own cloud. That token has every scope except
+  `offline_access`, `state_webhook` and `mqtt_broker`; the app uses it only for `/api/3/oauth-personal-tokens` (GET,
+  `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
+  fake cloud refuses it elsewhere.
 - Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
