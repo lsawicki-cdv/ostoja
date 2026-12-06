@@ -1,6 +1,8 @@
 # Threats — email-sign-in
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-06
+Risk-accepted-by: Łukasz Sawicki · 2026-12-06
 Reads: docs/sdd/design/email-sign-in.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/channel-writes.md, docs/adr/0015-email-sign-in-creates-own-pat.md,
 docs/sdd/research/2026-12-06-email-sign-in/research.md
