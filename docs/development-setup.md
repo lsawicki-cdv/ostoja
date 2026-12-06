@@ -174,7 +174,7 @@ need no token.
    export OSTOJA_LIVE_PASSWORD='<password>'
    ```
 
-   Each run signs in three times, creates `Ostoja · live-test` tokens and deletes them again, and sends no action.
+   Each run signs in four times (three steps and a cleanup), creates `Ostoja · live-test` tokens and deletes them again, and sends no action.
    The file then holds your account password, so keep it at mode 600. Three wrong passwords lock e-mail sign-in for
    20 minutes.
 

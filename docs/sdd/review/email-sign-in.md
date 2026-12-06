@@ -53,11 +53,10 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
   - Files: `justfile`, `apps/mobile/patrol_test/app_test.dart`, `docs/sdd/evidence/email-sign-in/ux.md`
 
-- T10 (hook): the plan lists these files on wrapped lines of `Files:`, which plan-sync did not read.
-  - Planned: the T10 `Files:` line, wrapped over several lines, lists these files.
-  - Done: all of them changed as planned; none is outside the plan.
-  - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
-  - Files: `docs/development-setup.md`, `docs/sdd/evidence/email-sign-in/live.md`
+- T10
+  - Planned: design §5.7, "That makes three password POSTs" per live run.
+  - Done: a teardown opens a fourth session to delete every `Ostoja · live-test` PAT, so a run makes four password POSTs.
+  - Why: the T10 code review found PATs left in the real account when a step failed; the teardown cleans them up on every path.
 
 ## Findings
 
@@ -89,6 +88,11 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T8 code review 1 · Minor 5 — the `sign_in_email` golden is cropped at 640 px, so the form's lower part and the footer are not visible (apps/mobile/test/goldens/goldens/ci/sign_in_email.png) — noted, not fixed: the widget tests cover the footer
 - T9 code review 1 · Minor 1 — the new Patrol test was not run before the recipe change, so its failing first is unverified; without the dart-defines "Sign in" stays disabled and it would time out (apps/mobile/patrol_test/app_test.dart) — noted, not fixed: the final state is correct and `just ux` passes 23/23
 - T9 code review 1 · Minor 2 — the new test picks the e-mail and password fields by `TextField` order (apps/mobile/patrol_test/app_test.dart:166) — noted, not fixed: stable while "Other server" is collapsed by default
+- T10 code review 1 · Important 1 — `Ostoja · live-test` PATs stay in the real account when step 1's assertion, step 2 or the third sign-in fails; the delete ran only around the final assertion (apps/mobile/test/live/supla_cloud_live_test.dart:232) — fixed in T10
+- T10 code review 1 · Important 2 — a "T10 (hook)" Departures entry recorded a plan-sync denial that did not happen (docs/sdd/review/email-sign-in.md) — fixed in T10
+- T10 code review 1 · Minor 1 — a failing call could surface `CloudMismatch`, whose message names a cloud host, in the test output (apps/mobile/test/live/supla_cloud_live_test.dart) — fixed in T10
+- T10 code review 1 · Minor 2 — under `--run-skipped` the `markTestSkipped` path reports the test as passed, not skipped (apps/mobile/test/live/supla_cloud_live_test.dart) — noted, not fixed: the comment explains it and the skip reason is printed
+- T10 code review 2 · Minor 1 — the cleanup teardown makes a fourth password POST per run where design §5.7 says three, and development-setup still says "signs in three times" (docs/development-setup.md) — fixed in T10
 
 ## Summary
 

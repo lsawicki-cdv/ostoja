@@ -221,6 +221,8 @@ void main() {
         markTestSkipped('OSTOJA_LIVE_EMAIL / OSTOJA_LIVE_PASSWORD not set');
         return;
       }
+      // Own session, so a failure anywhere below still removes the PATs.
+      addTearDown(() => _deleteLivePats(email, password));
       final store = _LiveStore();
       final signIn = SuplaPasswordSignInClient(allowCleartext: false);
       addTearDown(signIn.close);
@@ -231,27 +233,46 @@ void main() {
         SaveAccessToken(_PerAccountVerifier(), store),
       );
 
-      final first = await useCase(suplaCloud, email, password);
-      expect(
-        requiredScopes.difference(await _scopes(first)).isEmpty,
-        isTrue,
-        reason: 'the minted token lacks required scopes',
-      );
-      await useCase(suplaCloud, email, password);
-
-      final session = await signIn.signIn(suplaCloud, email, password);
-      final mine = (await signIn.personalTokens(session))
-          .where((t) => t.name == 'Ostoja · live-test')
-          .toList();
+      // An exception text may hold a cloud host, so only its type is shown.
       try {
+        final first = await useCase(suplaCloud, email, password);
+        expect(
+          requiredScopes.difference(await _scopes(first)).isEmpty,
+          isTrue,
+          reason: 'the minted token lacks required scopes',
+        );
+        await useCase(suplaCloud, email, password);
+
+        final session = await signIn.signIn(suplaCloud, email, password);
+        final mine = (await signIn.personalTokens(session))
+            .where((t) => t.name == _livePatName)
+            .toList();
         expect(mine.length, 1, reason: 'expected exactly one live-test PAT');
-      } finally {
-        for (final t in mine) {
-          await signIn.deletePersonalToken(session, t.id);
-        }
+      } on TestFailure {
+        rethrow;
+      } catch (e) {
+        fail('e-mail sign-in failed with ${e.runtimeType}');
       }
     },
   );
+}
+
+const _livePatName = 'Ostoja · live-test';
+
+Future<void> _deleteLivePats(String email, String password) async {
+  final signIn = SuplaPasswordSignInClient(allowCleartext: false);
+  try {
+    final session = await signIn.signIn(suplaCloud, email, password);
+    for (final t in await signIn.personalTokens(session)) {
+      if (t.name == _livePatName) {
+        await signIn.deletePersonalToken(session, t.id);
+      }
+    }
+  } catch (_) {
+    // Best effort; the error text is never shown.
+  } finally {
+    signIn.close();
+  }
 }
 
 Future<Set<String>> _scopes(CloudAccount account) async {

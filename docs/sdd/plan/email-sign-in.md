@@ -302,7 +302,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        fail, test count.
   - Done when: `just check` passes and `just ux` passes.
 
-- [ ] **T10: Opt-in live e-mail sign-in test**
+- [x] **T10: Opt-in live e-mail sign-in test**
   - Traces: design §5.7; §10 "The live suite has an opt-in password test"; threats E9, E11
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md` (§8: the optional
     `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` in `~/.config/ostoja.env`, mode 600), new
