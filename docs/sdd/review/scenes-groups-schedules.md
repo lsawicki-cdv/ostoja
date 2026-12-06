@@ -85,6 +85,14 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
     `ChannelCard` and `GroupCard`. The location-grouping code of the scene screen is copied, not shared.
   - Why: this is a plan-sync tooling issue: the hook did not read T12's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/ui/group_card.dart`, `apps/mobile/lib/entry/flutter/groups/group_list_screen.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/group_list_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/group_card.png`, `apps/mobile/test/goldens/goldens/ci/groups.png`
+- T13
+  - Planned: the files in T13's multi-line `Files:` list; `HomeScreen` holds the three tab screens.
+  - Done: those files, as planned. `HomeScreen` takes the three built tab widgets and their three `PollController`s
+    (not the controllers), so it owns no use cases. It wraps each tab in `TickerMode`, because `IndexedStack` keeps
+    hidden tabs' tickers (the loading spinners) running and `pumpAndSettle` never ends. The goldens are one file per
+    selected tab (`home_channels`, `home_groups`, `home_scenes`), light and dark side by side.
+  - Why: this is a plan-sync tooling issue: the hook did not read T13's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`
 
 ## Findings
 
@@ -124,6 +132,8 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T12 code review 1 · Minor 2 — group_list_screen.dart:94-130 repeats the location grouping and grid of `SceneListScreen` — noted, not fixed: the design asks to follow the channel list; a shared helper is left for later
 - T12 code review 1 · Minor 3 — the new imports in screens_golden_test.dart and accessibility_test.dart were not alphabetical — fixed in T12
 - T12 code review 1 · Minor 4 — no test of a usable group with some members offline — fixed in T12
+- T13 code review 1 · Minor 1 — the test 'sign-out stops every poll' checks the polls, not that both trackers are disposed (app_test.dart) — noted, not fixed: `_SignedInState.dispose` (app.dart:354-363) disposes all five objects
+- T13 code review 1 · Minor 2 — "a pushed channel screen pauses all tabs" is tested with a plain route over the Scenes tab, not a real channel screen (app_test.dart:371) — noted, not fixed: channel screens open only from the Channels tab and keep its poll as before; the hidden tabs are `shown: false`
 
 ## Summary
 

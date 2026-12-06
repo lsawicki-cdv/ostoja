@@ -357,7 +357,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Widgets and screen. 2. Tests. 3. `just goldens`; review and commit the images.
   - Done when: `just check` passes, with the new goldens committed.
 
-- [ ] **T13: `HomeScreen` and wiring**
+- [x] **T13: `HomeScreen` and wiring**
   - Traces: design §5.3 `HomeScreen`; §5.2 `CloudClient`; §6 Entry / Config row; §10 "The signed-in home has three
     tabs"
   - Files: new `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`

@@ -23,6 +23,7 @@ import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
@@ -753,6 +754,101 @@ void main() {
       );
     },
   );
+
+  // The whole home, one golden per selected tab.
+  for (final tab in ['Channels', 'Groups', 'Scenes']) {
+    late ChannelListController channels;
+    late GroupListController groups;
+    late SceneListController scenes;
+    goldenTest(
+      'home, $tab tab',
+      fileName: 'home_${tab.toLowerCase()}',
+      // No settle: a running scene's countdown ticker never stops by itself.
+      pumpBeforeTest: (tester) async {
+        final polls = [channels.poll, groups.poll, scenes.poll];
+        for (final p in polls) {
+          await p.refreshNow();
+          p.onCovered();
+        }
+        await tester.pump();
+        for (var i = 0; i < 2; i++) {
+          await tester.tap(
+            find
+                .descendant(
+                  of: find.byType(NavigationBar),
+                  matching: find.text(tab),
+                )
+                .at(i),
+          );
+          await tester.pump();
+        }
+        for (final p in polls) {
+          p.onCovered();
+        }
+        // Lets the bar's selection animation end.
+        await tester.pump(const Duration(seconds: 1));
+      },
+      builder: () {
+        channels = _newList(_listChannels.take(5).toList());
+        final tracker = PendingTracker();
+        final groupRepo = FakeChannelGroupRepository()..groups = _groups;
+        groups = GroupListController(
+          listGroups: ListChannelGroups(groupRepo),
+          executeAction: ExecuteGroupAction(groupRepo),
+          loadUserIcons: LoadUserIcons(_Repo([])),
+          tracker: tracker,
+          onUnauthorized: (_) {},
+        );
+        final sceneRepo = FakeSceneRepository()..scenes = _scenes;
+        scenes = SceneListController(
+          listScenes: ListScenes(sceneRepo),
+          runScene: RunScene(sceneRepo),
+          interruptScene: InterruptScene(sceneRepo),
+          loadUserIcons: LoadUserIcons(_Repo([])),
+          onUnauthorized: (_) {},
+        );
+        addTearDown(() {
+          channels.dispose();
+          groups.dispose();
+          scenes.dispose();
+          tracker.dispose();
+        });
+        return GoldenTestGroup(
+          columns: 2,
+          columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+          children: [
+            for (final b in Brightness.values)
+              GoldenTestScenario(
+                name: b.name,
+                child: _phone(
+                  b,
+                  640,
+                  HomeScreen(
+                    channelsPoll: channels.poll,
+                    groupsPoll: groups.poll,
+                    scenesPoll: scenes.poll,
+                    channels: ChannelListScreen(
+                      controller: channels,
+                      onOpenThermostat: (_) {},
+                      onOpenMeter: (_) {},
+                      onSignOut: () {},
+                    ),
+                    groups: GroupListScreen(
+                      controller: groups,
+                      onSignOut: () {},
+                    ),
+                    scenes: SceneListScreen(
+                      controller: scenes,
+                      onSignOut: () {},
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 
   _screens('list', _listChannels, 1950, {
     'channels': (c) => ChannelListScreen(

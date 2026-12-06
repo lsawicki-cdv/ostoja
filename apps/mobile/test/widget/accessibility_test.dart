@@ -19,6 +19,7 @@ import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
@@ -464,6 +465,59 @@ void main() {
     await tester.pump();
     await tester.pump();
     await guidelines(tester);
+  });
+
+  screenTest('home with the navigation bar over the groups tab', (
+    tester,
+    theme,
+  ) async {
+    list = newList(_listChannels);
+    final sceneRepo = FakeSceneRepository();
+    final scenes = SceneListController(
+      listScenes: ListScenes(sceneRepo),
+      runScene: RunScene(sceneRepo),
+      interruptScene: InterruptScene(sceneRepo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      onUnauthorized: (_) {},
+    );
+    final groupRepo = FakeChannelGroupRepository();
+    final groupTracker = PendingTracker();
+    final groups = GroupListController(
+      listGroups: ListChannelGroups(groupRepo),
+      executeAction: ExecuteGroupAction(groupRepo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      tracker: groupTracker,
+      onUnauthorized: (_) {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: HomeScreen(
+          channelsPoll: list!.poll,
+          groupsPoll: groups.poll,
+          scenesPoll: scenes.poll,
+          channels: ChannelListScreen(
+            controller: list!,
+            onOpenThermostat: (_) {},
+            onOpenMeter: (_) {},
+          ),
+          groups: GroupListScreen(controller: groups),
+          scenes: SceneListScreen(controller: scenes),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+    await tester.tap(find.text('Groups'));
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+    // The screen test disposes the list; these polls must stop first.
+    await tester.pumpWidget(const SizedBox());
+    scenes.dispose();
+    groups.dispose();
+    groupTracker.dispose();
   });
 
   screenTest('schedule screen', (tester, theme) async {
