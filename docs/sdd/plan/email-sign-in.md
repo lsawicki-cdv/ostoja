@@ -46,7 +46,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
 
 ## Tasks
 
-- [ ] **T1: URL helpers `parseCloudUrl`, `sameCloud`, origin reduction, `suplaCloud`**
+- [x] **T1: URL helpers `parseCloudUrl`, `sameCloud`, origin reduction, `suplaCloud`**
   - Traces: design §5.2 URLs; §5.3 step 3 and step 5; threats E2, E3
   - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`,
     `apps/mobile/test/unit/use_cases/decode_cloud_account_test.dart`

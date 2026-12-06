@@ -66,4 +66,64 @@ void main() {
       throwsA(isA<SuspiciousAddress>()),
     );
   });
+
+  group('parseCloudUrl', () {
+    Uri parse(String t, {bool cleartext = false}) =>
+        parseCloudUrl(t, allowCleartext: cleartext);
+
+    test('accepts https with port and path', () {
+      expect(parse('https://h'), Uri.parse('https://h'));
+      expect(parse('https://h:8443/x/'), Uri.parse('https://h:8443/x/'));
+    });
+
+    test('throws UrlNeeded for other schemes, no host and empty text', () {
+      for (final t in ['ftp://h', 'https://', '']) {
+        expect(() => parse(t), throwsA(isA<UrlNeeded>()), reason: t);
+      }
+    });
+
+    test('http needs cleartext', () {
+      expect(() => parse('http://h'), throwsA(isA<CleartextRejected>()));
+      expect(parse('http://h', cleartext: true), Uri.parse('http://h'));
+    });
+
+    test('refuses user info', () {
+      expect(() => parse('https://u@h'), throwsA(isA<SuspiciousAddress>()));
+    });
+  });
+
+  group('sameCloud', () {
+    test('ignores host case, default port, path and trailing slash', () {
+      expect(
+        sameCloud(
+          Uri.parse('https://H.example'),
+          Uri.parse('https://h.example:443/'),
+        ),
+        isTrue,
+      );
+      expect(
+        sameCloud(Uri.parse('http://h/a'), Uri.parse('http://h:80/b?q=1')),
+        isTrue,
+      );
+    });
+
+    test('differs across scheme, host or port', () {
+      final a = Uri.parse('https://h');
+      expect(sameCloud(a, Uri.parse('http://h')), isFalse);
+      expect(sameCloud(a, Uri.parse('https://g')), isFalse);
+      expect(sameCloud(a, Uri.parse('https://h:8443')), isFalse);
+    });
+  });
+
+  test('origin drops path, query and trailing slash', () {
+    expect(
+      origin(Uri.parse('https://h:8443/x/?q=1')),
+      Uri.parse('https://h:8443'),
+    );
+    expect(origin(Uri.parse('https://h/')), Uri.parse('https://h'));
+  });
+
+  test('suplaCloud is the production cloud', () {
+    expect(suplaCloud, Uri.parse('https://cloud.supla.org'));
+  });
 }

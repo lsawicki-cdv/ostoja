@@ -26,6 +26,35 @@ class SuspiciousAddress implements Exception {
   String toString() => 'SuspiciousAddress: the address carries user info';
 }
 
+/// The production Supla Cloud, the default sign-in server.
+final suplaCloud = Uri.parse('https://cloud.supla.org');
+
+/// Applies the URL rules: http(s) with a host, no user info, and `http` only
+/// when [allowCleartext] is set.
+Uri parseCloudUrl(String text, {required bool allowCleartext}) {
+  final url = Uri.tryParse(text.trim());
+  if (url == null ||
+      !(url.scheme == 'https' || url.scheme == 'http') ||
+      url.host.isEmpty) {
+    throw const UrlNeeded();
+  }
+  if (url.userInfo.isNotEmpty) throw const SuspiciousAddress();
+  if (url.scheme == 'http' && !allowCleartext) throw const CleartextRejected();
+  return url;
+}
+
+int _port(Uri u) => u.hasPort ? u.port : (u.scheme == 'https' ? 443 : 80);
+
+/// True when scheme, host (case-insensitive) and effective port match.
+bool sameCloud(Uri a, Uri b) =>
+    a.scheme == b.scheme &&
+    a.host.toLowerCase() == b.host.toLowerCase() &&
+    _port(a) == _port(b);
+
+/// Scheme, host and port only: no path, query or trailing slash.
+Uri origin(Uri u) =>
+    Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null);
+
 /// Builds the account from a pasted token so the UI can show the host
 /// before any request is sent (threats T2).
 class DecodeCloudAccount {
@@ -36,22 +65,11 @@ class DecodeCloudAccount {
   /// Takes the URL from [manualUrl] or, if null, from the token's last
   /// `.`-separated segment (base64 of the cloud address).
   CloudAccount call(String token, {String? manualUrl}) {
-    final url = _parse(manualUrl ?? _decodeSuffix(token));
-    if (url.userInfo.isNotEmpty) throw const SuspiciousAddress();
-    if (url.scheme == 'http' && !allowCleartext) {
-      throw const CleartextRejected();
-    }
+    final url = parseCloudUrl(
+      manualUrl ?? _decodeSuffix(token) ?? '',
+      allowCleartext: allowCleartext,
+    );
     return CloudAccount(baseUrl: url, token: token);
-  }
-
-  Uri _parse(String? text) {
-    final url = text == null ? null : Uri.tryParse(text.trim());
-    if (url == null ||
-        !(url.scheme == 'https' || url.scheme == 'http') ||
-        url.host.isEmpty) {
-      throw const UrlNeeded();
-    }
-    return url;
   }
 
   String? _decodeSuffix(String token) {
