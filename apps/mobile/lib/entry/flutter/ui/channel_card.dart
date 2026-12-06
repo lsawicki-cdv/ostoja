@@ -21,6 +21,22 @@ bool hasButtonRow(Channel channel) => const [
   ActionKind.openClose,
 ].any(channel.offers);
 
+/// The message of a rejected action, under a card's buttons.
+class ActionErrorLine extends StatelessWidget {
+  const ActionErrorLine(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.error_outline, size: 16),
+      const SizedBox(width: 4),
+      Flexible(child: Text(message)),
+    ],
+  );
+}
+
 enum _Attention { none, alarm, warning }
 
 /// A channel on the home screen: icon, caption, values, state lines, controls.
@@ -191,14 +207,7 @@ class ChannelCard extends StatelessWidget {
                 ),
                 if (!c.online) const Text('offline'),
                 if (pendingLine != null) Text(pendingLine),
-                if (actionError != null)
-                  Row(
-                    children: [
-                      const Icon(Icons.error_outline, size: 16),
-                      const SizedBox(width: 4),
-                      Flexible(child: Text(actionError!)),
-                    ],
-                  ),
+                if (actionError != null) ActionErrorLine(actionError!),
                 if (hasButtonRow(c)) _buttons(),
               ],
             ),

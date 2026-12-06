@@ -39,23 +39,43 @@ class ChannelIcon extends StatelessWidget {
   final UserIcon? userIcon;
 
   @override
+  Widget build(BuildContext context) => UserIconImage(
+    icon: userIcon,
+    index: userIconImageIndex(channel, userIcon?.images.length ?? 0),
+    fallback: Icon(builtInIcon(channel.function), size: size),
+  );
+}
+
+/// Image [index] of a user icon, or [fallback] when there is none or it fails.
+class UserIconImage extends StatelessWidget {
+  const UserIconImage({
+    super.key,
+    required this.icon,
+    required this.index,
+    required this.fallback,
+  });
+
+  final UserIcon? icon;
+  final int index;
+  final Widget fallback;
+
+  @override
   Widget build(BuildContext context) {
-    final builtIn = Icon(builtInIcon(channel.function), size: size);
-    final icon = userIcon;
-    if (icon == null || icon.images.isEmpty) return builtIn;
-    final bytes = icon.images[userIconImageIndex(channel, icon.images.length)];
-    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    final icon = this.icon;
+    if (icon == null || icon.images.isEmpty) return fallback;
+    final px = (ChannelIcon.size * MediaQuery.devicePixelRatioOf(context))
+        .ceil();
     final image = Image(
       image: ResizeImage(
-        MemoryImage(bytes),
+        MemoryImage(icon.images[index]),
         width: px,
         height: px,
         policy: ResizeImagePolicy.fit,
       ),
-      width: size,
-      height: size,
+      width: ChannelIcon.size,
+      height: ChannelIcon.size,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => builtIn,
+      errorBuilder: (_, _, _) => fallback,
     );
     if (Theme.brightnessOf(context) != Brightness.dark) return image;
     return DecoratedBox(

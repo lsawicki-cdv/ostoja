@@ -296,7 +296,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Steps: 1. Tests. 2. The two controllers, built like `ChannelListController`.
   - Done when: `just check` passes.
 
-- [ ] **T11: Scenes tab: `SceneCard`, `SceneCountdown`, `SceneListScreen`**
+- [x] **T11: Scenes tab: `SceneCard`, `SceneCountdown`, `SceneListScreen`**
   - Traces: design §5.4; §5.3 Icons (built-in scene icon); §5.6 Scenes; §8 Widget, Accessibility and Golden rows
     (scenes); ADR-0017; threats G2, G5
   - Files:

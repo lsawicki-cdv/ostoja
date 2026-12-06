@@ -73,6 +73,12 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
   - Done: those files, as planned.
   - Why: this is a plan-sync tooling issue: the hook did not read T10's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/scenes/scene_list_controller.dart`, `apps/mobile/lib/entry/flutter/groups/group_list_controller.dart`, `apps/mobile/test/unit/entry/scene_list_controller_test.dart`, `apps/mobile/test/unit/entry/group_list_controller_test.dart`
+- T11
+  - Planned: the files in T11's multi-line `Files:` list.
+  - Done: those files, as planned. `UserIconImage` takes a nullable icon and returns the fallback when it is null or
+    has no images, so `ChannelIcon` and the scene card share one path.
+  - Why: this is a plan-sync tooling issue: the hook did not read T11's multi-line `Files:` list.
+  - Files: `apps/mobile/lib/entry/flutter/ui/scene_card.dart`, `apps/mobile/lib/entry/flutter/ui/scene_countdown.dart`, `apps/mobile/lib/entry/flutter/scenes/scene_list_screen.dart`, `apps/mobile/test/widget/scene_list_screen_test.dart`, `apps/mobile/lib/entry/flutter/icons/channel_icon.dart`, `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/scene_card.png`, `apps/mobile/test/goldens/goldens/ci/scenes.png`
 
 ## Findings
 
@@ -103,6 +109,10 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T10 code review 1 · Minor 1 — the group test "act executes, starts the tracker, refreshes; a match confirms" would pass without `tracker.start` (group_list_controller_test.dart) — noted, not fixed: "a poll feeds the tracker" covers the behaviour
 - T10 code review 1 · Minor 2 — no tests for a non-rejected domain error from `run`/`stop`/`act`, an in-flight poll not confirming, or `onCovered` on `Unauthorized` — noted, not fixed: the code matches `ChannelListController`, whose tests cover the same paths
 - T10 code review 1 · Minor 3 — the two controllers repeat `_handle`, `_notify`, `dispose` and the icon rounds of `ChannelListController` — noted, not fixed: the design asks for controllers built like it
+- T11 code review 1 · Minor 1 — `SceneCountdown` restarts only when `left` changes, so two polls with the same `left` would not replace the base (scene_countdown.dart:28) — noted, not fixed: the cloud counts `left` down between polls
+- T11 code review 1 · Minor 2 — imports in scene_countdown.dart:1-2 are not alphabetical — noted, not fixed: the analyzer does not flag it
+- T11 code review 1 · Minor 3 — location grouping and grid rows duplicate `ChannelListScreen` (scene_list_screen.dart:90-129) — noted, not fixed: the design asks to follow the channel list; reconsider a shared helper in T12
+- T11 code review 1 · Minor 4 — no test that the ticker stops when a card leaves the tree (scene_list_screen_test.dart) — noted, not fixed: disposal is correct in code and the plan does not require the test
 
 ## Summary
 

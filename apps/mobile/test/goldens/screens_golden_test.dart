@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -22,6 +23,9 @@ import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/scene_card.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
@@ -36,7 +40,10 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/interrupt_scene.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/list_scenes.dart';
+import 'package:ostoja_mobile/use_cases/run_scene.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
@@ -48,6 +55,7 @@ import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
 /// In-memory data only, with made-up captions (ADR-0011).
@@ -547,7 +555,97 @@ void _screens(
   );
 }
 
+Scene _scene(
+  int id,
+  String caption, {
+  bool enabled = true,
+  SceneState state = const SceneIdle(),
+}) => Scene(
+  id: id,
+  caption: caption,
+  location: const Location(id: 1, caption: 'Home'),
+  enabled: enabled,
+  actions: const {SceneActionKind.execute, SceneActionKind.interrupt},
+  state: state,
+);
+
+final _scenes = [
+  _scene(1, 'Evening'),
+  _scene(2, 'Movie', state: const SceneRunning(left: Duration(seconds: 65))),
+  _scene(3, 'Holiday', enabled: false),
+  _scene(4, 'Night', enabled: false, state: const SceneRunning()),
+];
+
 void main() {
+  goldenTest(
+    'scene card',
+    fileName: 'scene_card',
+    // No settle: the countdown ticker never stops by itself.
+    pumpBeforeTest: (tester) async {
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, scene) in [
+          ('idle', _scenes[0]),
+          ('running', _scenes[1]),
+          ('disabled', _scenes[2]),
+        ])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _phone(
+                b,
+                200,
+                Center(
+                  child: SizedBox(
+                    width: 170,
+                    child: SceneCard(scene: scene, onRun: () {}, onStop: () {}),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
+  SceneListController? sceneList;
+  goldenTest(
+    'scenes tab',
+    fileName: 'scenes',
+    pumpBeforeTest: (tester) async {
+      await sceneList!.poll.refreshNow();
+      sceneList!.poll.onCovered();
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () {
+      final repo = FakeSceneRepository()..scenes = _scenes;
+      final c = sceneList = SceneListController(
+        listScenes: ListScenes(repo),
+        runScene: RunScene(repo),
+        interruptScene: InterruptScene(repo),
+        loadUserIcons: LoadUserIcons(_Repo([])),
+        onUnauthorized: (_) {},
+      );
+      addTearDown(c.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _phone(b, 520, SceneListScreen(controller: c)),
+            ),
+        ],
+      );
+    },
+  );
+
   _screens('list', _listChannels, 1950, {
     'channels': (c) => ChannelListScreen(
       controller: c,

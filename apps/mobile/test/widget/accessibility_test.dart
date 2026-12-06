@@ -7,6 +7,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
@@ -16,6 +17,8 @@ import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
@@ -27,7 +30,10 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/interrupt_scene.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/list_scenes.dart';
+import 'package:ostoja_mobile/use_cases/run_scene.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
@@ -39,6 +45,7 @@ import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
@@ -326,6 +333,52 @@ void main() {
           onOpenMeter: (_) {},
           onOpenHistory: (_) {},
         ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('scenes tab with idle, running and disabled scenes', (
+    tester,
+    theme,
+  ) async {
+    Scene scene(int id, String caption, bool enabled, SceneState state) =>
+        Scene(
+          id: id,
+          caption: caption,
+          location: const Location(id: 1, caption: 'Home'),
+          enabled: enabled,
+          actions: const {SceneActionKind.execute, SceneActionKind.interrupt},
+          state: state,
+        );
+    final repo = FakeSceneRepository()
+      ..scenes = [
+        scene(1, 'Evening', true, const SceneIdle()),
+        scene(
+          2,
+          'Movie',
+          true,
+          const SceneRunning(left: Duration(seconds: 65)),
+        ),
+        scene(3, 'Holiday', false, const SceneIdle()),
+        scene(4, 'Night', false, const SceneRunning()),
+      ];
+    final scenes = SceneListController(
+      listScenes: ListScenes(repo),
+      runScene: RunScene(repo),
+      interruptScene: InterruptScene(repo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      onUnauthorized: (_) {},
+    );
+    addTearDown(scenes.dispose);
+    await scenes.poll.refreshNow();
+    scenes.poll.onCovered();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: SceneListScreen(controller: scenes),
       ),
     );
     await tester.pump();
