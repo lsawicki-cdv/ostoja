@@ -251,7 +251,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
     3. Pass the factory in both test entry points.
   - Done when: `just check` passes.
 
-- [ ] **T8: Sign-in screen e-mail mode, footer, tests and goldens**
+- [x] **T8: Sign-in screen e-mail mode, footer, tests and goldens**
   - Traces: design §5.5 (fields, host line, mode switch, footer); §8 Widget, Accessibility and Golden rows; §10
     sign-in screen and footer entries, and the Patrol `_signIn` helper; threats E1, E2
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`,

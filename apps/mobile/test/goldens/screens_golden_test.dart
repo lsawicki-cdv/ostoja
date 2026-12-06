@@ -732,6 +732,32 @@ void main() {
   });
 
   goldenTest(
+    'sign in, e-mail',
+    fileName: 'sign_in_email',
+    builder: () {
+      final controller = SignInController(
+        decodeCloudAccount: const DecodeCloudAccount(),
+        saveAccessToken: _NoSave(),
+        store: _Store(),
+        passwordSignInFactory: _fakeSignIn,
+        onSignedIn: (_) {},
+      );
+      addTearDown(controller.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _phone(b, 640, SignInScreen(controller: controller)),
+            ),
+        ],
+      );
+    },
+  );
+
+  goldenTest(
     'sign in',
     fileName: 'sign_in',
     builder: () {
@@ -743,6 +769,7 @@ void main() {
         onSignedIn: (_) {},
       );
       addTearDown(controller.dispose);
+      controller.setMode(SignInMode.token);
       return GoldenTestGroup(
         columns: 2,
         columnWidthBuilder: (_) => const FixedColumnWidth(_width),

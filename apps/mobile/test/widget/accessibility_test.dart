@@ -425,6 +425,7 @@ void main() {
     WidgetTester tester,
     ThemeData theme, {
     required bool error,
+    SignInMode mode = SignInMode.token,
   }) async {
     final controller = SignInController(
       decodeCloudAccount: const DecodeCloudAccount(),
@@ -434,6 +435,7 @@ void main() {
       onSignedIn: (_) {},
     );
     addTearDown(controller.dispose);
+    controller.setMode(mode);
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
@@ -447,7 +449,12 @@ void main() {
     }
   }
 
-  screenTest('sign-in screen', (tester, theme) async {
+  screenTest('sign-in screen, e-mail mode', (tester, theme) async {
+    await pumpSignIn(tester, theme, error: false, mode: SignInMode.email);
+    await guidelines(tester);
+  });
+
+  screenTest('sign-in screen, token mode', (tester, theme) async {
     await pumpSignIn(tester, theme, error: false);
     await guidelines(tester);
   });

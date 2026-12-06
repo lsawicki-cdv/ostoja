@@ -41,6 +41,12 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
   - Files: `apps/mobile/lib/main.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/unit/entry/sign_in_controller_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
 
+- T8 (hook): the plan lists these files on wrapped lines of `Files:`, which plan-sync did not read.
+  - Planned: the T8 `Files:` line, wrapped over several lines, lists these files.
+  - Done: all of them changed as planned; none is outside the plan.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
+  - Files: `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/patrol_test/app_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `parseCloudUrl` returns the URL as typed, path included (design §5.2); callers in later tasks must apply `origin()` (apps/mobile/lib/use_cases/decode_cloud_account.dart) — noted, not fixed: by design, T3 and T4 apply origin
@@ -64,6 +70,11 @@ Reads: docs/sdd/plan/email-sign-in.md
 - T7 code review 1 · Minor 3 — `OstojaApp` is no longer `const` because of that default (apps/mobile/lib/entry/config/app.dart) — noted, not fixed: no caller needs `const`
 - T7 code review 1 · Minor 4 — the "e-mail is not kept" test's `store.toString()` assertion proves little; the saved-value check and the empty e-mail suffice (apps/mobile/test/unit/entry/sign_in_controller_test.dart) — noted, not fixed: the meaningful checks are present
 - T7 code review 1 · Minor 5 — `setMode` is not named in the task's steps; the design needs it (apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart) — noted, not fixed: required by design §5.5
+- T8 code review 1 · Minor 1 — the "T8 (hook)" entry lists all 7 paths on wrapped `Files:` lines, though only the two golden PNGs were denied on the attempt (docs/sdd/review/email-sign-in.md) — noted, not fixed: plan-sync cannot read any path on a wrapped line, so the entry names every such path, as T7 (hook) does
+- T8 code review 1 · Minor 2 — before the install id loads, the footer says "named Ostoja" instead of design §5.5's `Ostoja · <id>`, and that case is untested (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart) — noted, not fixed: the id loads from secure storage at once; the gap lasts one frame
+- T8 code review 1 · Minor 3 — `_serverError` re-parses with `parseCloudUrl`, while the controller's `_serverUri` catches any `Exception`; an unknown exception would disable "Sign in" with no error text (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart) — noted, not fixed: agrees with the controller for every exception `parseCloudUrl` throws
+- T8 code review 1 · Minor 4 — the screen's `_password.clear()` before `dispose()` does nothing useful, and the dispose test checks the controller copy, not the screen (apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart) — noted, not fixed: the controller copy is what E1 requires cleared
+- T8 code review 1 · Minor 5 — the `sign_in_email` golden is cropped at 640 px, so the form's lower part and the footer are not visible (apps/mobile/test/goldens/goldens/ci/sign_in_email.png) — noted, not fixed: the widget tests cover the footer
 
 ## Summary
 

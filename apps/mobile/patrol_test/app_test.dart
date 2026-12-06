@@ -104,6 +104,7 @@ Future<void> _launch(PatrolIntegrationTester $) async {
 }
 
 Future<void> _signIn(PatrolIntegrationTester $) async {
+  await $('Sign in with an access token instead').tap();
   await $(TextField).first.enterText(_token);
   await $('Continue').tap();
   expect($('Sign in to 10.0.2.2?'), findsOneWidget);
