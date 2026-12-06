@@ -10,9 +10,13 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
+import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
+import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
+import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
+import 'package:ostoja_mobile/use_cases/sign_in_with_password.dart';
 
 // Plain test(), not testWidgets: the widget binding would answer HTTP with 400.
 // Never print the token, host, captions or ids; failures show status/kind only.
@@ -21,6 +25,9 @@ void main() {
   final safeId = int.tryParse(
     Platform.environment['OSTOJA_LIVE_SAFE_CHANNEL_ID'] ?? '',
   );
+
+  final email = Platform.environment['OSTOJA_LIVE_EMAIL'];
+  final password = Platform.environment['OSTOJA_LIVE_PASSWORD'];
 
   late SuplaCloudRestClient client;
   late CloudAccount account;
@@ -202,6 +209,79 @@ void main() {
     // execute completes only on a 2xx answer; the cloud answers STOP with 202.
     await client.execute(safeId, const Stop());
   });
+
+  test(
+    'e-mail sign-in mints one PAT per install and replaces it; no action sent',
+    () async {
+      if (email == null ||
+          email.isEmpty ||
+          password == null ||
+          password.isEmpty) {
+        // --run-skipped ignores skip:, so skip from inside the test.
+        markTestSkipped('OSTOJA_LIVE_EMAIL / OSTOJA_LIVE_PASSWORD not set');
+        return;
+      }
+      final store = _LiveStore();
+      final signIn = SuplaPasswordSignInClient(allowCleartext: false);
+      addTearDown(signIn.close);
+      final useCase = SignInWithPassword(
+        signIn,
+        store,
+        const DecodeCloudAccount(),
+        SaveAccessToken(_PerAccountVerifier(), store),
+      );
+
+      final first = await useCase(suplaCloud, email, password);
+      expect(
+        requiredScopes.difference(await _scopes(first)).isEmpty,
+        isTrue,
+        reason: 'the minted token lacks required scopes',
+      );
+      await useCase(suplaCloud, email, password);
+
+      final session = await signIn.signIn(suplaCloud, email, password);
+      final mine = (await signIn.personalTokens(session))
+          .where((t) => t.name == 'Ostoja · live-test')
+          .toList();
+      try {
+        expect(mine.length, 1, reason: 'expected exactly one live-test PAT');
+      } finally {
+        for (final t in mine) {
+          await signIn.deletePersonalToken(session, t.id);
+        }
+      }
+    },
+  );
+}
+
+Future<Set<String>> _scopes(CloudAccount account) async {
+  final c = SuplaCloudRestClient(account);
+  try {
+    return await c.verify(account);
+  } finally {
+    c.close();
+  }
+}
+
+class _PerAccountVerifier implements CloudAccountVerifier {
+  @override
+  Future<Set<String>> verify(CloudAccount account) => _scopes(account);
+}
+
+class _LiveStore implements AccessTokenStore {
+  CloudAccount? _account;
+
+  @override
+  Future<String> installId() async => 'live-test';
+
+  @override
+  Future<CloudAccount?> load() async => _account;
+
+  @override
+  Future<void> save(CloudAccount account) async => _account = account;
+
+  @override
+  Future<void> clear() async => _account = null;
 }
 
 void _count(Map<String, int> counts, ChannelFunction f) =>

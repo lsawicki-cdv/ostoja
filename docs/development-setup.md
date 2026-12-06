@@ -166,6 +166,18 @@ need no token.
    Never commit the token, paste it into issues or chats, or put it in any shell startup file or dotfiles
    repository; anyone who can read your home directory can read this file.
 
+6. Optional: to run the e-mail sign-in live test, also add your Supla Cloud e-mail and password to the same file
+   (mode 600). The test is skipped unless both are set:
+
+   ```bash
+   export OSTOJA_LIVE_EMAIL='<e-mail>'
+   export OSTOJA_LIVE_PASSWORD='<password>'
+   ```
+
+   Each run signs in three times, creates `Ostoja · live-test` tokens and deletes them again, and sends no action.
+   The file then holds your account password, so keep it at mode 600. Three wrong passwords lock e-mail sign-in for
+   20 minutes.
+
 ## 9. Verify
 
 ```bash

@@ -53,6 +53,12 @@ Reads: docs/sdd/plan/email-sign-in.md
   - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
   - Files: `justfile`, `apps/mobile/patrol_test/app_test.dart`, `docs/sdd/evidence/email-sign-in/ux.md`
 
+- T10 (hook): the plan lists these files on wrapped lines of `Files:`, which plan-sync did not read.
+  - Planned: the T10 `Files:` line, wrapped over several lines, lists these files.
+  - Done: all of them changed as planned; none is outside the plan.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` entry (engineer's decision, 2026-12-06).
+  - Files: `docs/development-setup.md`, `docs/sdd/evidence/email-sign-in/live.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `parseCloudUrl` returns the URL as typed, path included (design §5.2); callers in later tasks must apply `origin()` (apps/mobile/lib/use_cases/decode_cloud_account.dart) — noted, not fixed: by design, T3 and T4 apply origin
