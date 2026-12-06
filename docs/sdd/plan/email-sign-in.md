@@ -130,7 +130,7 @@ No UI reaches the cloud before its use case, adapter and fake exist.
        best-effort delete.
   - Done when: `just check` passes.
 
-- [ ] **T4: Shared transport mapping and `SuplaPasswordSignInClient`**
+- [x] **T4: Shared transport mapping and `SuplaPasswordSignInClient`**
   - Traces: design §5.4; §3 Supla endpoints; ADR-0005 (an undecodable 2xx becomes `ServerError`); threats E1, E4
   - Files: new `apps/mobile/lib/entry/adapters/http_errors.dart` (a public top-level function `sendMapped`, used by
     both adapters, mapping timeout, socket, client and handshake errors to `NotReachable` with today's texts),
