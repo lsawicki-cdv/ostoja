@@ -62,7 +62,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     Flutter or `http` imports.
   - Done when: `just check` passes, `architecture_test.dart` included.
 
-- [ ] **T2: Use cases: list, enable with read-back, disable**
+- [x] **T2: Use cases: list, enable with read-back, disable**
   - Traces: design §5.1 Use cases; §8 first Unit row; threats S5
   - Files:
     - new: `apps/mobile/lib/use_cases/list_cloud_schedules.dart`, `enable_cloud_schedule.dart`,
