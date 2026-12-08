@@ -152,6 +152,12 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T15 code review 1 · Minor 1 — the Scenes and Channel groups bullets in docs/development-setup.md:149-150 leave out the scope ids the Channels and Locations bullets give — noted, not fixed: the labels are what the user ticks; CLAUDE.md (T16) lists the ids
 - T15 code review 1 · Minor 2 — the scene test name ends "; none run", which reads as an assertion it does not make (supla_cloud_live_test.dart:50) — noted, not fixed: wording only
 - T15 code review 1 · Minor 3 — `expect(requiredScopes.length, 8)` checks a constant (supla_cloud_live_test.dart:44) — noted, not fixed: harmless; the live token check covers the scopes
+- T16 code review 1 · Minor 1 — CLAUDE.md said `LoadUserIcons` runs once per session after the first channel load; each list controller now runs its own round — fixed in T16
+- T16 code review 1 · Minor 2 — CLAUDE.md listed only four screens as sharing `ErrorBanner` — fixed in T16
+- T16 code review 1 · Minor 3 — CLAUDE.md said the HTTP client is reused "to the channel list" — fixed in T16
+- T16 code review 1 · Minor 4 — CLAUDE.md said the fake's routes check scopes without saying only for tokens whose scopes are known, nor that the GET routes check the `_r` scopes — fixed in T16
+- T16 code review 1 · Minor 5 — lines T16 added to CLAUDE.md ran past the 120-column wrap — fixed in T16
+- T16 code review 1 · Minor 6 — review.md's T16 departure names only the `just live` bullet as outside §5.11 — noted, not fixed: the README scope names are in scope
 
 ## Summary
 

@@ -411,7 +411,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
        the test count, and whether the labels matched.
   - Done when: `just check` passes and `just live` passes.
 
-- [ ] **T16: Docs: CLAUDE.md, README and roadmap**
+- [x] **T16: Docs: CLAUDE.md, README and roadmap**
   - Traces: design §5.11
   - Files: `CLAUDE.md`, `README.md`, `docs/roadmap.md`
   - Test first: none (docs only). The check is `just check` staying green, plus gitleaks.

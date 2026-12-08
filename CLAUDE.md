@@ -81,11 +81,11 @@ library beyond `ChangeNotifier`:
   confirmation keyed by kind and id; `confirmAction` wraps it for channels.
   `SuplaCloudRestClient` exposes the two new ports as `client.scenes` and `client.groups` (Dart has no overloading,
   so one class cannot implement three `execute` methods); `CloudClient.scenes` and `.groups` take them.
-  `ErrorBanner` is shared by the three list tabs and the channel screens (cover, light, thermostat, schedule, meter
-  and history). The channel list shows `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is
-  opened from meter cards. A card (channel, group or scene) shows a leading icon (`entry/flutter/icons/`): a built-in
-  one per kind, or the user's icon. Each list controller (channels, groups, scenes) runs `LoadUserIcons` once after
-  its first load, retries once after its next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
+  `ErrorBanner` is shared by the three list tabs and the channel screens (cover, light, thermostat, schedule, meter and
+  history). The channel list shows `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is opened
+  from meter cards. A card (channel, group or scene) shows a leading icon (`entry/flutter/icons/`): a built-in one per
+  kind, or the user's icon. Each list controller (channels, groups, scenes) runs `LoadUserIcons` once after its first
+  load, retries once after its next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
   (`entry/flutter/sign_in/`) open in e-mail mode (server shown, "Other server" optional); the token form is one tap
   away. The user confirms the sign-in server, not the account's cloud.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
@@ -98,8 +98,8 @@ library beyond `ChangeNotifier`:
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
-  verification to the signed-in screens (the three tabs) and closed on sign-out. `main.dart` only picks the production store, the
-  `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
+  verification to the signed-in screens (the three tabs) and closed on sign-out. `main.dart` only picks the production
+  store, the `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
   random id kept in secure storage under `ostoja.installId`, which survives sign-out.
@@ -117,13 +117,13 @@ never by recorded id. `start` also takes `email`, `password` and `advertiseUrl`:
 `POST /api/webapp-auth` (3 wrong passwords give 429; `account-disabled` makes a right one give 409; `target_url` is
 `advertiseUrl`) and `/api/3/oauth-personal-tokens` (GET, POST, DELETE; webapp token only), and a minted PAT is then
 accepted like the start token.
-It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXECUTE`/`INTERRUPT` for scenes; a
-group action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve
-409). The routes answer 403 without `scenes_r` / `channelgroups_r` (GET) or `scenes_ea` / `channelgroups_ea` (PATCH), but
-only for a token whose scopes are known (started with `scopes:`, or a minted PAT); `start(token:)` without `scopes:`
-is not restricted and reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a second
-`EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and
-`{subject: 'scene' or 'group', id, action}` for scenes and groups.
+It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXECUTE`/`INTERRUPT` for scenes; a group
+action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve 409). The
+routes answer 403 without `scenes_r` / `channelgroups_r` (GET) or `scenes_ea` / `channelgroups_ea` (PATCH), but only for
+a token whose scopes are known (started with `scopes:`, or a minted PAT); `start(token:)` without `scopes:` is not
+restricted and reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a
+second `EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and `{subject:
+'scene' or 'group', id, action}` for scenes and groups.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
 `listening:` lines.
 
