@@ -92,6 +92,10 @@ Reads: docs/sdd/plan/cloud-schedules.md
   fixed: the fixture is pinned by the fake's own tests
 - T7 code review 1 · Minor 2 — the same test could also assert the group target and the non-null action param
   survive — noted, not fixed: covered by the adapter's MockClient tests
+- T8 code review 1 · Minor 1 — the `message` doc comment says little beyond the field name, confirm_action.dart —
+  noted, not fixed: short and acceptable
+- T8 code review 1 · Minor 2 — the "no content line" test would pass without the change, confirm_action_test.dart —
+  noted, not fixed: it guards that existing callers look the same; the message test fails without the change
 
 ## Summary
 

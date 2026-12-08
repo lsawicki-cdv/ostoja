@@ -214,7 +214,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Write the tests. 2. Fix any mismatch as Files says.
   - Done when: `just check` passes.
 
-- [ ] **T8: Confirm dialog with an optional message**
+- [x] **T8: Confirm dialog with an optional message**
   - Traces: design §5.4 Turn on; §10 "The confirm dialog can show a message"; ADR-0017
   - Files: `apps/mobile/lib/entry/flutter/ui/confirm_action.dart`, `apps/mobile/test/widget/confirm_action_test.dart`
   - Test first:
