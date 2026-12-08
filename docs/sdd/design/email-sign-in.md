@@ -35,6 +35,9 @@ Goals:
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: G3 — the phone keeps only a token with exactly the
 > eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: G3 — the phone keeps only a token with exactly the ten
+> scopes of ADR-0018.
 
 Non-goals:
 
@@ -83,6 +86,8 @@ Options (research comparison table; chosen by the engineer, 2026-12-06):
   - Against: a password at rest and an all-scope token on the phone.
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: option A's PAT has the eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: option A's PAT has the ten scopes of ADR-0018.
 
 Smaller choices, made in dialogue on 2026-12-06:
 
@@ -168,6 +173,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 9. Return `account`. `session` goes out of scope and expires in the cloud.
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 6 checks the eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: step 6 checks the ten scopes of ADR-0018.
 
 ### 5.4 Adapter `SuplaPasswordSignInClient`
 
@@ -199,6 +206,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the `POST` scope string holds the eight scopes of
 > ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the `POST` scope string holds the ten scopes of ADR-0018.
 
 ### 5.5 Sign-in screen and controller
 
@@ -299,6 +308,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
   optional variables in `~/.config/ostoja.env` (mode 600).
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 1 checks the eight scopes with `token-info`.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: step 1 checks the ten scopes with `token-info`.
 
 ### 5.8 Docs
 
@@ -366,6 +377,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the PAT has exactly eight scopes (ADR-0016) and can
 > also run scenes and act on channel groups.
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app keeps only the eight-scope PAT.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the PAT has exactly the ten scopes of ADR-0018 and can also
+> change schedules; the app keeps only that PAT.
 - **PSP §3 data:** the PSP §3 table is still empty. This feature adds the account's e-mail (personal data) and
   password (credential).
 - **PSP §2 context:** the engineer intends to share the app with other users later, which would change the security
@@ -388,6 +402,8 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Architecture | `architecture_test.dart` unchanged and passing |
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Unit row checks exactly the eight scopes.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the Unit row checks exactly the ten scopes.
 
 The new endpoints have no recorded fixture. Their contract test is the opt-in live test (§5.6, §5.7, §11).
 

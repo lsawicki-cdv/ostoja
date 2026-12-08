@@ -1,6 +1,7 @@
 # Design — cloud-schedules
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-08
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-06-scenes-groups-schedules/research.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/cloud-schedules.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/99-verification.md,
@@ -108,7 +109,7 @@ Diagram source: [toggle-schedule.puml](../diagrams/cloud-schedules/toggle-schedu
 
 ADRs:
 
-- [0018. The app's token also needs the schedule scopes][adr-0018] (proposed, supersedes ADR-0016).
+- [0018. The app's token also needs the schedule scopes][adr-0018] (accepted, supersedes ADR-0016).
 
 [adr-0018]: ../../adr/0018-token-requires-schedule-scopes.md
 

@@ -74,6 +74,8 @@ Non-goals:
 > Superseded by scenes-groups-schedules plan T20 · 2026-12-08: the token needs the eight scopes of ADR-0016:
 > `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
 > `channelgroups_ea`.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018.
 
 ## 4. Options considered
 

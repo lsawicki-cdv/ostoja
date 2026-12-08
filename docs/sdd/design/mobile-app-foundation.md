@@ -71,6 +71,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 > `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
 > `channelgroups_ea`; `scenes_r`/`scenes_ea` list and run or stop scenes, `channelgroups_r`/`channelgroups_ea` list
 > groups and act on them.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018;
+> `schedules_r`/`schedules_rw` list schedules and turn them on and off.
 
 ## 4. Options considered
 
@@ -297,6 +300,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: sign-in, and the check at every session start, need
 > the eight scopes of ADR-0016.
 >
+> Superseded by cloud-schedules design §11 · 2026-12-08: sign-in, and the check at every session start, need the ten
+> scopes of ADR-0018.
+>
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
 > `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
 
@@ -432,6 +438,8 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > broad scopes, uses them only for the PAT routes and keeps only the four-scope PAT (email-sign-in design §7).
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app requires the eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the app requires the ten scopes of ADR-0018.
 
 ## 8. Testing approach
 

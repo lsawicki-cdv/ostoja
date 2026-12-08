@@ -140,6 +140,11 @@ ADR-0002).
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: `requiredScopes` is the eight scopes of ADR-0016.
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the sign-in hint names the eight scopes
 > (scenes-groups-schedules design §5.7).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: `requiredScopes` is the ten scopes of ADR-0018.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the hint names the ten scopes (cloud-schedules design
+> §5.5).
 
 ### 5.2 Domain
 
@@ -297,6 +302,9 @@ before the next `just live`.
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the `token-info` test checks the eight scopes; the
 > live suite also reads scenes and groups, read-only (scenes-groups-schedules design §5.10).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the `token-info` test checks the ten scopes; the live suite
+> also reads the schedules list, read-only (cloud-schedules design §5.7).
 
 ### 5.9 Docs
 
@@ -357,6 +365,8 @@ Approach B (Clean Architecture), as in ADR-0005:
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Live row's `token-info` test grants the eight
 > scopes.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the Live row's `token-info` test grants the ten scopes.
 
 ## 9. Open questions
 

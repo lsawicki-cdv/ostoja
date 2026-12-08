@@ -26,6 +26,10 @@ Threats named:
   scene and act on any group until it is revoked, and so move gates, locks, valves and heating. Covered:
   - the token is stored, never logged and revocable as before (M1 T1);
   - the new scopes are only `_r` and `_ea`, so the token cannot create, change or delete scenes, groups or schedules.
+
+  > Superseded by cloud-schedules design §11 · 2026-12-08: the token also holds `schedules_rw`, so it can create,
+  > change and delete schedules (cloud-schedules threats).
+
 - **(G2) A stray tap runs a scene.** A scene may open a gate or start heating, and the app cannot see its operations.
   Covered:
   - every Run is confirmed with a dialog naming the scene (ADR-0017);
@@ -58,6 +62,9 @@ Threats named:
   - e-mail sign-in mints exactly the eight.
 
   An over-scoped pasted token still works, as channel-writes W6 accepted.
+
+  > Superseded by cloud-schedules design §11 · 2026-12-08: the hint names, and e-mail sign-in mints, the ten scopes
+  > of ADR-0018.
 - **(G8) Load on the cloud.** Each scene and each group member costs the cloud one supla-server query per poll.
   Covered:
   - only the visible tab polls, every 10 s;
