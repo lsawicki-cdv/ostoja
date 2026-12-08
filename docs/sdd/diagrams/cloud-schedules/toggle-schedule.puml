@@ -40,6 +40,7 @@ else Turn on
         ctrl -> screen : the message on the card
       end
     else 404 (deleted meanwhile)
+      cloud --> rest : 404
       rest --> ctrl : ActionRejected("This schedule no longer exists.")
       ctrl -> screen : the message on the card
     end
@@ -58,6 +59,7 @@ ctrl -> uc : DisableCloudSchedule(schedule)
 uc -> rest : disable(id)
 rest -> cloud : GET /api/3/schedules/{id} (fresh copy)
 alt 404 (deleted meanwhile)
+  cloud --> rest : 404
   rest --> ctrl : ActionRejected("This schedule no longer exists.")
   ctrl -> screen : the message on the card
 else already off

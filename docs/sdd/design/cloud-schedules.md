@@ -282,7 +282,7 @@ Turning on and off are writes that the live suite never sends, and the round tri
 reading the cloud's code. The engineer checks them once on the real account:
 
 1. In the web UI, make a test schedule that is **off**, on a target whose action is harmless (the engineer's choice;
-   never `SHUT` or `REVEAL` on the safe shutter), with:
+   never the safe shutter, and never a gate, lock, valve or cover a person relies on), with:
    - a caption, a `dateEnd`, and `retry` off;
    - two entries in its config, one of them an action with a parameter (for example a percentage);
    - run times outside the next half hour, so it does not act during the check.
@@ -409,7 +409,7 @@ live suite only reads.
     sanitiser writes the ten into `token_info.json`.
 - **The live suite reads schedules.**
   - Before: it read channels, scenes and groups.
-  - Now: one more list GET.
+  - Now: two more GETs: the schedules list, and `GET schedules/0`, which expects 404.
   - Who relies on it: the engineer's account.
   - Consequence: nothing moves and no schedule changes.
 - **Roadmap M4b is done.**
