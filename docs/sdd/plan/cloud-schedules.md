@@ -298,7 +298,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     `docs/sdd/evidence/cloud-schedules/ux.md`: date, pass or fail, test count.
   - Done when: `just check` passes and `just ux` passes.
 
-- [ ] **T13: Live suite: ten scopes, schedules list, unknown id**
+- [x] **T13: Live suite: ten scopes, schedules list, unknown id**
   - Traces: design §5.7; §12 assumptions (404, `plannedTimestamp` format, `token-info` reports both, web-app labels);
     threats S6, S8
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md` (§8: the live token needs

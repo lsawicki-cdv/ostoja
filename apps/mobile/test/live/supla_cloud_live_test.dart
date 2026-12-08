@@ -1,9 +1,11 @@
 @Tags(['live'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -48,22 +50,23 @@ void main() {
     expect(requiredScopes.difference(scopes).isEmpty, isTrue);
   });
 
-  test('schedules parse, every target kind is known; none changed', () async {
+  test('schedules parse, every target kind is known', () async {
     final schedules = await client.cloudSchedules.listSchedules();
     final bad = schedules.where(
       (s) => !ScheduleTargetKind.values.contains(s.target.kind),
     );
     expect(bad.length, 0, reason: 'schedules with an unknown target kind');
     // An enabled schedule with a future run shows the timestamp format parses.
-    final enabled = schedules.where((s) => s.enabled).toList();
-    if (enabled.isEmpty) {
-      markTestSkipped('no schedule is on; the timestamp format is unchecked');
+    final withFutureRun = await _enabledWithFutureRun(account);
+    if (withFutureRun.isEmpty) {
+      markTestSkipped('no schedule is on with a future run; format unchecked');
       return;
     }
+    final parsed = {for (final s in schedules) s.id: s};
     expect(
-      enabled.where((s) => s.nextRun != null).length,
-      greaterThan(0),
-      reason: 'no enabled schedule has a parsed next run',
+      withFutureRun.every((id) => parsed[id]?.nextRun != null),
+      isTrue,
+      reason: 'an enabled schedule with a future run has no nextRun',
     );
   });
 
@@ -312,6 +315,47 @@ void main() {
       }
     },
   );
+}
+
+/// Ids of enabled schedules whose raw list has a future `plannedTimestamp`.
+/// One extra read-only GET; no data reaches a message.
+Future<Set<int>> _enabledWithFutureRun(CloudAccount account) async {
+  final base = account.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+  final httpClient = http.Client();
+  try {
+    final response = await httpClient.get(
+      Uri.parse('$base/api/3/schedules?include=subject,closestExecutions'),
+      headers: {
+        'Authorization': 'Bearer ${account.token}',
+        'Accept': 'application/json',
+      },
+    );
+    expect(response.statusCode, 200, reason: 'raw schedules list not 200');
+    final now = DateTime.now();
+    bool future(Object? v) {
+      final at = switch (v) {
+        String() => DateTime.tryParse(v),
+        num() => DateTime.fromMillisecondsSinceEpoch((v * 1000).round()),
+        _ => null,
+      };
+      return at != null && at.isAfter(now);
+    }
+
+    return {
+      for (final raw in jsonDecode(response.body) as List)
+        if (raw is Map &&
+            raw['enabled'] == true &&
+            raw['id'] is int &&
+            raw['closestExecutions'] is Map &&
+            ((raw['closestExecutions'] as Map)['future'] as List?)?.any(
+                  (r) => r is Map && future(r['plannedTimestamp']),
+                ) ==
+                true)
+          raw['id'] as int,
+    };
+  } finally {
+    httpClient.close();
+  }
 }
 
 const _livePatName = 'Ostoja · live-test';

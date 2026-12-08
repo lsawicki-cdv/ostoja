@@ -88,6 +88,8 @@ Reads: docs/sdd/plan/cloud-schedules.md
     plan-sync did not match them to the task's wrapped Files line and asked for a log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`
+  - Also: the live test makes one raw read-only GET of the schedules list besides the adapter's, which design §10
+    ("two more GETs") does not list; it is test-only and changes nothing the app sends.
 
 ## Findings
 
@@ -151,6 +153,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T11 code review 1 · Minor 4 — a doc comment line of about 87 characters, home_screen.dart:5 — noted, not fixed:
   style only
 - T12 code review 1 · no findings
+- T13 code review 1 · Important 1 — the live `nextRun` assertion could fail falsely for an enabled schedule whose
+  `closestExecutions.future` is empty (no run within the cloud's window) — fixed in T13
+- T13 code review 1 · Minor 1 — the test name ended in "; none changed", which the test does not check — fixed in
+  T13
+- T13 code review 1 · Minor 2 — `where(...).length` counts where `any`/`every` say the intent — fixed in T13
+- T13 code review 2 · Minor 1 — a raw-enabled schedule that the adapter drops for an unknown `subjectType` would fail
+  the `nextRun` check with a generic reason — noted, not fixed: negligible edge
 
 ## Summary
 
