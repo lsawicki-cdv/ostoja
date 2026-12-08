@@ -22,8 +22,9 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR. It
   parses the e-mail and password that `serve.dart` prints and passes them as `FAKE_CLOUD_EMAIL` and
   `FAKE_CLOUD_PASSWORD` `--dart-define`s.
-- `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`
-  (sourced from `~/.config/ostoja.env`). Tests tagged `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
+- `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`;
+  the recipe does not read `~/.config/ostoja.env`, so run `(source ~/.config/ostoja.env; just live)`. Tests tagged `live` are skipped everywhere else
+  (`apps/mobile/dart_test.yaml`).
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
   `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
   minutes).
@@ -68,9 +69,19 @@ library beyond `ChangeNotifier`:
   sign-in attempt; it throws `SignInRefused` (wrong credentials, locked, not confirmed) or a domain error, and no
   exception carries a body or credential.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
-  route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
-  and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list,
-  thermostat, meter and history screens. The channel list shows `ChannelCard`s in room sections; `MeterScreen`
+  route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` shows "pending"
+  and "Not confirmed by the device" until a refresh matches the requested state; each session has two, one for channels
+  (shared by the list and the channel screens) and one for the Groups tab, so group ids never meet channel ids.
+  `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups and Scenes tabs, Channels first. It
+  takes the three built tab widgets and their `PollController`s, and each tab polls only while shown (`shown` flag;
+  channel screens keep the default). `SceneListController` and `GroupListController` follow `ChannelListController`
+  over the `SceneRepository` and `ChannelGroupRepository` ports and the use cases `ListScenes`, `RunScene`,
+  `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`, which take the whole `Scene` or `ChannelGroup` and
+  refuse before any request (`canRun`, `canStop`, `offers`). `confirmSubject` (`ui/confirm_action.dart`) asks for
+  confirmation keyed by kind and id; `confirmAction` wraps it for channels.
+  `SuplaCloudRestClient` exposes the two new ports as `client.scenes` and `client.groups` (Dart has no overloading,
+  so one class cannot implement three `execute` methods); `CloudClient.scenes` and `.groups` take them.
+  `ErrorBanner` is shared by the list, thermostat, meter and history screens. The channel list shows `ChannelCard`s in room sections; `MeterScreen`
   (`entry/flutter/meters/`) is opened from meter cards. A card shows a leading icon (`entry/flutter/icons/`): a
   built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session after the first channel load,
   retries once after the next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
@@ -105,6 +116,12 @@ never by recorded id. `start` also takes `email`, `password` and `advertiseUrl`:
 `POST /api/webapp-auth` (3 wrong passwords give 429; `account-disabled` makes a right one give 409; `target_url` is
 `advertiseUrl`) and `/api/3/oauth-personal-tokens` (GET, POST, DELETE; webapp token only), and a minted PAT is then
 accepted like the start token.
+It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXECUTE`/`INTERRUPT` for scenes; a
+group action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve
+409). The PATCH routes check the token's scopes (`scenes_ea`, `channelgroups_ea`), and `start(token:)` without
+`scopes:` reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a second
+`EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and
+`{subject: 'scene' or 'group', id, action}` for scenes and groups.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
 `listening:` lines.
 
@@ -123,7 +140,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - Endpoints used: `GET /token-info`, `GET /channels?include=location,state`, `GET /channels/states`,
   `GET /channels/{id}/measurement-logs`, `PATCH /channels/{id}` with `{"action": ...}`, which answers 202, and
   `PUT /channels/{id}` for the caption and `config.weeklySchedule` (200; 409 with `configBefore` when the schedule
-  changed meanwhile).
+  changed meanwhile), `GET /scenes?include=location,state`, `PATCH /scenes/{id}`,
+  `GET /channel-groups?include=location,state` and `PATCH /channel-groups/{id}`.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -137,7 +155,17 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `offline_access`, `state_webhook` and `mqtt_broker`; the app uses it only for `/api/3/oauth-personal-tokens` (GET,
   `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
   fake cloud refuses it elsewhere.
-- Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea` and `locations_r`.
+- Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+  `channelgroups_r` and `channelgroups_ea` (ADR-0016). A token with four scopes fails the start check.
+- Scenes: `PATCH /scenes/{id}` takes `EXECUTE`, `INTERRUPT` or `INTERRUPT_AND_EXECUTE` and answers 202 with an empty
+  body; 409 when the scene is running or outside its activity window; the cloud never checks `enabled`. The list is
+  unpaginated, includes hidden and disabled scenes, and has no bulk state call. State is `{executing:false}`, or
+  with `millisecondsFromStart` and `millisecondsToEnd` while running.
+- Channel groups: a group has one function, taken from its members, and lists that function's default action names.
+  Its `state` is a map of member channel id to that channel's state (`{connected:false}` for an offline member); the
+  cloud gives no aggregate and `/channels/states` excludes groups, so the app computes the summary. `PATCH` answers
+  202 with no per-member result (a partial failure shows only in a later read); a refused action is 400. A group
+  `OPEN` on a valve skips the flooding and manual-close 409 guard that a single valve gets, so the app confirms it.
 - Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
   (nullable) target. Thermostats (420, 422) also take `TURN_ON`/`TURN_OFF`, `SWITCH_TO_PROGRAM_MODE` and
@@ -161,6 +189,7 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 ## Safety rules
 
 - The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
+- The live suite only lists scenes and groups: it never runs a scene or acts on a group.
 - Never print or commit the token, the cloud host, channel captions or ids. Fixtures go through the sanitiser, and
   the token lives only in `~/.config/ostoja.env` (mode 600).
 - Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as

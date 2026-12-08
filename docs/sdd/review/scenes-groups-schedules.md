@@ -100,6 +100,12 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
     matched §12, so the sign-in hint did not change.
   - Why: this is a plan-sync tooling issue: the hook did not read T15's multi-line `Files:` list.
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`, `docs/sdd/evidence/scenes-groups-schedules/live.md`
+- T16
+  - Planned: design §5.11's CLAUDE.md, README and roadmap edits.
+  - Done: those edits, and the `just live` bullet in CLAUDE.md now says to run `(source ~/.config/ostoja.env; just
+    live)` because the recipe does not read the file.
+  - Why: found in T15, CLAUDE.md wrongly said the recipe sources the file; the change is outside §5.11's list.
+  - Files: `CLAUDE.md`, `README.md`, `docs/roadmap.md`
 
 ## Findings
 
