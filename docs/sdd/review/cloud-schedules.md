@@ -43,6 +43,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/bin/record.dart`, `packages/supla_fake_cloud/fixtures/schedules.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`
+- T6
+  - Planned: Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`,
+    `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`.
+  - Done: the same four files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`
 
 ## Findings
 
@@ -67,6 +74,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
   equality test covers the real recording
 - T5 code review 1 · Minor 2 — the `power` tracking in sanitiser.dart:190-198 could be simpler — noted, not fixed:
   simplification only
+- T6 code review 1 · Minor 1 — the fake's PUT never turns a schedule on (`enabled: true` is ignored), while the real
+  cloud does, state.dart `putSchedule` — noted, not fixed: the app enables only through PATCH, the design §5.6 text
+  holds, and threats S9 accepts the PUT gap
+- T6 code review 1 · Minor 2 — `enable.cast<int>()` and `int.parse(id)` throw on bad input instead of answering 400,
+  server.dart PATCH /schedules — noted, not fixed: test-tool edge case, as the scene and group routes
+- T6 code review 1 · Minor 3 — `_includesRuns` looks only for `closestExecutions`, so `include=subject` alone gives
+  no `subject`, server.dart — noted, not fixed: the app always asks for both
 
 ## Summary
 

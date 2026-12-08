@@ -1515,4 +1515,269 @@ void main() {
       );
     });
   });
+
+  group('schedules', () {
+    const base = [
+      'channels_r',
+      'channels_rw',
+      'channels_ea',
+      'locations_r',
+      'scenes_r',
+      'scenes_ea',
+      'channelgroups_r',
+      'channelgroups_ea',
+      'schedules_r',
+      'schedules_rw',
+    ];
+    const fakeOnly = [
+      '_handmade',
+      '_past',
+      '_noFutureRun',
+      '_deviceDisabled',
+      '_putRejected',
+    ];
+    const withAll = 'include=subject,closestExecutions';
+
+    Future<List<Map<String, dynamic>>> list([String q = withAll]) async {
+      final (_, body) = await call('GET', '/api/3/schedules?$q');
+      return (body as List).cast<Map<String, dynamic>>();
+    }
+
+    Future<Map<String, dynamic>> sched(String name) async => (await list())
+        .firstWhere((s) => s['caption'] == 'Hand-made $name schedule');
+
+    Future<List<Object?>> log() async =>
+        ((await call('GET', '/_control/actions')).$2 as List)
+            .where((a) => (a as Map)['subject'] == 'schedule')
+            .toList();
+
+    // The planned run moves with the clock.
+    Map stable(Map s) => {...s}..remove('closestExecutions');
+
+    Future<void> startWith(List<String> scopes) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(token: _token, scopes: scopes);
+    }
+
+    Map<String, dynamic> putBody(Map<String, dynamic> s) => {
+      'subjectType': s['subjectType'],
+      'subjectId': s['subjectId'],
+      'mode': 'daily',
+      'config': [
+        {
+          'crontab': '0 8 * * *',
+          'action': {'id': 60, 'param': null},
+        },
+      ],
+    };
+
+    setUp(() async => startWith(base));
+
+    test('GET serves subject and closestExecutions only when asked', () async {
+      final daily = await sched('daily');
+      final (_, ch) = await call('GET', '/api/3/channels?include=state');
+      final target = (ch as List).firstWhere(
+        (c) => (c as Map)['id'] == daily['subjectId'],
+      );
+      expect(daily['subject'], target);
+      final future = (daily['closestExecutions'] as Map)['future'] as List;
+      final at = DateTime.parse((future.single as Map)['plannedTimestamp']);
+      expect(at.difference(DateTime.now()).inMinutes, inInclusiveRange(58, 61));
+      expect((daily['closestExecutions'] as Map)['past'], hasLength(1));
+      expect(((await sched('off'))['subject'] as Map)['caption'], isNotNull);
+      expect(
+        ((await sched('expired'))['closestExecutions'] as Map)['future'],
+        isEmpty,
+      );
+      expect(
+        ((await sched('off'))['closestExecutions'] as Map)['future'],
+        isEmpty,
+      );
+      for (final s in await list('')) {
+        expect(s.containsKey('subject'), isFalse);
+        expect(s.containsKey('closestExecutions'), isFalse);
+      }
+      for (final s in await list()) {
+        for (final k in fakeOnly) {
+          expect(s.containsKey(k), isFalse);
+        }
+      }
+    });
+
+    test('GET by id; an unknown id gives 404', () async {
+      final daily = await sched('daily');
+      final (status, one) = await call(
+        'GET',
+        '/api/3/schedules/${daily['id']}?$withAll',
+      );
+      expect(status, 200);
+      expect(stable(one as Map), stable(daily));
+      expect((await call('GET', '/api/3/schedules/9999')).$1, 404);
+      final (_, plain) = await call('GET', '/api/3/schedules/${daily['id']}');
+      expect((plain as Map).containsKey('subject'), isFalse);
+    });
+
+    test('PATCH enable turns schedules on and logs it', () async {
+      final off = await sched('off');
+      final (status, _) = await call(
+        'PATCH',
+        '/api/3/schedules',
+        body: {
+          'enable': [off['id'], 9999],
+        },
+      );
+      expect(status, 204);
+      expect((await sched('off'))['enabled'], isTrue);
+      expect(await log(), [
+        {'subject': 'schedule', 'id': off['id'], 'action': 'ENABLE'},
+      ]);
+    });
+
+    test('PATCH keeps expired off and refuses a disabled device', () async {
+      final expired = await sched('expired');
+      final off = await sched('off');
+      final blocked = await sched('blocked');
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/schedules',
+          body: {
+            'enable': [expired['id']],
+          },
+        )).$1,
+        204,
+      );
+      expect((await sched('expired'))['enabled'], isFalse);
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/schedules',
+          body: {
+            'enable': [off['id'], blocked['id']],
+          },
+        )).$1,
+        400,
+      );
+      expect((await sched('off'))['enabled'], isFalse);
+      expect((await sched('blocked'))['enabled'], isFalse);
+      expect(await log(), isEmpty);
+    });
+
+    test('PUT replaces the fields and resets the omitted ones', () async {
+      final shutter = await sched('shutter');
+      expect(shutter['dateEnd'], isNotNull);
+      final body = {...putBody(shutter), 'caption': 'New', 'enabled': false};
+      final (status, res) = await call(
+        'PUT',
+        '/api/3/schedules/${shutter['id']}',
+        body: body,
+      );
+      expect(status, 200);
+      final s = res as Map;
+      expect(s['caption'], 'New');
+      expect(s['mode'], 'daily');
+      expect(s['config'], body['config']);
+      expect(s['dateEnd'], isNull);
+      expect(s['retry'], isTrue);
+      expect(s['enabled'], isFalse);
+      expect(
+        DateTime.parse(s['dateStart'])
+            .difference(DateTime.now())
+            .inMinutes
+            .abs(),
+        lessThan(2),
+      );
+      for (final k in fakeOnly) {
+        expect(s.containsKey(k), isFalse);
+      }
+      final stored = (await list()).firstWhere((x) => x['id'] == s['id']);
+      expect(stored['caption'], 'New');
+      expect(await log(), [
+        {'subject': 'schedule', 'id': shutter['id'], 'action': 'DISABLE'},
+      ]);
+    });
+
+    test('PUT keeps the given dates, retry and state', () async {
+      final daily = await sched('daily');
+      final body = {
+        ...putBody(daily),
+        'dateStart': '2026-02-01T00:00:00+00:00',
+        'dateEnd': '2027-01-01T00:00:00+00:00',
+        'retry': false,
+      };
+      final (_, res) = await call(
+        'PUT',
+        '/api/3/schedules/${daily['id']}',
+        body: body,
+      );
+      expect((res as Map)['dateStart'], body['dateStart']);
+      expect(res['dateEnd'], body['dateEnd']);
+      expect(res['retry'], isFalse);
+      expect(res['enabled'], isTrue);
+      expect(await log(), isEmpty);
+    });
+
+    test('PUT refuses what the cloud refuses', () async {
+      final daily = await sched('daily');
+      final ok = putBody(daily);
+      Future<int> put(Object? id, Map<String, dynamic> b) async =>
+          (await call('PUT', '/api/3/schedules/$id', body: b)).$1;
+      expect(await put(9999, ok), 404);
+      for (final k in ['subjectType', 'subjectId', 'mode', 'config']) {
+        expect(await put(daily['id'], {...ok}..remove(k)), 400, reason: k);
+      }
+      expect(await put(daily['id'], {...ok, 'config': []}), 400);
+      expect(await put(daily['id'], {...ok, 'config': {}}), 400);
+      expect(await put((await sched('rigid'))['id'], ok), 400);
+      expect((await sched('daily'))['config'], daily['config']);
+    });
+
+    test('scopes: GET needs schedules_r, PATCH and PUT schedules_rw', () async {
+      final daily = await sched('daily');
+      await startWith(base.where((x) => x != 'schedules_r').toList());
+      expect((await call('GET', '/api/3/schedules')).$1, 403);
+      expect((await call('GET', '/api/3/schedules/${daily['id']}')).$1, 403);
+      await startWith(base.where((x) => x != 'schedules_rw').toList());
+      expect((await call('GET', '/api/3/schedules')).$1, 200);
+      expect(
+        (await call(
+          'PATCH',
+          '/api/3/schedules',
+          body: {
+            'enable': [daily['id']],
+          },
+        )).$1,
+        403,
+      );
+      expect(
+        (await call(
+          'PUT',
+          '/api/3/schedules/${daily['id']}',
+          body: putBody(daily),
+        )).$1,
+        403,
+      );
+    });
+
+    test('reset restores every schedule', () async {
+      final before = await list();
+      final off = await sched('off');
+      await call(
+        'PATCH',
+        '/api/3/schedules',
+        body: {
+          'enable': [off['id']],
+        },
+      );
+      final daily = await sched('daily');
+      await call(
+        'PUT',
+        '/api/3/schedules/${daily['id']}',
+        body: {...putBody(daily), 'caption': 'X', 'enabled': false},
+      );
+      await call('POST', '/_control/reset');
+      expect((await list()).map(stable).toList(), before.map(stable).toList());
+      expect(await log(), isEmpty);
+    });
+  });
 }

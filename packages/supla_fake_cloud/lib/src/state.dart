@@ -30,6 +30,7 @@ class CloudState {
   late List<Map<String, dynamic>> userIcons;
   late List<Map<String, dynamic>> scenes;
   late List<Map<String, dynamic>> groups;
+  late List<Map<String, dynamic>> schedules;
 
   // When each running scene ends, on the server's clock.
   final Map<int, DateTime> _sceneEnds = {};
@@ -85,6 +86,7 @@ class CloudState {
     userIcons = (_load('user_icons.json') as List).cast<Map<String, dynamic>>();
     scenes = _loadList('scenes.json');
     groups = _loadList('channel_groups.json');
+    schedules = _loadList('schedules.json');
     final now = DateTime.now();
     for (final s in scenes) {
       final ms = s['_runningMs'] as int?;
@@ -203,6 +205,100 @@ class CloudState {
       applyToMember(m, body);
     }
     actions.add({'subject': 'group', 'id': id, 'action': action});
+  }
+
+  static const _scheduleFakeOnly = [
+    '_handmade',
+    '_past',
+    '_noFutureRun',
+    '_deviceDisabled',
+    '_putRejected',
+  ];
+
+  /// The schedules as the cloud lists them. With [include], each has its
+  /// target's current object and its closest runs: one an hour from now for a
+  /// schedule that is on and has a future run.
+  List<Map<String, dynamic>> schedulesView({required bool include}) {
+    final now = DateTime.now();
+    return [
+      for (final s in schedules)
+        {
+          for (final e in s.entries)
+            if (!_scheduleFakeOnly.contains(e.key)) e.key: e.value,
+          if (include) 'subject': _subjectOf(s),
+          if (include)
+            'closestExecutions': {
+              'future': [
+                if (s['enabled'] == true && s['_noFutureRun'] != true)
+                  {
+                    'plannedTimestamp': now
+                        .add(const Duration(hours: 1))
+                        .toUtc()
+                        .toIso8601String(),
+                    'failed': false,
+                  },
+              ],
+              'past': s['_past'] ?? [],
+            },
+        },
+    ];
+  }
+
+  Map<String, dynamic>? _subjectOf(Map<String, dynamic> schedule) {
+    final id = schedule['subjectId'];
+    final list = switch (schedule['subjectType']) {
+      'channel' => channelsWithState(),
+      'channelGroup' => groupsWithState(),
+      'scene' => scenesWithState(),
+      _ => <Map<String, dynamic>>[],
+    };
+    return list.where((e) => e['id'] == id).firstOrNull;
+  }
+
+  /// The schedule [id] as served; throws [Rejected] when unknown.
+  Map<String, dynamic> scheduleView(int id, {required bool include}) =>
+      schedulesView(include: include)
+          .firstWhere((s) => s['id'] == id, orElse: () => throw Rejected(404));
+
+  /// Turns the listed schedules on; unknown ids are ignored. Nothing changes
+  /// when one is refused by its disabled device.
+  void enableSchedules(List<int> ids) {
+    final chosen = [
+      for (final s in schedules)
+        if (ids.contains(s['id'])) s,
+    ];
+    if (chosen.any((s) => s['_deviceDisabled'] == true)) throw Rejected(400);
+    for (final s in chosen) {
+      if (s['_noFutureRun'] == true || s['enabled'] == true) continue;
+      s['enabled'] = true;
+      actions.add({'subject': 'schedule', 'id': s['id'], 'action': 'ENABLE'});
+    }
+  }
+
+  /// Replaces schedule [id] as the cloud does; throws [Rejected].
+  Map<String, dynamic> putSchedule(int id, Map<String, dynamic> body) {
+    final s = _find(schedules, id);
+    final config = body['config'];
+    if (!body.containsKey('subjectType') ||
+        !body.containsKey('subjectId') ||
+        !body.containsKey('mode') ||
+        config is! List ||
+        config.isEmpty ||
+        s['_putRejected'] == true) {
+      throw Rejected(400);
+    }
+    s['caption'] = body['caption'];
+    s['mode'] = body['mode'];
+    s['config'] = config;
+    s['dateStart'] =
+        body['dateStart'] ?? DateTime.now().toUtc().toIso8601String();
+    s['dateEnd'] = body['dateEnd'];
+    s['retry'] = body['retry'] ?? true;
+    if (body['enabled'] == false && s['enabled'] == true) {
+      s['enabled'] = false;
+      actions.add({'subject': 'schedule', 'id': id, 'action': 'DISABLE'});
+    }
+    return scheduleView(id, include: false);
   }
 
   /// The icons named in [ids]; unknown ids are left out.

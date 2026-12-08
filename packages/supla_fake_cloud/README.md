@@ -39,18 +39,21 @@ server stops.
 | `GET /api/3/channel-groups?include=state` | The groups; `state` maps each member's id to its current channel state. Needs `channelgroups_r` |
 | `PATCH /api/3/scenes/{id}` with `EXECUTE` or `INTERRUPT` | 202; `EXECUTE` marks the scene running for its `estimatedExecutionTime`, or 409 if it is running. Needs `scenes_ea` |
 | `PATCH /api/3/channel-groups/{id}` with `{"action": ...}` | 202 and the change applies to every online member; 400 if the action is not in the group's `possibleActions`. No valve 409. Needs `channelgroups_ea` |
+| `GET /api/3/schedules` and `/schedules/{id}` | The schedules. With `include=subject,closestExecutions`: `subject` (the target's current channel, group or scene) and `closestExecutions` (`future`: one run an hour ahead for a schedule that is on, else empty; `past` from the fixture); without it, neither key. 404 for an unknown id. Needs `schedules_r` |
+| `PATCH /api/3/schedules` with `{"enable": [ids]}` | 204; turns them on. A `_noFutureRun` schedule stays off; a `_deviceDisabled` one gives 400 and nothing changes; unknown ids are ignored. Needs `schedules_rw` |
+| `PUT /api/3/schedules/{id}` | 200 with the schedule. 404 for an unknown id; 400 without `subjectType`, `subjectId`, `mode` or a non-empty `config`, or for a `_putRejected` schedule. `caption`, `mode`, `config`, `dateStart`, `dateEnd` and `retry` become the body's (omitted: `caption` and `dateEnd` null, `dateStart` now, `retry` true); `enabled: false` turns it off. Needs `schedules_rw` |
 | `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
 
 Test controls (no token needed):
 
 | Request | Effect |
 | --- | --- |
-| `POST /_control/reset` | Restores the fixtures, scenes and groups and clears every setting below |
+| `POST /_control/reset` | Restores the fixtures, scenes, groups and schedules and clears every setting below |
 | `POST /_control/revoke-token` | Every later API request gets 401 |
 | `POST /_control/fail` with `{"status": 500}` or `{"delayMs": 500}` | The next API request fails or is delayed |
 | `POST /_control/devices/{id}/offline` | Marks that device as not connected |
 | `POST /_control/scenes/{id}/running` with `{"ms": 5000}` | The scene runs for that long; `{"ms": 0}` makes it idle |
-| `GET /_control/actions` | The actions accepted since the last reset: `{channelId, action}` for channels, `{subject: 'scene' or 'group', id, action}` for scenes and groups |
+| `GET /_control/actions` | The actions accepted since the last reset: `{channelId, action}` for channels, `{subject: 'scene' or 'group', id, action}` for scenes and groups, and `{subject: 'schedule', id, action: 'ENABLE' or 'DISABLE'}` for schedules |
 
 ## Fixtures
 
@@ -67,3 +70,7 @@ group gets the hand-made channels of its function) and `_runningMs` (the scene r
 
 `user_icons.json` is hand-made, not recorded: it holds the icons that `/user-icons` serves, for the channels that
 carry a `userIconId`.
+
+`schedules.json` is hand-made (found by captions such as "Hand-made daily schedule"). Fake-only keys, never served:
+`_past` (the past runs), `_noFutureRun` (enabling leaves it off), `_deviceDisabled` (enabling gives 400) and
+`_putRejected` (a PUT gives 400).

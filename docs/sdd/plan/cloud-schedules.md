@@ -170,7 +170,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Tests. 2. The hand-made entries. 3. The fixture file.
   - Done when: `just check` passes.
 
-- [ ] **T6: Fake cloud: schedule routes, scope checks, reset**
+- [x] **T6: Fake cloud: schedule routes, scope checks, reset**
   - Traces: design §5.6 Routes, Scope checks, Reset; §10 fake-cloud entry; threats S6, S9
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`
     (schedules loaded from `schedules.json`, restored by `reset`), `packages/supla_fake_cloud/test/server_test.dart`,
