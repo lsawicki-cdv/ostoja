@@ -49,6 +49,9 @@ garage doors (research K14: high risk for gates, doors and locks, medium-high fo
 > Superseded by channel-writes design §11 · 2026-12-03: the token also holds `channels_rw` (ADR-0014; channel-writes
 > threats).
 
+> Superseded by scenes-groups-schedules plan T22 · 2026-12-08: the token now holds the eight scopes of ADR-0016 and,
+> through scenes and channel groups, can also reach locks, gates and valves (scenes-groups-schedules threats G1).
+
 The engineer added no threats. The design does not change.
 
 Accepted: O1 — there is no PIN or biometric check; anyone holding the unlocked phone can confirm an opening.
