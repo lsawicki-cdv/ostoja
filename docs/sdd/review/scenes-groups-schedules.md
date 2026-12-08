@@ -162,6 +162,19 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - Feature review 1 · Minor 2 — CLAUDE.md's `domain/` bullet omits `Scene`, `ChannelGroup` and the two ports, and the `client.scenes`/`client.groups` views are described under `entry/flutter/` rather than `entry/adapters/` (CLAUDE.md:54-57, 64, 82-83) — noted, not fixed: the facts are present; left for the next CLAUDE.md edit
 - Feature review 1 · Minor 3 — the live scene test's `is! SceneIdle && is! SceneRunning` check cannot fail with a sealed two-subtype `SceneState`, so it proves only that the list parses (supla_cloud_live_test.dart:52) — noted, not fixed: parsing the real list is the contract being checked
 - Feature review 1 · Minor 4 — the fake's `groupAction` skips only members with `connected == false`, so a member with no state entry is changed though the app treats it as offline (state.dart:202) — noted, not fixed: no fixture has such a member
+- Consistency review 1 · Important 1 — the sensors-meters-icons, cover-controls, lighting-controls and open-close-controls designs (§3) say the token scopes "stay" `channels_r`, `channels_ea`, `locations_r` — added as T17, T18, T19, T20
+- Consistency review 1 · Important 2 — the mobile-app-foundation design §3 lists the PAT scopes needed as the original three — added as T21
+- Consistency review 1 · Important 3 — open-close-controls threats O10 says the token holds exactly the original scopes and gains no capability — added as T22
+- Consistency review 1 · Important 4 — sensors-meters-icons design §10 bounds icon requests to two rounds per session — added as T17
+- Consistency review 1 · Important 5 — sensors-meters-icons threats S4 bounds icon requests to two rounds per session — added as T23
+- Consistency review 1 · Important 6 — mobile-app-foundation design §5.4 says fixtures come only from recording; T5 wrote the scene, group and member-channel entries by hand — added as T21
+- Consistency review 1 · Important 7 — sensors-meters-icons design §5.5 says fixtures are re-recorded — added as T17
+- Consistency review 1 · Important 8 — ADR-0003 Decision says fixtures are refreshed by recording — added as T24
+- Consistency review 1 · Important 9 — ADR-0012 Decision says every control asks `Channel.offers` — added as T25
+- Consistency review 1 · Important 10 — ADR-0012 Consequences says `possibleActions` is read once per session — added as T25
+- Consistency review 1 · Minor 1 — CLAUDE.md's `domain/` bullet omits the scene and group ports and entities — noted, not fixed: same as feature review 1 Minor 2
+- Consistency review 1 · Minor 2 — apps/mobile/README.md and the root README intro describe the app without scenes, groups or the tabs — noted, not fixed: they leave things out but say nothing untrue
+- Consistency review 1 · Minor 3 — channel-writes design §5.9 and §10 still name four scopes — noted, not fixed: they record a past doc edit and a past consequence
 
 ## Summary
 
