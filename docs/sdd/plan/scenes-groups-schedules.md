@@ -445,7 +445,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     - §5.5, "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1.": scenes.json and channel_groups.json, and the hand-made group-member channels in channels.json and states.json, were written by hand once to equal `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
   - Done when: each statement carries its note and `just check` passes.
 
-- [ ] **T18: Superseded notes in the cover-controls design**
+- [x] **T18: Superseded notes in the cover-controls design**
   - Traces: consistency review
   - Files: `docs/sdd/design/cover-controls.md`
   - Test first: none (annotation only).
