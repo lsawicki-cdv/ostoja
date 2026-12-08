@@ -41,18 +41,47 @@ void main() {
     );
   });
 
-  test('today\'s four scopes miss the scene and group ones', () async {
+  test(
+    'today\'s four scopes miss the scene, group and schedule ones',
+    () async {
+      final check = CheckSavedToken(
+        _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+      );
+      await expectLater(
+        check(_account),
+        throwsA(
+          isA<MissingScopes>().having((e) => e.missing, 'missing', {
+            'scenes_r',
+            'scenes_ea',
+            'channelgroups_r',
+            'channelgroups_ea',
+            'schedules_r',
+            'schedules_rw',
+          }),
+        ),
+      );
+    },
+  );
+
+  test('an eight-scope token misses the schedule scopes', () async {
     final check = CheckSavedToken(
-      _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+      _Verifier({
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'scenes_r',
+        'scenes_ea',
+        'channelgroups_r',
+        'channelgroups_ea',
+      }),
     );
     await expectLater(
       check(_account),
       throwsA(
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
-          'scenes_r',
-          'scenes_ea',
-          'channelgroups_r',
-          'channelgroups_ea',
+          'schedules_r',
+          'schedules_rw',
         }),
       ),
     );

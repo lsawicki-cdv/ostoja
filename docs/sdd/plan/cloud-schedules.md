@@ -80,7 +80,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Fake and tests. 2. The three use cases.
   - Done when: `just check` passes.
 
-- [ ] **T3: Ten required scopes, the sign-in hint and the fake's scope names**
+- [x] **T3: Ten required scopes, the sign-in hint and the fake's scope names**
   - Traces: design §5.1 Scopes; §5.5; §5.6 Scope checks (names, `token_info.json`) and Recorder; §5.9 `README.md`;
     §10 first, second and fifth entries; ADR-0018; threats S10
   - Files:

@@ -21,6 +21,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
     for a log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/use_cases/list_cloud_schedules.dart`, `apps/mobile/lib/use_cases/enable_cloud_schedule.dart`, `apps/mobile/lib/use_cases/disable_cloud_schedule.dart`, `apps/mobile/test/unit/use_cases/fake_cloud_schedule_repository.dart`, `apps/mobile/test/unit/use_cases/list_cloud_schedules_test.dart`, `apps/mobile/test/unit/use_cases/enable_cloud_schedule_test.dart`, `apps/mobile/test/unit/use_cases/disable_cloud_schedule_test.dart`
+- T3
+  - Planned: Files: the scope constant, the sign-in hint, the fake's scope names, sanitiser and `token_info.json`, the
+    tests that list scopes, the token-mode sign-in golden and the two READMEs.
+  - Done: the same files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/lib/use_cases/save_access_token.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/README.md`, `README.md`
 
 ## Findings
 
@@ -30,6 +37,12 @@ Reads: docs/sdd/plan/cloud-schedules.md
   enable_cloud_schedule_test.dart:68 and disable_cloud_schedule_test.dart:9 — noted, not fixed: test-only, tolerable
 - T2 code review 1 · Minor 2 — the read-back error test builds a `_FailingRead` subclass instead of a scriptable fake
   error, and does not assert `calls`, enable_cloud_schedule_test.dart:68 — noted, not fixed: small, test-only
+- T3 code review 1 · Minor 1 — `apps/mobile/test/widget/app_test.dart` is in the plan's Files but unchanged —
+  noted, not fixed: it names no scope list, so it needs no change
+- T3 code review 1 · Minor 2 — the scope lines at README.md:119 and apps/mobile/README.md:10 run past 120 columns —
+  noted, not fixed: style only; T15 touches docs again
+- T3 code review 1 · Minor 3 — `_scopeNames` has no test of its own for the two new names beyond the ten-scope PAT
+  POST — noted, not fixed: covered by server_test.dart
 
 ## Summary
 

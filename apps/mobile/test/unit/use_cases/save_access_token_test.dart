@@ -36,7 +36,7 @@ final _account = CloudAccount(
 );
 
 void main() {
-  test('requiredScopes is the eight of ADR-0016', () {
+  test('requiredScopes is the ten of ADR-0018', () {
     expect(requiredScopes, {
       'channels_r',
       'channels_rw',
@@ -46,22 +46,54 @@ void main() {
       'scenes_ea',
       'channelgroups_r',
       'channelgroups_ea',
+      'schedules_r',
+      'schedules_rw',
     });
   });
 
-  test('today\'s four scopes miss the scene and group scopes', () async {
+  test(
+    'today\'s four scopes miss the scene, group and schedule scopes',
+    () async {
+      final useCase = SaveAccessToken(
+        _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+        _Store(),
+      );
+      await expectLater(
+        useCase(_account),
+        throwsA(
+          isA<MissingScopes>().having((e) => e.missing, 'missing', {
+            'scenes_r',
+            'scenes_ea',
+            'channelgroups_r',
+            'channelgroups_ea',
+            'schedules_r',
+            'schedules_rw',
+          }),
+        ),
+      );
+    },
+  );
+
+  test('an eight-scope token misses the schedule scopes', () async {
     final useCase = SaveAccessToken(
-      _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+      _Verifier({
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'scenes_r',
+        'scenes_ea',
+        'channelgroups_r',
+        'channelgroups_ea',
+      }),
       _Store(),
     );
     await expectLater(
       useCase(_account),
       throwsA(
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
-          'scenes_r',
-          'scenes_ea',
-          'channelgroups_r',
-          'channelgroups_ea',
+          'schedules_r',
+          'schedules_rw',
         }),
       ),
     );
@@ -110,6 +142,8 @@ void main() {
           'scenes_ea',
           'channelgroups_r',
           'channelgroups_ea',
+          'schedules_r',
+          'schedules_rw',
         }),
       ),
     );

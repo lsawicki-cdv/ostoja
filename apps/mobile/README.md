@@ -7,7 +7,7 @@ token.
 
 - **Sign in:** you paste a token. The app decodes the cloud address from it and shows it for confirmation before
   sending any request, then checks that the token has the `channels_r`, `channels_rw`, `channels_ea`,
-  `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r` and `channelgroups_ea` scopes. The token is stored with `flutter_secure_storage` and excluded from Android
+  `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`, `schedules_r` and `schedules_rw` scopes. The token is stored with `flutter_secure_storage` and excluded from Android
   backups.
 - **Channel list:** channels are grouped by location, and their states refresh every 10 s while the screen is
   visible (every 60 s after three errors in a row).

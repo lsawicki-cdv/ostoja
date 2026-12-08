@@ -195,7 +195,7 @@ void main() {
     });
     expect(info, {
       'expiresAt': 0,
-      'scope': 'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea',
+      'scope': 'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw',
       'userShortUniqueId': 'user-placeholder',
     });
   });

@@ -69,6 +69,8 @@ class FakeSuplaCloud {
     'channelgroups_r',
     'channelgroups_rw',
     'channelgroups_ea',
+    'schedules_r',
+    'schedules_rw',
   };
 
   /// The package's own `fixtures/`, independent of the working directory.
