@@ -1,11 +1,11 @@
 # Pipeline review — Ostoja
 
-Reviewed-at: 5f5a2ec9b5749f5030ec91c465bfbf34a4306d46
+Reviewed-at: fe6d2e063a8bb995e9b12fca7954c604c87b7040
 Pipeline files: justfile, .github/workflows/ci.yml, .github/workflows/ux.yml, .pre-commit-config.yaml,
 .git/hooks/pre-commit (installed), apps/mobile/dart_test.yaml, apps/mobile/test/unit/architecture_test.dart,
 .flutter-version, docs/adr/0006-github-actions-ci-emulator-suite-local.md, docs/adr/0011-golden-tests-with-alchemist.md,
 docs/sdd/psp.md (searched and absent: Jenkinsfile*, .gitlab-ci.yml, bitbucket-pipelines.yml, Makefile, .wizzdev/,
-.claude/settings.json)
+.claude/settings.json; only .claude/settings.local.json exists)
 Tier: L1
 
 ## 1. Where the gates run
@@ -27,8 +27,8 @@ Tier: L1
 | --- | --- | --- |
 | Tests (unit, widget, integration, golden, fake cloud) | `just check` (goldens with `TZ=Europe/Warsaw`) | justfile:2-6 |
 | Goldens (regenerate) | `just goldens`; commit the images with the change (ADR-0011) | justfile:8-10 |
-| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once) | justfile:37-58 |
-| Tests (live cloud, manual) | `just live` (needs `OSTOJA_LIVE_TOKEN`; skipped by default via the `live` tag) | justfile:19-24; apps/mobile/dart_test.yaml:1-3 |
+| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once; passes the fake cloud's token, e-mail and password as `--dart-define`s) | justfile:37-63 |
+| Tests (live cloud, manual) | `just live`, run as `(source ~/.config/ostoja.env; just live)` (needs `OSTOJA_LIVE_TOKEN`; skipped by default via the `live` tag) | justfile:19-24; apps/mobile/dart_test.yaml:1-3 |
 | Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 12-17 |
 | Static analysis | `flutter analyze` inside `just check` | justfile:4 |
 | Architecture check | `just check` runs the project's own `architecture_test.dart` (forbidden imports in `lib/domain`, `lib/use_cases`); the plugin's `arch-check.py` is not vendored | apps/mobile/test/unit/architecture_test.dart |
