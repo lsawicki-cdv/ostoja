@@ -66,6 +66,11 @@ Rust cloud; Mill devices; release signing and store publishing.
 
 > Superseded by channel-writes design §11 · 2026-12-03: `channels_rw` is also needed, for rename and schedule writes
 > (ADR-0014; channel-writes design §5.1).
+>
+> Superseded by scenes-groups-schedules plan T21 · 2026-12-08: the token needs the eight scopes of ADR-0016:
+> `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
+> `channelgroups_ea`; `scenes_r`/`scenes_ea` list and run or stop scenes, `channelgroups_r`/`channelgroups_ea` list
+> groups and act on them.
 
 ## 4. Options considered
 
@@ -337,6 +342,10 @@ with placeholders; the engineer reviews the diff before committing.
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: it also serves the scene and channel-group GET and
 > PATCH routes and their controls (scenes-groups-schedules design §5.8).
+>
+> Superseded by scenes-groups-schedules plan T21 · 2026-12-08: `scenes.json` and `channel_groups.json`, and the
+> hand-made group-member channels in `channels.json` and `states.json`, were written by hand once to equal
+> `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
 
 ### 5.5 Feedback loop
 

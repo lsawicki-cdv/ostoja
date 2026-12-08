@@ -478,7 +478,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
   - Done when: each statement carries its note and `just check` passes.
 
-- [ ] **T21: Superseded notes in the mobile-app-foundation design**
+- [x] **T21: Superseded notes in the mobile-app-foundation design**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`
   - Test first: none (annotation only).
