@@ -143,6 +143,7 @@ Reads: docs/sdd/plan/cloud-schedules.md
   style only
 - T11 code review 1 · Minor 4 — a doc comment line of about 87 characters, home_screen.dart:5 — noted, not fixed:
   style only
+- T12 code review 1 · no findings
 
 ## Summary
 

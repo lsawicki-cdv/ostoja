@@ -288,7 +288,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. `HomeScreen`. 2. Wiring. 3. Tests. 4. `just goldens`; review and commit the images.
   - Done when: `just check` passes, with the regenerated goldens committed.
 
-- [ ] **T12: Patrol: schedules on the fake cloud**
+- [x] **T12: Patrol: schedules on the fake cloud**
   - Traces: design §8 Patrol row
   - Files: `apps/mobile/patrol_test/app_test.dart`, new `docs/sdd/evidence/cloud-schedules/ux.md`
   - Test first:
