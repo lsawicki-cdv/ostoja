@@ -1,6 +1,8 @@
 # Threats — cloud-schedules
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-08
+Risk-accepted-by: Łukasz Sawicki · 2026-12-08
 Reads: docs/sdd/design/cloud-schedules.md, docs/adr/0018-token-requires-schedule-scopes.md, docs/sdd/psp.md,
 docs/sdd/threats/scenes-groups-schedules.md, docs/sdd/threats/channel-writes.md,
 docs/sdd/research/2026-12-06-scenes-groups-schedules/analysis/findings/cloud-schedules.md
