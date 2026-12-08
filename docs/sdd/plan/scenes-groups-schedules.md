@@ -467,7 +467,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
   - Done when: each statement carries its note and `just check` passes.
 
-- [ ] **T20: Superseded notes in the open-close-controls design**
+- [x] **T20: Superseded notes in the open-close-controls design**
   - Traces: consistency review
   - Files: `docs/sdd/design/open-close-controls.md`
   - Test first: none (annotation only).

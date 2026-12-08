@@ -70,6 +70,10 @@ Non-goals:
 
 > Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
 > (ADR-0014).
+>
+> Superseded by scenes-groups-schedules plan T20 · 2026-12-08: the token needs the eight scopes of ADR-0016:
+> `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
+> `channelgroups_ea`.
 
 ## 4. Options considered
 
