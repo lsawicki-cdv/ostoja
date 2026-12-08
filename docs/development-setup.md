@@ -148,9 +148,11 @@ need no token.
    - **Locations:** Read (`locations_r`)
    - **Scenes:** Read and Action execution
    - **Channel groups:** Read and Action execution
+   - **Schedules:** Read and Modification (`schedules_r`, `schedules_rw`)
 
-   Eight scopes in all. The live suite only reads scenes and groups; it never runs a scene or sends a group action.
-   A token made before the scenes and groups feature has four scopes and must be regenerated.
+   Ten scopes in all. The live suite only reads scenes, groups and schedules; it never runs a scene, sends a group
+   action or turns a schedule on or off. A token made before the schedules feature has eight scopes and must be
+   regenerated; the live `token-info` test fails until then.
 
    Leave everything else unticked, in particular Account, Offline access and MQTT Broker.
 3. Copy the token at once; it is shown only once and never expires. Revoke it on the same page when it is no

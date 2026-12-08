@@ -81,6 +81,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
     `restClientFactory`; plan-sync did not match them to the task's wrapped Files line and asked for a log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`, `apps/mobile/test/goldens/goldens/ci/home_schedules.png`
+- T13
+  - Planned: Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`, new
+    `docs/sdd/evidence/cloud-schedules/live.md`.
+  - Done: the first two files, as planned; `live.md` comes with the live run record, after the engineer's new token;
+    plan-sync did not match them to the task's wrapped Files line and asked for a log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`
 
 ## Findings
 

@@ -9,8 +9,10 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
+import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
@@ -40,10 +42,42 @@ void main() {
     client = SuplaCloudRestClient(account);
   });
 
-  test('token-info grants the eight required scopes', () async {
+  test('token-info grants the ten required scopes', () async {
     final scopes = await client.verify(account);
-    expect(requiredScopes.length, 8);
+    expect(requiredScopes.length, 10);
     expect(requiredScopes.difference(scopes).isEmpty, isTrue);
+  });
+
+  test('schedules parse, every target kind is known; none changed', () async {
+    final schedules = await client.cloudSchedules.listSchedules();
+    final bad = schedules.where(
+      (s) => !ScheduleTargetKind.values.contains(s.target.kind),
+    );
+    expect(bad.length, 0, reason: 'schedules with an unknown target kind');
+    // An enabled schedule with a future run shows the timestamp format parses.
+    final enabled = schedules.where((s) => s.enabled).toList();
+    if (enabled.isEmpty) {
+      markTestSkipped('no schedule is on; the timestamp format is unchecked');
+      return;
+    }
+    expect(
+      enabled.where((s) => s.nextRun != null).length,
+      greaterThan(0),
+      reason: 'no enabled schedule has a parsed next run',
+    );
+  });
+
+  test('an unknown schedule id is a gone schedule, not a sign-out', () async {
+    await expectLater(
+      client.cloudSchedules.schedule(0),
+      throwsA(
+        isA<ActionRejected>().having(
+          (e) => e.message,
+          'message',
+          'This schedule no longer exists.',
+        ),
+      ),
+    );
   });
 
   test('scenes parse and every state is idle or running; none run', () async {
