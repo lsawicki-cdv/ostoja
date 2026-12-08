@@ -25,5 +25,8 @@ meter and impulse counter states (phases, `support` bits, which fields are prese
 number in them (energy, power, voltage, current, counter, calculated value, price, cost) with a fixed synthetic value,
 so no consumption data from the engineer's home is committed.
 
+> Superseded by scenes-groups-schedules plan T23 · 2026-12-08: icon requests are now at most two rounds per tab, up to
+> six per session; an id shared between tabs may be fetched twice.
+
 Accepted: S5 — the app shows a binary sensor's reported value and is not an alarm system; an unknown value reported
 as `hi: false` reads "OK", and only the device's offline state is shown separately.

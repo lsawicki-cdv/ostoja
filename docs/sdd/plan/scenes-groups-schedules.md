@@ -501,7 +501,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     - O10, "Token handling is unchanged (secure storage, exactly `channels_r`, `channels_ea`, `locations_r` …) … the app adds no capability to it": now the token holds the eight scopes of ADR-0016 and, through scenes and channel groups, can also reach locks, gates and valves (scenes-groups-schedules threats G1).
   - Done when: each statement carries its note and `just check` passes.
 
-- [ ] **T23: Superseded notes in the sensors-meters-icons threats**
+- [x] **T23: Superseded notes in the sensors-meters-icons threats**
   - Traces: consistency review
   - Files: `docs/sdd/threats/sensors-meters-icons.md`
   - Test first: none (annotation only).
