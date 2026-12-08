@@ -11,6 +11,7 @@ import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/cloud_schedule.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
 import '../../domain/entities/scene.dart';
@@ -21,6 +22,7 @@ import '../../domain/errors/errors.dart';
 import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
+import '../../domain/repositories/cloud_schedule_repository.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/scene_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
@@ -140,6 +142,143 @@ class SuplaCloudRestClient
 
   /// The group routes as a [ChannelGroupRepository].
   ChannelGroupRepository get groups => _Groups(this);
+
+  /// The schedule routes as a [CloudScheduleRepository].
+  CloudScheduleRepository get cloudSchedules => _CloudSchedules(this);
+
+  static const _scheduleInclude = 'include=subject,closestExecutions';
+  static const _scheduleGone = 'This schedule no longer exists.';
+  static const _scheduleModes = {
+    'once': CloudScheduleMode.once,
+    'minutely': CloudScheduleMode.minutely,
+    'daily': CloudScheduleMode.daily,
+    'crontab': CloudScheduleMode.crontab,
+  };
+  static const _scheduleKinds = {
+    'channel': ScheduleTargetKind.channel,
+    'channelGroup': ScheduleTargetKind.group,
+    'scene': ScheduleTargetKind.scene,
+  };
+
+  Future<List<CloudSchedule>> _listSchedules() => _read(
+    'schedules?$_scheduleInclude',
+    (list) => [for (final raw in (list as List)) ?_cloudSchedule(raw)],
+  );
+
+  Future<CloudSchedule> _oneSchedule(int id) => _read(
+    'schedules/$id?$_scheduleInclude',
+    (json) => _cloudSchedule(json)!,
+    notFoundMessage: _scheduleGone,
+  );
+
+  Future<void> _enableSchedule(int id) async {
+    await _send(
+      'PATCH',
+      'schedules',
+      body: {
+        'enable': [id],
+      },
+      isAction: true,
+      actionMessage: 'The cloud refused to turn it on.',
+    );
+  }
+
+  /// Reads the schedule, then PUTs back the keys the cloud reads, unchanged,
+  /// with `enabled` false. A schedule already off is left alone.
+  Future<void> _disableSchedule(int id) async {
+    final read = await _read(
+      'schedules/$id',
+      (json) => Map<String, Object?>.from(json as Map),
+      notFoundMessage: _scheduleGone,
+    );
+    if (read['enabled'] == false) return;
+    const required = ['subjectType', 'subjectId', 'mode', 'config'];
+    if (required.any((key) => read[key] == null)) {
+      throw const ServerError('Unexpected answer from the cloud.');
+    }
+    await _send(
+      'PUT',
+      'schedules/$id',
+      body: {
+        for (final key in [
+          ...required,
+          'dateStart',
+          'dateEnd',
+          'caption',
+          'retry',
+        ])
+          key: read[key],
+        'enabled': false,
+      },
+      notFoundMessage: _scheduleGone,
+      putMessage:
+          'The cloud refused to change this schedule. '
+          'Turn it off in Supla Cloud.',
+    );
+  }
+
+  /// Null for a malformed entry or an unknown target kind; it is dropped.
+  CloudSchedule? _cloudSchedule(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'];
+    final enabled = raw['enabled'];
+    final subjectId = raw['subjectId'];
+    final kind = _scheduleKinds[raw['subjectType']];
+    if (id is! int || enabled is! bool || subjectId is! int || kind == null) {
+      return null;
+    }
+    final subject = raw['subject'];
+    final executions = raw['closestExecutions'];
+    final future = executions is Map ? executions['future'] : null;
+    final past = executions is Map ? executions['past'] : null;
+    final now = DateTime.now();
+    DateTime? next;
+    if (future is List) {
+      for (final row in future) {
+        final at = row is Map ? _plannedAt(row['plannedTimestamp']) : null;
+        if (at == null || at.isBefore(now)) continue;
+        if (next == null || at.isBefore(next)) next = at;
+      }
+    }
+    DateTime? newest;
+    var lastFailed = false;
+    if (past is List) {
+      for (final row in past) {
+        final at = row is Map ? _plannedAt(row['plannedTimestamp']) : null;
+        if (at == null || (newest != null && !at.isAfter(newest))) continue;
+        newest = at;
+        lastFailed = (row as Map)['failed'] == true;
+      }
+    }
+    return CloudSchedule(
+      id: id,
+      caption: raw['caption'] as String?,
+      target: ScheduleTarget(
+        kind: kind,
+        id: subjectId,
+        caption: subject is Map ? subject['caption'] as String? : null,
+        function:
+            kind == ScheduleTargetKind.scene ||
+                subject is! Map ||
+                subject['functionId'] is! int
+            ? null
+            : ChannelFunction.fromId(subject['functionId'] as int),
+      ),
+      mode: _scheduleModes[raw['mode']] ?? CloudScheduleMode.unknown,
+      enabled: enabled,
+      nextRun: next,
+      lastRunFailed: lastFailed,
+    );
+  }
+
+  /// An ISO-8601 date-time or Unix seconds; null for anything else.
+  DateTime? _plannedAt(Object? v) {
+    if (v is String) return DateTime.tryParse(v);
+    if (v is num) {
+      return DateTime.fromMillisecondsSinceEpoch((v * 1000).round());
+    }
+    return null;
+  }
 
   Future<List<Scene>> _listScenes() => _read(
     'scenes?include=location,state',
@@ -720,8 +859,14 @@ class SuplaCloudRestClient
     String path,
     T Function(Object? json) parse, {
     CloudAccount? account,
+    String? notFoundMessage,
   }) async {
-    final bytes = await _send('GET', path, account: account);
+    final bytes = await _send(
+      'GET',
+      path,
+      account: account,
+      notFoundMessage: notFoundMessage,
+    );
     try {
       return parse(jsonDecode(utf8.decode(bytes)));
     } on Object {
@@ -737,6 +882,9 @@ class SuplaCloudRestClient
     Map<String, Object?>? body,
     bool isAction = false,
     String? conflictMessage,
+    String? actionMessage,
+    String? notFoundMessage,
+    String? putMessage,
   }) async {
     final acct = account ?? _account;
     final base = acct.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
@@ -752,6 +900,12 @@ class SuplaCloudRestClient
     if (status == 401 || status == 403) {
       throw Unauthorized('The cloud refused the token (HTTP $status).');
     }
+    if (status == 404 && notFoundMessage != null) {
+      throw ActionRejected(notFoundMessage);
+    }
+    if (putMessage != null && status >= 400 && status < 500) {
+      throw ActionRejected(putMessage);
+    }
     if (method == 'PUT') {
       if (status == 409) throw const Conflict('Changed elsewhere.');
       if (status >= 400 && status < 500) {
@@ -763,7 +917,9 @@ class SuplaCloudRestClient
       if (isAction && status == 409 && conflictMessage != null) {
         throw ActionRejected(conflictMessage);
       }
-      if (isAction) throw ActionRejected('The cloud rejected the action.');
+      if (isAction) {
+        throw ActionRejected(actionMessage ?? 'The cloud rejected the action.');
+      }
       throw ServerError('Unexpected answer from the cloud (HTTP $status).');
     }
     return response.bodyBytes;
@@ -797,4 +953,22 @@ class _Groups implements ChannelGroupRepository {
   @override
   Future<void> execute(int groupId, ChannelAction action) =>
       _client._groupAction(groupId, action);
+}
+
+class _CloudSchedules implements CloudScheduleRepository {
+  const _CloudSchedules(this._client);
+
+  final SuplaCloudRestClient _client;
+
+  @override
+  Future<List<CloudSchedule>> listSchedules() => _client._listSchedules();
+
+  @override
+  Future<CloudSchedule> schedule(int id) => _client._oneSchedule(id);
+
+  @override
+  Future<void> enable(int id) => _client._enableSchedule(id);
+
+  @override
+  Future<void> disable(int id) => _client._disableSchedule(id);
 }

@@ -28,6 +28,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/use_cases/save_access_token.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/fixtures/token_info.json`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/README.md`, `README.md`
+- T4
+  - Planned: Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart` (the `_CloudSchedules` view and the
+    three `_send` arguments), new `apps/mobile/test/integration/supla_cloud_schedules_test.dart`.
+  - Done: the same two files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_schedules_test.dart`
 
 ## Findings
 
@@ -43,6 +50,10 @@ Reads: docs/sdd/plan/cloud-schedules.md
   noted, not fixed: style only; T15 touches docs again
 - T3 code review 1 · Minor 3 — `_scopeNames` has no test of its own for the two new names beyond the ten-scope PAT
   POST — noted, not fixed: covered by server_test.dart
+- T4 code review 1 · Minor 1 — `_send` applies `putMessage` without checking the method, supla_cloud_rest_client.dart
+  — noted, not fixed: only the disable PUT passes it, and the name carries the method
+- T4 code review 1 · Minor 2 — `_cloudSchedule` is about 50 lines and could split out the next-run and last-failed
+  helpers — noted, not fixed: style only
 
 ## Summary
 

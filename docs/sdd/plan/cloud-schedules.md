@@ -107,7 +107,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     `just goldens` for the token-mode sign-in images.
   - Done when: `just check` passes, with the regenerated goldens committed.
 
-- [ ] **T4: Adapter: `client.cloudSchedules`**
+- [x] **T4: Adapter: `client.cloudSchedules`**
   - Traces: design §5.2; §7 Inputs, Data integrity; §8 Adapter row; ADR-0005; threats S3, S6, S7
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart` (a `_CloudSchedules` view like `_Scenes`;
     `_send`, and `_read` through it, gain three optional arguments, each null by default so every existing call
