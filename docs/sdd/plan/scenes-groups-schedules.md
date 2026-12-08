@@ -431,3 +431,5 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     3. Roadmap: M4 is scenes and channel groups, done on this branch; new row M4b, cloud schedules (planned), pointing
        to research K6 and K7.
   - Done when: `just check` passes.
+
+Feature review: PASS — 39c87ff

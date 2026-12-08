@@ -158,6 +158,10 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T16 code review 1 · Minor 4 — CLAUDE.md said the fake's routes check scopes without saying only for tokens whose scopes are known, nor that the GET routes check the `_r` scopes — fixed in T16
 - T16 code review 1 · Minor 5 — lines T16 added to CLAUDE.md ran past the 120-column wrap — fixed in T16
 - T16 code review 1 · Minor 6 — review.md's T16 departure names only the `just live` bullet as outside §5.11 — noted, not fixed: the README scope names are in scope
+- Feature review 1 · Minor 1 — `PendingTracker.statusOf` and `start` still name their parameter `channelId` though the Groups tab's tracker passes group ids (pending_tracker.dart:22-41) — noted, not fixed: naming only; the class comment says which ids each instance holds
+- Feature review 1 · Minor 2 — CLAUDE.md's `domain/` bullet omits `Scene`, `ChannelGroup` and the two ports, and the `client.scenes`/`client.groups` views are described under `entry/flutter/` rather than `entry/adapters/` (CLAUDE.md:54-57, 64, 82-83) — noted, not fixed: the facts are present; left for the next CLAUDE.md edit
+- Feature review 1 · Minor 3 — the live scene test's `is! SceneIdle && is! SceneRunning` check cannot fail with a sealed two-subtype `SceneState`, so it proves only that the list parses (supla_cloud_live_test.dart:52) — noted, not fixed: parsing the real list is the contract being checked
+- Feature review 1 · Minor 4 — the fake's `groupAction` skips only members with `connected == false`, so a member with no state entry is changed though the app treats it as offline (state.dart:202) — noted, not fixed: no fixture has such a member
 
 ## Summary
 
