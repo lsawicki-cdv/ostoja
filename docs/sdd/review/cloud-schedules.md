@@ -56,6 +56,13 @@ Reads: docs/sdd/plan/cloud-schedules.md
     it to the task's wrapped Files line and asked for a log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/test/integration/cloud_schedules_fake_cloud_test.dart`
+- T9
+  - Planned: Files: new `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart`, new
+    `apps/mobile/test/unit/entry/cloud_schedule_list_controller_test.dart`.
+  - Done: the same two files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart`, `apps/mobile/test/unit/entry/cloud_schedule_list_controller_test.dart`
 
 ## Findings
 
@@ -96,6 +103,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
   noted, not fixed: short and acceptable
 - T8 code review 1 · Minor 2 — the "no content line" test would pass without the change, confirm_action_test.dart —
   noted, not fixed: it guards that existing callers look the same; the message test fails without the change
+- T9 code review 1 · Minor 1 — no test for `Unauthorized` or `NotReachable`/`ServerError` thrown by `enable` or
+  `disable` (sign out, or banner, and no refresh), cloud_schedule_list_controller_test.dart — noted, not fixed: the
+  shared `_handle` path is tested through `poll`
+- T9 code review 1 · Minor 2 — `_handle`'s `ActionRejected() || Conflict()` branch is exhaustiveness filler copied
+  from the scene controller, cloud_schedule_list_controller.dart:84-96 — noted, not fixed: acceptable
 
 ## Summary
 

@@ -224,7 +224,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Tests. 2. The optional parameter on `confirmSubject` and `ConfirmActionDialog`.
   - Done when: `just check` passes with no golden image changed.
 
-- [ ] **T9: `CloudScheduleListController`**
+- [x] **T9: `CloudScheduleListController`**
   - Traces: design §5.3 controller; §8 controller Unit row
   - Files: new `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart`, new
     `apps/mobile/test/unit/entry/cloud_schedule_list_controller_test.dart`
