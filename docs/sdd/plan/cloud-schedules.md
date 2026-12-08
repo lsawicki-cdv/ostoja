@@ -195,7 +195,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. State and routes. 2. The package README.
   - Done when: `just check` passes.
 
-- [ ] **T7: End-to-end against the fake cloud**
+- [x] **T7: End-to-end against the fake cloud**
   - Traces: design §8 Integration row; §5.2; §5.6; threats S3, S5
   - Files: new `apps/mobile/test/integration/cloud_schedules_fake_cloud_test.dart`. A mismatch found here is fixed
     in this commit, only in `supla_cloud_rest_client.dart`, `server.dart` or `state.dart`, with a covering test added

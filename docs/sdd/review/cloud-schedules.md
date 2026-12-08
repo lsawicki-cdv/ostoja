@@ -50,6 +50,12 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`
+- T7
+  - Planned: Files: new `apps/mobile/test/integration/cloud_schedules_fake_cloud_test.dart`.
+  - Done: the same file, as planned; no mismatch found, so no fix in the adapter or the fake; plan-sync did not match
+    it to the task's wrapped Files line and asked for a log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/test/integration/cloud_schedules_fake_cloud_test.dart`
 
 ## Findings
 
@@ -81,6 +87,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
   server.dart PATCH /schedules — noted, not fixed: test-tool edge case, as the scene and group routes
 - T6 code review 1 · Minor 3 — `_includesRuns` looks only for `closestExecutions`, so `include=subject` alone gives
   no `subject`, server.dart — noted, not fixed: the app always asks for both
+- T7 code review 1 · Minor 1 — the shutter round-trip test asserts `dateEnd` is present but not `retry`, `dateStart`
+  or the param, so a field missing on both reads would pass, cloud_schedules_fake_cloud_test.dart — noted, not
+  fixed: the fixture is pinned by the fake's own tests
+- T7 code review 1 · Minor 2 — the same test could also assert the group target and the non-null action param
+  survive — noted, not fixed: covered by the adapter's MockClient tests
 
 ## Summary
 
