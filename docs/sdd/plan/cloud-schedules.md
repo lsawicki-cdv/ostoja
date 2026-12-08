@@ -240,7 +240,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Tests. 2. The controller, built like `SceneListController`.
   - Done when: `just check` passes.
 
-- [ ] **T10: Schedules tab: `CloudScheduleCard`, `CloudScheduleListScreen`**
+- [x] **T10: Schedules tab: `CloudScheduleCard`, `CloudScheduleListScreen`**
   - Traces: design §5.4; §8 Widget, Accessibility and Golden rows (schedules); threats S2, S4, S5
   - Files:
     - new: `apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart` (the card and its text functions: mode label,

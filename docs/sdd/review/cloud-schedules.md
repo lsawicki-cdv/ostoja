@@ -63,6 +63,15 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart`, `apps/mobile/test/unit/entry/cloud_schedule_list_controller_test.dart`
+- T10
+  - Planned: Files: new `apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart`,
+    `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart`,
+    `apps/mobile/test/widget/cloud_schedule_list_screen_test.dart`; tests: `accessibility_test.dart`,
+    `screens_golden_test.dart`, the new golden images.
+  - Done: the same files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart`, `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart`, `apps/mobile/test/widget/cloud_schedule_list_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/schedule_card.png`, `apps/mobile/test/goldens/goldens/ci/schedules.png`
 
 ## Findings
 
@@ -108,6 +117,14 @@ Reads: docs/sdd/plan/cloud-schedules.md
   shared `_handle` path is tested through `poll`
 - T9 code review 1 · Minor 2 — `_handle`'s `ActionRejected() || Conflict()` branch is exhaustiveness filler copied
   from the scene controller, cloud_schedule_list_controller.dart:84-96 — noted, not fixed: acceptable
+- T10 code review 1 · Minor 1 — the off line reads "<mode> · Off" (e.g. "Repeating · Off"), not a bare "Off",
+  cloud_schedule_card.dart:~88 — noted, not fixed: it fits design §5.4 (mode label, then "Off"), and a test pins it
+- T10 code review 1 · Minor 2 — `CloudScheduleListScreen` takes an optional `now` clock — noted, not fixed: a test
+  seam with `DateTime.now` as default, no behaviour change
+- T10 code review 1 · Minor 3 — new imports in a separate block, one out of alphabetical order,
+  screens_golden_test.dart:64-72 — noted, not fixed: style only
+- T10 code review 1 · Minor 4 — the section sort repeats `a.first.target` three times,
+  cloud_schedule_list_screen.dart:~95-107 — noted, not fixed: style only
 
 ## Summary
 

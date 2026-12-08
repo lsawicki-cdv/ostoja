@@ -50,6 +50,14 @@ import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
+import 'package:ostoja_mobile/domain/entities/cloud_schedule.dart';
+import 'package:ostoja_mobile/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart';
+import 'package:ostoja_mobile/use_cases/disable_cloud_schedule.dart';
+import 'package:ostoja_mobile/use_cases/enable_cloud_schedule.dart';
+import 'package:ostoja_mobile/use_cases/list_cloud_schedules.dart';
+
+import '../unit/use_cases/fake_cloud_schedule_repository.dart';
 import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
@@ -387,6 +395,55 @@ void main() {
       MaterialApp(
         theme: theme,
         home: SceneListScreen(controller: scenes),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('schedules tab with on, off and failed schedules', (
+    tester,
+    theme,
+  ) async {
+    const target = ScheduleTarget(
+      kind: ScheduleTargetKind.channel,
+      id: 1,
+      caption: 'Hall lamp',
+      function: ChannelFunction.powerSwitch,
+    );
+    CloudSchedule schedule(int id, String caption, bool on, bool failed) =>
+        CloudSchedule(
+          id: id,
+          caption: caption,
+          target: target,
+          mode: CloudScheduleMode.daily,
+          enabled: on,
+          nextRun: on ? DateTime(2026, 12, 14, 18, 30) : null,
+          lastRunFailed: failed,
+        );
+    final repo = FakeCloudScheduleRepository()
+      ..schedules = [
+        schedule(1, 'Morning', true, false),
+        schedule(2, 'Weekend', false, false),
+        schedule(3, 'Night', true, true),
+      ];
+    final schedules = CloudScheduleListController(
+      listCloudSchedules: ListCloudSchedules(repo),
+      enableCloudSchedule: EnableCloudSchedule(repo),
+      disableCloudSchedule: DisableCloudSchedule(repo),
+      onUnauthorized: (_) {},
+    );
+    addTearDown(schedules.dispose);
+    await schedules.poll.refreshNow();
+    schedules.poll.onCovered();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: CloudScheduleListScreen(
+          controller: schedules,
+          now: () => DateTime(2026, 12, 14, 9),
+        ),
       ),
     );
     await tester.pump();
