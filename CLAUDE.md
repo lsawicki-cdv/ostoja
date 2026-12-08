@@ -23,8 +23,8 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   parses the e-mail and password that `serve.dart` prints and passes them as `FAKE_CLOUD_EMAIL` and
   `FAKE_CLOUD_PASSWORD` `--dart-define`s.
 - `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`;
-  the recipe does not read `~/.config/ostoja.env`, so run `(source ~/.config/ostoja.env; just live)`. Tests tagged `live` are skipped everywhere else
-  (`apps/mobile/dart_test.yaml`).
+  the recipe does not read `~/.config/ostoja.env`, so run `(source ~/.config/ostoja.env; just live)`. Tests tagged
+  `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
   `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
   minutes).
@@ -81,10 +81,11 @@ library beyond `ChangeNotifier`:
   confirmation keyed by kind and id; `confirmAction` wraps it for channels.
   `SuplaCloudRestClient` exposes the two new ports as `client.scenes` and `client.groups` (Dart has no overloading,
   so one class cannot implement three `execute` methods); `CloudClient.scenes` and `.groups` take them.
-  `ErrorBanner` is shared by the list, thermostat, meter and history screens. The channel list shows `ChannelCard`s in room sections; `MeterScreen`
-  (`entry/flutter/meters/`) is opened from meter cards. A card shows a leading icon (`entry/flutter/icons/`): a
-  built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session after the first channel load,
-  retries once after the next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
+  `ErrorBanner` is shared by the three list tabs and the channel screens (cover, light, thermostat, schedule, meter
+  and history). The channel list shows `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is
+  opened from meter cards. A card (channel, group or scene) shows a leading icon (`entry/flutter/icons/`): a built-in
+  one per kind, or the user's icon. Each list controller (channels, groups, scenes) runs `LoadUserIcons` once after
+  its first load, retries once after its next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
   (`entry/flutter/sign_in/`) open in e-mail mode (server shown, "Other server" optional); the token form is one tap
   away. The user confirms the sign-in server, not the account's cloud.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
@@ -97,7 +98,7 @@ library beyond `ChangeNotifier`:
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
-  verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
+  verification to the signed-in screens (the three tabs) and closed on sign-out. `main.dart` only picks the production store, the
   `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
@@ -118,8 +119,9 @@ never by recorded id. `start` also takes `email`, `password` and `advertiseUrl`:
 accepted like the start token.
 It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXECUTE`/`INTERRUPT` for scenes; a
 group action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve
-409). The PATCH routes check the token's scopes (`scenes_ea`, `channelgroups_ea`), and `start(token:)` without
-`scopes:` reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a second
+409). The routes answer 403 without `scenes_r` / `channelgroups_r` (GET) or `scenes_ea` / `channelgroups_ea` (PATCH), but
+only for a token whose scopes are known (started with `scopes:`, or a minted PAT); `start(token:)` without `scopes:`
+is not restricted and reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a second
 `EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and
 `{subject: 'scene' or 'group', id, action}` for scenes and groups.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
