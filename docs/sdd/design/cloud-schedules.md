@@ -131,10 +131,12 @@ ADRs:
   - `disable(int id)`: turns the schedule off and changes nothing else (§5.2).
 - **Use cases** (`use_cases/`):
   - `ListCloudSchedules`;
-  - `EnableCloudSchedule(CloudSchedule)`: refuses a schedule already on (`ActionRejected`, nothing sent); otherwise
-    calls `enable(id)`, then `schedule(id)`. When the answer is still off, it throws
-    `ActionRejected('The cloud left it off: it has no future run.')`;
-  - `DisableCloudSchedule(CloudSchedule)`: refuses a schedule already off; otherwise calls `disable(id)`.
+  - `EnableCloudSchedule(CloudSchedule)`: refuses a schedule already on with
+    `ActionRejected('The schedule is already on.')`, sending nothing; otherwise calls `enable(id)`, then
+    `schedule(id)`. When the answer is still off, it throws `ActionRejected('The cloud left it off: it has no future
+    run.')`;
+  - `DisableCloudSchedule(CloudSchedule)`: refuses a schedule already off with
+    `ActionRejected('The schedule is already off.')`; otherwise calls `disable(id)`.
 - **Scopes.** `requiredScopes` becomes the ten names of ADR-0018. `MissingScopes`, `SaveAccessToken`,
   `CheckSavedToken` and `SignInWithPassword` are unchanged in code and take the new set.
 
@@ -150,23 +152,33 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
   - `mode` maps to `CloudScheduleMode`, any other value to `unknown`.
   - `enabled` must be a bool; `id` and `subjectId` must be ints. Otherwise the entry is dropped.
   - `nextRun` is the earliest `closestExecutions.future[*].plannedTimestamp` at or after now, read as an ISO-8601
-    date-time or as Unix seconds (§12). A value that is neither is skipped. `lastRunFailed` is `failed` of the past
-    row with the latest `plannedTimestamp`.
+    date-time or as Unix seconds (§12). A value that is neither is skipped. `lastRunFailed` is true only when the
+    past row with the latest `plannedTimestamp` has `failed` true; a null or missing `failed` (a run not yet
+    reported) counts as false.
   - A body that is not a JSON list is `ServerError` (ADR-0005).
 - **`schedule(id)`.** `GET schedules/{id}?include=subject,closestExecutions`, parsed the same way; a body that is not
   an object, or an entry that would be dropped, is `ServerError`.
+- **A schedule that is gone.** A schedule deleted in the web UI, or with its target, after the last poll: `PATCH`
+  ignores unknown ids, so the failure shows on the `GET schedules/{id}` of `schedule(id)` or of `disable` step 1. A
+  404 there gives `ActionRejected('This schedule no longer exists.')`; the next poll drops it from the list. 403
+  stays `Unauthorized`, as on every route; the live suite checks that an unknown id answers 404 (§5.7, §12).
 - **`enable(id)`.** `PATCH schedules` with exactly `{"enable":[id]}`.
   - 204 (or any 2xx) returns normally.
   - Any 4xx except 401 and 403 gives `ActionRejected('The cloud refused to turn it on.')`; 400 is the disabled-device
-    case.
+    case. `_send` gains an argument for this message, because its action path today gives "The cloud rejected the
+    action."
 - **`disable(id)`.** Two requests:
-  1. `GET schedules/{id}`. When the answer has `enabled` false, nothing more is sent.
+  1. `GET schedules/{id}` (no `include`; the answer has no `subject` or `closestExecutions`). When the answer has
+     `enabled` false, nothing more is sent.
   2. `PUT schedules/{id}` with exactly the keys the cloud's PUT reads, copied unchanged from that answer:
      `subjectType`, `subjectId`, `mode`, `config`, `dateStart`, `dateEnd`, `caption` and `retry`, plus
      `"enabled": false`. When `subjectType`, `subjectId`, `mode` or `config` is missing, nothing is sent and the call
      is `ServerError`; a missing optional key is sent as null, as the cloud would read it.
 
-  A 4xx on the PUT maps as today's PUTs do (`ActionRejected('The cloud rejected the change.')`, 409 `Conflict`).
+  A 4xx on the PUT gives `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla
+  Cloud.')`. The PUT runs the cloud's full validation (research `cloud-schedules.md` §5), so a schedule the cloud
+  would no longer accept as it stands (its action no longer offered by the target, or no run computable within 5
+  days) cannot be turned off from the app (§7, §12).
 - 401 and 403 give `Unauthorized`; 5xx (maintenance is 503) gives `ServerError`; transport errors and the 10 s timeout
   are unchanged (`sendMapped`).
 
@@ -177,9 +189,10 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
 - **`CloudScheduleListController`** (`entry/flutter/cloud_schedules/`), built like `SceneListController`:
   - its `PollController` starts with `shown: false`; every poll is a full list load;
   - `banner` on `NotReachable` and `ServerError`; `Unauthorized` calls `onUnauthorized`;
-  - `actionError(id)` holds the message of the last rejected change (`ActionRejected` or `Conflict`);
+  - `actionError(id)` holds the message of the last rejected change (`ActionRejected`);
   - `busy(id)` is true while a change on that schedule runs;
-  - `enable(schedule)` and `disable(schedule)` call the use case, then `poll.refreshNow()`.
+  - `enable(schedule)` and `disable(schedule)` call the use case, then, when it succeeds, `poll.refreshNow()`, as the
+    scene controller does. After a failure the next regular poll updates the list.
   - There is no pending tracker: the cloud answers with the new state synchronously, and the switch shows the
     polled `enabled`, never an optimistic value.
   - No user icons are loaded.
@@ -187,22 +200,24 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
 
 ### 5.4 Schedules tab
 
-- **`CloudScheduleListScreen`.** Sections per target, sorted by target caption, then kind and id. A section header
-  shows the target's built-in icon (the function's channel icon, the group icon, or the scene icon) and its caption,
-  or "Unnamed channel", "Unnamed group" or "Unnamed scene". Within a section, schedules are sorted by caption, then
-  id. It reuses `ErrorBanner` and the list layout of the other tabs.
+- **`CloudScheduleListScreen`.** Sections per target. A section header shows the target's built-in icon (for a
+  channel or a group, `builtInIcon` of its function, as `GroupCard` does; for a scene, the scene icon) and its shown
+  name: its caption, or "Unnamed channel", "Unnamed group" or "Unnamed scene" when the caption is null or blank.
+  Sections are sorted by shown name, then kind and id; within a section, schedules are sorted by shown caption (the
+  caption or "Untitled schedule"), then id. It reuses `ErrorBanner` and the list layout of the other tabs.
 - **`CloudScheduleCard`** (`entry/flutter/ui/cloud_schedule_card.dart`):
-  - the caption;
+  - the shown caption;
   - a line with the mode label ("Once", "Repeating", "Daily", "Custom", or "Schedule" for `unknown`) and, when on,
     "next `<when>`" or "no run in the next days"; when off, "Off";
   - `<when>` is the phone's local time: "today 07:30", "tomorrow 07:30", or the weekday and date with the time
     ("Tue 15 Dec 07:30");
   - "Last run failed" in the theme's error colour when `lastRunFailed`;
-  - a `Switch` with the semantics label "`<caption>` schedule", disabled while `busy(id)`;
+  - a `Switch` with the semantics label "Schedule: `<shown caption>`", disabled while `busy(id)`;
   - the controller's action error under it, with `ActionErrorLine`.
-- **Turn on.** `confirmSubject(key: ('schedule', id), needed: true, verb: 'Turn on', caption: <caption>,
-  message: 'The cloud will then act on <target caption> by itself.')`. `confirmSubject` and `ConfirmActionDialog` gain
-  an optional `message`, shown under the title; existing callers pass none and look the same.
+- **Turn on.** `confirmSubject(key: ('schedule', id), needed: true, verb: 'Turn on', caption: <shown caption>,
+  message: 'The cloud will then act on <target shown name> by itself.')`. `confirmSubject` and
+  `ConfirmActionDialog` gain an optional `message`, shown under the title; existing callers pass none and look the
+  same.
 - **Turn off.** One tap, no dialog.
 - **Empty list.** "No schedules. Create them in Supla Cloud."
 
@@ -224,41 +239,60 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
   - "Hand-made shutter schedule": on, `crontab`, target the hand-made shutter group, an action with a non-null param,
     a non-null `dateEnd` and `caption`, `retry` false, and a newest past run that failed;
   - "Hand-made off schedule": off, `once`, target "Hand-made idle scene";
-  - "Hand-made expired schedule": off; enabling it leaves it off (fake-only key `_noFutureRun`);
-  - "Hand-made blocked schedule": off; enabling it gives 400 (fake-only key `_deviceDisabled`).
+  - "Hand-made expired schedule": off, target the first hand-made power switch; enabling it leaves it off (fake-only
+    key `_noFutureRun`);
+  - "Hand-made blocked schedule": off, target the first hand-made power switch (the cloud checks a disabled device
+    only on channel targets); enabling it gives 400 (fake-only key `_deviceDisabled`);
+  - "Hand-made rigid schedule": on, target the first hand-made power switch; a PUT gives 400 (fake-only key
+    `_putRejected`), as when the cloud's validation refuses the schedule as it stands.
 - **Routes:**
-  - `GET /api/3/schedules` and `GET /api/3/schedules/{id}`, with `include=subject,closestExecutions`. `subject` is the
-    target's current channel, group or scene object. `future` holds one run an hour from the server's clock for a
-    schedule that is on and has a future run, and is empty otherwise; `past` comes from the fixture.
+  - `GET /api/3/schedules` and `GET /api/3/schedules/{id}`. With `include=subject,closestExecutions`, `subject` is
+    the target's current channel, group or scene object; `future` holds one run an hour from the server's clock for
+    a schedule that is on and has a future run, and is empty otherwise; `past` comes from the fixture. Without
+    `include`, neither key is in the answer. An unknown id gives 404. Fake-only keys are never served.
   - `PATCH /api/3/schedules` with `{"enable":[ids]}`: 204. Each listed id is turned on, except `_noFutureRun` (stays
     off) and `_deviceDisabled` (400, nothing changes). Unknown ids are ignored, as in the cloud.
-  - `PUT /api/3/schedules/{id}`: 400 when `subjectType`, `subjectId`, `mode` or `config` is missing or `config` is not
-    a non-empty list; otherwise the stored schedule's `caption`, `mode`, `config`, `dateStart`, `dateEnd` and `retry`
-    become the body's (omitted ones reset as the cloud does), and `enabled: false` turns it off. 200 with the
-    schedule.
+  - `PUT /api/3/schedules/{id}`: 404 for an unknown id; 400 when `subjectType`, `subjectId`, `mode` or `config` is
+    missing, `config` is not a non-empty list, or the schedule has `_putRejected`; otherwise the stored schedule's
+    `caption`, `mode`, `config`, `dateStart`, `dateEnd` and `retry` become the body's (omitted ones reset as the
+    cloud does), and `enabled: false` turns it off. 200 with the schedule.
   - Each accepted change adds `{subject: 'schedule', id, action: 'ENABLE' | 'DISABLE'}` to `/_control/actions`.
 - **Scope checks.** GET routes need `schedules_r`, PATCH and PUT `schedules_rw` (403 otherwise), for a token whose
   scopes are known, as the scene and group routes do. `_scopeNames` gains `schedules_r` and `schedules_rw`;
   `token_info.json` and the sanitiser's scope list carry the ten.
 - **Reset.** `reset` restores the schedules from the fixture.
-- **Recorder.** Unchanged: schedules are not recorded (§4).
+- **Recorder.** It makes no new request: schedules are not recorded (§4). The sanitiser's scope list, which it
+  writes into `token_info.json`, holds the ten names, so a recording needs a token with the ten scopes.
 
 ### 5.7 Live suite
 
 New read-only tests:
 
 - `token-info` grants the ten scopes (replaces the eight-scope test);
-- `GET schedules?include=subject,closestExecutions` parses, and every schedule's target kind is known.
+- `GET schedules?include=subject,closestExecutions` parses, and every schedule's target kind is known;
+- `GET schedules/0` (an id the cloud never assigns) answers 404, which `schedule(id)` maps to "This schedule no
+  longer exists." rather than to a sign-out.
 
-No schedule is turned on or off. The engineer's live token must be regenerated with the ten scopes before the next
-`just live`.
+No schedule is turned on or off, and nothing about a schedule is printed. The engineer's live token must be
+regenerated with the ten scopes before the next `just live`.
 
 ### 5.8 Manual check
 
-Turning off is a PUT that the live suite never sends, and its round trip (§12) rests on reading the cloud's code. The
-engineer checks it once on the real account, with a schedule they make for this on a harmless target: turn it off and
-on in the app, then confirm in the web UI that its times, actions, caption and dates are unchanged. The result is
-recorded as evidence.
+Turning on and off are writes that the live suite never sends, and the round trip of the disable PUT (§12) rests on
+reading the cloud's code. The engineer checks them once on the real account:
+
+1. In the web UI, make a test schedule that is **off**, on a target whose action is harmless (the engineer's choice;
+   never `SHUT` or `REVEAL` on the safe shutter), with:
+   - a caption, a `dateEnd`, and `retry` off;
+   - two entries in its config, one of them an action with a parameter (for example a percentage);
+   - run times outside the next half hour, so it does not act during the check.
+2. In the app, turn it on (confirm), see it on with a next run, then turn it off.
+3. In the web UI, confirm that it is off and that its caption, times, actions, parameters, dates and retry are
+   unchanged.
+4. Delete the test schedule in the web UI, so nothing is left on.
+
+The result (date, pass or fail, and what differed, without captions or ids) is recorded in
+`docs/sdd/evidence/cloud-schedules/manual.md`.
 
 ### 5.9 Docs
 
@@ -295,7 +329,11 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 - **Data integrity.** The disable PUT replaces the whole schedule. It sends back only the keys the cloud reads, copied
   from a read made just before, so the user's schedule is not changed beyond `enabled`. A web-UI edit in the
   milliseconds between that read and the PUT can still be lost.
+- **Cannot always turn off.** The PUT re-validates the whole schedule. A schedule the cloud would no longer accept as
+  it stands cannot be turned off from the app; the card says to turn it off in Supla Cloud, and the schedule keeps
+  acting until then.
 - **Silent failure.** Enabling can succeed and leave the schedule off; the use case reads it back and says so.
+- **A vanished schedule** gives a message, not a sign-out (a 404, checked live with an id that never exists).
 - **Inputs.** The list is untrusted: captions are shown only through `Text`; unknown target kinds and malformed
   entries are dropped; `crontab` is never parsed; an unreadable body is `ServerError`.
 - **Live suite.** It only reads the list. Turning a schedule on live would make the cloud act later, possibly on the
@@ -309,16 +347,16 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | `CloudSchedule` values; `EnableCloudSchedule` (refuses one already on, nothing sent; reads back; still off gives the no-future-run `ActionRejected`), `DisableCloudSchedule` (refuses one already off), `ListCloudSchedules`; `requiredScopes` is the ten; `SignInWithPassword` mints ten | `test/unit/domain/`, `test/unit/use_cases/` |
-| Unit | `CloudScheduleListController`: banner, `onUnauthorized`, `actionError` on `ActionRejected` and `Conflict`, `busy`, refresh after a change, `shown: false` start | `test/unit/entry/` |
-| Adapter (`MockClient`) | List parsing (target kinds, unknown kind dropped, missing `subject`, `mode` mapping, `nextRun` from ISO and from seconds, `lastRunFailed`, bad entries dropped, bad body `ServerError`); `enable` body and 4xx mapping; `disable` sends nothing for an off schedule, sends exactly the eight copied keys plus `enabled:false` unchanged (including a non-null param and null `dateEnd`), refuses a copy without `config`; 403 → `Unauthorized`; 503 → `ServerError` | `test/integration/` |
-| Integration (fake cloud, `test()`) | List; turn on then off; after off the schedule's other fields equal those before; expired schedule stays off with the message; blocked schedule gives the 400 text; a token without the schedule scopes gets `Unauthorized`; a PAT minted with the ten works | `test/integration/` |
-| Fake cloud package | Routes, scope checks, PUT reset rules, `reset`, actions log | `packages/supla_fake_cloud/test/` |
+| Unit | `CloudScheduleListController`: banner, `onUnauthorized`, `actionError` on `ActionRejected`, `busy`, refresh after a successful change only, `shown: false` start | `test/unit/entry/` |
+| Adapter (`MockClient`) | List parsing (target kinds, unknown kind dropped, missing `subject`, `mode` mapping, `nextRun` from ISO and from seconds, `lastRunFailed` with `failed` true, false, null and missing, bad entries dropped, bad body `ServerError`); `enable` body and its 4xx message; `disable` sends nothing for an off schedule, sends exactly the eight copied keys plus `enabled:false` unchanged (including a non-null param and null `dateEnd`), refuses a copy without `config`, maps a PUT 400 to the turn-off-in-Supla-Cloud message; a 404 on `schedule(id)` or on `disable`'s read gives "This schedule no longer exists."; 403 → `Unauthorized`; 503 → `ServerError` | `test/integration/` |
+| Integration (fake cloud, `test()`) | List; turn on then off; after off the schedule's other fields equal those before; expired schedule stays off with the message; blocked schedule gives the 400 text; rigid schedule cannot be turned off and says so; turning on or off an unknown id gives "This schedule no longer exists."; a token without the schedule scopes gets `Unauthorized`; a PAT minted with the ten works | `test/integration/` |
+| Fake cloud package | Routes, `include` handling, 404 for unknown ids, scope checks, PUT reset rules and `_putRejected`, fake-only keys never served, `reset`, actions log | `packages/supla_fake_cloud/test/` |
 | Widget | Sections and sorting; card texts (on with next run, on with none, off, last run failed); switch on asks with the target named, Cancel sends nothing; switch off sends without a dialog; switch disabled while busy; error line; empty list; `HomeScreen` four tabs and per-tab polling; the sign-in hint names ten scopes; existing confirm dialogs unchanged | `test/widget/` |
 | Accessibility | Schedules tab, light and dark | `test/widget/accessibility_test.dart` |
 | Golden | `CloudScheduleCard` (on with next run, off, last run failed, with error), the Schedules tab, and the `HomeScreen` goldens with four tabs, light and dark | `test/goldens/` |
 | Patrol | Schedules tab: turn "Hand-made off schedule" on (confirm), see it on, turn it off | `patrol_test/` |
-| Live | `token-info` ten scopes; schedules list parses (read-only) | `test/live/` |
-| Manual | §5.8 off-and-on round trip on a schedule made for it | `docs/sdd/evidence/cloud-schedules/` |
+| Live | `token-info` ten scopes; schedules list parses; `GET schedules/0` answers 404 (read-only) | `test/live/` |
+| Manual | §5.8 on-and-off round trip on a test schedule, ending off and deleted | `docs/sdd/evidence/cloud-schedules/manual.md` |
 
 ## 9. Open questions
 
@@ -367,7 +405,8 @@ live suite only reads.
   - Now: §5.6.
   - Who relies on it: the integration and fake-cloud tests, the e-mail sign-in tests and `just ux`.
   - Consequence: `start(token:)` without `scopes:` reports the ten; `/_control/actions` gains `schedule` entries,
-    and channel, scene and group entries are unchanged.
+    and channel, scene and group entries are unchanged. `just record-fixtures` needs a ten-scope token, because the
+    sanitiser writes the ten into `token_info.json`.
 - **The live suite reads schedules.**
   - Before: it read channels, scenes and groups.
   - Now: one more list GET.
@@ -384,7 +423,7 @@ live suite only reads.
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
 | docs/sdd/design/scenes-groups-schedules.md | 2 Goals and non-goals, G3 | "The signed-in home has three tabs, Channels, Groups and Scenes, as in the official apps." | stale | The home has four tabs: Channels, Groups, Scenes and Schedules (cloud-schedules §5.3) |
-| docs/sdd/design/scenes-groups-schedules.md | 2 Goals and non-goals, G4 | "The token needs eight scopes: today's four plus `scenes_r`, `scenes_ea`, `channelgroups_r` and `channelgroups_ea`, all required (ADR-0016)." | stale | The token needs the ten scopes of ADR-0018 |
+| docs/sdd/design/scenes-groups-schedules.md | 2 Goals and non-goals, G4 | "The token needs eight scopes: today's four plus `scenes_r`, `scenes_ea`, `channelgroups_r` and `channelgroups_ea`, all required (ADR-0016). E-mail sign-in creates the PAT with all eight." | stale | The token needs the ten scopes of ADR-0018, and e-mail sign-in creates the PAT with all ten |
 | docs/sdd/design/scenes-groups-schedules.md | 2 Goals and non-goals | "**Cloud schedules** (list, enable, disable). They move to a new roadmap milestone, M4b." | stale | cloud-schedules (M4b) lists them and turns them on and off |
 | docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab screens." | stale | The bar and the stack also hold Schedules (cloud-schedules §5.3) |
 | docs/sdd/design/scenes-groups-schedules.md | 5.7 Sign-in texts and scopes | "The sign-in hint names the eight scopes by their web-app labels" | stale | The hint names the ten scopes (cloud-schedules §5.5) |
@@ -392,12 +431,55 @@ live suite only reads.
 | docs/sdd/design/scenes-groups-schedules.md | 7 Security-relevant surface | "It cannot create, change or delete scenes, groups or schedules." | stale | It can create, change and delete schedules (`schedules_rw`, ADR-0018); scenes and groups as before |
 | docs/sdd/threats/scenes-groups-schedules.md | G1 | "the new scopes are only `_r` and `_ea`, so the token cannot create, change or delete scenes, groups or schedules." | stale | The token also holds `schedules_rw`, so it can create, change and delete schedules (cloud-schedules threats) |
 | docs/sdd/threats/scenes-groups-schedules.md | G7 | "the hint names exactly the eight scopes; … e-mail sign-in mints exactly the eight." | stale | The hint names, and e-mail sign-in mints, the ten scopes of ADR-0018 |
+| docs/sdd/design/scenes-groups-schedules.md | 5.1 Domain, Scopes | "`requiredScopes` becomes the eight names of ADR-0016." | stale | `requiredScopes` is the ten names of ADR-0018 |
+| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "`IndexedStack` builds all three tabs at once, and all three subscribe to the route." and "The three tabs subscribe to the same route, so a pushed channel screen pauses all of them." | stale | All four tabs are built at once and subscribe to the route, so a pushed channel screen pauses all of them (cloud-schedules §5.3) |
+| docs/sdd/design/scenes-groups-schedules.md | 5.7 Sign-in texts and scopes, E-mail sign-in | "It creates `Ostoja · <install id>` with the eight scopes, because `SignInWithPassword` passes `requiredScopes`." | stale | It creates the PAT with the ten scopes of ADR-0018 |
+| docs/sdd/design/scenes-groups-schedules.md | 5.8 Fake cloud | "**`token_info.json`.** The fixture, written by the sanitiser, carries the eight scopes." | stale | The fixture carries the ten scopes (cloud-schedules §5.6) |
+| docs/sdd/design/scenes-groups-schedules.md | 6 Architecture, UseCases row | "`requiredScopes` (eight)" | stale | `requiredScopes` (ten, ADR-0018) |
+| docs/sdd/design/scenes-groups-schedules.md | 8 Testing approach | Unit row "`requiredScopes` is the eight; `SignInWithPassword` mints eight"; Integration row "a PAT minted with the eight scopes works on all routes"; Widget row "the sign-in hint names the eight scopes"; Live row "`token-info` eight scopes" | stale | The rows hold for the ten scopes of ADR-0018 (cloud-schedules §8) |
+| docs/sdd/design/scenes-groups-schedules.md | 9 Open questions | "schedules are out", "all eight scopes are required", "the app has three tabs" | stale | Schedules are cloud-schedules (M4b); all ten scopes are required (ADR-0018); the app has four tabs |
+| docs/sdd/design/scenes-groups-schedules.md | 10 Behaviour changes, fake cloud entry | "`start(token:)` without `scopes:` reports the fixture's eight scopes" | stale | It reports the ten scopes (cloud-schedules §10) |
+| docs/sdd/plan/scenes-groups-schedules.md | Summary | "The signed-in home gets three tabs, Channels, Groups and Scenes." and "The token needs eight scopes (ADR-0016)" | stale | The home has four tabs, with Schedules, and the token needs the ten scopes of ADR-0018 (cloud-schedules) |
+| docs/sdd/design/channel-writes.md | 5.1 Scopes and session start, note | "`requiredScopes` is the eight scopes of ADR-0016." | stale | `requiredScopes` is the ten scopes of ADR-0018 |
+| docs/sdd/design/channel-writes.md | 5.1 Scopes and session start, note | "the sign-in hint names the eight scopes (scenes-groups-schedules design §5.7)" | stale | The hint names the ten scopes (cloud-schedules §5.5) |
+| docs/sdd/design/channel-writes.md | 5.8 Live check, note | "the `token-info` test checks the eight scopes; the live suite also reads scenes and groups, read-only" | stale | It checks the ten scopes; the live suite also reads the schedules list, read-only (cloud-schedules §5.7) |
+| docs/sdd/design/channel-writes.md | 8 Testing approach, Live row note | "the Live row's `token-info` test grants the eight scopes." | stale | It grants the ten scopes |
+| docs/sdd/threats/channel-writes.md | W6, note | "W6 — the sign-in hint names the eight scopes of ADR-0016; an over-scoped token still works." | stale | W6 — the hint names the ten scopes of ADR-0018; an over-scoped token still works |
+| docs/sdd/threats/channel-writes.md | Accepted W6, note | "W6 — a token with more scopes than the eight required is accepted without a warning; the acceptance stands." | stale | W6 — a token with more scopes than the ten required is accepted without a warning; the acceptance stands |
+| docs/sdd/design/email-sign-in.md | 2 Goals and non-goals, G3 note | "G3 — the phone keeps only a token with exactly the eight scopes of ADR-0016." | stale | G3 — the phone keeps only a token with exactly the ten scopes of ADR-0018 |
+| docs/sdd/design/email-sign-in.md | 4 Options considered, A note | "option A's PAT has the eight scopes of ADR-0016." | stale | Option A's PAT has the ten scopes of ADR-0018 |
+| docs/sdd/design/email-sign-in.md | 5.3 step 6 note | "step 6 checks the eight scopes of ADR-0016." | stale | Step 6 checks the ten scopes of ADR-0018 |
+| docs/sdd/design/email-sign-in.md | 5.4 Adapter note | "the `POST` scope string holds the eight scopes of ADR-0016." | stale | The scope string holds the ten scopes of ADR-0018 |
+| docs/sdd/design/email-sign-in.md | 5.7 Live suite, step 1 note | "step 1 checks the eight scopes with `token-info`." | stale | Step 1 checks the ten scopes |
+| docs/sdd/design/email-sign-in.md | 7 Security-relevant surface, notes | "the PAT has exactly eight scopes (ADR-0016) and can also run scenes and act on channel groups." and "the app keeps only the eight-scope PAT." | stale | The PAT has exactly the ten scopes of ADR-0018 and can also change schedules; the app keeps only that PAT |
+| docs/sdd/design/email-sign-in.md | 8 Testing approach, Unit row note | "the Unit row checks exactly the eight scopes." | stale | It checks exactly the ten scopes |
+| docs/sdd/plan/email-sign-in.md | Summary, note | "the PAT has the eight scopes of ADR-0016." | stale | The PAT has the ten scopes of ADR-0018 |
+| docs/sdd/design/mobile-app-foundation.md | 3 Constraints, note | "the token needs the eight scopes of ADR-0016: …" | stale | The token needs the ten scopes of ADR-0018; `schedules_r`/`schedules_rw` list schedules and turn them on and off |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Sign in, note | "sign-in, and the check at every session start, need the eight scopes of ADR-0016." | stale | They need the ten scopes of ADR-0018 |
+| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface, note | "the app requires the eight scopes of ADR-0016." | stale | The app requires the ten scopes of ADR-0018 |
+| docs/sdd/design/cover-controls.md | 3 Constraints, note | "the token needs the eight scopes of ADR-0016: …" | stale | The token needs the ten scopes of ADR-0018 |
+| docs/sdd/design/lighting-controls.md | 3 Constraints, note | "the token needs the eight scopes of ADR-0016: …" | stale | The token needs the ten scopes of ADR-0018 |
+| docs/sdd/design/open-close-controls.md | 3 Constraints, note | "the token needs the eight scopes of ADR-0016: …" | stale | The token needs the ten scopes of ADR-0018 |
+| docs/sdd/design/sensors-meters-icons.md | 3 Constraints, note | "the token needs the eight scopes of ADR-0016: …" | stale | The token needs the ten scopes of ADR-0018 |
+| docs/sdd/threats/open-close-controls.md | O10, note | "the token now holds the eight scopes of ADR-0016 and, through scenes and channel groups, can also reach locks, gates and valves" | stale | The token holds the ten scopes of ADR-0018; through scenes, groups and schedules it can also reach locks, gates and valves (cloud-schedules threats) |
+| docs/sdd/design/ux-refresh.md | 2 Goals and non-goals, note | "the signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay" | stale | The bar also holds Schedules (cloud-schedules §5.3); the push routes stay |
+| docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "each new endpoint is added with a fake-cloud fixture and a contract test" | stale | `PATCH schedules` and `PUT schedules/{id}` have fake-cloud tests and a one-time manual check only, and the schedules fixture is hand-made, not recorded; the live suite never writes a schedule (cloud-schedules §5.6–5.8) (ADR, not annotated) |
+| docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "The same contract tests, tagged `live`, run on demand against the real cloud" | stale | The schedule enable and disable tests are not run live; only the list read and an unknown-id read are (cloud-schedules §5.7) (ADR, not annotated) |
 | docs/adr/0017-confirm-scene-runs-and-group-actions.md | Decision | "Channels, groups and scenes go through the same confirmation helper in the UI kit." | stale | Turning a cloud schedule on also goes through it (cloud-schedules §5.4) (ADR, not annotated) |
+
+Rows that quote a `> Superseded by …` note get a new note under it; the old note stays, as the approved text does.
 
 ADR-0016's token decision changes: ADR-0018 supersedes it (§5). ADR-0013 and ADR-0017 stand.
 
 ## 12. Assumptions
 
+- **An unknown schedule id answers 404, not 403.** Research `cloud-schedules.md` leaves it open (Medium). The live
+  `GET schedules/0` test confirms it; a 403 would mean a deleted schedule signs the user out, and the design would
+  be revised.
+- **The disable PUT passes the cloud's validation for an ordinary schedule.** The PUT re-runs every check a new
+  schedule gets, including the action being offered by the target and a run computable within 5 days. A schedule
+  that fails them cannot be turned off from the app (§5.2). Which real schedules hit this is unknown; the §5.8 check
+  covers an ordinary one.
 - **The disable round trip is lossless.** Sending back `config` as `GET` returns it (params in API form) is accepted
   by the PUT's validation and stores the same actions; `dateStart` in the past is accepted. Read from the cloud's code
   (`cloud-schedules.md` §3, §5), not tried live; the §5.8 manual check confirms it.

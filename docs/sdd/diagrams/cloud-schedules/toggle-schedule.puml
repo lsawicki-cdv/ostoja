@@ -29,11 +29,18 @@ else Turn on
     cloud --> rest : no body
     uc -> rest : schedule(id)
     rest -> cloud : GET /api/3/schedules/{id}?include=subject,closestExecutions
-    cloud --> rest : schedule
-    alt enabled is true
-      ctrl -> ctrl : poll.refreshNow()
-    else enabled is still false (no future run)
-      uc --> ctrl : ActionRejected("The cloud left it off: it has no future run.")
+    alt 200
+      cloud --> rest : schedule
+      rest --> uc : CloudSchedule
+      alt enabled is true
+        uc --> ctrl : done
+        ctrl -> ctrl : poll.refreshNow()
+      else enabled is still false (no future run)
+        uc --> ctrl : ActionRejected("The cloud left it off: it has no future run.")
+        ctrl -> screen : the message on the card
+      end
+    else 404 (deleted meanwhile)
+      rest --> ctrl : ActionRejected("This schedule no longer exists.")
       ctrl -> screen : the message on the card
     end
   else 400 (for example, the target's device is disabled)
@@ -50,12 +57,26 @@ screen -> ctrl : switch off
 ctrl -> uc : DisableCloudSchedule(schedule)
 uc -> rest : disable(id)
 rest -> cloud : GET /api/3/schedules/{id} (fresh copy)
-cloud --> rest : schedule
-alt already off
+alt 404 (deleted meanwhile)
+  rest --> ctrl : ActionRejected("This schedule no longer exists.")
+  ctrl -> screen : the message on the card
+else already off
+  cloud --> rest : schedule
   rest --> uc : done, nothing sent
+  ctrl -> ctrl : poll.refreshNow()
 else on
+  cloud --> rest : schedule
   rest -> cloud : PUT /api/3/schedules/{id}\nthe fresh copy's subjectType, subjectId, mode, config,\ndateStart, dateEnd, caption, retry; enabled false
-  cloud --> rest : 200
+  alt 200
+    cloud --> rest : schedule
+    rest --> uc : done
+    ctrl -> ctrl : poll.refreshNow()
+  else 4xx (the cloud's validation refuses it as it stands)
+    rest --> ctrl : ActionRejected("The cloud refused to change this schedule.\nTurn it off in Supla Cloud.")
+    ctrl -> screen : the message on the card
+  else 5xx / no answer
+    rest --> ctrl : ServerError / NotReachable
+    ctrl -> screen : banner
+  end
 end
-ctrl -> ctrl : poll.refreshNow()
 @enduml

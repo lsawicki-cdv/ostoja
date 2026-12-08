@@ -37,9 +37,22 @@ make schedules optional per token. `channels_r` and `channels_rw` are both requi
   They are checked through `GET /api/3/token-info` at sign-in and at every session start. A token missing one, or
   refused at start, is not used. The app signs out, clearing the token and the on-device history, and the sign-in
   screen names the missing scopes and says how to get a new token.
-- **Getting the PAT** (unchanged from ADR-0016). After an e-mail and password sign-in the app creates the PAT
-  `Ostoja · <install id>` with exactly these scopes, or the user pastes one made in the Supla Cloud web UI.
-- **E-mail sign-in flow, session, polling and SRPC** are unchanged from ADR-0016.
+- **Getting the PAT.** The user gets it one of the two ways ADR-0015 decided:
+  - after an e-mail and password sign-in, the app creates the PAT `Ostoja · <install id>` with exactly these ten
+    scopes;
+  - or the user pastes one made in the Supla Cloud web UI.
+- **E-mail sign-in flow** (unchanged from ADR-0016). The app sends the e-mail and password once, to
+  `POST /api/webapp-auth` on the server shown to the user: `cloud.supla.org` by default, or an https address the
+  user types. It then uses the short-lived token from the answer, on the account's cloud, to do three things:
+  - create the PAT;
+  - after the PAT is verified and saved, delete this install's earlier PATs, which carry the same name;
+  - drop the short-lived token, which then expires on its own.
+
+  The password and the short-lived token are never stored or logged.
+- **Session** (unchanged). The PAT stays until the user signs out, revokes it, or the start check fails. Sign-out
+  forgets the PAT on the phone only.
+- **Polling and SRPC** (unchanged). State is kept fresh by polling the REST API while a screen is visible, and native
+  SRPC remains a later milestone (roadmap M5) that arrives as an additional adapter.
 
 ## Consequences
 
