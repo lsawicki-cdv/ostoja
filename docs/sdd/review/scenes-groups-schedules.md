@@ -175,6 +175,7 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - Consistency review 1 · Minor 1 — CLAUDE.md's `domain/` bullet omits the scene and group ports and entities — noted, not fixed: same as feature review 1 Minor 2
 - Consistency review 1 · Minor 2 — apps/mobile/README.md and the root README intro describe the app without scenes, groups or the tabs — noted, not fixed: they leave things out but say nothing untrue
 - Consistency review 1 · Minor 3 — channel-writes design §5.9 and §10 still name four scopes — noted, not fixed: they record a past doc edit and a past consequence
+- T17 code review 1 · Minor 1 — the §10 note sits indented under its bullet mid-list, which loosens the list's rendering (sensors-meters-icons.md:377-380) — noted, not fixed: the task asks for the note under the statement, as the design's thermostat-modes note does
 
 ## Summary
 

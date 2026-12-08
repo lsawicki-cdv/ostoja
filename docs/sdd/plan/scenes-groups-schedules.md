@@ -432,7 +432,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
        to research K6 and K7.
   - Done when: `just check` passes.
 
-- [ ] **T17: Superseded notes in the sensors-meters-icons design**
+- [x] **T17: Superseded notes in the sensors-meters-icons design**
   - Traces: consistency review
   - Files: `docs/sdd/design/sensors-meters-icons.md`
   - Test first: none (annotation only).
