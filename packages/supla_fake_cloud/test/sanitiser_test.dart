@@ -612,17 +612,124 @@ void main() {
       });
       final rebuiltScenes = <Map<String, Object?>>[];
       final rebuiltGroups = <Map<String, Object?>>[];
+      final rebuiltSchedules = <Map<String, Object?>>[];
       again.addHandmade(
         rebuilt,
         rebuiltStates,
         scenes: rebuiltScenes,
         groups: rebuiltGroups,
+        schedules: rebuiltSchedules,
       );
       Object? json(Object? v) => jsonDecode(jsonEncode(v));
       expect(read('channels.json'), json(rebuilt));
       expect(read('states.json'), json(rebuiltStates));
       expect(read('scenes.json'), json(rebuiltScenes));
       expect(read('channel_groups.json'), json(rebuiltGroups));
+      expect(read('schedules.json'), json(rebuiltSchedules));
+    });
+
+    test('hand-made schedules', () {
+      final again = <Map<String, Object?>>[];
+      final cs = <Map<String, Object?>>[];
+      final ss = <Map<String, Object?>>[];
+      final gs = <Map<String, Object?>>[];
+      Sanitiser().addHandmade(
+        cs,
+        {'states': [], 'devices': []},
+        scenes: ss,
+        groups: gs,
+        schedules: again,
+      );
+      Map<String, Object?> named(String caption) =>
+          again.firstWhere((s) => s['caption'] == caption);
+      expect(again.map((s) => s['caption']), [
+        'Hand-made daily schedule',
+        'Hand-made shutter schedule',
+        'Hand-made off schedule',
+        'Hand-made expired schedule',
+        'Hand-made blocked schedule',
+        'Hand-made rigid schedule',
+      ]);
+      expect(again, hasLength(6));
+      for (final s in again) {
+        expect(s['_handmade'], isTrue);
+        for (final k in [
+          'subjectType',
+          'subjectId',
+          'mode',
+          'config',
+          'dateStart',
+          'dateEnd',
+          'enabled',
+          'retry',
+          '_past',
+        ]) {
+          expect(s.containsKey(k), isTrue, reason: k);
+        }
+      }
+      final powerId = cs.firstWhere((c) => c['functionId'] == 130)['id'];
+      final shutterGroup = gs.firstWhere(
+        (g) => g['caption'] == 'Hand-made shutter group',
+      );
+      final idle = ss.firstWhere((s) => s['caption'] == 'Hand-made idle scene');
+      final daily = named('Hand-made daily schedule');
+      expect(daily['enabled'], isTrue);
+      expect(daily['mode'], 'daily');
+      expect(daily['subjectType'], 'channel');
+      expect(daily['subjectId'], powerId);
+      final action =
+          ((daily['config']! as List).single as Map)['action']! as Map;
+      expect(action['param'], isNull);
+      final shutter = named('Hand-made shutter schedule');
+      expect(shutter['mode'], 'crontab');
+      expect(shutter['subjectType'], 'channelGroup');
+      expect(shutter['subjectId'], shutterGroup['id']);
+      expect(shutter['config'], hasLength(2));
+      expect(
+        (shutter['config']! as List).any(
+          (e) => ((e as Map)['action'] as Map)['param'] != null,
+        ),
+        isTrue,
+      );
+      expect(shutter['dateEnd'], isNotNull);
+      expect(shutter['retry'], isFalse);
+      expect(((shutter['_past']! as List).first as Map)['failed'], isTrue);
+      final off = named('Hand-made off schedule');
+      expect(off['enabled'], isFalse);
+      expect(off['mode'], 'once');
+      expect(off['subjectType'], 'scene');
+      expect(off['subjectId'], idle['id']);
+      final expired = named('Hand-made expired schedule');
+      expect(expired['enabled'], isFalse);
+      expect(expired['subjectId'], powerId);
+      expect(expired['_noFutureRun'], isTrue);
+      final blocked = named('Hand-made blocked schedule');
+      expect(blocked['enabled'], isFalse);
+      expect(blocked['subjectId'], powerId);
+      expect(blocked['_deviceDisabled'], isTrue);
+      final rigid = named('Hand-made rigid schedule');
+      expect(rigid['enabled'], isTrue);
+      expect(rigid['subjectId'], powerId);
+      expect(rigid['_putRejected'], isTrue);
+    });
+
+    test('schedules without scenes and groups is refused', () {
+      expect(
+        () => Sanitiser().addHandmade([], {
+          'states': [],
+          'devices': [],
+        }, schedules: []),
+        throwsArgumentError,
+      );
+      expect(
+        () => Sanitiser().addHandmade(
+          [],
+          {'states': [], 'devices': []},
+          scenes: [],
+          schedules: [],
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('hand-made scenes', () {

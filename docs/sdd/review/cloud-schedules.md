@@ -35,6 +35,14 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/integration/supla_cloud_schedules_test.dart`
+- T5
+  - Planned: Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`addHandmade` gains `schedules`),
+    `packages/supla_fake_cloud/bin/record.dart`, new `packages/supla_fake_cloud/fixtures/schedules.json`,
+    `packages/supla_fake_cloud/test/sanitiser_test.dart`.
+  - Done: the same four files, as planned; plan-sync did not match them to the task's wrapped Files line and asked for a
+    log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/bin/record.dart`, `packages/supla_fake_cloud/fixtures/schedules.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`
 
 ## Findings
 
@@ -54,6 +62,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
   — noted, not fixed: only the disable PUT passes it, and the name carries the method
 - T4 code review 1 · Minor 2 — `_cloudSchedule` is about 50 lines and could split out the next-run and last-failed
   helpers — noted, not fixed: style only
+- T5 code review 1 · Minor 1 — the hand-made schedules test runs only on an empty channel list, so the
+  `power ??= iconSwitch` fallback (sanitiser.dart ~198) is not run by a unit test — noted, not fixed: the fixture
+  equality test covers the real recording
+- T5 code review 1 · Minor 2 — the `power` tracking in sanitiser.dart:190-198 could be simpler — noted, not fixed:
+  simplification only
 
 ## Summary
 

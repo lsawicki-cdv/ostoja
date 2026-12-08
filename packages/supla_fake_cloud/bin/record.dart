@@ -104,11 +104,13 @@ Future<void> main() async {
     );
     final sceneFixture = sanitiser.scenes((scenes! as List).cast<Object?>());
     final groupFixture = sanitiser.groups((groups! as List).cast<Object?>());
+    final scheduleFixture = <Map<String, Object?>>[];
     sanitiser.addHandmade(
       channelFixture,
       stateFixture,
       scenes: sceneFixture,
       groups: groupFixture,
+      schedules: scheduleFixture,
     );
     Directory(_fixtures).createSync(recursive: true);
     _write(
@@ -119,6 +121,7 @@ Future<void> main() async {
     _write('states.json', stateFixture);
     _write('scenes.json', sceneFixture);
     _write('channel_groups.json', groupFixture);
+    _write('schedules.json', scheduleFixture);
     stdout.writeln(
       'Recorded ${channelFixture.length} channels, ${sceneFixture.length} scenes and ${groupFixture.length} groups.',
     );

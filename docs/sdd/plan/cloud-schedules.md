@@ -141,7 +141,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Tests. 2. The `_send` arguments. 3. The view and its four methods.
   - Done when: `just check` passes.
 
-- [ ] **T5: Fake cloud: hand-made schedules fixture**
+- [x] **T5: Fake cloud: hand-made schedules fixture**
   - Traces: design §5.6 Fixture; §4 Fixtures; threats S9
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`addHandmade` gains `schedules`),
     `packages/supla_fake_cloud/bin/record.dart` (passes `schedules: []` and writes `schedules.json`, with no new
