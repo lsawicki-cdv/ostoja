@@ -9,6 +9,7 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_group.dart';
 import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
@@ -29,6 +30,7 @@ import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 
 import '../unit/use_cases/fake_channel_group_repository.dart';
+import '../unit/use_cases/fake_cloud_schedule_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
@@ -66,6 +68,16 @@ class _CountingScenes extends FakeSceneRepository {
   Future<List<Scene>> listScenes() {
     lists++;
     return super.listScenes();
+  }
+}
+
+class _CountingSchedules extends FakeCloudScheduleRepository {
+  int lists = 0;
+
+  @override
+  Future<List<CloudSchedule>> listSchedules() {
+    lists++;
+    return super.listSchedules();
   }
 }
 
@@ -191,6 +203,7 @@ void main() {
   late FakeClient client;
   late _CountingScenes scenes;
   late _CountingGroups groups;
+  late _CountingSchedules schedules;
   late List<CloudAccount> created;
   late List<CloudAccount> closed;
   late List<FakeHistoryStore> histories;
@@ -200,6 +213,7 @@ void main() {
     client = FakeClient();
     scenes = _CountingScenes();
     groups = _CountingGroups();
+    schedules = _CountingSchedules();
     created = [];
     closed = [];
     histories = [];
@@ -230,6 +244,7 @@ void main() {
             logs: client,
             scenes: scenes,
             groups: groups,
+            cloudSchedules: schedules,
             close: () => closed.add(a),
           );
         },
@@ -322,13 +337,11 @@ void main() {
     expect(find.byType(LightScreen), findsOneWidget);
   });
 
-  appTest('the bar shows Channels, Groups and Scenes, Channels first', (
-    tester,
-  ) async {
+  appTest('the bar shows the four tabs, Channels first', (tester) async {
     store.account = account;
     await pump(tester);
     final bar = find.byType(NavigationBar);
-    for (final label in ['Channels', 'Groups', 'Scenes']) {
+    for (final label in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
       expect(
         find.descendant(of: bar, matching: find.text(label)),
         findsOneWidget,
@@ -336,7 +349,7 @@ void main() {
     }
     expect(find.text('Lamp'), findsOneWidget);
     expect(find.byTooltip('Sign out'), findsOneWidget);
-    for (final tab in ['Groups', 'Scenes']) {
+    for (final tab in ['Groups', 'Scenes', 'Schedules']) {
       await tester.tap(find.descendant(of: bar, matching: find.text(tab)));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Sign out'), findsOneWidget);
@@ -390,17 +403,42 @@ void main() {
     expect(scenes.lists, 2);
   });
 
+  appTest('a pushed screen pauses the Schedules tab and resumes it', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    final bar = find.byType(NavigationBar);
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text('Schedules')),
+    );
+    await tester.pump();
+    expect(schedules.lists, 1);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(
+      MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('on'))),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 30));
+    expect(schedules.lists, 1);
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(schedules.lists, 2);
+  });
+
   appTest('sign-out stops every poll', (tester) async {
     store.account = account;
     await pump(tester);
     final bar = find.byType(NavigationBar);
-    await tester.tap(find.descendant(of: bar, matching: find.text('Scenes')));
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text('Schedules')),
+    );
     await tester.pump();
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
-    final before = (client.lists, groups.lists, scenes.lists);
+    final before = (client.lists, groups.lists, scenes.lists, schedules.lists);
     await tester.pump(const Duration(seconds: 60));
-    expect((client.lists, groups.lists, scenes.lists), before);
+    expect((client.lists, groups.lists, scenes.lists, schedules.lists), before);
     expect(closed, [account]);
   });
 
@@ -412,6 +450,22 @@ void main() {
       find.descendant(
         of: find.byType(NavigationBar),
         matching: find.text('Scenes'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+    expect(find.textContaining('token revoked'), findsOneWidget);
+    expect(store.account, isNull);
+  });
+
+  appTest('unauthorized from the Schedules tab signs out', (tester) async {
+    store.account = account;
+    schedules.error = const Unauthorized('token revoked');
+    await pump(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Schedules'),
       ),
     );
     await tester.pumpAndSettle();

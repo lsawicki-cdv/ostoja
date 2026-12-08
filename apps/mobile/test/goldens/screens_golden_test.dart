@@ -895,16 +895,17 @@ void main() {
   );
 
   // The whole home, one golden per selected tab.
-  for (final tab in ['Channels', 'Groups', 'Scenes']) {
+  for (final tab in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
     late ChannelListController channels;
     late GroupListController groups;
     late SceneListController scenes;
+    late CloudScheduleListController schedules;
     goldenTest(
       'home, $tab tab',
       fileName: 'home_${tab.toLowerCase()}',
       // No settle: a running scene's countdown ticker never stops by itself.
       pumpBeforeTest: (tester) async {
-        final polls = [channels.poll, groups.poll, scenes.poll];
+        final polls = [channels.poll, groups.poll, scenes.poll, schedules.poll];
         for (final p in polls) {
           await p.refreshNow();
           p.onCovered();
@@ -946,10 +947,19 @@ void main() {
           loadUserIcons: LoadUserIcons(_Repo([])),
           onUnauthorized: (_) {},
         );
+        final scheduleRepo = FakeCloudScheduleRepository()
+          ..schedules = _cloudSchedules;
+        schedules = CloudScheduleListController(
+          listCloudSchedules: ListCloudSchedules(scheduleRepo),
+          enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
+          disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
+          onUnauthorized: (_) {},
+        );
         addTearDown(() {
           channels.dispose();
           groups.dispose();
           scenes.dispose();
+          schedules.dispose();
           tracker.dispose();
         });
         return GoldenTestGroup(
@@ -966,6 +976,7 @@ void main() {
                     channelsPoll: channels.poll,
                     groupsPoll: groups.poll,
                     scenesPoll: scenes.poll,
+                    schedulesPoll: schedules.poll,
                     channels: ChannelListScreen(
                       controller: channels,
                       onOpenThermostat: (_) {},
@@ -978,6 +989,11 @@ void main() {
                     ),
                     scenes: SceneListScreen(
                       controller: scenes,
+                      onSignOut: () {},
+                    ),
+                    schedules: CloudScheduleListScreen(
+                      controller: schedules,
+                      now: () => _scheduleNow,
                       onSignOut: () {},
                     ),
                   ),

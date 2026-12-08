@@ -537,6 +537,13 @@ void main() {
       loadUserIcons: LoadUserIcons(_Repo([])),
       onUnauthorized: (_) {},
     );
+    final scheduleRepo = FakeCloudScheduleRepository();
+    final schedules = CloudScheduleListController(
+      listCloudSchedules: ListCloudSchedules(scheduleRepo),
+      enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
+      disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
+      onUnauthorized: (_) {},
+    );
     final groupRepo = FakeChannelGroupRepository();
     final groupTracker = PendingTracker();
     final groups = GroupListController(
@@ -553,6 +560,7 @@ void main() {
           channelsPoll: list!.poll,
           groupsPoll: groups.poll,
           scenesPoll: scenes.poll,
+          schedulesPoll: schedules.poll,
           channels: ChannelListScreen(
             controller: list!,
             onOpenThermostat: (_) {},
@@ -560,6 +568,7 @@ void main() {
           ),
           groups: GroupListScreen(controller: groups),
           scenes: SceneListScreen(controller: scenes),
+          schedules: CloudScheduleListScreen(controller: schedules),
         ),
       ),
     );
@@ -573,6 +582,7 @@ void main() {
     // The screen test disposes the list; these polls must stop first.
     await tester.pumpWidget(const SizedBox());
     scenes.dispose();
+    schedules.dispose();
     groups.dispose();
     groupTracker.dispose();
   });

@@ -269,7 +269,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
   - Steps: 1. Widgets and screen. 2. Tests. 3. `just goldens`; review and commit the images.
   - Done when: `just check` passes, with the new goldens committed.
 
-- [ ] **T11: `HomeScreen` fourth tab and wiring**
+- [x] **T11: `HomeScreen` fourth tab and wiring**
   - Traces: design §5.3 `HomeScreen`, `_SignedInState`; §5.2 `CloudClient`; §6 Entry / Config row; §10 "four tabs"
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`
     (`CloudClient.cloudSchedules`, `restClientFactory`; `_SignedInState` builds and disposes the controller and the

@@ -72,6 +72,15 @@ Reads: docs/sdd/plan/cloud-schedules.md
     log entry.
   - Why: plan-sync denied the commit.
   - Files: `apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart`, `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart`, `apps/mobile/test/widget/cloud_schedule_list_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/schedule_card.png`, `apps/mobile/test/goldens/goldens/ci/schedules.png`
+- T11
+  - Planned: Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`,
+    `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`,
+    `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, the golden
+    images.
+  - Done: the same files, as planned; `patrol_test/app_test.dart` needed no change, as it builds the client with
+    `restClientFactory`; plan-sync did not match them to the task's wrapped Files line and asked for a log entry.
+  - Why: plan-sync denied the commit.
+  - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`, `apps/mobile/test/goldens/goldens/ci/home_schedules.png`
 
 ## Findings
 
@@ -125,6 +134,15 @@ Reads: docs/sdd/plan/cloud-schedules.md
   screens_golden_test.dart:64-72 — noted, not fixed: style only
 - T10 code review 1 · Minor 4 — the section sort repeats `a.first.target` three times,
   cloud_schedule_list_screen.dart:~95-107 — noted, not fixed: style only
+- T11 code review 1 · Minor 1 — the pause test pushes a plain route and checks only the Schedules tab, not all four,
+  app_test.dart:406 — noted, not fixed: the existing test at :384 covers the shown tab and hidden tabs do not poll
+- T11 code review 1 · Minor 2 — sign-out disposing the schedule controller is checked only through polling stopping and
+  the client closing, app_test.dart:429 — noted, not fixed: same check as the other controllers; `dispose()` is
+  called at app.dart:376
+- T11 code review 1 · Minor 3 — new imports out of alphabetical order, app.dart:13-23, 49-50 — noted, not fixed:
+  style only
+- T11 code review 1 · Minor 4 — a doc comment line of about 87 characters, home_screen.dart:5 — noted, not fixed:
+  style only
 
 ## Summary
 
