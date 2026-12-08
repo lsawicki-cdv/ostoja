@@ -176,6 +176,8 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - Consistency review 1 · Minor 2 — apps/mobile/README.md and the root README intro describe the app without scenes, groups or the tabs — noted, not fixed: they leave things out but say nothing untrue
 - Consistency review 1 · Minor 3 — channel-writes design §5.9 and §10 still name four scopes — noted, not fixed: they record a past doc edit and a past consequence
 - T17 code review 1 · Minor 1 — the §10 note sits indented under its bullet mid-list, which loosens the list's rendering (sensors-meters-icons.md:377-380) — noted, not fixed: the task asks for the note under the statement, as the design's thermostat-modes note does
+- Feature review 2 · Minor 1 — the T22 note in threats/open-close-controls.md:49-53 was a second blockquote after a blank line (markdownlint MD028) — fixed with the feature review 2 record (formatting only)
+- Feature review 2 · Minor 2 — the T17–T23 task lines in plan.md ran past 120 columns — fixed with the feature review 2 record (rewrapped, no wording changed)
 
 ## Summary
 

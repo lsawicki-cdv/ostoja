@@ -437,12 +437,19 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/design/sensors-meters-icons.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T17 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - §3 Constraints, "The token scopes stay `channels_r`, `channels_ea`, `locations_r`": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
-    - §10, the "User icons on all channels" bullet ("per session one request per 50 icon ids after the first load, plus at most one retry round … at most 2 × ⌈ids/50⌉ requests per session"): now the rule holds per tab; the channel list, the Groups tab and the Scenes tab each send at most two rounds after their own first load.
-    - §5.5, "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1.": scenes.json and channel_groups.json, and the hand-made group-member channels in channels.json and states.json, were written by hand once to equal `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
+    `> Superseded by scenes-groups-schedules plan T17 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - §3 Constraints, "The token scopes stay `channels_r`, `channels_ea`, `locations_r`": now the token needs the eight
+      scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+      `channelgroups_r`, `channelgroups_ea`.
+    - §10, the "User icons on all channels" bullet ("per session one request per 50 icon ids after the first load, plus
+      at most one retry round … at most 2 × ⌈ids/50⌉ requests per session"): now the rule holds per tab; the channel
+      list, the Groups tab and the Scenes tab each send at most two rounds after their own first load.
+    - §5.5, "Fixtures are re-recorded with `just record-fixtures` and the diff reviewed before commit, as in M1.":
+      scenes.json and channel_groups.json, and the hand-made group-member channels in channels.json and states.json,
+      were written by hand once to equal `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures`
+      regenerates them.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T18: Superseded notes in the cover-controls design**
@@ -450,10 +457,12 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/design/cover-controls.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T18 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
+    `> Superseded by scenes-groups-schedules plan T18 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight
+      scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+      `channelgroups_r`, `channelgroups_ea`.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T19: Superseded notes in the lighting-controls design**
@@ -461,10 +470,12 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/design/lighting-controls.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T19 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
+    `> Superseded by scenes-groups-schedules plan T19 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight
+      scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+      `channelgroups_r`, `channelgroups_ea`.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T20: Superseded notes in the open-close-controls design**
@@ -472,10 +483,12 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/design/open-close-controls.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T20 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`.
+    `> Superseded by scenes-groups-schedules plan T20 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - §3 Constraints, "Token scopes stay `channels_r`, `channels_ea`, `locations_r`.": now the token needs the eight
+      scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+      `channelgroups_r`, `channelgroups_ea`.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T21: Superseded notes in the mobile-app-foundation design**
@@ -483,11 +496,17 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/design/mobile-app-foundation.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T21 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - §3 Constraints, "PAT scopes needed: `channels_r` …, `channels_ea` …, `locations_r` …": now the token needs the eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`; `scenes_r`/`scenes_ea` list and run or stop scenes, `channelgroups_r`/`channelgroups_ea` list groups and act on them.
-    - §5.4 Fake Supla Cloud, "Fixtures are recorded from the engineer's account by `just record-fixtures` … the engineer reviews the diff before committing.": scenes.json and channel_groups.json, and the hand-made group-member channels in channels.json and states.json, were written by hand once to equal `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
+    `> Superseded by scenes-groups-schedules plan T21 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - §3 Constraints, "PAT scopes needed: `channels_r` …, `channels_ea` …, `locations_r` …": now the token needs the
+      eight scopes of ADR-0016: `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
+      `channelgroups_r`, `channelgroups_ea`; `scenes_r`/`scenes_ea` list and run or stop scenes,
+      `channelgroups_r`/`channelgroups_ea` list groups and act on them.
+    - §5.4 Fake Supla Cloud, "Fixtures are recorded from the engineer's account by `just record-fixtures` … the engineer
+      reviews the diff before committing.": scenes.json and channel_groups.json, and the hand-made group-member channels
+      in channels.json and states.json, were written by hand once to equal `addHandmade` (scenes-groups-schedules T5);
+      the next `just record-fixtures` regenerates them.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T22: Superseded notes in the open-close-controls threats**
@@ -495,10 +514,12 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/threats/open-close-controls.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T22 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - O10, "Token handling is unchanged (secure storage, exactly `channels_r`, `channels_ea`, `locations_r` …) … the app adds no capability to it": now the token holds the eight scopes of ADR-0016 and, through scenes and channel groups, can also reach locks, gates and valves (scenes-groups-schedules threats G1).
+    `> Superseded by scenes-groups-schedules plan T22 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - O10, "Token handling is unchanged (secure storage, exactly `channels_r`, `channels_ea`, `locations_r` …) … the app
+      adds no capability to it": now the token holds the eight scopes of ADR-0016 and, through scenes and channel
+      groups, can also reach locks, gates and valves (scenes-groups-schedules threats G1).
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T23: Superseded notes in the sensors-meters-icons threats**
@@ -506,10 +527,11 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
   - Files: `docs/sdd/threats/sensors-meters-icons.md`
   - Test first: none (annotation only).
   - Steps: 1. Add, with the Edit or Write tool (never a shell command), a note
-    `> Superseded by scenes-groups-schedules plan T23 · 2026-12-08: <what holds now>.` under each statement below, leaving the old text, `Status`
-    and `Approved-by` unchanged. If the claim guard refuses the write, stop and report it; do not retry or get around
-    it.
-    - S4, "rate limiting from icon requests, bounded to two rounds per session on top of M1's 360 polling requests an hour": now at most two rounds per tab, up to six per session; an id shared between tabs may be fetched twice.
+    `> Superseded by scenes-groups-schedules plan T23 · 2026-12-08: <what holds now>.` under each statement below,
+    leaving the old text, `Status` and `Approved-by` unchanged. If the claim guard refuses the write, stop and
+    report it; do not retry or get around it.
+    - S4, "rate limiting from icon requests, bounded to two rounds per session on top of M1's 360 polling requests an
+      hour": now at most two rounds per tab, up to six per session; an id shared between tabs may be fetched twice.
   - Done when: each statement carries its note and `just check` passes.
 
 - [x] **T24: Stale line in ADR-0003** — not annotated: ADR
@@ -531,3 +553,5 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
     - Consequences, "`possibleActions` is read only with the channel list, once per session …": still true for
       channels; the `possibleActions` of scenes and groups are read on every poll of their tab (design §5.3).
   - Done when: recorded here.
+
+Feature review: PASS — 6dce1e3
