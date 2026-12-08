@@ -1,6 +1,6 @@
 # Review — scenes-groups-schedules
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/scenes-groups-schedules.md
 
 ## Departures
@@ -181,4 +181,17 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 
 ## Summary
 
-—
+Built scenes and channel groups (roadmap M4; cloud schedules moved to M4b). The signed-in home is now `HomeScreen`
+with Channels, Groups and Scenes tabs, and only the shown tab polls. A scene card runs a scene after a confirmation
+(ADR-0017), counts down its time left and stops it with one tap; a group card shows its members' summary and one
+button per offered action, confirmed by function, and stays pending until every online member matches. The token
+needs eight scopes (ADR-0016), so every existing user signs in again once. The REST client exposes the two new ports
+as `client.scenes` and `client.groups` (T4 departure: Dart has no overloading of `execute`). The fake cloud gained
+hand-made scenes, groups and member channels, the two routes with scope checks and a scene-running control; Patrol
+gained a scene and a group test (25/25), and the live suite reads both lists (10 passed, 2 skipped). The feature
+review passed with Minor points only; the branch check needed T17–T23 (Superseded notes in five designs and two
+threat models) and T24–T25 (ADR-0003 and ADR-0012 lines, recorded only). A reviewer should look first at
+`group_card.dart` and `ChannelGroup.canOpen` (the valve Open guard the cloud does not apply to groups, threat G3),
+`PendingTracker.onGroupRefresh` (threat G4), `home_screen.dart` with the `shown` flag in `poll_controller.dart`, and
+the fake's `groupAction` and scene state in `state.dart`, whose 202 and 409 answers rest on reading the cloud's code
+only (threat G10).
