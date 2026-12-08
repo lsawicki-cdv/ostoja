@@ -47,7 +47,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
 
 ## Tasks
 
-- [ ] **T1: Domain: `CloudSchedule`, target, mode, port**
+- [x] **T1: Domain: `CloudSchedule`, target, mode, port**
   - Traces: design §5.1 Domain (entity, target, port); §6 Domain rows; §8 first Unit row
   - Files:
     - new: `apps/mobile/lib/domain/entities/cloud_schedule.dart` (`CloudSchedule`, `ScheduleTarget`,
