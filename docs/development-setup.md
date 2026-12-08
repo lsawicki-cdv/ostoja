@@ -146,6 +146,11 @@ need no token.
 2. Name it, for example `ostoja-dev`, and tick only:
    - **Channels:** Read, Modification and Action execution (`channels_r`, `channels_rw`, `channels_ea`)
    - **Locations:** Read (`locations_r`)
+   - **Scenes:** Read and Action execution
+   - **Channel groups:** Read and Action execution
+
+   Eight scopes in all. The live suite only reads scenes and groups; it never runs a scene or sends a group action.
+   A token made before the scenes and groups feature has four scopes and must be regenerated.
 
    Leave everything else unticked, in particular Account, Offline access and MQTT Broker.
 3. Copy the token at once; it is shown only once and never expires. Revoke it on the same page when it is no

@@ -93,6 +93,13 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
     selected tab (`home_channels`, `home_groups`, `home_scenes`), light and dark side by side.
   - Why: this is a plan-sync tooling issue: the hook did not read T13's multi-line `Files:` list.
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`
+- T15
+  - Planned: the files in T15's multi-line `Files:` list.
+  - Done: those files, as planned. The live scene and group tests go through `client.scenes` and `client.groups`. Group
+    members of an `unsupported` function are skipped. The live run had 10 passed and 2 skipped; the web-app labels
+    matched §12, so the sign-in hint did not change.
+  - Why: this is a plan-sync tooling issue: the hook did not read T15's multi-line `Files:` list.
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`, `docs/sdd/evidence/scenes-groups-schedules/live.md`
 
 ## Findings
 
@@ -136,6 +143,9 @@ Reads: docs/sdd/plan/scenes-groups-schedules.md
 - T13 code review 1 · Minor 2 — "a pushed channel screen pauses all tabs" is tested with a plain route over the Scenes tab, not a real channel screen (app_test.dart:371) — noted, not fixed: channel screens open only from the Channels tab and keep its poll as before; the hidden tabs are `shown: false`
 - T14 code review 1 · Minor 1 — the group test's `find.text('pending')` is not scoped to the card (patrol_test/app_test.dart, ~line 836) — noted, not fixed: harmless with one pending card on screen
 - T14 code review 1 · Minor 2 — a fixed `$.pump(2s)` after Stop precedes `_until` in the scene test — noted, not fixed: it only adds time; `_until` does the waiting
+- T15 code review 1 · Minor 1 — the Scenes and Channel groups bullets in docs/development-setup.md:149-150 leave out the scope ids the Channels and Locations bullets give — noted, not fixed: the labels are what the user ticks; CLAUDE.md (T16) lists the ids
+- T15 code review 1 · Minor 2 — the scene test name ends "; none run", which reads as an assertion it does not make (supla_cloud_live_test.dart:50) — noted, not fixed: wording only
+- T15 code review 1 · Minor 3 — `expect(requiredScopes.length, 8)` checks a constant (supla_cloud_live_test.dart:44) — noted, not fixed: harmless; the live token check covers the scopes
 
 ## Summary
 

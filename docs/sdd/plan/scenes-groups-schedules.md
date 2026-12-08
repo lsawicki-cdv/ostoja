@@ -392,7 +392,7 @@ No tab reaches the cloud before its use case, adapter and fake routes exist.
        date, pass or fail, test count.
   - Done when: `just check` passes and `just ux` passes.
 
-- [ ] **T15: Live suite: eight scopes and read-only lists**
+- [x] **T15: Live suite: eight scopes and read-only lists**
   - Traces: design §5.10; §12 web-app scope labels; §10 "The live suite reads scenes and groups"; threats G9
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md` (§8: the live token needs
     the eight scopes), new `docs/sdd/evidence/scenes-groups-schedules/live.md`
