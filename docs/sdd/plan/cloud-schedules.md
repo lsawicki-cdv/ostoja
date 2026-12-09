@@ -350,3 +350,25 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
        - `just record-fixtures` needs a ten-scope token.
     2. Roadmap: M4b done on branch `cloud-schedules`.
   - Done when: `just check` passes.
+
+- [ ] **T16: Live check that no real schedule is dropped**
+  - Traces: feature review
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`
+  - Test first: in "schedules parse, every target kind is known", compare the parsed list with the raw
+    `GET schedules?include=subject,closestExecutions` list the test already reads (`_enabledWithFutureRun`'s request):
+    every raw entry's `subjectType` is `channel`, `channelGroup` or `scene`, and the set of raw integer ids equals the
+    set of parsed ids, so a `subjectType` spelling the adapter does not know fails the test instead of passing. The
+    raw read stays read-only and nothing about the account is printed (reasons name counts or kinds, never ids or
+    captions).
+  - Steps: 1. Share the raw read between the two checks. 2. The assertions. 3. Run
+    `(source ~/.config/ostoja.env; just live)` and add the run to `docs/sdd/evidence/cloud-schedules/live.md`.
+  - Done when: `just check` passes and `just live` passes.
+
+- [ ] **T17: Docs: schedule PATCH scope and the fake's include comment**
+  - Traces: feature review
+  - Files: `CLAUDE.md`, `packages/supla_fake_cloud/lib/src/server.dart`
+  - Test first: none (docs and a comment). The check is `just check` staying green.
+  - Steps: 1. CLAUDE.md's fake-cloud schedules sentence says `PATCH /api/3/schedules` needs `schedules_rw`, like the
+    PUT, and its lines keep the 120-column wrap. 2. `_includesRuns`'s comment says what the code does: `closestExecutions`
+    in `include` adds both `subject` and `closestExecutions`, and `include=subject` alone adds neither.
+  - Done when: `just check` passes.

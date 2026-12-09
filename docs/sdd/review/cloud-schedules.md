@@ -171,6 +171,22 @@ Reads: docs/sdd/plan/cloud-schedules.md
   schedules endpoint line, the "Schedules:" fact bullet) — noted, not fixed: style only
 - T15 code review 1 · Minor 2 — the `LoadUserIcons` sentence lists channels, groups and scenes without saying the
   schedule list loads no icons — noted, not fixed: the list is accurate as written
+- Feature review 1 · Important 1 — the live check "every target kind is known" can never fail, because
+  `listSchedules()` already drops unknown `subjectType`s; a real-cloud spelling the adapter does not know would hide
+  those schedules and still pass — added as T16
+- Feature review 1 · Minor 1 — CLAUDE.md's fake-cloud schedules sentence names `schedules_rw` only after the PUT, so
+  PATCH reads as unscoped — added as T17
+- Feature review 1 · Minor 2 — `_cloudSchedule` casts `caption` with `as String?`, so a non-string caption makes the
+  whole list `ServerError` instead of dropping the entry — noted, not fixed: the cloud's caption is a string or null,
+  and `ServerError` is the design's answer to an unreadable body
+- Feature review 1 · Minor 3 — `CloudScheduleListController` copies `_act`, `_handle`, `_notify` and `dispose` from
+  the scene and group controllers — noted, not fixed: the design asks for it to be built like `SceneListController`
+- Feature review 1 · Minor 4 — the live test's `_enabledWithFutureRun` re-implements the adapter's URL, header and
+  timestamp parsing — noted, not fixed: a deliberate raw check, recorded in the T13 departure
+- Feature review 1 · Minor 5 — the fake's `_includesRuns` comment says subject and runs "come together", though
+  `include=subject` alone gives neither (repeats T6 Minor 3) — added as T17
+- Feature review 1 · Minor 6 — lines past the 120-column wrap in CLAUDE.md, README.md and apps/mobile/README.md
+  (T3 Minor 2, T15 Minor 1) — noted, not fixed: style only; T17 rewraps the CLAUDE.md sentence it touches
 
 ## Summary
 
