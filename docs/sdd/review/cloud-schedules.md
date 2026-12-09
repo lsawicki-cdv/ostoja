@@ -192,6 +192,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T16 code review 1 · Minor 2 — the unknown-kind check overlaps the dropped-id check — noted, not fixed: it gives the
   clearer failure reason
 - T17 code review 1 · no findings
+- Feature review 2 · Minor 1 — `enable_cloud_schedule.dart:10-11` doc comment says the cloud "turns off" a schedule
+  with no future run; it leaves it off — noted, not fixed: comment wording only
+- Feature review 2 · Minor 2 — the live `_rawSchedules` casts entries to maps, so a non-object entry fails with a
+  bare `TypeError` instead of a reason — noted, not fixed: negligible; the test still fails
+- Feature review 2 · Minor 3 — earlier Minors remain as logged — no change
 
 ## Summary
 

@@ -372,3 +372,5 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     PUT, and its lines keep the 120-column wrap. 2. `_includesRuns`'s comment says what the code does: `closestExecutions`
     in `include` adds both `subject` and `closestExecutions`, and `include=subject` alone adds neither.
   - Done when: `just check` passes.
+
+Feature review: PASS — 2583b21
