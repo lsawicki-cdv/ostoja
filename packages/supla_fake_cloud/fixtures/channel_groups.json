@@ -1,0 +1,135 @@
+[
+  {
+    "_handmade": true,
+    "id": 1,
+    "caption": "Hand-made switch group",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "hidden": false,
+    "altIcon": 0,
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "userIconId": null,
+    "_members": [
+      86,
+      87,
+      88
+    ]
+  },
+  {
+    "_handmade": true,
+    "id": 2,
+    "caption": "Hand-made shutter group",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 110,
+    "function": {
+      "id": 110,
+      "name": "CONTROLLINGTHEROLLERSHUTTER"
+    },
+    "hidden": false,
+    "altIcon": 0,
+    "possibleActions": [
+      {
+        "id": 40,
+        "name": "REVEAL"
+      },
+      {
+        "id": 30,
+        "name": "SHUT"
+      },
+      {
+        "id": 100,
+        "name": "STOP"
+      }
+    ],
+    "userIconId": null,
+    "_members": [
+      89,
+      90
+    ]
+  },
+  {
+    "_handmade": true,
+    "id": 3,
+    "caption": "Hand-made valve group",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 500,
+    "function": {
+      "id": 500,
+      "name": "VALVEOPENCLOSE"
+    },
+    "hidden": false,
+    "altIcon": 0,
+    "possibleActions": [
+      {
+        "id": 10,
+        "name": "OPEN"
+      },
+      {
+        "id": 20,
+        "name": "CLOSE"
+      }
+    ],
+    "userIconId": null,
+    "_members": [
+      91,
+      92
+    ]
+  },
+  {
+    "_handmade": true,
+    "id": 4,
+    "caption": "Hand-made hidden group",
+    "locationId": 9,
+    "location": {
+      "id": 9,
+      "caption": "Location 9"
+    },
+    "functionId": 130,
+    "function": {
+      "id": 130,
+      "name": "POWERSWITCH"
+    },
+    "hidden": true,
+    "altIcon": 0,
+    "possibleActions": [
+      {
+        "id": 60,
+        "name": "TURN_ON"
+      },
+      {
+        "id": 70,
+        "name": "TURN_OFF"
+      }
+    ],
+    "userIconId": null,
+    "_members": [
+      86,
+      87
+    ]
+  }
+]

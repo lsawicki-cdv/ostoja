@@ -174,4 +174,59 @@ void main() {
       c.dispose();
     });
   });
+
+  group('tab visibility', () {
+    test('with shown false, route and resume events do not refresh', () {
+      fakeAsync((async) {
+        calls = 0;
+        controller = PollController(refresh, shown: false);
+        controller.onTopRoute();
+        controller.onPaused();
+        controller.onResumed();
+        async.elapse(const Duration(minutes: 1));
+        expect(calls, 0);
+        controller.dispose();
+      });
+    });
+
+    test('onTabShown refreshes at once when resumed and on top', () {
+      fakeAsync((async) {
+        calls = 0;
+        controller = PollController(refresh, shown: false);
+        controller.onTopRoute();
+        controller.onTabShown();
+        async.flushMicrotasks();
+        expect(calls, 1);
+        async.elapse(const Duration(seconds: 10));
+        expect(calls, 2);
+        controller.dispose();
+      });
+    });
+
+    test('onTabShown does not refresh while covered', () {
+      fakeAsync((async) {
+        calls = 0;
+        controller = PollController(refresh, shown: false);
+        controller.onTabShown();
+        async.flushMicrotasks();
+        expect(calls, 0);
+        controller.dispose();
+      });
+    });
+
+    test('onTabHidden cancels the timer', () {
+      fakeAsync((async) {
+        setUpController();
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        controller.onTabHidden();
+        async.elapse(const Duration(minutes: 1));
+        expect(calls, 1);
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        expect(calls, 1);
+        controller.dispose();
+      });
+    });
+  });
 }

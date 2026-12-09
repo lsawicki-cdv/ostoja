@@ -63,6 +63,12 @@ class FakeSuplaCloud {
     'iodevices_r',
     'iodevices_rw',
     'offline_access',
+    'scenes_r',
+    'scenes_rw',
+    'scenes_ea',
+    'channelgroups_r',
+    'channelgroups_rw',
+    'channelgroups_ea',
   };
 
   /// The package's own `fixtures/`, independent of the working directory.
@@ -175,6 +181,11 @@ class FakeSuplaCloud {
         final body = await _json(req);
         _failStatus = body['status'] as int?;
         _failDelay = Duration(milliseconds: body['delayMs'] as int? ?? 0);
+      case ['scenes', final id, 'running']:
+        final body = await _json(req);
+        final ms = body['ms'];
+        if (ms is! int || ms < 0) throw Rejected(400);
+        _state.setSceneRunning(int.parse(id), ms);
       case ['devices', final id, 'offline']:
         _state.setOffline(int.parse(id));
       default:
@@ -252,6 +263,23 @@ class FakeSuplaCloud {
     }
   }
 
+  void _need(List<String>? scopes, String scope) {
+    if (scopes != null && !scopes.contains(scope)) throw Rejected(403);
+  }
+
+  List<Map<String, dynamic>> _withState(
+    HttpRequest req,
+    List<Map<String, dynamic>> list,
+  ) {
+    final include = req.uri.queryParameters['include'] ?? '';
+    if (!include.split(',').contains('state')) {
+      for (final e in list) {
+        e.remove('state');
+      }
+    }
+    return list;
+  }
+
   Future<void> _api(HttpRequest req, String route) async {
     final delay = _failDelay;
     final status = _failStatus;
@@ -290,6 +318,20 @@ class FakeSuplaCloud {
           }
         }
         _send(req, 200, list);
+      case ('GET', ['scenes']):
+        _need(scopes, 'scenes_r');
+        _send(req, 200, _withState(req, _state.scenesWithState()));
+      case ('GET', ['channel-groups']):
+        _need(scopes, 'channelgroups_r');
+        _send(req, 200, _withState(req, _state.groupsWithState()));
+      case ('PATCH', ['scenes', final id]):
+        _need(scopes, 'scenes_ea');
+        _state.sceneAction(int.parse(id), await _json(req));
+        req.response.statusCode = 202;
+      case ('PATCH', ['channel-groups', final id]):
+        _need(scopes, 'channelgroups_ea');
+        _state.groupAction(int.parse(id), await _json(req));
+        req.response.statusCode = 202;
       case ('GET', ['channels', 'states']):
         _send(req, 200, _state.statesReply());
       case ('GET', ['user-icons']):

@@ -1,0 +1,46 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-12-06T18:00:00+01:00
+  updated: 2026-12-06T18:00:00+01:00
+  task_path: docs/sdd/research/2026-12-06-scenes-groups-schedules
+task:
+  title: Research for scenes-groups-schedules (roadmap M4)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: scenes-groups-schedules
+  research_type: mixed
+  research_question: >-
+    What Supla Cloud REST API v3 offers for scenes (list, execute, interrupt, state while running), channel groups
+    (list, state, actions per function) and schedules (list, enable/disable, what a schedule shows): endpoints,
+    shapes, scopes and PAT support, version gates, errors; how the official apps present them; impact on the app's
+    four-scope PAT (ADR-0015) and e-mail sign-in; reuse in the current app; fake-cloud and live-suite coverage
+    without side effects.
+  scope:
+    included:
+      - apps/mobile, packages/supla_fake_cloud, docs/ (incl. M1 and control-breadth research findings)
+      - supla-cloud, supla-android, supla-ios public repos; Supla docs and forum
+    excluded:
+      - design decisions, code, live scene execution, group actions or schedule changes, copying GPL-2.0 code
+    constraints:
+      - every finding cites a URL with access date (and SHA for source) or file:line
+      - no token, password, e-mail, host, captions or ids
+  phase_summaries:
+    initialize: >-
+      Mixed research for scenes-groups-schedules (M4), eight questions (scenes, channel groups, schedules, scopes,
+      API versions, official apps, current app, testing and safety). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 7 categories (2 local, 5 web). Live reads ruled out by the
+      coordinator. Seven gatherers wrote analysis/findings/*.md (supla-cloud 4e2bfb5, supla-android a206dd3,
+      supla-ios 05bd961).
+    merge: >-
+      00-summary.md, 98-rejected.md (17 rows) and 99-verification.md (6 local checks, 11 agreements, 9
+      contradictions, 10 unverified) written. No actors, so no 97-actor-map.md.
+    report: >-
+      research.md written: 12 key findings, 9 contradictions summarised, 10 open questions for the design.
+  gathering_strategy:
+    categories: [ostoja-reuse, ostoja-test-safety, cloud-scenes, cloud-channel-groups, cloud-schedules, cloud-scopes-versions, official-apps]
+    count: 7
+    source: planner

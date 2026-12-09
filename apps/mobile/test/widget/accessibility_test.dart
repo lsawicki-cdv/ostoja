@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/groups/group_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
@@ -27,7 +35,12 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
+import 'package:ostoja_mobile/use_cases/execute_group_action.dart';
+import 'package:ostoja_mobile/use_cases/interrupt_scene.dart';
+import 'package:ostoja_mobile/use_cases/list_channel_groups.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
+import 'package:ostoja_mobile/use_cases/list_scenes.dart';
+import 'package:ostoja_mobile/use_cases/run_scene.dart';
 import 'package:ostoja_mobile/use_cases/load_user_icons.dart';
 import 'package:ostoja_mobile/use_cases/read_stored_history.dart';
 import 'package:ostoja_mobile/use_cases/refresh_channel_states.dart';
@@ -37,8 +50,10 @@ import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
+import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
@@ -331,6 +346,178 @@ void main() {
     await tester.pump();
     await tester.pump();
     await guidelines(tester);
+  });
+
+  screenTest('scenes tab with idle, running and disabled scenes', (
+    tester,
+    theme,
+  ) async {
+    Scene scene(int id, String caption, bool enabled, SceneState state) =>
+        Scene(
+          id: id,
+          caption: caption,
+          location: const Location(id: 1, caption: 'Home'),
+          enabled: enabled,
+          actions: const {SceneActionKind.execute, SceneActionKind.interrupt},
+          state: state,
+        );
+    final repo = FakeSceneRepository()
+      ..scenes = [
+        scene(1, 'Evening', true, const SceneIdle()),
+        scene(
+          2,
+          'Movie',
+          true,
+          const SceneRunning(left: Duration(seconds: 65)),
+        ),
+        scene(3, 'Holiday', false, const SceneIdle()),
+        scene(4, 'Night', false, const SceneRunning()),
+      ];
+    final scenes = SceneListController(
+      listScenes: ListScenes(repo),
+      runScene: RunScene(repo),
+      interruptScene: InterruptScene(repo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      onUnauthorized: (_) {},
+    );
+    addTearDown(scenes.dispose);
+    await scenes.poll.refreshNow();
+    scenes.poll.onCovered();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: SceneListScreen(controller: scenes),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('groups tab with mixed, valve and offline groups', (
+    tester,
+    theme,
+  ) async {
+    const home = Location(id: 1, caption: 'Home');
+    GroupMember m(int id, bool online, ChannelState state) =>
+        GroupMember(channelId: id, online: online, state: state);
+    final repo = FakeChannelGroupRepository()
+      ..groups = [
+        ChannelGroup(
+          id: 1,
+          caption: 'Lamps',
+          location: home,
+          function: ChannelFunction.powerSwitch,
+          actions: const {ActionKind.turnOn, ActionKind.turnOff},
+          members: [
+            m(1, true, const SwitchState(on: true)),
+            m(2, true, const SwitchState(on: false)),
+            m(3, true, const SwitchState(on: true)),
+          ],
+        ),
+        ChannelGroup(
+          id: 2,
+          caption: 'Water',
+          location: home,
+          function: ChannelFunction.valve,
+          actions: const {ActionKind.open, ActionKind.close},
+          members: [
+            m(
+              4,
+              true,
+              const ValveState(
+                closed: true,
+                manuallyClosed: false,
+                flooding: true,
+              ),
+            ),
+          ],
+        ),
+        ChannelGroup(
+          id: 3,
+          caption: 'Blinds',
+          location: home,
+          function: ChannelFunction.rollerShutter,
+          actions: const {ActionKind.reveal, ActionKind.shut, ActionKind.stop},
+          members: [m(5, false, const ShutterState(shutPercent: 0))],
+        ),
+      ];
+    final tracker = PendingTracker();
+    final groups = GroupListController(
+      listGroups: ListChannelGroups(repo),
+      executeAction: ExecuteGroupAction(repo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      tracker: tracker,
+      onUnauthorized: (_) {},
+    );
+    addTearDown(() {
+      groups.dispose();
+      tracker.dispose();
+    });
+    await groups.poll.refreshNow();
+    groups.poll.onCovered();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: GroupListScreen(controller: groups),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+  });
+
+  screenTest('home with the navigation bar over the groups tab', (
+    tester,
+    theme,
+  ) async {
+    list = newList(_listChannels);
+    final sceneRepo = FakeSceneRepository();
+    final scenes = SceneListController(
+      listScenes: ListScenes(sceneRepo),
+      runScene: RunScene(sceneRepo),
+      interruptScene: InterruptScene(sceneRepo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      onUnauthorized: (_) {},
+    );
+    final groupRepo = FakeChannelGroupRepository();
+    final groupTracker = PendingTracker();
+    final groups = GroupListController(
+      listGroups: ListChannelGroups(groupRepo),
+      executeAction: ExecuteGroupAction(groupRepo),
+      loadUserIcons: LoadUserIcons(_Repo([])),
+      tracker: groupTracker,
+      onUnauthorized: (_) {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: HomeScreen(
+          channelsPoll: list!.poll,
+          groupsPoll: groups.poll,
+          scenesPoll: scenes.poll,
+          channels: ChannelListScreen(
+            controller: list!,
+            onOpenThermostat: (_) {},
+            onOpenMeter: (_) {},
+          ),
+          groups: GroupListScreen(controller: groups),
+          scenes: SceneListScreen(controller: scenes),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+    await tester.tap(find.text('Groups'));
+    await tester.pump();
+    await tester.pump();
+    await guidelines(tester);
+    // The screen test disposes the list; these polls must stop first.
+    await tester.pumpWidget(const SizedBox());
+    scenes.dispose();
+    groups.dispose();
+    groupTracker.dispose();
   });
 
   screenTest('schedule screen', (tester, theme) async {

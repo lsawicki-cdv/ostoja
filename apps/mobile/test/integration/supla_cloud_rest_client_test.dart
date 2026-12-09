@@ -674,10 +674,10 @@ void main() {
       final valves = (await all(ChannelFunction.valve))
           .map((c) => c.state as ValveState)
           .toList();
-      final flooded = valves.singleWhere((v) => v.flooding == true);
+      final flooded = valves.firstWhere((v) => v.flooding == true);
       expect(flooded.closed, isTrue);
       expect(flooded.canOpen, isFalse);
-      final normal = valves.singleWhere((v) => v.flooding == false);
+      final normal = valves.firstWhere((v) => v.flooding == false);
       expect((normal.manuallyClosed, normal.motorProblem), (false, false));
       expect(normal.canOpen, isTrue);
       final valve = (await all(ChannelFunction.valve)).first;

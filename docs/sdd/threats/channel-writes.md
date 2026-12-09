@@ -48,6 +48,8 @@ other than actions: a channel's caption and a thermostat's weekly schedule (`PUT
 > Superseded by email-sign-in design §11 · 2026-12-06: the live suite still sends no `PUT`; its opt-in e-mail test
 > also creates and deletes `Ostoja · live-test` PATs, and `~/.config/ostoja.env` may hold the account password
 > (email-sign-in design §5.7).
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: W6 — the sign-in hint names the eight scopes of
+> ADR-0016; an over-scoped token still works.
 
 The engineer added no threats. The design does not change.
 
@@ -57,3 +59,6 @@ Accepted: W3 — on a conflict the user's unsaved schedule edits are dropped.
 Accepted: W6 — a token with more scopes than the four required is accepted without a warning.
 Accepted: W8 — the fake cloud's `PUT` rules and the design §12 assumptions are unchecked against the real cloud; a
 mismatch shows as a save error.
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: W6 — a token with more scopes than the eight
+> required is accepted without a warning; the acceptance stands.

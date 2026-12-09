@@ -21,6 +21,35 @@ bool hasButtonRow(Channel channel) => const [
   ActionKind.openClose,
 ].any(channel.offers);
 
+/// The message of a rejected action, under a card's buttons.
+class ActionErrorLine extends StatelessWidget {
+  const ActionErrorLine(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.error_outline, size: 16),
+      const SizedBox(width: 4),
+      Flexible(child: Text(message)),
+    ],
+  );
+}
+
+/// "pending" or "Not confirmed by the device" under a card; nothing when [status] is null.
+class PendingLine extends StatelessWidget {
+  const PendingLine(this.status, {super.key});
+
+  final PendingStatus? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = pendingText(status);
+    return text == null ? const SizedBox.shrink() : Text(text);
+  }
+}
+
 enum _Attention { none, alarm, warning }
 
 /// A channel on the home screen: icon, caption, values, state lines, controls.
@@ -119,7 +148,6 @@ class ChannelCard extends StatelessWidget {
     };
     final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
     final secondary = cardSecondary(c);
-    final pendingLine = pendingText(pending);
     final onTap = _onTap;
     return Card(
       key: Key('channel-card-${c.id}'),
@@ -190,15 +218,8 @@ class ChannelCard extends StatelessWidget {
                   ),
                 ),
                 if (!c.online) const Text('offline'),
-                if (pendingLine != null) Text(pendingLine),
-                if (actionError != null)
-                  Row(
-                    children: [
-                      const Icon(Icons.error_outline, size: 16),
-                      const SizedBox(width: 4),
-                      Flexible(child: Text(actionError!)),
-                    ],
-                  ),
+                if (pending != null) PendingLine(pending),
+                if (actionError != null) ActionErrorLine(actionError!),
                 if (hasButtonRow(c)) _buttons(),
               ],
             ),

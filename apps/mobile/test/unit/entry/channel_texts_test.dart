@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
@@ -553,6 +554,57 @@ void main() {
       ]) {
         expect(actionLabel(f, ActionKind.shutPartially), 'Set position');
       }
+    });
+  });
+
+  group('groupSummaryText', () {
+    ChannelGroup group(ChannelFunction f, List<GroupMember> members) =>
+        ChannelGroup(
+          id: 1,
+          caption: 'G',
+          location: const Location(id: 1, caption: 'Home'),
+          function: f,
+          actions: const {},
+          members: members,
+        );
+    GroupMember member(ChannelState s, {bool online = true}) =>
+        GroupMember(channelId: 1, online: online, state: s);
+    const on = SwitchState(on: true);
+
+    test('counts active of known', () {
+      final g = group(ChannelFunction.powerSwitch, [
+        member(on),
+        member(on),
+        member(const SwitchState(on: false)),
+      ]);
+      expect(groupSummaryText(g.summary), '2 of 3 on');
+    });
+
+    test('adds the offline count', () {
+      final g = group(ChannelFunction.valve, [
+        for (var i = 0; i < 3; i++) member(const ValveState(closed: true)),
+        member(const ValveState(), online: false),
+      ]);
+      expect(groupSummaryText(g.summary), '3 of 3 closed · 1 offline');
+    });
+
+    test('says All offline when every member is offline', () {
+      final g = group(ChannelFunction.powerSwitch, [
+        member(on, online: false),
+        member(on, online: false),
+      ]);
+      expect(groupSummaryText(g.summary), 'All offline');
+    });
+
+    test('says No state without members or a value', () {
+      expect(
+        groupSummaryText(group(ChannelFunction.powerSwitch, []).summary),
+        'No state',
+      );
+      final g = group(ChannelFunction.thermometer, [
+        member(const ClimateState(temperature: 20)),
+      ]);
+      expect(groupSummaryText(g.summary), 'No state');
     });
   });
 }

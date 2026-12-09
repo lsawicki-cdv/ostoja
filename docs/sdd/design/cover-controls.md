@@ -68,6 +68,10 @@ Non-goals:
 >
 > Superseded by channel-writes design §11 · 2026-12-03: the channel list, `possibleActions` included, also reloads
 > after each rename, schedule save and schedule conflict (channel-writes design §5.4).
+>
+> Superseded by scenes-groups-schedules plan T18 · 2026-12-08: the token needs the eight scopes of ADR-0016:
+> `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
+> `channelgroups_ea`.
 
 ## 4. Options considered
 

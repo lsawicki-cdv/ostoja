@@ -70,6 +70,10 @@ Non-goals:
 
 > Superseded by channel-writes design §11 · 2026-12-03: the token also needs `channels_rw` since channel-writes
 > (ADR-0014).
+>
+> Superseded by scenes-groups-schedules plan T20 · 2026-12-08: the token needs the eight scopes of ADR-0016:
+> `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
+> `channelgroups_ea`.
 
 ## 4. Options considered
 
@@ -165,6 +169,12 @@ ValveState      closed: bool?, manuallyClosed: bool?, flooding: bool?, motorProb
   functions without confirmation it completes at once, so behaviour is unchanged apart from one asynchronous step.
 - After confirming, the action is sent with the channel as it is then; an offline or flooded state that arrived while
   the dialog was open is left to the cloud (it answers 4xx), as for every action today.
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: `confirmAction` wraps `confirmSubject`, whose repeat
+> guard keeps `(kind, id)` keys, so channels, groups and scenes are kept apart (scenes-groups-schedules design §5.6).
+>
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: channel actions go through `confirmAction`; group
+> actions and scene runs go through `confirmSubject`, the same helper underneath (ADR-0017).
 
 ### 5.4 Card, list and cover screen
 

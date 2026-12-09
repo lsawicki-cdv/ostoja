@@ -37,12 +37,14 @@ Channel channel(int id, int? iconId) => Channel(
 
 class FakeLoadIcons implements LoadUserIcons {
   int calls = 0;
+  final asked = <List<int?>>[];
   final failures = <Object>[];
   Completer<void>? hang;
 
   @override
-  Future<Map<int, UserIcon>> call(List<Channel> channels) async {
+  Future<Map<int, UserIcon>> call(Iterable<int?> ids) async {
     calls++;
+    asked.add(ids.toList());
     if (hang != null) await hang!.future;
     if (failures.isNotEmpty) throw failures.removeAt(0);
     return {
@@ -181,6 +183,12 @@ void main() {
     await refresh();
     expect(icons.calls, 1);
     expect(notified, greaterThan(0));
+  });
+
+  test('the icon load gets the channels\' userIconIds', () async {
+    repo.channels = [channel(1, 5), channel(2, null)];
+    await refresh();
+    expect(icons.asked.single, [5, null]);
   });
 
   test('no icon load while the first load fails', () async {

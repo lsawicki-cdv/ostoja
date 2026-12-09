@@ -137,6 +137,10 @@ ADR-0002).
   sign-in controller and the start check: "The token lacks required scopes: <names>. Make a new token in Supla Cloud
   and sign in with it."
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: `requiredScopes` is the eight scopes of ADR-0016.
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the sign-in hint names the eight scopes
+> (scenes-groups-schedules design §5.7).
+
 ### 5.2 Domain
 
 - `ChannelRepository` gains `Future<void> rename(int channelId, String caption)` and
@@ -291,6 +295,9 @@ The `token-info` test checks that the token grants all four required scopes. No 
 `STOP` test is unchanged. The engineer's live token in `~/.config/ostoja.env` must be regenerated with `channels_rw`
 before the next `just live`.
 
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the `token-info` test checks the eight scopes; the
+> live suite also reads scenes and groups, read-only (scenes-groups-schedules design §5.10).
+
 ### 5.9 Docs
 
 CLAUDE.md: the Architecture section's "four domain errors" becomes five with `Conflict`. "Supla Cloud facts":
@@ -347,6 +354,9 @@ Approach B (Clean Architecture), as in ADR-0005:
 | Golden | Rename dialog; schedule editor (made-up schedule, light and dark), program dialog, set-hours dialog; they replace the read-only schedule goldens | `test/goldens/` |
 | UX (Patrol) | On the fake: rename a channel, see the new caption; paint a range in a thermostat's schedule (drag, then "Set hours…"), save, reopen and see it | `patrol_test/` |
 | Live | `token-info` grants the four scopes; no `PUT`; `STOP` test unchanged | `test/live/` |
+
+> Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Live row's `token-info` test grants the eight
+> scopes.
 
 ## 9. Open questions
 

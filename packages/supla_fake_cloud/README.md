@@ -35,17 +35,22 @@ server stops.
 | `GET /api/3/channels/states` | Current states and device `connected` flags |
 | `GET /api/3/user-icons?ids=1,2&include=images` | The icons with those ids from `user_icons.json`; the images only with `include=images` |
 | `GET /api/3/channels/{id}/measurement-logs` | Synthetic history rows (every 10 minutes, 31 days) |
+| `GET /api/3/scenes?include=state` | The scenes; `state` is `{executing, millisecondsToEnd}`. Needs `scenes_r` |
+| `GET /api/3/channel-groups?include=state` | The groups; `state` maps each member's id to its current channel state. Needs `channelgroups_r` |
+| `PATCH /api/3/scenes/{id}` with `EXECUTE` or `INTERRUPT` | 202; `EXECUTE` marks the scene running for its `estimatedExecutionTime`, or 409 if it is running. Needs `scenes_ea` |
+| `PATCH /api/3/channel-groups/{id}` with `{"action": ...}` | 202 and the change applies to every online member; 400 if the action is not in the group's `possibleActions`. No valve 409. Needs `channelgroups_ea` |
 | `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
 
 Test controls (no token needed):
 
 | Request | Effect |
 | --- | --- |
-| `POST /_control/reset` | Restores the fixtures and clears every setting below |
+| `POST /_control/reset` | Restores the fixtures, scenes and groups and clears every setting below |
 | `POST /_control/revoke-token` | Every later API request gets 401 |
 | `POST /_control/fail` with `{"status": 500}` or `{"delayMs": 500}` | The next API request fails or is delayed |
 | `POST /_control/devices/{id}/offline` | Marks that device as not connected |
-| `GET /_control/actions` | The actions accepted since the last reset |
+| `POST /_control/scenes/{id}/running` with `{"ms": 5000}` | The scene runs for that long; `{"ms": 0}` makes it idle |
+| `GET /_control/actions` | The actions accepted since the last reset: `{channelId, action}` for channels, `{subject: 'scene' or 'group', id, action}` for scenes and groups |
 
 ## Fixtures
 
@@ -54,6 +59,11 @@ Test controls (no token needed):
 tokens become placeholders, and ids are renumbered consistently across the files. Entries marked
 `"_handmade": true` add functions the recorded account lacks. Review the diff before committing a new recording.
 Tests should find channels by function, never by id.
+
+`scenes.json` and `channel_groups.json` hold recorded entries and hand-made ones (found by their captions, such as
+"Hand-made running scene" or "Hand-made valve group"). Fake-only keys: `_members` (a group's channel ids; a recorded
+group gets the hand-made channels of its function) and `_runningMs` (the scene runs for that long at start and after
+`reset`). The list answers leave out these keys and `_handmade`.
 
 `user_icons.json` is hand-made, not recorded: it holds the icons that `/user-icons` serves, for the channels that
 carry a `userIconId`.

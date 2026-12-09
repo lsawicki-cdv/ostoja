@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
+import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
@@ -20,12 +22,16 @@ import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/use_cases/save_access_token.dart'
+    show requiredScopes;
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 
+import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
+import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
@@ -53,6 +59,26 @@ class MemoryStore implements AccessTokenStore {
   }
 }
 
+class _CountingScenes extends FakeSceneRepository {
+  int lists = 0;
+
+  @override
+  Future<List<Scene>> listScenes() {
+    lists++;
+    return super.listScenes();
+  }
+}
+
+class _CountingGroups extends FakeChannelGroupRepository {
+  int lists = 0;
+
+  @override
+  Future<List<ChannelGroup>> listGroups() {
+    lists++;
+    return super.listGroups();
+  }
+}
+
 class FakeClient
     implements
         ChannelRepository,
@@ -70,14 +96,12 @@ class FakeClient
   Future<Map<int, UserIcon>> userIcons(Set<int> ids) async => {};
 
   Object? listFailure;
+
+  /// Channel loads plus state refreshes: one per poll round.
+  int lists = 0;
   Object? verifyFailure;
   int verifies = 0;
-  Set<String> scopes = {
-    'channels_r',
-    'channels_rw',
-    'channels_ea',
-    'locations_r',
-  };
+  Set<String> scopes = {...requiredScopes};
 
   /// Holds the next `verify` until completed with the scopes to return.
   Completer<Set<String>>? verifyGate;
@@ -94,6 +118,7 @@ class FakeClient
 
   @override
   Future<List<Channel>> listChannels() async {
+    lists++;
     if (listFailure != null) throw listFailure!;
     return [
       Channel(
@@ -138,7 +163,10 @@ class FakeClient
   @override
   Future<Map<int, ({ChannelState state, bool online})>> channelStates(
     Map<int, ChannelFunction> functions,
-  ) async => {1: (state: const SwitchState(on: false), online: true)};
+  ) async {
+    lists++;
+    return {1: (state: const SwitchState(on: false), online: true)};
+  }
 
   @override
   Future<void> rename(int channelId, String caption) async =>
@@ -161,6 +189,8 @@ final account = CloudAccount(
 void main() {
   late MemoryStore store;
   late FakeClient client;
+  late _CountingScenes scenes;
+  late _CountingGroups groups;
   late List<CloudAccount> created;
   late List<CloudAccount> closed;
   late List<FakeHistoryStore> histories;
@@ -168,6 +198,8 @@ void main() {
   setUp(() {
     store = MemoryStore();
     client = FakeClient();
+    scenes = _CountingScenes();
+    groups = _CountingGroups();
     created = [];
     closed = [];
     histories = [];
@@ -196,6 +228,8 @@ void main() {
             verifier: client,
             icons: client,
             logs: client,
+            scenes: scenes,
+            groups: groups,
             close: () => closed.add(a),
           );
         },
@@ -286,6 +320,104 @@ void main() {
     await tester.tap(find.text('Hall dimmer'));
     await tester.pumpAndSettle();
     expect(find.byType(LightScreen), findsOneWidget);
+  });
+
+  appTest('the bar shows Channels, Groups and Scenes, Channels first', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    final bar = find.byType(NavigationBar);
+    for (final label in ['Channels', 'Groups', 'Scenes']) {
+      expect(
+        find.descendant(of: bar, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Lamp'), findsOneWidget);
+    expect(find.byTooltip('Sign out'), findsOneWidget);
+    for (final tab in ['Groups', 'Scenes']) {
+      await tester.tap(find.descendant(of: bar, matching: find.text(tab)));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Sign out'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text(tab)),
+        findsOneWidget,
+      );
+    }
+  });
+
+  appTest('only the shown tab polls', (tester) async {
+    store.account = account;
+    await pump(tester);
+    final bar = find.byType(NavigationBar);
+    expect((client.lists, groups.lists, scenes.lists), (1, 0, 0));
+    await tester.pump(const Duration(seconds: 10));
+    expect((client.lists, groups.lists, scenes.lists), (2, 0, 0));
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('Groups')));
+    await tester.pump();
+    expect(groups.lists, 1);
+    await tester.pump(const Duration(seconds: 10));
+    expect((client.lists, groups.lists, scenes.lists), (2, 2, 0));
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('Channels')));
+    await tester.pump();
+    expect(client.lists, 3);
+    await tester.pump(const Duration(seconds: 10));
+    expect((client.lists, groups.lists, scenes.lists), (4, 2, 0));
+  });
+
+  appTest('a pushed screen pauses the shown tab and resumes it', (
+    tester,
+  ) async {
+    store.account = account;
+    await pump(tester);
+    final bar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: bar, matching: find.text('Scenes')));
+    await tester.pump();
+    expect(scenes.lists, 1);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(
+      MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('on'))),
+    );
+    await tester.pumpAndSettle();
+    final before = (client.lists, groups.lists, scenes.lists);
+    await tester.pump(const Duration(seconds: 30));
+    expect((client.lists, groups.lists, scenes.lists), before);
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(scenes.lists, 2);
+  });
+
+  appTest('sign-out stops every poll', (tester) async {
+    store.account = account;
+    await pump(tester);
+    final bar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: bar, matching: find.text('Scenes')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    final before = (client.lists, groups.lists, scenes.lists);
+    await tester.pump(const Duration(seconds: 60));
+    expect((client.lists, groups.lists, scenes.lists), before);
+    expect(closed, [account]);
+  });
+
+  appTest('unauthorized from the Scenes tab signs out', (tester) async {
+    store.account = account;
+    scenes.error = const Unauthorized('token revoked');
+    await pump(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Scenes'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+    expect(find.textContaining('token revoked'), findsOneWidget);
+    expect(store.account, isNull);
   });
 
   appTest('sign-out returns to sign-in and clears the store', (tester) async {
@@ -415,7 +547,7 @@ void main() {
       tester,
     ) async {
       store.account = account;
-      client.scopes = {'channels_r', 'channels_ea', 'locations_r'};
+      client.scopes = requiredScopes.difference({'channels_rw'});
       await pump(tester);
       expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
       expect(

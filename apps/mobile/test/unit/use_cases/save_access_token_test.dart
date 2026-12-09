@@ -36,10 +36,41 @@ final _account = CloudAccount(
 );
 
 void main() {
+  test('requiredScopes is the eight of ADR-0016', () {
+    expect(requiredScopes, {
+      'channels_r',
+      'channels_rw',
+      'channels_ea',
+      'locations_r',
+      'scenes_r',
+      'scenes_ea',
+      'channelgroups_r',
+      'channelgroups_ea',
+    });
+  });
+
+  test('today\'s four scopes miss the scene and group scopes', () async {
+    final useCase = SaveAccessToken(
+      _Verifier({'channels_r', 'channels_rw', 'channels_ea', 'locations_r'}),
+      _Store(),
+    );
+    await expectLater(
+      useCase(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'scenes_r',
+          'scenes_ea',
+          'channelgroups_r',
+          'channelgroups_ea',
+        }),
+      ),
+    );
+  });
+
   test('refuses a token lacking only channels_rw', () async {
     final store = _Store();
     final useCase = SaveAccessToken(
-      _Verifier({'channels_r', 'channels_ea', 'locations_r'}),
+      _Verifier(requiredScopes.difference({'channels_rw'})),
       store,
     );
     await expectLater(
@@ -75,6 +106,10 @@ void main() {
           'channels_rw',
           'channels_ea',
           'locations_r',
+          'scenes_r',
+          'scenes_ea',
+          'channelgroups_r',
+          'channelgroups_ea',
         }),
       ),
     );
@@ -91,13 +126,7 @@ void main() {
   test('saves the account when all scopes are present', () async {
     final store = _Store();
     final useCase = SaveAccessToken(
-      _Verifier({
-        'channels_r',
-        'channels_rw',
-        'channels_ea',
-        'locations_r',
-        'extra',
-      }),
+      _Verifier({...requiredScopes, 'extra'}),
       store,
     );
     await useCase(_account);

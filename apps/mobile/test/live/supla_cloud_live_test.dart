@@ -9,6 +9,7 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
@@ -39,9 +40,31 @@ void main() {
     client = SuplaCloudRestClient(account);
   });
 
-  test('token-info grants the four required scopes', () async {
+  test('token-info grants the eight required scopes', () async {
     final scopes = await client.verify(account);
+    expect(requiredScopes.length, 8);
     expect(requiredScopes.difference(scopes).isEmpty, isTrue);
+  });
+
+  test('scenes parse and every state is idle or running; none run', () async {
+    final scenes = await client.scenes.listScenes();
+    final bad = scenes.where(
+      (s) => s.state is! SceneIdle && s.state is! SceneRunning,
+    );
+    expect(bad.length, 0, reason: 'scenes with another state');
+  });
+
+  test('group members parse into the kind of the group function', () async {
+    final groups = await client.groups.listGroups();
+    final wrong = <String, int>{};
+    for (final g in groups) {
+      final kind = g.function.kind;
+      if (kind == StateKind.unsupported) continue;
+      for (final m in g.members) {
+        if (!_isKind(m.state, kind)) _count(wrong, g.function);
+      }
+    }
+    expect(wrong, isEmpty, reason: 'group members of the wrong kind');
   });
 
   test('channel list and states parse with the adapter', () async {

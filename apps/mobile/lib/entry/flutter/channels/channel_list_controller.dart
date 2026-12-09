@@ -171,7 +171,7 @@ class ChannelListController extends ChangeNotifier {
     _loadingIcons = true;
     _iconRounds--;
     try {
-      _icons = await _loadIcons(_channels!);
+      _icons = await _loadIcons(_channels!.map((c) => c.userIconId));
       _iconRounds = 0;
     } on Object {
       // Left for the one retry, if any.

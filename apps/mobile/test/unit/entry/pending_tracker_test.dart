@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_group.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
@@ -18,6 +19,19 @@ Channel channel(int id, ChannelFunction f, ChannelState s) => Channel(
   online: true,
   actions: actionsFor(f),
 );
+
+ChannelGroup chGroup(ChannelFunction f, List<GroupMember> members) =>
+    ChannelGroup(
+      id: 9,
+      caption: 'g',
+      location: const Location(id: 1, caption: 'Home'),
+      function: f,
+      actions: actionsFor(f),
+      members: members,
+    );
+
+GroupMember member(ChannelState s, {bool online = true}) =>
+    GroupMember(channelId: 1, online: online, state: s);
 
 void main() {
   const thirty = Duration(seconds: 30);
@@ -327,5 +341,70 @@ void main() {
         t.dispose();
       }
     }
+  });
+
+  group('onGroupRefresh', () {
+    const on = SwitchState(on: true);
+    const off = SwitchState(on: false);
+    final sw = ChannelFunction.powerSwitch;
+
+    test('TurnOn needs every online member on, ignoring offline ones', () {
+      final t = PendingTracker()..start(9, const TurnOn(), afterGeneration: 0);
+      t.onGroupRefresh(startedAt: 1, [
+        chGroup(sw, [member(on), member(off)]),
+      ]);
+      expect(t.statusOf(9), PendingStatus.pending);
+      t.onGroupRefresh(startedAt: 1, [
+        chGroup(sw, [member(on), member(off, online: false)]),
+      ]);
+      expect(t.statusOf(9), isNull);
+    });
+
+    test('a group with no online member stays pending, then times out', () {
+      fakeAsync((async) {
+        final t = PendingTracker()
+          ..start(9, const TurnOn(), afterGeneration: 0);
+        t.onGroupRefresh(startedAt: 1, [
+          chGroup(sw, [member(on, online: false)]),
+        ]);
+        expect(t.statusOf(9), PendingStatus.pending);
+        async.elapse(thirty);
+        expect(t.statusOf(9), PendingStatus.notConfirmed);
+      });
+    });
+
+    test('a refresh not newer than the action does not confirm', () {
+      final t = PendingTracker()..start(9, const TurnOn(), afterGeneration: 3);
+      t.onGroupRefresh(startedAt: 3, [
+        chGroup(sw, [member(on)]),
+      ]);
+      expect(t.statusOf(9), PendingStatus.pending);
+    });
+
+    test('a valve group Close needs every online member closed', () {
+      final t = PendingTracker()..start(9, const Close(), afterGeneration: 0);
+      t.onGroupRefresh(startedAt: 1, [
+        chGroup(ChannelFunction.valve, [
+          member(const ValveState(closed: true)),
+          member(const ValveState(closed: false)),
+        ]),
+      ]);
+      expect(t.statusOf(9), PendingStatus.pending);
+      t.onGroupRefresh(startedAt: 1, [
+        chGroup(ChannelFunction.valve, [
+          member(const ValveState(closed: true)),
+          member(const ValveState(closed: false), online: false),
+        ]),
+      ]);
+      expect(t.statusOf(9), isNull);
+    });
+
+    test('a shutter group Shut is confirmed by the next refresh', () {
+      final t = PendingTracker()..start(9, const Shut(), afterGeneration: 0);
+      t.onGroupRefresh(startedAt: 1, [
+        chGroup(ChannelFunction.rollerShutter, [member(const ShutterState())]),
+      ]);
+      expect(t.statusOf(9), isNull);
+    });
   });
 }

@@ -1,4 +1,4 @@
-/// Records sanitised fixtures from the real Supla Cloud (three read-only GETs).
+/// Records sanitised fixtures from the real Supla Cloud (five read-only GETs).
 ///
 /// Reads OSTOJA_LIVE_TOKEN. Never prints the token, the host or any reply.
 library;
@@ -81,6 +81,20 @@ Future<void> main() async {
       'include=location,state',
     );
     final states = await _get(client, base, token, '/channels/states');
+    final scenes = await _get(
+      client,
+      base,
+      token,
+      '/scenes',
+      'include=location',
+    );
+    final groups = await _get(
+      client,
+      base,
+      token,
+      '/channel-groups',
+      'include=location',
+    );
     final sanitiser = Sanitiser();
     final channelFixture = sanitiser.channels(
       (channels! as List).cast<Object?>(),
@@ -88,7 +102,14 @@ Future<void> main() async {
     final stateFixture = sanitiser.states(
       (states! as Map).cast<String, Object?>(),
     );
-    sanitiser.addHandmade(channelFixture, stateFixture);
+    final sceneFixture = sanitiser.scenes((scenes! as List).cast<Object?>());
+    final groupFixture = sanitiser.groups((groups! as List).cast<Object?>());
+    sanitiser.addHandmade(
+      channelFixture,
+      stateFixture,
+      scenes: sceneFixture,
+      groups: groupFixture,
+    );
     Directory(_fixtures).createSync(recursive: true);
     _write(
       'token_info.json',
@@ -96,7 +117,11 @@ Future<void> main() async {
     );
     _write('channels.json', channelFixture);
     _write('states.json', stateFixture);
-    stdout.writeln('Recorded ${channelFixture.length} channels.');
+    _write('scenes.json', sceneFixture);
+    _write('channel_groups.json', groupFixture);
+    stdout.writeln(
+      'Recorded ${channelFixture.length} channels, ${sceneFixture.length} scenes and ${groupFixture.length} groups.',
+    );
   } on Exception {
     _fail('The recording failed; no detail is shown to protect private data.');
   } on Error {
