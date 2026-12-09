@@ -11,7 +11,6 @@ import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
-import 'package:ostoja_mobile/domain/entities/cloud_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/scene.dart';
 import 'package:ostoja_mobile/domain/entities/state_kind.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
@@ -52,12 +51,32 @@ void main() {
 
   test('schedules parse, every target kind is known', () async {
     final schedules = await client.cloudSchedules.listSchedules();
-    final bad = schedules.where(
-      (s) => !ScheduleTargetKind.values.contains(s.target.kind),
+    final raw = await _rawSchedules(account);
+    // The adapter drops a spelling it does not know; the raw list shows it.
+    const kinds = {'channel', 'channelGroup', 'scene'};
+    final unknownKinds = raw.where((r) => !kinds.contains(r['subjectType']));
+    expect(
+      unknownKinds.length,
+      0,
+      reason: 'raw schedules with a subjectType the adapter does not know',
     );
-    expect(bad.length, 0, reason: 'schedules with an unknown target kind');
+    final rawIds = {
+      for (final r in raw)
+        if (r['id'] is int) r['id'] as int,
+    };
+    final parsedIds = {for (final s in schedules) s.id};
+    expect(
+      rawIds.difference(parsedIds).length,
+      0,
+      reason: 'raw schedules the adapter dropped',
+    );
+    expect(
+      parsedIds.difference(rawIds).length,
+      0,
+      reason: 'parsed schedules missing from the raw list',
+    );
     // An enabled schedule with a future run shows the timestamp format parses.
-    final withFutureRun = await _enabledWithFutureRun(account);
+    final withFutureRun = _enabledWithFutureRun(raw);
     if (withFutureRun.isEmpty) {
       markTestSkipped('no schedule is on with a future run; format unchecked');
       return;
@@ -317,9 +336,8 @@ void main() {
   );
 }
 
-/// Ids of enabled schedules whose raw list has a future `plannedTimestamp`.
-/// One extra read-only GET; no data reaches a message.
-Future<Set<int>> _enabledWithFutureRun(CloudAccount account) async {
+/// The raw schedules list, one read-only GET; no data reaches a message.
+Future<List<Map<Object?, Object?>>> _rawSchedules(CloudAccount account) async {
   final base = account.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
   final httpClient = http.Client();
   try {
@@ -331,31 +349,35 @@ Future<Set<int>> _enabledWithFutureRun(CloudAccount account) async {
       },
     );
     expect(response.statusCode, 200, reason: 'raw schedules list not 200');
-    final now = DateTime.now();
-    bool future(Object? v) {
-      final at = switch (v) {
-        String() => DateTime.tryParse(v),
-        num() => DateTime.fromMillisecondsSinceEpoch((v * 1000).round()),
-        _ => null,
-      };
-      return at != null && at.isAfter(now);
-    }
-
-    return {
-      for (final raw in jsonDecode(response.body) as List)
-        if (raw is Map &&
-            raw['enabled'] == true &&
-            raw['id'] is int &&
-            raw['closestExecutions'] is Map &&
-            ((raw['closestExecutions'] as Map)['future'] as List?)?.any(
-                  (r) => r is Map && future(r['plannedTimestamp']),
-                ) ==
-                true)
-          raw['id'] as int,
-    };
+    return (jsonDecode(response.body) as List).cast<Map<Object?, Object?>>();
   } finally {
     httpClient.close();
   }
+}
+
+/// Ids of enabled schedules whose raw entry has a future `plannedTimestamp`.
+Set<int> _enabledWithFutureRun(List<Map<Object?, Object?>> raw) {
+  final now = DateTime.now();
+  bool future(Object? v) {
+    final at = switch (v) {
+      String() => DateTime.tryParse(v),
+      num() => DateTime.fromMillisecondsSinceEpoch((v * 1000).round()),
+      _ => null,
+    };
+    return at != null && at.isAfter(now);
+  }
+
+  return {
+    for (final r in raw)
+      if (r['enabled'] == true &&
+          r['id'] is int &&
+          r['closestExecutions'] is Map &&
+          ((r['closestExecutions'] as Map)['future'] as List?)?.any(
+                (e) => e is Map && future(e['plannedTimestamp']),
+              ) ==
+              true)
+        r['id'] as int,
+  };
 }
 
 const _livePatName = 'Ostoja · live-test';

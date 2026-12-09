@@ -187,6 +187,10 @@ Reads: docs/sdd/plan/cloud-schedules.md
   `include=subject` alone gives neither (repeats T6 Minor 3) — added as T17
 - Feature review 1 · Minor 6 — lines past the 120-column wrap in CLAUDE.md, README.md and apps/mobile/README.md
   (T3 Minor 2, T15 Minor 1) — noted, not fixed: style only; T17 rewraps the CLAUDE.md sentence it touches
+- T16 code review 1 · Minor 1 — the id comparison counts only raw entries with an integer `id`, so a dropped entry
+  with a non-int id goes unnoticed — noted, not fixed: as the task specifies, and the cloud's ids are integers
+- T16 code review 1 · Minor 2 — the unknown-kind check overlaps the dropped-id check — noted, not fixed: it gives the
+  clearer failure reason
 
 ## Summary
 

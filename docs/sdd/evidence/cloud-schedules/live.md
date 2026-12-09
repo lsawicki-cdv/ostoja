@@ -14,3 +14,11 @@
   (`YYYY-MM-DDThh:mm:ss+hh:mm`) in both `future` and `past`; the account has enabled schedules with a future run, so
   the `nextRun` check ran and passed
 - No schedule was turned on or off; the safe shutter got only `STOP`; nothing about the account is recorded here.
+
+## T16 re-run
+
+- Date: 2026-12-09
+- Result: pass; 14 run, 12 passed, 2 skipped (same two as above), 0 failed
+- "schedules parse, every target kind is known" now compares the parsed list with the raw list: every raw
+  `subjectType` is `channel`, `channelGroup` or `scene`, and the raw and parsed ids match, so no real schedule is
+  dropped by the adapter.

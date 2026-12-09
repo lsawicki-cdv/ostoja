@@ -351,7 +351,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     2. Roadmap: M4b done on branch `cloud-schedules`.
   - Done when: `just check` passes.
 
-- [ ] **T16: Live check that no real schedule is dropped**
+- [x] **T16: Live check that no real schedule is dropped**
   - Traces: feature review
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`
   - Test first: in "schedules parse, every target kind is known", compare the parsed list with the raw
