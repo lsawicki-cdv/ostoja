@@ -405,11 +405,11 @@ scopes before the next `just live`.
   - the safety rule: the live suite never runs a scene or acts on a group.
 - **`README.md`.** The token section names the eight scopes.
 - **`docs/development-setup.md`.** The §8 live token needs the eight scopes.
+- **`docs/roadmap.md`.** M4 is scenes and channel groups, and the new row M4b covers cloud schedules (planned).
 
 > Superseded by cloud-schedules plan T20 · 2026-12-09: the scopes line in CLAUDE.md ("the scopes line (eight)"), the
 > `README.md` token section and the `docs/development-setup.md` §8 live token (both "the eight scopes") now name the
 > ten scopes; `apps/mobile/README.md` names them too.
-- **`docs/roadmap.md`.** M4 is scenes and channel groups, and the new row M4b covers cloud schedules (planned).
 
 ## 6. Architecture
 

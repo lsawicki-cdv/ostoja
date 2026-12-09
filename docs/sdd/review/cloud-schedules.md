@@ -218,6 +218,8 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T19 code review 1 · Important 1 — the note said the enable PATCH "maps a 4xx" to the refused message, ignoring
   401/403 and silent on 404 (which gives the same refused message) — fixed in T19
 - T19 code review 2 · no findings
+- T20 code review 1 · Minor 1 — the §5.11 Docs note split the Docs bullet list before the `docs/roadmap.md` bullet —
+  fixed in T20 (the note moved unchanged after the list; a one-line move, checked by diff)
 
 ## Summary
 

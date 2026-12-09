@@ -409,7 +409,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     claim guard refuses the write, stop and report it; do not retry or get around it.
   - Done when: every quoted statement has its note and `just check` passes.
 
-- [ ] **T20: Notes in scenes-groups-schedules design: ten scopes, four tabs, recorder**
+- [x] **T20: Notes in scenes-groups-schedules design: ten scopes, four tabs, recorder**
   - Traces: consistency review
   - Files: `docs/sdd/design/scenes-groups-schedules.md`
   - Test first: none (annotation only).
