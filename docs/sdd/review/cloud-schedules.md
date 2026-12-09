@@ -197,6 +197,19 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - Feature review 2 · Minor 2 — the live `_rawSchedules` casts entries to maps, so a non-object entry fails with a
   bare `TypeError` instead of a reason — noted, not fixed: negligible; the test still fails
 - Feature review 2 · Minor 3 — earlier Minors remain as logged — no change
+- Consistency review 1 · Important 1 — missed annotation, mobile-app-foundation design §5.3 Errors and §8: a 4xx on
+  a read is `ServerError`; the schedule GET's 404 is now `ActionRejected` — added as T18
+- Consistency review 1 · Important 2 — missed annotation, channel-writes design §5.3 Adapter and mobile-app-foundation
+  §8 note: PUT 409 gives `Conflict`; the schedule PUT never does — added as T19 (channel-writes) and T18
+  (mobile-app-foundation)
+- Consistency review 1 · Important 3 — missed annotation, scenes-groups-schedules design §10 recorder entry: five
+  files and eight scopes; now six files and ten scopes — added as T20
+- Consistency review 1 · Important 4 — missed annotation, scenes-groups-schedules design §10: eight scopes in the
+  start check, live test, e-mail PAT and hint, and three tabs — added as T20
+- Consistency review 1 · Important 5 — missed annotation, scenes-groups-schedules design §5.10 and §5.11: the live
+  token and docs name eight scopes — added as T20
+- Consistency review 1 · Minor 1 — this design's §10 "The live suite reads schedules" says two more GETs; the live
+  test makes a third, raw read — noted, not fixed: recorded as the T13 departure; the approved design is not edited
 
 ## Summary
 

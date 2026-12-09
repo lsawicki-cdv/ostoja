@@ -373,4 +373,61 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     in `include` adds both `subject` and `closestExecutions`, and `include=subject` alone adds neither.
   - Done when: `just check` passes.
 
-Feature review: PASS — 2583b21
+- [ ] **T18: Note in mobile-app-foundation design: schedule 404 and PUT mapping**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/mobile-app-foundation.md`
+  - Test first: none (annotation only).
+  - Statements and what holds now:
+    - §5.3 Flows, Errors: "`ServerError` (5xx, any other 4xx on a read, or a 2xx answer whose body cannot be parsed
+      → banner)", and §8 Integration row: "a 4xx on a read → `ServerError`". Now: a 404 on `GET schedules/{id}` (in
+      `schedule(id)` and in disable's first read) gives `ActionRejected('This schedule no longer exists.')`; other
+      reads keep `ServerError`.
+    - The note under the §8 table (channel-writes plan T10): "A `PUT` answered 409 gives `Conflict` and any other 4xx
+      on a write gives `ActionRejected`". Now: true for the channel PUTs; the schedule PUT gives `ActionRejected('The
+      cloud refused to change this schedule. Turn it off in Supla Cloud.')` for every 4xx, 409 included (never
+      `Conflict`), and "This schedule no longer exists." for a 404.
+  - Steps: 1. Read the artifact and find each quoted statement. 2. Directly after the paragraph, list or table that
+    holds it, add `> Superseded by cloud-schedules plan T18 · 2026-12-09: <what holds now>.`, written with the Edit
+    tool, never a shell command. 3. Change nothing else in the artifact (text, `Status`, `Approved-by` stay). If the
+    claim guard refuses the write, stop and report it; do not retry or get around it.
+  - Done when: every quoted statement has its note and `just check` passes.
+
+- [ ] **T19: Note in channel-writes design: the schedule PUT mapping**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/channel-writes.md`
+  - Test first: none (annotation only).
+  - Statements and what holds now:
+    - §5.3 Adapter: "For `PUT` only: … 409 `Conflict`; any other 4xx `ActionRejected('The cloud rejected the
+      change.')` … `PATCH` and `GET` keep their mapping". Now: true for the channel PUTs; the schedule PUT
+      (`PUT schedules/{id}`) maps every 4xx, 409 included, to `ActionRejected('The cloud refused to change this
+      schedule. Turn it off in Supla Cloud.')` and a 404 to "This schedule no longer exists."; the schedule
+      `GET schedules/{id}` maps 404 to that message and the enable `PATCH schedules` maps 4xx to "The cloud refused to
+      turn it on."
+  - Steps: 1. Read the artifact and find each quoted statement. 2. Directly after the paragraph, list or table that
+    holds it, add `> Superseded by cloud-schedules plan T19 · 2026-12-09: <what holds now>.`, written with the Edit
+    tool, never a shell command. 3. Change nothing else in the artifact (text, `Status`, `Approved-by` stay). If the
+    claim guard refuses the write, stop and report it; do not retry or get around it.
+  - Done when: every quoted statement has its note and `just check` passes.
+
+- [ ] **T20: Notes in scenes-groups-schedules design: ten scopes, four tabs, recorder**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/scenes-groups-schedules.md`
+  - Test first: none (annotation only).
+  - Statements and what holds now:
+    - §10 "The recorder writes two more files": "Now: five, with the sanitiser functions of §5.9" and "Consequence: a
+      recording needs a token with the eight scopes." Now: six; the recorder also writes `schedules.json`
+      (hand-made entries only, no new GET), and a recording needs the ten scopes of ADR-0018.
+    - §10: "Now: the start check needs eight scopes" and "the live test checks eight scopes"; "**E-mail sign-in
+      creates a PAT with eight scopes.** … Now: eight, as `requiredScopes`"; "**The sign-in hint names eight
+      scopes.**" Now: ten (ADR-0018), in `requiredScopes`, the e-mail PAT, the hint and the live `token-info` test.
+    - §10: "Now: `HomeScreen` holds Channels, Groups and Scenes, with Channels first". Now: four tabs, Channels,
+      Groups, Scenes and Schedules, Channels first.
+    - §5.10: "The engineer's live token must be regenerated with the eight scopes before the next `just live`." and
+      §5.11 Docs: "the scopes line (eight)", "**`README.md`.** The token section names the eight scopes." and
+      "**`docs/development-setup.md`.** The §8 live token needs the eight scopes." Now: the live token, CLAUDE.md,
+      README.md, apps/mobile/README.md and docs/development-setup.md §8 use the ten scopes.
+  - Steps: 1. Read the artifact and find each quoted statement. 2. Directly after the paragraph, list or table that
+    holds it, add `> Superseded by cloud-schedules plan T20 · 2026-12-09: <what holds now>.`, written with the Edit
+    tool, never a shell command. 3. Change nothing else in the artifact (text, `Status`, `Approved-by` stay). If the
+    claim guard refuses the write, stop and report it; do not retry or get around it.
+  - Done when: every quoted statement has its note and `just check` passes.
