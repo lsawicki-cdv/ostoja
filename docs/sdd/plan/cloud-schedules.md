@@ -431,3 +431,6 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     tool, never a shell command. 3. Change nothing else in the artifact (text, `Status`, `Approved-by` stay). If the
     claim guard refuses the write, stop and report it; do not retry or get around it.
   - Done when: every quoted statement has its note and `just check` passes.
+
+Feature review: PASS — c126079
+Consistency review: PASS — c126079

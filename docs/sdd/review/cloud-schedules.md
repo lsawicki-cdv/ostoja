@@ -1,6 +1,6 @@
 # Review — cloud-schedules
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/cloud-schedules.md
 
 ## Departures
@@ -221,6 +221,19 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T20 code review 1 · Minor 1 — the §5.11 Docs note split the Docs bullet list before the `docs/roadmap.md` bullet —
   fixed in T20 (the note moved unchanged after the list; a one-line move, checked by diff)
 
+- Feature review 3 · no findings
+- Consistency review 2 · no findings
+
 ## Summary
 
-—
+The Schedules tab (roadmap M4b) lists the account's cloud schedules by target, with the mode, the next run and a
+failed last run, and turns them on and off. Turning on is confirmed and read back, since the cloud leaves a schedule
+with no future run off. Turning off reads a fresh copy and PUTs back exactly the eight keys the cloud reads, with
+`enabled: false`. The token now needs ten scopes (ADR-0018), so every existing user signs in again once. The fake
+cloud serves the schedule routes from a hand-made fixture. Evidence: Patrol 26/26, the live suite (an unknown id
+answers 404; ISO-8601 run times), and a manual round trip on the real account with nothing changed (its target was
+the safe shutter, a recorded departure).
+
+A pull request reviewer should look first at `_disableSchedule` and the new `_send` arguments in
+`supla_cloud_rest_client.dart` (the full-replace PUT and the error mapping), then `EnableCloudSchedule`'s read-back,
+and the one-time sign-out that the ten scopes cause.
