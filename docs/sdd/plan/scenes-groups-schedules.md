@@ -18,6 +18,9 @@ confirmed by function (ADR-0017), and stays pending until every online member ma
 (ADR-0016), so every existing user signs in again once. The threat model changes nothing in the design (G1, G3, G8
 and G10 accepted).
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: the home has four tabs, with Schedules, and the token needs
+> the ten scopes of ADR-0018 (cloud-schedules).
+
 **Local checks** come from `docs/sdd/pipeline-review.md` §2. Every task runs `just check` before its commit: format,
 `flutter analyze`, `just lint-ci`, the unit, widget, integration, golden and fake-cloud tests, and
 `architecture_test.dart`. Beyond that:

@@ -1,0 +1,160 @@
+[
+  {
+    "_handmade": true,
+    "id": 1,
+    "caption": "Hand-made daily schedule",
+    "subjectType": "channel",
+    "subjectId": 44,
+    "mode": "daily",
+    "config": [
+      {
+        "crontab": "0 7 * * *",
+        "action": {
+          "id": 60,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": null,
+    "enabled": true,
+    "retry": true,
+    "_past": [
+      {
+        "plannedTimestamp": "2026-12-07T07:00:00+00:00",
+        "failed": false
+      }
+    ]
+  },
+  {
+    "_handmade": true,
+    "id": 2,
+    "caption": "Hand-made shutter schedule",
+    "subjectType": "channelGroup",
+    "subjectId": 2,
+    "mode": "crontab",
+    "config": [
+      {
+        "crontab": "*/30 8-18 * * 1-5",
+        "action": {
+          "id": 51,
+          "param": {
+            "percentage": 50
+          }
+        }
+      },
+      {
+        "crontab": "0 20 * * *",
+        "action": {
+          "id": 30,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": "2027-12-31T23:59:59+00:00",
+    "enabled": true,
+    "retry": false,
+    "_past": [
+      {
+        "plannedTimestamp": "2026-12-07T20:00:00+00:00",
+        "failed": true
+      },
+      {
+        "plannedTimestamp": "2026-12-07T18:00:00+00:00",
+        "failed": false
+      }
+    ]
+  },
+  {
+    "_handmade": true,
+    "id": 3,
+    "caption": "Hand-made off schedule",
+    "subjectType": "scene",
+    "subjectId": 1,
+    "mode": "once",
+    "config": [
+      {
+        "crontab": "30 9 24 12 * 2027",
+        "action": {
+          "id": 3000,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": null,
+    "enabled": false,
+    "retry": true,
+    "_past": []
+  },
+  {
+    "_handmade": true,
+    "id": 4,
+    "caption": "Hand-made expired schedule",
+    "subjectType": "channel",
+    "subjectId": 44,
+    "mode": "daily",
+    "config": [
+      {
+        "crontab": "0 7 * * *",
+        "action": {
+          "id": 60,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": null,
+    "enabled": false,
+    "retry": true,
+    "_past": [],
+    "_noFutureRun": true
+  },
+  {
+    "_handmade": true,
+    "id": 5,
+    "caption": "Hand-made blocked schedule",
+    "subjectType": "channel",
+    "subjectId": 44,
+    "mode": "daily",
+    "config": [
+      {
+        "crontab": "0 7 * * *",
+        "action": {
+          "id": 60,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": null,
+    "enabled": false,
+    "retry": true,
+    "_past": [],
+    "_deviceDisabled": true
+  },
+  {
+    "_handmade": true,
+    "id": 6,
+    "caption": "Hand-made rigid schedule",
+    "subjectType": "channel",
+    "subjectId": 44,
+    "mode": "daily",
+    "config": [
+      {
+        "crontab": "0 7 * * *",
+        "action": {
+          "id": 60,
+          "param": null
+        }
+      }
+    ],
+    "dateStart": "2026-01-01T00:00:00+00:00",
+    "dateEnd": null,
+    "enabled": true,
+    "retry": true,
+    "_past": [],
+    "_putRejected": true
+  }
+]

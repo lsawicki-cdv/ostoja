@@ -251,13 +251,14 @@ void main() {
     expect(save.saved.single.baseUrl, Uri.parse('https://my.example.test'));
   });
 
-  testWidgets('hints at the eight scopes', (tester) async {
+  testWidgets('hints at the ten scopes', (tester) async {
     await pump(tester);
     expect(
       find.text(
         'Make a token with Channels: Read, Modification, Action execution; '
         'Locations: Read; Scenes: Read, Action execution; '
-        'Channel groups: Read, Action execution',
+        'Channel groups: Read, Action execution; '
+        'Schedules: Read, Modification',
       ),
       findsOneWidget,
     );

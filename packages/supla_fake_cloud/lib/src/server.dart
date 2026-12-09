@@ -69,6 +69,8 @@ class FakeSuplaCloud {
     'channelgroups_r',
     'channelgroups_rw',
     'channelgroups_ea',
+    'schedules_r',
+    'schedules_rw',
   };
 
   /// The package's own `fixtures/`, independent of the working directory.
@@ -280,6 +282,13 @@ class FakeSuplaCloud {
     return list;
   }
 
+  // `closestExecutions` in `include` adds both `subject` and
+  // `closestExecutions`; `include=subject` alone adds neither.
+  bool _includesRuns(HttpRequest req) =>
+      (req.uri.queryParameters['include'] ?? '')
+          .split(',')
+          .contains('closestExecutions');
+
   Future<void> _api(HttpRequest req, String route) async {
     final delay = _failDelay;
     final status = _failStatus;
@@ -324,6 +333,25 @@ class FakeSuplaCloud {
       case ('GET', ['channel-groups']):
         _need(scopes, 'channelgroups_r');
         _send(req, 200, _withState(req, _state.groupsWithState()));
+      case ('GET', ['schedules']):
+        _need(scopes, 'schedules_r');
+        _send(req, 200, _state.schedulesView(include: _includesRuns(req)));
+      case ('GET', ['schedules', final id]):
+        _need(scopes, 'schedules_r');
+        _send(
+          req,
+          200,
+          _state.scheduleView(int.parse(id), include: _includesRuns(req)),
+        );
+      case ('PATCH', ['schedules']):
+        _need(scopes, 'schedules_rw');
+        final enable = (await _json(req))['enable'];
+        if (enable is! List) throw Rejected(400);
+        _state.enableSchedules(enable.cast<int>());
+        req.response.statusCode = 204;
+      case ('PUT', ['schedules', final id]):
+        _need(scopes, 'schedules_rw');
+        _send(req, 200, _state.putSchedule(int.parse(id), await _json(req)));
       case ('PATCH', ['scenes', final id]):
         _need(scopes, 'scenes_ea');
         _state.sceneAction(int.parse(id), await _json(req));

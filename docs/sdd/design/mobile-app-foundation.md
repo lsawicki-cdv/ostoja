@@ -71,6 +71,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 > `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`, `channelgroups_r`,
 > `channelgroups_ea`; `scenes_r`/`scenes_ea` list and run or stop scenes, `channelgroups_r`/`channelgroups_ea` list
 > groups and act on them.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018;
+> `schedules_r`/`schedules_rw` list schedules and turn them on and off.
 
 ## 4. Options considered
 
@@ -232,6 +235,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
   a failed first load shows the banner, never an endless spinner, and the thermostat screen shows the same banner as
   the list.
 
+> Superseded by cloud-schedules plan T18 · 2026-12-09: a 404 on `GET schedules/{id}` (in `schedule(id)` and in
+> disable's first read) gives `ActionRejected('This schedule no longer exists.')`; other reads keep `ServerError`.
+
 > Superseded by sensors-meters-icons design §11 · 2026-11-17: the functions in sensors-meters-icons §2 G1/G2 are
 > also supported, read-only; every remaining function shows the label (sensors-meters-icons design §5.1).
 >
@@ -296,6 +302,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: sign-in, and the check at every session start, need
 > the eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: sign-in, and the check at every session start, need the ten
+> scopes of ADR-0018.
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
 > `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
@@ -432,6 +441,8 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > broad scopes, uses them only for the PAT routes and keeps only the four-scope PAT (email-sign-in design §7).
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app requires the eight scopes of ADR-0016.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the app requires the ten scopes of ADR-0018.
 
 ## 8. Testing approach
 
@@ -447,6 +458,15 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > adapter maps `Unauthorized`, `NotReachable`, `ServerError`, `ActionRejected` and `Conflict`. A `PUT` answered 409
 > gives `Conflict` and any other 4xx on a write gives `ActionRejected`; both are tested against the fake cloud and with
 > `MockClient` (channel-writes design §5.3).
+
+> Superseded by cloud-schedules plan T18 · 2026-12-09: true for the channel `PUT`s; the schedule `PUT` gives
+> `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla Cloud.')` for every other 4xx (401
+> and 403 stay `Unauthorized`), 409 included (never `Conflict`), and `ActionRejected('This schedule no longer
+> exists.')` for a 404.
+
+> Superseded by cloud-schedules plan T18 · 2026-12-09: the Integration row's "a 4xx on a read → `ServerError`" has one
+> exception: a 404 on `GET schedules/{id}` gives `ActionRejected('This schedule no longer exists.')`. Any other 4xx on
+> a read stays `ServerError`.
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
 report reads as the broken behaviour.

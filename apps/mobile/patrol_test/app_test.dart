@@ -842,4 +842,33 @@ void main() {
     expect(sent['action'], 'TURN_ON');
     expect(sent['id'], group['id']);
   });
+
+  patrolTest('turn a schedule on after confirming, then off', ($) async {
+    await _launch($);
+    await _signIn($);
+
+    final schedules = await _call('GET', '/api/3/schedules') as List;
+    final schedule = schedules.cast<Map<String, dynamic>>().firstWhere(
+      (s) => s['caption'] == 'Hand-made off schedule',
+    );
+    await _openTab($, 'Schedules');
+    final card = find.byKey(Key('schedule-card-${schedule['id']}'));
+    await $(card).waitUntilVisible();
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    final off = find.descendant(of: card, matching: find.textContaining('Off'));
+    final dialog = find.byType(AlertDialog);
+    expect(off, findsOneWidget);
+
+    await $.tester.tap(toggle);
+    await $.pump(const Duration(milliseconds: 500));
+    await $.tester.tap(
+      find.descendant(of: dialog, matching: find.text('Turn on')),
+    );
+    await _until($, () => off.evaluate().isEmpty);
+    expect($.tester.widget<Switch>(toggle).value, isTrue);
+
+    await $.tester.tap(toggle);
+    await _until($, () => off.evaluate().isNotEmpty);
+    expect($.tester.widget<Switch>(toggle).value, isFalse);
+  });
 }

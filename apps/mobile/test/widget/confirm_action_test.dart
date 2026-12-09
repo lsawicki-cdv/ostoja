@@ -184,6 +184,45 @@ void main() {
     expect(first, isTrue);
   });
 
+  testWidgets('confirmSubject shows the message under the title', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    confirmSubject(
+      context,
+      key: ('schedule', 1),
+      needed: true,
+      verb: 'Turn on',
+      caption: 'Night',
+      message: 'm',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Turn on Night?'), findsOneWidget);
+    expect(find.text('m'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('without a message the dialog has no content line', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    confirmSubject(
+      context,
+      key: ('schedule', 2),
+      needed: true,
+      verb: 'Run',
+      caption: 'Night',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).content,
+      isNull,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a channel and a group with the same id each get a dialog', (
     tester,
   ) async {

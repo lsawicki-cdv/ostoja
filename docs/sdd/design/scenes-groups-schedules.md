@@ -36,6 +36,12 @@ Goals:
 - **G5: safety.** A scene run is always confirmed. Group actions are confirmed by function as ADR-0013 does for
   channels (ADR-0017). The live suite only reads scenes and groups.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: G3 — the home has four tabs: Channels, Groups, Scenes and
+> Schedules (cloud-schedules §5.3).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: G4 — the token needs the ten scopes of ADR-0018, and e-mail
+> sign-in creates the PAT with all ten.
+
 Non-goals:
 
 - **Cloud schedules** (list, enable, disable). They move to a new roadmap milestone, M4b. Research K6 and K7 cover
@@ -46,6 +52,9 @@ Non-goals:
 - Showing hidden scenes and groups.
 - Optional scopes per feature: every scope is required (ADR-0016).
 - SRPC push. M5 brings it; until then REST polling is used.
+
+> Superseded by cloud-schedules design §11 · 2026-12-08: cloud schedules are cloud-schedules (M4b), which lists them
+> and turns them on and off.
 
 ## 3. Constraints
 
@@ -182,6 +191,8 @@ ADRs:
 - **Scopes:** `requiredScopes` becomes the eight names of ADR-0016. `MissingScopes`, `missingScopesText`,
   `SaveAccessToken`, `CheckSavedToken` and `SignInWithPassword` are unchanged in code and take the new set.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: `requiredScopes` is the ten names of ADR-0018.
+
 ### 5.2 Adapter (`SuplaCloudRestClient`)
 
 It implements both new ports. `CloudClient` (`entry/config/app.dart`) gains `scenes` and `groups` fields, both
@@ -245,6 +256,10 @@ filled by the same client.
   - With no user icon, a built-in icon is used: a new scene icon (`Icons.play_circle_outline`), or the function's
     channel icon for a group. A user icon always shows its first image for scenes and groups.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: the `NavigationBar` and the `IndexedStack` also hold
+> Schedules; all four tabs are built at once and subscribe to the route, so a pushed channel screen pauses all of them
+> (cloud-schedules §5.3).
+
 ### 5.4 Scenes tab
 
 - **`SceneListScreen`.** Scenes grouped by location, with captions as section headers, in the channel list's grid.
@@ -307,6 +322,11 @@ filled by the same client.
   and the sign-in screen shows today's missing-scopes message with the four new names. An e-mail user signs in again;
   the earlier PAT is replaced through today's cleanup.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: the hint names the ten scopes (cloud-schedules §5.5).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: e-mail sign-in creates the PAT with the ten scopes of
+> ADR-0018.
+
 ### 5.8 Fake cloud
 
 - **Fixtures.** New `scenes.json` and `channel_groups.json`:
@@ -339,6 +359,9 @@ filled by the same client.
 - **Controls:** `POST /_control/scenes/<id>/running` with `{ms}` or `{ms: 0}` sets or clears the running state.
   `reset` clears the scene and group state.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: `token_info.json` carries the ten scopes (cloud-schedules
+> §5.6).
+
 ### 5.9 Recorder and sanitiser
 
 - **Recorder.** `bin/record.dart` adds two GETs, `scenes?include=location` and `channel-groups?include=location`.
@@ -360,8 +383,14 @@ New read-only tests:
 - `GET scenes?include=location,state` parses, and every scene state is idle or running.
 - `GET channel-groups?include=location,state` parses, and every member state parses into the group function's kind.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: `token-info` grants the ten scopes; the live suite also
+> reads the schedules list (cloud-schedules §5.7).
+
 No scene is run or stopped, and no group action is sent. The engineer's live token must be regenerated with the eight
 scopes before the next `just live`.
+
+> Superseded by cloud-schedules plan T20 · 2026-12-09: the live token must have the ten scopes of ADR-0018; one made
+> with eight fails the live `token-info` test.
 
 ### 5.11 Docs
 
@@ -378,6 +407,10 @@ scopes before the next `just live`.
 - **`docs/development-setup.md`.** The §8 live token needs the eight scopes.
 - **`docs/roadmap.md`.** M4 is scenes and channel groups, and the new row M4b covers cloud schedules (planned).
 
+> Superseded by cloud-schedules plan T20 · 2026-12-09: the scopes line in CLAUDE.md ("the scopes line (eight)"), the
+> `README.md` token section and the `docs/development-setup.md` §8 live token (both "the eight scopes") now name the
+> ten scopes; `apps/mobile/README.md` names them too.
+
 ## 6. Architecture
 
 Approach B, Clean Architecture (ADR-0005), with no deviation.
@@ -392,6 +425,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Entry / Config | `lib/entry/config/app.dart` | `CloudClient.scenes` and `.groups`; `_SignedInState` builds the two controllers, the group tracker and `HomeScreen` |
 | Tests | `test/unit`, `test/widget`, `test/integration`, `test/goldens`, `patrol_test`, `test/live` | see §8 |
 | Fake cloud | `packages/supla_fake_cloud` | routes, state, controls, scope names, fixtures, sanitiser, recorder |
+
+> Superseded by cloud-schedules design §11 · 2026-12-08: the UseCases row's `requiredScopes` holds ten names
+> (ADR-0018).
 
 ## 7. Security-relevant surface
 
@@ -415,6 +451,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 - **Polling load.** The polling load grows by one request per visible tab every 10 s. Each scene and each group
   member costs the cloud one supla-server query (research K3, K4).
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: the token can create, change and delete schedules
+> (`schedules_rw`, ADR-0018); for scenes and groups it is as before.
+
 ## 8. Testing approach
 
 | Level | What | Where |
@@ -433,6 +472,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Patrol | Scenes tab: run (confirm), see running, stop. Groups tab: switch group on, card shows "3 of 3 on" | `patrol_test/` |
 | Live | `token-info` eight scopes; scenes and groups lists parse (read-only) | `test/live/` |
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: the Unit, Integration, Widget and Live rows hold for the ten
+> scopes of ADR-0018 (cloud-schedules §8).
+
 ## 9. Open questions
 
 None. Settled during the design (2026-12-06):
@@ -448,6 +490,9 @@ None. Settled during the design (2026-12-06):
 - groups use pending tracking;
 - live tests are read-only list GETs.
 
+> Superseded by cloud-schedules design §11 · 2026-12-08: schedules are cloud-schedules (M4b); all ten scopes are
+> required (ADR-0018); the app has four tabs.
+
 ## 10. Behaviour changes and consequences
 
 - **Every existing token fails the start check once.**
@@ -459,6 +504,9 @@ None. Settled during the design (2026-12-06):
     - pasted-token users make a new token;
     - the live token is regenerated before the next `just live`;
     - the live test checks eight scopes.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the start check needs the ten scopes of ADR-0018, in
+  > `requiredScopes`, and the live `token-info` test checks ten.
 - **E-mail sign-in creates a PAT with eight scopes.**
   - Before: four.
   - Now: eight, as `requiredScopes`.
@@ -466,6 +514,9 @@ None. Settled during the design (2026-12-06):
     `sign_in_with_password` tests.
   - Consequence: ADR-0016 supersedes ADR-0015, §11 records the design lines, the fake accepts the new names, and the
     tests expect eight.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: e-mail sign-in creates the PAT with the ten scopes of
+  > ADR-0018, as `requiredScopes`.
 - **The signed-in home has three tabs.**
   - Before: the channel list was the whole screen.
   - Now: `HomeScreen` holds Channels, Groups and Scenes, with Channels first.
@@ -473,11 +524,17 @@ None. Settled during the design (2026-12-06):
     find the channel list after sign-in; and the ux-refresh design, whose non-goals ruled out a bottom bar and tabs.
   - Consequence: the channel list is unchanged inside the first tab. Tests that look for it keep working, and the
     goldens of the full screen are regenerated with the navigation bar. §11 records the ux-refresh line.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: `HomeScreen` holds four tabs, Channels, Groups, Scenes and
+  > Schedules, with Channels first.
 - **The sign-in hint names eight scopes.**
   - Before: "Make a token with Channels: Read, Modification, Action execution and Locations: Read".
   - Now: the §5.7 text.
   - Who relies on it: the sign-in widget tests that check the hint, and the token-mode sign-in goldens.
   - Consequence: those tests expect the new text, and the goldens are regenerated.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the sign-in hint names the ten scopes (ADR-0018), adding
+  > "Schedules: Read, Modification".
 - **`LoadUserIcons` takes ids.**
   - Before: `LoadUserIcons(channels)`, called by the channel list once after its first load, with one retry.
   - Now: it takes icon ids. The channel list keeps its rule, and the scene and group controllers each follow the
@@ -516,12 +573,20 @@ None. Settled during the design (2026-12-06):
   - Consequence: `start(token:)` without `scopes:` reports the fixture's eight scopes, so tests that pass explicit
     four-scope lists to test `MissingScopes` keep working. `/_control/actions` gains scene and group entries with a
     `subject` field. Channel entries are unchanged.
+
+  > Superseded by cloud-schedules design §11 · 2026-12-08: `start(token:)` without `scopes:` reports the ten scopes
+  > (cloud-schedules §10).
+
 - **The recorder writes two more files.**
   - Before: three GETs and three files.
   - Now: five, with the sanitiser functions of §5.9.
   - Who relies on it: `just record-fixtures`.
   - Consequence: a recording needs a token with the eight scopes. Recorded scenes and groups have made-up captions
     and no icons.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the recorder writes six files, `token_info.json`,
+  > `channels.json`, `states.json`, `scenes.json`, `channel_groups.json` and `schedules.json` (hand-made entries
+  > only, no new GET), and a recording needs the ten scopes of ADR-0018.
 - **The live suite reads scenes and groups.**
   - Before: it read channels only.
   - Now: it also makes two list GETs.

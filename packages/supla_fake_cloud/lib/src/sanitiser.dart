@@ -5,7 +5,7 @@
 library;
 
 const _scope =
-    'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea';
+    'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw';
 
 // State fields the app and the fake cloud read.
 const _stateKeys = {
@@ -137,13 +137,19 @@ class Sanitiser {
   /// user icon, and the cover, light, thermostat and open-close functions the
   /// account has none of. Meter values equal the sanitiser's fixed values.
   /// With [scenes] and [groups] it also appends the hand-made scenes and the
-  /// groups, whose member channels go after the channels above.
+  /// groups, whose member channels go after the channels above. With
+  /// [schedules] too it appends the hand-made schedules, aimed at the first
+  /// hand-made power switch, the shutter group and the idle scene.
   void addHandmade(
     List<Map<String, Object?>> channels,
     Map<String, Object?> states, {
     List<Map<String, Object?>>? scenes,
     List<Map<String, Object?>>? groups,
+    List<Map<String, Object?>>? schedules,
   }) {
+    if (schedules != null && (scenes == null || groups == null)) {
+      throw ArgumentError('schedules needs scenes and groups.');
+    }
     final location = _fresh('location');
     final recorded = {for (final c in channels) c['functionId']};
     int add(_Handmade h, {int? userIconId}) {
@@ -181,10 +187,15 @@ class Sanitiser {
     }
 
     final handmade = _handmade();
+    int? power;
     for (final h in handmade) {
-      if (!recorded.contains(h.id)) add(h);
+      if (!recorded.contains(h.id)) {
+        final id = add(h);
+        if (h.id == 130) power = id;
+      }
     }
-    add(handmade.first, userIconId: 1);
+    final iconSwitch = add(handmade.first, userIconId: 1);
+    power ??= iconSwitch;
     for (final h in [
       ..._covers(),
       ..._lights(),
@@ -218,7 +229,126 @@ class Sanitiser {
           '_members': members,
         });
       }
+      if (schedules != null) {
+        schedules.addAll(_handmadeSchedules(power, groups, scenes!));
+      }
     }
+  }
+
+  // Hand-made schedules. The fake serves `_past` as the closest executions and
+  // reads the underscored flags; it never serves them.
+  List<Map<String, Object?>> _handmadeSchedules(
+    int power,
+    List<Map<String, Object?>> groups,
+    List<Map<String, Object?>> scenes,
+  ) {
+    int idOf(List<Map<String, Object?>> from, String caption) =>
+        from.firstWhere((e) => e['caption'] == caption)['id']! as int;
+    final shutterGroup = idOf(groups, 'Hand-made shutter group');
+    final idleScene = idOf(scenes, 'Hand-made idle scene');
+    Map<String, Object?> action(int id, [Object? param]) => {
+      'id': id,
+      'param': param,
+    };
+    Map<String, Object?> schedule(
+      String caption, {
+      required String subjectType,
+      required int subjectId,
+      required String mode,
+      required List<Map<String, Object?>> config,
+      required bool enabled,
+      String? dateEnd,
+      bool retry = true,
+      List<Map<String, Object?>> past = const [],
+      Map<String, Object?> flags = const {},
+    }) => {
+      '_handmade': true,
+      'id': _fresh('schedule'),
+      'caption': caption,
+      'subjectType': subjectType,
+      'subjectId': subjectId,
+      'mode': mode,
+      'config': config,
+      'dateStart': '2026-01-01T00:00:00+00:00',
+      'dateEnd': dateEnd,
+      'enabled': enabled,
+      'retry': retry,
+      '_past': past,
+      ...flags,
+    };
+    final turnOn = [
+      {'crontab': '0 7 * * *', 'action': action(60)},
+    ];
+    return [
+      schedule(
+        'Hand-made daily schedule',
+        subjectType: 'channel',
+        subjectId: power,
+        mode: 'daily',
+        config: turnOn,
+        enabled: true,
+        past: [
+          {'plannedTimestamp': '2026-12-07T07:00:00+00:00', 'failed': false},
+        ],
+      ),
+      schedule(
+        'Hand-made shutter schedule',
+        subjectType: 'channelGroup',
+        subjectId: shutterGroup,
+        mode: 'crontab',
+        config: [
+          {
+            'crontab': '*/30 8-18 * * 1-5',
+            'action': action(51, {'percentage': 50}),
+          },
+          {'crontab': '0 20 * * *', 'action': action(30)},
+        ],
+        enabled: true,
+        dateEnd: '2027-12-31T23:59:59+00:00',
+        retry: false,
+        past: [
+          {'plannedTimestamp': '2026-12-07T20:00:00+00:00', 'failed': true},
+          {'plannedTimestamp': '2026-12-07T18:00:00+00:00', 'failed': false},
+        ],
+      ),
+      schedule(
+        'Hand-made off schedule',
+        subjectType: 'scene',
+        subjectId: idleScene,
+        mode: 'once',
+        config: [
+          {'crontab': '30 9 24 12 * 2027', 'action': action(3000)},
+        ],
+        enabled: false,
+      ),
+      schedule(
+        'Hand-made expired schedule',
+        subjectType: 'channel',
+        subjectId: power,
+        mode: 'daily',
+        config: turnOn,
+        enabled: false,
+        flags: {'_noFutureRun': true},
+      ),
+      schedule(
+        'Hand-made blocked schedule',
+        subjectType: 'channel',
+        subjectId: power,
+        mode: 'daily',
+        config: turnOn,
+        enabled: false,
+        flags: {'_deviceDisabled': true},
+      ),
+      schedule(
+        'Hand-made rigid schedule',
+        subjectType: 'channel',
+        subjectId: power,
+        mode: 'daily',
+        config: turnOn,
+        enabled: true,
+        flags: {'_putRejected': true},
+      ),
+    ];
   }
 
   // Hand-made scenes; the running one is started by the fake (`_runningMs`).

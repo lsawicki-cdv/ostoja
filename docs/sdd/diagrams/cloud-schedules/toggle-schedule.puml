@@ -1,0 +1,84 @@
+@startuml
+title cloud-schedules: list, turn on and turn off a cloud schedule (ADR-0018)
+participant "CloudScheduleListScreen" as screen
+participant "confirmSubject\n(ui/confirm_action.dart)" as confirm
+participant "CloudScheduleListController" as ctrl
+participant "EnableCloudSchedule /\nDisableCloudSchedule" as uc
+participant "SuplaCloudRestClient\n(CloudScheduleRepository)" as rest
+participant "Supla Cloud" as cloud
+
+== Poll while the Schedules tab is shown and on top ==
+ctrl -> uc : ListCloudSchedules()
+uc -> rest : listSchedules()
+rest -> cloud : GET /api/3/schedules?include=subject,closestExecutions
+cloud --> rest : schedules
+rest --> ctrl : List<CloudSchedule>
+ctrl -> screen : sections per target, a switch per schedule
+
+== Turn on (confirmed) ==
+screen -> confirm : switch on
+confirm -> screen : "Turn on <schedule>?\nThe cloud will then act on <target> by itself."
+alt Cancel / back / tap outside
+  confirm --> screen : nothing sent
+else Turn on
+  confirm -> ctrl : enable(schedule)
+  ctrl -> uc : EnableCloudSchedule(schedule)
+  uc -> rest : enable(id)
+  rest -> cloud : PATCH /api/3/schedules {"enable":[id]}
+  alt 204
+    cloud --> rest : no body
+    uc -> rest : schedule(id)
+    rest -> cloud : GET /api/3/schedules/{id}?include=subject,closestExecutions
+    alt 200
+      cloud --> rest : schedule
+      rest --> uc : CloudSchedule
+      alt enabled is true
+        uc --> ctrl : done
+        ctrl -> ctrl : poll.refreshNow()
+      else enabled is still false (no future run)
+        uc --> ctrl : ActionRejected("The cloud left it off: it has no future run.")
+        ctrl -> screen : the message on the card
+      end
+    else 404 (deleted meanwhile)
+      cloud --> rest : 404
+      rest --> ctrl : ActionRejected("This schedule no longer exists.")
+      ctrl -> screen : the message on the card
+    end
+  else 400 (for example, the target's device is disabled)
+    rest --> ctrl : ActionRejected("The cloud refused to turn it on.")
+    ctrl -> screen : the message on the card
+  else 401 / 403
+    rest --> ctrl : Unauthorized
+    ctrl -> screen : sign out with the reason
+  end
+end
+
+== Turn off (not confirmed) ==
+screen -> ctrl : switch off
+ctrl -> uc : DisableCloudSchedule(schedule)
+uc -> rest : disable(id)
+rest -> cloud : GET /api/3/schedules/{id} (fresh copy)
+alt 404 (deleted meanwhile)
+  cloud --> rest : 404
+  rest --> ctrl : ActionRejected("This schedule no longer exists.")
+  ctrl -> screen : the message on the card
+else already off
+  cloud --> rest : schedule
+  rest --> uc : done, nothing sent
+  ctrl -> ctrl : poll.refreshNow()
+else on
+  cloud --> rest : schedule
+  rest -> cloud : PUT /api/3/schedules/{id}\nthe fresh copy's subjectType, subjectId, mode, config,\ndateStart, dateEnd, caption, retry; enabled false
+  alt 200
+    cloud --> rest : schedule
+    rest --> uc : done
+    ctrl -> ctrl : poll.refreshNow()
+  else 4xx (the cloud's validation refuses it as it stands)
+    rest --> ctrl : ActionRejected("The cloud refused to change this schedule.\nTurn it off in Supla Cloud.")
+    ctrl -> screen : the message on the card
+  else 5xx / no answer
+    rest --> ctrl : ServerError / NotReachable
+    ctrl -> screen : banner
+  end
+end
+@enduml

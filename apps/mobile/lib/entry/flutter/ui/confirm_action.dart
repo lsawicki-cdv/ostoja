@@ -15,13 +15,15 @@ Future<bool> confirmSubject(
   required bool needed,
   required String verb,
   required String caption,
+  String? message,
 }) async {
   if (!needed) return true;
   if (!_open.add(key)) return false;
   try {
     final result = await showDialog<bool>(
       context: context,
-      builder: (_) => ConfirmActionDialog(verb: verb, caption: caption),
+      builder: (_) =>
+          ConfirmActionDialog(verb: verb, caption: caption, message: message),
     );
     return result ?? false;
   } finally {
@@ -48,14 +50,19 @@ class ConfirmActionDialog extends StatelessWidget {
     super.key,
     required this.verb,
     required this.caption,
+    this.message,
   });
 
   final String verb;
   final String caption;
 
+  /// An optional line under the title.
+  final String? message;
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text('$verb $caption?'),
+    content: message == null ? null : Text(message!),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(false),

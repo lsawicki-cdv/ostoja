@@ -28,7 +28,7 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
   `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
   minutes).
-- `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud.
+- `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a ten-scope token.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
 
@@ -72,8 +72,8 @@ library beyond `ChangeNotifier`:
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state; each session has two, one for channels
   (shared by the list and the channel screens) and one for the Groups tab, so group ids never meet channel ids.
-  `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups and Scenes tabs, Channels first. It
-  takes the three built tab widgets and their `PollController`s, and each tab polls only while shown (`shown` flag;
+  `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups, Scenes and Schedules tabs, Channels first. It
+  takes the four built tab widgets and their `PollController`s, and each tab polls only while shown (`shown` flag;
   channel screens keep the default). `SceneListController` and `GroupListController` follow `ChannelListController`
   over the `SceneRepository` and `ChannelGroupRepository` ports and the use cases `ListScenes`, `RunScene`,
   `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`, which take the whole `Scene` or `ChannelGroup` and
@@ -81,7 +81,12 @@ library beyond `ChangeNotifier`:
   confirmation keyed by kind and id; `confirmAction` wraps it for channels.
   `SuplaCloudRestClient` exposes the two new ports as `client.scenes` and `client.groups` (Dart has no overloading,
   so one class cannot implement three `execute` methods); `CloudClient.scenes` and `.groups` take them.
-  `ErrorBanner` is shared by the three list tabs and the channel screens (cover, light, thermostat, schedule, meter and
+  The fourth tab lists the cloud's schedules (`CloudScheduleRepository` port, use cases `ListCloudSchedules`,
+  `EnableCloudSchedule` and `DisableCloudSchedule`, `CloudScheduleListController`, `CloudScheduleListScreen`,
+  `ui/cloud_schedule_card.dart`; `SuplaCloudRestClient` exposes it as `client.cloudSchedules`, taken by
+  `CloudClient.cloudSchedules`). It only turns schedules on and off, with a confirmation; `confirmSubject` takes an
+  optional `message` shown under the question.
+  `ErrorBanner` is shared by the four list tabs and the channel screens (cover, light, thermostat, schedule, meter and
   history). The channel list shows `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is opened
   from meter cards. A card (channel, group or scene) shows a leading icon (`entry/flutter/icons/`): a built-in one per
   kind, or the user's icon. Each list controller (channels, groups, scenes) runs `LoadUserIcons` once after its first
@@ -98,7 +103,7 @@ library beyond `ChangeNotifier`:
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
-  verification to the signed-in screens (the three tabs) and closed on sign-out. `main.dart` only picks the production
+  verification to the signed-in screens (the four tabs) and closed on sign-out. `main.dart` only picks the production
   store, the `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
@@ -121,11 +126,17 @@ It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXE
 action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve 409). The
 routes answer 403 without `scenes_r` / `channelgroups_r` (GET) or `scenes_ea` / `channelgroups_ea` (PATCH), but only for
 a token whose scopes are known (started with `scopes:`, or a minted PAT); `start(token:)` without `scopes:` is not
-restricted and reports the fixture's eight. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a
+restricted and reports the fixture's ten. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a
 second `EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and `{subject:
 'scene' or 'group', id, action}` for scenes and groups.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
 `listening:` lines.
+It also serves the schedules: `GET /api/3/schedules` and `/schedules/{id}` (`include=subject,closestExecutions` adds
+`subject` and `closestExecutions`; 404 for an unknown id; `schedules_r`), `PATCH /api/3/schedules` with
+`{enable: [ids]}` (204; 400 for a device-disabled schedule) and `PUT /api/3/schedules/{id}` (both need `schedules_rw`).
+The fixture `schedules.json` is hand-made, with fake-only keys `_past`, `_noFutureRun`, `_deviceDisabled` and
+`_putRejected`.
+`/_control/actions` also returns `{subject: 'schedule', id, action: 'ENABLE' or 'DISABLE'}`.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
@@ -143,7 +154,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `GET /channels/{id}/measurement-logs`, `PATCH /channels/{id}` with `{"action": ...}`, which answers 202, and
   `PUT /channels/{id}` for the caption and `config.weeklySchedule` (200; 409 with `configBefore` when the schedule
   changed meanwhile), `GET /scenes?include=location,state`, `PATCH /scenes/{id}`,
-  `GET /channel-groups?include=location,state` and `PATCH /channel-groups/{id}`.
+  `GET /channel-groups?include=location,state` and `PATCH /channel-groups/{id}`, `GET /schedules?include=subject,closestExecutions`, `GET /schedules/{id}`,
+  `PATCH /schedules` and `PUT /schedules/{id}`.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -158,7 +170,12 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
   fake cloud refuses it elsewhere.
 - Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
-  `channelgroups_r` and `channelgroups_ea` (ADR-0016). A token with four scopes fails the start check.
+  `channelgroups_r`, `channelgroups_ea`, `schedules_r` and `schedules_rw` (ADR-0018, which supersedes ADR-0016). A token
+  with eight scopes or fewer fails the start check.
+- Schedules: `PATCH /schedules` with `{enable: [ids]}` answers 204; there is no disable call, so the app reads the schedule and PUTs it back with `enabled: false`; enabling can
+  leave a schedule off when it has no future run, and a disabled device gives 400. `PUT /schedules/{id}` is a full
+  replace: omitted fields reset, so that PUT carries every key the cloud reads. `closestExecutions` looks only 2-5 days ahead,
+  and its `plannedTimestamp` is an ISO-8601 string with a UTC offset. An unknown id answers 404 (`GET schedules/0`).
 - Scenes: `PATCH /scenes/{id}` takes `EXECUTE`, `INTERRUPT` or `INTERRUPT_AND_EXECUTE` and answers 202 with an empty
   body; 409 when the scene is running or outside its activity window; the cloud never checks `enabled`. The list is
   unpaginated, includes hidden and disabled scenes, and has no bulk state call. State is `{executing:false}`, or
@@ -191,7 +208,7 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 ## Safety rules
 
 - The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
-- The live suite only lists scenes and groups: it never runs a scene or acts on a group.
+- The live suite only lists scenes, groups and schedules: it never runs a scene, acts on a group or turns a schedule on or off.
 - Never print or commit the token, the cloud host, channel captions or ids. Fixtures go through the sanitiser, and
   the token lives only in `~/.config/ostoja.env` (mode 600).
 - Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as

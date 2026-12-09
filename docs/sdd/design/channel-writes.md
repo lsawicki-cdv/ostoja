@@ -140,6 +140,11 @@ ADR-0002).
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: `requiredScopes` is the eight scopes of ADR-0016.
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the sign-in hint names the eight scopes
 > (scenes-groups-schedules design §5.7).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: `requiredScopes` is the ten scopes of ADR-0018.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the hint names the ten scopes (cloud-schedules design
+> §5.5).
 
 ### 5.2 Domain
 
@@ -180,6 +185,13 @@ ADR-0002).
   their JSON types are kept (an integer `21` stays `21`, never `21.0`); that is what the cloud's comparison needs. A
   schedule with a null `source` throws `StateError`: the app only saves schedules it loaded.
 - `_schedule` keeps the decoded map as `source` when it parses the schedule.
+
+> Superseded by cloud-schedules plan T19 · 2026-12-09: true for the channel `PUT`s; the schedule `PUT`
+> (`PUT schedules/{id}`) gives `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla
+> Cloud.')` for every other 4xx (401 and 403 stay `Unauthorized`), 409 included (never `Conflict`), and
+> `ActionRejected('This schedule no longer exists.')` for a 404. The schedule `GET schedules/{id}` also maps a 404 to
+> that message, and the enable `PATCH schedules` gives `ActionRejected('The cloud refused to turn it on.')` for every
+> 4xx except 401 and 403 (`Unauthorized`), 404 and 409 included.
 
 ### 5.4 List controller
 
@@ -297,6 +309,9 @@ before the next `just live`.
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the `token-info` test checks the eight scopes; the
 > live suite also reads scenes and groups, read-only (scenes-groups-schedules design §5.10).
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the `token-info` test checks the ten scopes; the live suite
+> also reads the schedules list, read-only (cloud-schedules design §5.7).
 
 ### 5.9 Docs
 
@@ -357,6 +372,8 @@ Approach B (Clean Architecture), as in ADR-0005:
 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Live row's `token-info` test grants the eight
 > scopes.
+>
+> Superseded by cloud-schedules design §11 · 2026-12-08: the Live row's `token-info` test grants the ten scopes.
 
 ## 9. Open questions
 

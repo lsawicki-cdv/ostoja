@@ -106,6 +106,8 @@ void main() {
       'scenes_ea',
       'channelgroups_r',
       'channelgroups_ea',
+      'schedules_r',
+      'schedules_rw',
     });
     expect(account.token, api.token);
     expect(account.baseUrl, Uri.parse('https://svr9.supla.org'));

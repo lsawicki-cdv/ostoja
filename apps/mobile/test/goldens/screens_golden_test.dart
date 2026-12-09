@@ -61,6 +61,15 @@ import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 import 'package:ostoja_mobile/use_cases/sync_channel_history.dart';
 
+import 'package:ostoja_mobile/domain/entities/cloud_schedule.dart';
+import 'package:ostoja_mobile/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/cloud_schedule_card.dart';
+import 'package:ostoja_mobile/use_cases/disable_cloud_schedule.dart';
+import 'package:ostoja_mobile/use_cases/enable_cloud_schedule.dart';
+import 'package:ostoja_mobile/use_cases/list_cloud_schedules.dart';
+
+import '../unit/use_cases/fake_cloud_schedule_repository.dart';
 import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
@@ -585,6 +594,61 @@ final _scenes = [
   _scene(4, 'Night', enabled: false, state: const SceneRunning()),
 ];
 
+// Fixed, so "today" and "tomorrow" in the images never move.
+final _scheduleNow = DateTime(2026, 12, 14, 9);
+
+CloudSchedule _cloudSchedule(
+  int id,
+  String caption, {
+  bool enabled = true,
+  DateTime? nextRun,
+  bool failed = false,
+  CloudScheduleMode mode = CloudScheduleMode.daily,
+  ScheduleTarget target = const ScheduleTarget(
+    kind: ScheduleTargetKind.channel,
+    id: 1,
+    caption: 'Hall lamp',
+    function: ChannelFunction.powerSwitch,
+  ),
+}) => CloudSchedule(
+  id: id,
+  caption: caption,
+  target: target,
+  mode: mode,
+  enabled: enabled,
+  nextRun: nextRun,
+  lastRunFailed: failed,
+);
+
+final _cloudSchedules = [
+  _cloudSchedule(1, 'Morning', nextRun: DateTime(2026, 12, 14, 18, 30)),
+  _cloudSchedule(2, 'Weekend', enabled: false, mode: CloudScheduleMode.once),
+  _cloudSchedule(
+    3,
+    'Night',
+    failed: true,
+    nextRun: DateTime(2026, 12, 15, 7, 30),
+    target: const ScheduleTarget(
+      kind: ScheduleTargetKind.group,
+      id: 2,
+      caption: 'Lamps',
+      function: ChannelFunction.powerSwitch,
+    ),
+  ),
+  _cloudSchedule(
+    4,
+    'Evening show',
+    mode: CloudScheduleMode.crontab,
+    nextRun: DateTime(2026, 12, 18, 20),
+    target: const ScheduleTarget(
+      kind: ScheduleTargetKind.scene,
+      id: 3,
+      caption: 'Movie',
+    ),
+  ),
+  _cloudSchedule(5, 'Garden', mode: CloudScheduleMode.minutely),
+];
+
 ChannelGroup _group(
   int id,
   String caption,
@@ -683,6 +747,81 @@ void main() {
   );
 
   goldenTest(
+    'schedule card',
+    fileName: 'schedule_card',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, schedule, error) in [
+          ('on with next run', _cloudSchedules[0], null),
+          ('off', _cloudSchedules[1], null),
+          ('last run failed', _cloudSchedules[2], null),
+          (
+            'action error',
+            _cloudSchedules[1],
+            'This schedule has no future run.',
+          ),
+        ])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _phone(
+                b,
+                130,
+                Center(
+                  child: CloudScheduleCard(
+                    schedule: schedule,
+                    now: _scheduleNow,
+                    busy: false,
+                    actionError: error,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
+  CloudScheduleListController? scheduleList;
+  goldenTest(
+    'schedules tab',
+    fileName: 'schedules',
+    pumpBeforeTest: (tester) async {
+      await scheduleList!.poll.refreshNow();
+      scheduleList!.poll.onCovered();
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () {
+      final repo = FakeCloudScheduleRepository()..schedules = _cloudSchedules;
+      final c = scheduleList = CloudScheduleListController(
+        listCloudSchedules: ListCloudSchedules(repo),
+        enableCloudSchedule: EnableCloudSchedule(repo),
+        disableCloudSchedule: DisableCloudSchedule(repo),
+        onUnauthorized: (_) {},
+      );
+      addTearDown(c.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _phone(
+                b,
+                640,
+                CloudScheduleListScreen(controller: c, now: () => _scheduleNow),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  goldenTest(
     'group card',
     fileName: 'group_card',
     builder: () => GoldenTestGroup(
@@ -756,16 +895,17 @@ void main() {
   );
 
   // The whole home, one golden per selected tab.
-  for (final tab in ['Channels', 'Groups', 'Scenes']) {
+  for (final tab in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
     late ChannelListController channels;
     late GroupListController groups;
     late SceneListController scenes;
+    late CloudScheduleListController schedules;
     goldenTest(
       'home, $tab tab',
       fileName: 'home_${tab.toLowerCase()}',
       // No settle: a running scene's countdown ticker never stops by itself.
       pumpBeforeTest: (tester) async {
-        final polls = [channels.poll, groups.poll, scenes.poll];
+        final polls = [channels.poll, groups.poll, scenes.poll, schedules.poll];
         for (final p in polls) {
           await p.refreshNow();
           p.onCovered();
@@ -807,10 +947,19 @@ void main() {
           loadUserIcons: LoadUserIcons(_Repo([])),
           onUnauthorized: (_) {},
         );
+        final scheduleRepo = FakeCloudScheduleRepository()
+          ..schedules = _cloudSchedules;
+        schedules = CloudScheduleListController(
+          listCloudSchedules: ListCloudSchedules(scheduleRepo),
+          enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
+          disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
+          onUnauthorized: (_) {},
+        );
         addTearDown(() {
           channels.dispose();
           groups.dispose();
           scenes.dispose();
+          schedules.dispose();
           tracker.dispose();
         });
         return GoldenTestGroup(
@@ -827,6 +976,7 @@ void main() {
                     channelsPoll: channels.poll,
                     groupsPoll: groups.poll,
                     scenesPoll: scenes.poll,
+                    schedulesPoll: schedules.poll,
                     channels: ChannelListScreen(
                       controller: channels,
                       onOpenThermostat: (_) {},
@@ -839,6 +989,11 @@ void main() {
                     ),
                     scenes: SceneListScreen(
                       controller: scenes,
+                      onSignOut: () {},
+                    ),
+                    schedules: CloudScheduleListScreen(
+                      controller: schedules,
+                      now: () => _scheduleNow,
                       onSignOut: () {},
                     ),
                   ),

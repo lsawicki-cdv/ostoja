@@ -10,13 +10,17 @@ import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/password_sign_in.dart';
+import '../../domain/repositories/cloud_schedule_repository.dart';
 import '../../domain/repositories/scene_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/check_saved_token.dart';
 import '../../use_cases/decode_cloud_account.dart';
 import '../../use_cases/execute_channel_action.dart';
 import '../../use_cases/execute_group_action.dart';
+import '../../use_cases/disable_cloud_schedule.dart';
+import '../../use_cases/enable_cloud_schedule.dart';
 import '../../use_cases/interrupt_scene.dart';
+import '../../use_cases/list_cloud_schedules.dart';
 import '../../use_cases/list_channel_groups.dart';
 import '../../use_cases/list_channels.dart';
 import '../../use_cases/list_scenes.dart';
@@ -42,6 +46,8 @@ import '../flutter/history/history_screen.dart';
 import '../flutter/home/home_screen.dart';
 import '../flutter/lights/light_screen.dart';
 import '../flutter/pending_tracker.dart';
+import '../flutter/cloud_schedules/cloud_schedule_list_controller.dart';
+import '../flutter/cloud_schedules/cloud_schedule_list_screen.dart';
 import '../flutter/scenes/scene_list_controller.dart';
 import '../flutter/scenes/scene_list_screen.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
@@ -59,6 +65,7 @@ typedef CloudClient = ({
   MeasurementLogRepository logs,
   SceneRepository scenes,
   ChannelGroupRepository groups,
+  CloudScheduleRepository cloudSchedules,
   void Function() close,
 });
 
@@ -75,6 +82,7 @@ CloudClient restClientFactory(CloudAccount account) {
     logs: client,
     scenes: client.scenes,
     groups: client.groups,
+    cloudSchedules: client.cloudSchedules,
     close: client.close,
   );
 }
@@ -314,6 +322,15 @@ class _SignedInState extends State<_SignedIn> {
     loadUserIcons: LoadUserIcons(widget.client.icons),
     onUnauthorized: widget.onUnauthorized,
   );
+  late final CloudScheduleListController _schedules =
+      CloudScheduleListController(
+        listCloudSchedules: ListCloudSchedules(widget.client.cloudSchedules),
+        enableCloudSchedule: EnableCloudSchedule(widget.client.cloudSchedules),
+        disableCloudSchedule: DisableCloudSchedule(
+          widget.client.cloudSchedules,
+        ),
+        onUnauthorized: widget.onUnauthorized,
+      );
   late final ChannelListController _controller = ChannelListController(
     listChannels: ListChannels(widget.client.repository),
     refreshStates: RefreshChannelStates(widget.client.repository),
@@ -356,6 +373,7 @@ class _SignedInState extends State<_SignedIn> {
     _controller.dispose();
     _groups.dispose();
     _scenes.dispose();
+    _schedules.dispose();
     _tracker.dispose();
     _groupTracker.dispose();
     widget.client.close();
@@ -368,6 +386,7 @@ class _SignedInState extends State<_SignedIn> {
       channelsPoll: _controller.poll,
       groupsPoll: _groups.poll,
       scenesPoll: _scenes.poll,
+      schedulesPoll: _schedules.poll,
       groups: GroupListScreen(
         controller: _groups,
         routeObserver: widget.observer,
@@ -375,6 +394,11 @@ class _SignedInState extends State<_SignedIn> {
       ),
       scenes: SceneListScreen(
         controller: _scenes,
+        routeObserver: widget.observer,
+        onSignOut: widget.onSignOut,
+      ),
+      schedules: CloudScheduleListScreen(
+        controller: _schedules,
         routeObserver: widget.observer,
         onSignOut: widget.onSignOut,
       ),

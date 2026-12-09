@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../poll_controller.dart';
 
-/// The signed-in home: Channels, Groups and Scenes behind a navigation bar.
+/// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar.
 /// Only the selected tab's poll runs. The caller owns the tabs and polls.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -10,17 +10,21 @@ class HomeScreen extends StatefulWidget {
     required this.channels,
     required this.groups,
     required this.scenes,
+    required this.schedules,
     required this.channelsPoll,
     required this.groupsPoll,
     required this.scenesPoll,
+    required this.schedulesPoll,
   });
 
   final Widget channels;
   final Widget groups;
   final Widget scenes;
+  final Widget schedules;
   final PollController channelsPoll;
   final PollController groupsPoll;
   final PollController scenesPoll;
+  final PollController schedulesPoll;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -33,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.channelsPoll,
     widget.groupsPoll,
     widget.scenesPoll,
+    widget.schedulesPoll,
   ];
 
   void _select(int index) {
@@ -53,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
             widget.channels,
             widget.groups,
             widget.scenes,
+            widget.schedules,
           ].indexed)
             TickerMode(enabled: i == _selected, child: tab),
         ],
@@ -75,6 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.play_circle_outline),
             selectedIcon: Icon(Icons.play_circle),
             label: 'Scenes',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.schedule_outlined),
+            selectedIcon: Icon(Icons.schedule),
+            label: 'Schedules',
           ),
         ],
       ),
