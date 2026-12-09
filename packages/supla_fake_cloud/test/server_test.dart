@@ -1000,4 +1000,184 @@ void main() {
       expect(await stored(), original);
     });
   });
+
+  group('email sign-in', () {
+    const email = 'a@ostoja.test';
+    const password = 'pw-123';
+
+    Future<FakeSuplaCloud> startWith({String? advertiseUrl}) async {
+      await cloud.close();
+      return cloud = await FakeSuplaCloud.start(
+        token: _token,
+        email: email,
+        password: password,
+        advertiseUrl: advertiseUrl,
+      );
+    }
+
+    Future<(int, Object?)> login([String pw = password]) => call(
+      'POST',
+      '/api/webapp-auth',
+      body: {'username': email, 'password': pw},
+      token: null,
+    );
+
+    Future<String> webapp() async {
+      final (_, body) = await login();
+      return (body as Map)['access_token'] as String;
+    }
+
+    String decodeSuffix(String token) => utf8.decode(
+      base64Url.decode(base64Url.normalize(token.split('.').last)),
+    );
+
+    const pats = '/api/3/oauth-personal-tokens';
+
+    test('tokens decode to the server url by default', () async {
+      await startWith();
+      final (_, body) = await login();
+      final map = body as Map;
+      expect(decodeSuffix(map['access_token'] as String), cloud.url);
+      expect(map['target_url'], cloud.url);
+    });
+
+    test('tokens and target_url use advertiseUrl', () async {
+      await startWith(advertiseUrl: 'http://10.0.2.2:9');
+      final (_, body) = await login();
+      final map = body as Map;
+      expect(decodeSuffix(map['access_token'] as String), 'http://10.0.2.2:9');
+      expect(map['target_url'], 'http://10.0.2.2:9');
+      final (_, created) = await call(
+        'POST',
+        pats,
+        body: {'name': 'n', 'scope': 'channels_r'},
+        token: map['access_token'] as String,
+      );
+      expect(
+        decodeSuffix((created as Map)['token'] as String),
+        'http://10.0.2.2:9',
+      );
+    });
+
+    test('right credentials give a token valid for 1200 s', () async {
+      await startWith();
+      final (status, body) = await login();
+      expect(status, 200);
+      expect((body as Map)['expires_in'], 1200);
+    });
+
+    test('a wrong password gives 401, the third failure 429', () async {
+      await startWith();
+      expect((await login('x')).$1, 401);
+      expect((await login('x')).$1, 401);
+      final (status, body) = await login('x');
+      expect(status, 429);
+      expect(body, {'error': 'locked'});
+      expect((await login()).$1, 429);
+      expect((await call('POST', '/_control/reset')).$1, 204);
+      expect((await login()).$1, 200);
+    });
+
+    test('a success resets the failure count', () async {
+      await startWith();
+      expect((await login('x')).$1, 401);
+      expect((await login('x')).$1, 401);
+      expect((await login()).$1, 200);
+      expect((await login('x')).$1, 401);
+    });
+
+    test(
+      'account-disabled gives 409, reset clears it and the tokens',
+      () async {
+        await startWith();
+        final t = await webapp();
+        expect((await call('POST', '/_control/account-disabled')).$1, 204);
+        expect((await login()).$1, 409);
+        await call('POST', '/_control/reset');
+        expect((await login()).$1, 200);
+        expect((await call('GET', pats, token: t)).$1, 401);
+      },
+    );
+
+    test('is 404 without email and password', () async {
+      expect((await login()).$1, 404);
+    });
+
+    test('a webapp token creates, lists and deletes PATs', () async {
+      await startWith();
+      final t = await webapp();
+      final (status, created) = await call(
+        'POST',
+        pats,
+        body: {'name': 'Ostoja · x', 'scope': 'channels_r locations_r'},
+        token: t,
+      );
+      expect(status, 200);
+      final id = (created as Map)['id'];
+      expect(created['name'], 'Ostoja · x');
+      final (_, list) = await call('GET', pats, token: t);
+      expect(list, [
+        {'id': id, 'name': 'Ostoja · x'},
+      ]);
+      expect((await call('GET', '/_control/personal-tokens')).$2, [
+        {'id': id, 'name': 'Ostoja · x'},
+      ]);
+      expect((await call('DELETE', '$pats/$id', token: t)).$1, 204);
+      expect((await call('GET', pats, token: t)).$2, isEmpty);
+    });
+
+    test('the start token and a PAT get 403 on the PAT routes', () async {
+      await startWith();
+      final t = await webapp();
+      final (_, created) = await call(
+        'POST',
+        pats,
+        body: {'name': 'n', 'scope': 'channels_r'},
+        token: t,
+      );
+      final pat = (created as Map)['token'] as String;
+      for (final token in [_token, pat]) {
+        expect((await call('GET', pats, token: token)).$1, 403);
+        expect(
+          (await call(
+            'POST',
+            pats,
+            body: {'name': 'n', 'scope': 'channels_r'},
+            token: token,
+          )).$1,
+          403,
+        );
+        expect((await call('DELETE', '$pats/1', token: token)).$1, 403);
+      }
+    });
+
+    test('POST rejects an empty name and an unknown scope', () async {
+      await startWith();
+      final t = await webapp();
+      for (final body in [
+        {'name': '', 'scope': 'channels_r'},
+        {'name': 'n', 'scope': 'channels_r bogus'},
+        {'scope': 'channels_r'},
+      ]) {
+        expect((await call('POST', pats, body: body, token: t)).$1, 400);
+      }
+    });
+
+    test('a PAT works as bearer with its scopes until deleted', () async {
+      await startWith();
+      final t = await webapp();
+      final (_, created) = await call(
+        'POST',
+        pats,
+        body: {'name': 'n', 'scope': 'channels_r locations_r'},
+        token: t,
+      );
+      final pat = (created as Map)['token'] as String;
+      final (status, info) = await call('GET', '/api/3/token-info', token: pat);
+      expect(status, 200);
+      expect((info as Map)['scope'], 'channels_r locations_r');
+      await call('DELETE', '$pats/${created['id']}', token: t);
+      expect((await call('GET', '/api/3/token-info', token: pat)).$1, 401);
+    });
+  });
 }

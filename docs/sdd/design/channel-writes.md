@@ -43,6 +43,10 @@ Non-goals:
 - Renaming the device or its location; the cloud's own renaming of the device's action-trigger channels is a side
   effect, not a feature.
 
+> Superseded by email-sign-in design §11 · 2026-12-06: the live suite still writes nothing to channels and sends only
+> `STOP` to the safe shutter; its opt-in e-mail test writes to the account's PAT list, creating and deleting
+> `Ostoja · live-test` PATs (email-sign-in design §5.7).
+
 ## 3. Constraints
 
 - Supla Cloud REST API v3 only (ADR-0002, superseded by ADR-0014 for the scopes). Rename is

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../domain/entities/cloud_account.dart';
@@ -9,6 +11,7 @@ class SecureAccessTokenStore implements AccessTokenStore {
 
   static const _baseUrlKey = 'ostoja.baseUrl';
   static const _tokenKey = 'ostoja.token';
+  static const _installIdKey = 'ostoja.installId';
 
   final FlutterSecureStorage _storage;
 
@@ -30,5 +33,18 @@ class SecureAccessTokenStore implements AccessTokenStore {
   Future<void> clear() async {
     await _storage.delete(key: _baseUrlKey);
     await _storage.delete(key: _tokenKey);
+  }
+
+  @override
+  Future<String> installId() async {
+    final stored = await _storage.read(key: _installIdKey);
+    if (stored != null) return stored;
+    final random = Random.secure();
+    final id = [
+      for (var i = 0; i < 4; i++)
+        random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ].join();
+    await _storage.write(key: _installIdKey, value: id);
+    return id;
   }
 }

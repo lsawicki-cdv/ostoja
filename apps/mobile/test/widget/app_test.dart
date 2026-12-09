@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -24,6 +25,7 @@ import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 
 import '../unit/use_cases/fake_history.dart';
+import '../unit/use_cases/fake_password_sign_in.dart';
 import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
@@ -41,6 +43,8 @@ class MemoryStore implements AccessTokenStore {
   @override
   Future<void> save(CloudAccount a) async => account = a;
 
+  @override
+  Future<String> installId() async => 'a1b2c3d4';
   @override
   Future<void> clear() async {
     clears++;
@@ -178,6 +182,13 @@ void main() {
           histories.add(h);
           return h;
         },
+        passwordSignInFactory: () => FakePasswordSignIn(
+          session: WebappSession(
+            baseUrl: Uri.parse('https://x.test'),
+            token: 't',
+          ),
+          token: 'unused',
+        ),
         clientFactory: (a) {
           created.add(a);
           return (
@@ -202,6 +213,11 @@ void main() {
   }
 
   Future<void> signIn(WidgetTester tester, [CloudAccount? who]) async {
+    final toToken = find.text('Sign in with an access token instead');
+    if (toToken.evaluate().isNotEmpty) {
+      await tester.tap(toToken);
+      await tester.pump();
+    }
     await tester.enterText(
       find.widgetWithText(TextField, 'Access token'),
       (who ?? account).token,
@@ -216,6 +232,9 @@ void main() {
   appTest('empty store opens sign-in', (tester) async {
     await pump(tester);
     expect(find.text('Confirm and sign in'), findsNothing);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+    await tester.tap(find.text('Sign in with an access token instead'));
+    await tester.pump();
     expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
     expect(created, isEmpty);
   });
@@ -274,7 +293,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
     expect(find.text('Lamp'), findsNothing);
     expect(store.account, isNull);
     expect(closed, [account]);
@@ -305,7 +324,7 @@ void main() {
     store.account = account;
     client.listFailure = const Unauthorized('token revoked');
     await pump(tester);
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
     expect(find.textContaining('token revoked'), findsOneWidget);
     expect(store.account, isNull);
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
@@ -315,7 +334,7 @@ void main() {
   appTest('unreadable store opens sign-in with a fixed reason', (tester) async {
     store.loadFails = true;
     await pump(tester);
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
     expect(
       find.text('Could not read the saved sign-in. Sign in again.'),
       findsOneWidget,
@@ -330,7 +349,7 @@ void main() {
     store.loadFails = true;
     store.clearFails = true;
     await pump(tester);
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
   });
 
   appTest('sign-out lands on sign-in even when clearing fails', (tester) async {
@@ -339,7 +358,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
     expect(find.text('Lamp'), findsNothing);
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
     expect(nav.canPop(), isFalse);
@@ -352,7 +371,7 @@ void main() {
     store.clearFails = true;
     client.listFailure = const Unauthorized('token revoked');
     await pump(tester);
-    expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
     expect(find.textContaining('token revoked'), findsOneWidget);
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
     expect(nav.canPop(), isFalse);
@@ -398,7 +417,7 @@ void main() {
       store.account = account;
       client.scopes = {'channels_r', 'channels_ea', 'locations_r'};
       await pump(tester);
-      expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
       expect(
         find.text(
           'The token lacks required scopes: channels_rw. '
@@ -415,7 +434,7 @@ void main() {
       store.account = account;
       client.verifyFailure = const Unauthorized('token revoked');
       await pump(tester);
-      expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
       expect(find.text('token revoked'), findsOneWidget);
       expect(store.account, isNull);
       expect(histories.single.cleared, isTrue);

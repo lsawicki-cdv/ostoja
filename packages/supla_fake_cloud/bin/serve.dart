@@ -1,7 +1,7 @@
 /// Runs the fake Supla Cloud as a standalone process for Patrol tests.
 ///
 /// `dart run bin/serve.dart --port 8080 --advertise-url http://10.0.2.2:8080`
-/// prints the only bearer token the server accepts.
+/// prints the start bearer token and the e-mail and password it accepts.
 library;
 
 import 'dart:convert';
@@ -27,7 +27,19 @@ Future<void> main(List<String> args) async {
   final token =
       '${base64Url.encode(bytes).replaceAll('=', '')}.'
       '${base64Url.encode(utf8.encode(advertise)).replaceAll('=', '')}';
-  final cloud = await FakeSuplaCloud.start(token: token, port: port);
+  const email = 'ux@ostoja.test';
+  final password = base64Url
+      .encode(List.generate(18, (_) => random.nextInt(256)))
+      .replaceAll('=', '');
+  final cloud = await FakeSuplaCloud.start(
+    token: token,
+    port: port,
+    email: email,
+    password: password,
+    advertiseUrl: advertise,
+  );
   stdout.writeln('token: $token');
+  stdout.writeln('email: $email');
+  stdout.writeln('password: $password');
   stdout.writeln('listening: ${cloud.url}');
 }

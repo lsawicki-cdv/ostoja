@@ -8,6 +8,7 @@ import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
+import '../../domain/repositories/password_sign_in.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/check_saved_token.dart';
 import '../../use_cases/decode_cloud_account.dart';
@@ -64,16 +65,22 @@ CloudClient restClientFactory(CloudAccount account) {
 
 /// The composition root: wires adapters, use cases and controllers by hand.
 class OstojaApp extends StatefulWidget {
-  const OstojaApp({
+  OstojaApp({
     super.key,
     required this.store,
     required this.clientFactory,
+    required this.passwordSignInFactory,
+    Uri? defaultSignInServer,
     required this.historyStoreFactory,
     this.allowCleartext = false,
-  });
+  }) : defaultSignInServer = defaultSignInServer ?? suplaCloud;
 
   final AccessTokenStore store;
   final ClientFactory clientFactory;
+
+  /// Builds a client for one e-mail sign-in attempt.
+  final PasswordSignIn Function() passwordSignInFactory;
+  final Uri defaultSignInServer;
 
   /// Builds the history store; one per signed-in session.
   final HistoryStore Function() historyStoreFactory;
@@ -134,11 +141,13 @@ class _OstojaAppState extends State<OstojaApp> {
   void _showSignIn({String? reason}) {
     _inList = false;
     final verifier = _PerAccountVerifier((a) => _pendingClient(a).verifier);
+    final decode = DecodeCloudAccount(allowCleartext: widget.allowCleartext);
     final controller = SignInController(
-      decodeCloudAccount: DecodeCloudAccount(
-        allowCleartext: widget.allowCleartext,
-      ),
+      decodeCloudAccount: decode,
       saveAccessToken: SaveAccessToken(verifier, widget.store),
+      store: widget.store,
+      passwordSignInFactory: widget.passwordSignInFactory,
+      defaultSignInServer: widget.defaultSignInServer,
       onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(

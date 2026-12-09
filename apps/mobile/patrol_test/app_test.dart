@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
+import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
@@ -16,6 +17,8 @@ import 'package:path_provider/path_provider.dart';
 /// from the emulator (`http://10.0.2.2:<port>`).
 const _token = String.fromEnvironment('FAKE_CLOUD_TOKEN');
 const _cloud = String.fromEnvironment('FAKE_CLOUD_CONTROL_URL');
+const _email = String.fromEnvironment('FAKE_CLOUD_EMAIL');
+const _password = String.fromEnvironment('FAKE_CLOUD_PASSWORD');
 
 /// Calls the fake cloud: `/_control/*` sets state, `/api/3/*` reads it back.
 Future<Object?> _call(
@@ -94,13 +97,17 @@ Future<void> _launch(PatrolIntegrationTester $) async {
       key: UniqueKey(),
       store: store,
       clientFactory: restClientFactory,
+      passwordSignInFactory: () =>
+          SuplaPasswordSignInClient(allowCleartext: true),
       historyStoreFactory: () => FileHistoryStore(support),
       allowCleartext: true,
+      defaultSignInServer: Uri.parse(_cloud),
     ),
   );
 }
 
 Future<void> _signIn(PatrolIntegrationTester $) async {
+  await $('Sign in with an access token instead').tap();
   await $(TextField).first.enterText(_token);
   await $('Continue').tap();
   expect($('Sign in to 10.0.2.2?'), findsOneWidget);
@@ -154,6 +161,14 @@ void main() {
     await _until($, () => current().value);
 
     expect(await _countOn(), onBefore + 1);
+  });
+
+  patrolTest('sign in with e-mail and password, see list', ($) async {
+    await _launch($);
+    await $(TextField).at(0).enterText(_email);
+    await $(TextField).at(1).enterText(_password);
+    await $(FilledButton).$('Sign in').tap();
+    await $('Channels').waitUntilVisible();
   });
 
   patrolTest('stop a shutter', ($) async {

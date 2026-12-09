@@ -19,9 +19,14 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   the change. `just check` runs them too, with `TZ=Europe/Warsaw`. Goldens use only in-memory fakes with made-up data,
   never the fake cloud or its fixtures (`golden_fixture_guard_test.dart` enforces it).
 - `just ux`: Patrol suite on a running emulator against a freshly started fake cloud. Needs `just setup-patrol` once.
-  CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR.
+  CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR. It
+  parses the e-mail and password that `serve.dart` prints and passes them as `FAKE_CLOUD_EMAIL` and
+  `FAKE_CLOUD_PASSWORD` `--dart-define`s.
 - `just live`: contract tests against the real cloud; needs `OSTOJA_LIVE_TOKEN` and `OSTOJA_LIVE_SAFE_CHANNEL_ID`
   (sourced from `~/.config/ostoja.env`). Tests tagged `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
+  Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
+  `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
+  minutes).
 - `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
@@ -48,21 +53,29 @@ library beyond `ChangeNotifier`:
 - `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
   by the channel's function, ADR-0007), the five domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
   `ActionRejected`, `Conflict`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
-  `CloudAccountVerifier`, `AccessTokenStore`, `UserIconRepository`).
-- `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token into a `CloudAccount`
-  before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
-  unless cleartext is allowed, `http://`.
+  `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
+- `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token
+  into a `CloudAccount` before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
+  unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password. It checks
+  first that the default cloud's session is on `*.supla.org`, then creates the PAT `Ostoja · <installId>` with the
+  required scopes, decodes it and compares its cloud with the session's (`CloudMismatch` when they differ), saves it
+  through `SaveAccessToken` (deleting the PAT if that fails), then deletes the install's earlier PATs.
 - `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements
   `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain
   error. Any 2xx body that cannot be decoded or parsed becomes `ServerError`.
-  `SecureAccessTokenStore` wraps `flutter_secure_storage`.
+  `SecureAccessTokenStore` wraps `flutter_secure_storage`. `SuplaPasswordSignInClient` implements the
+  `PasswordSignIn` port (`signIn`, `createPersonalToken`, `personalTokens`, `deletePersonalToken`, `close`) for one
+  sign-in attempt; it throws `SignInRefused` (wrong credentials, locked, not confirmed) or a domain error, and no
+  exception carries a body or credential.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` (one per app) shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state. `ErrorBanner` is shared by the list,
   thermostat, meter and history screens. The channel list shows `ChannelCard`s in room sections; `MeterScreen`
   (`entry/flutter/meters/`) is opened from meter cards. A card shows a leading icon (`entry/flutter/icons/`): a
   built-in one per kind, or the user's icon. `LoadUserIcons` runs once per session after the first channel load,
-  retries once after the next successful poll, and never shows its errors.
+  retries once after the next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
+  (`entry/flutter/sign_in/`) open in e-mail mode (server shown, "Other server" optional); the token form is one tap
+  away. The user confirms the sign-in server, not the account's cloud.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
   colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
   humidity-and-temperature and thermostat cards by the measured temperature. `ChannelCard` is the list's card,
@@ -75,7 +88,9 @@ library beyond `ChangeNotifier`:
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
   verification to the channel list and closed on sign-out. `main.dart` only picks the production store, the
   `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
-  `historyStoreFactory`.
+  `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
+  by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
+  random id kept in secure storage under `ostoja.installId`, which survives sign-out.
 
 `test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
 `package:http` or `entry/`, and `domain/` may not import `use_cases/`.
@@ -85,8 +100,13 @@ fixtures plus hand-made entries (`"_handmade": true`). Its `measurement-logs` ro
 10 minutes, 31 days), generated on request and never recorded; it reads only `afterTimestamp` and `limit`
 (ignores `order`, rows are always ascending, a `limit` above 10000 gets 400).
 It also has test controls under `/_control/` (`reset`, `revoke-token`, `fail` with `{status}` or `{delayMs}`,
-`devices/<id>/offline`, `GET actions`). Tests find channels by function, never by recorded id.
-`bin/serve.dart --port <p> --advertise-url <url>` prints the only token it accepts.
+`devices/<id>/offline`, `GET actions`, `account-disabled`, `GET personal-tokens`). Tests find channels by function,
+never by recorded id. `start` also takes `email`, `password` and `advertiseUrl`: with an e-mail and password it serves
+`POST /api/webapp-auth` (3 wrong passwords give 429; `account-disabled` makes a right one give 409; `target_url` is
+`advertiseUrl`) and `/api/3/oauth-personal-tokens` (GET, POST, DELETE; webapp token only), and a minted PAT is then
+accepted like the start token.
+`bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
+`listening:` lines.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
@@ -111,6 +131,12 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   humidity of -1 means no reading.
 - The sanitiser replaces meter numbers with fixed values and clears `userIconId`; a recorded
   `weeklySchedule` is replaced with a made-up one.
+- `POST /api/webapp-auth` (public, under `/api/`, not `/api/3/`) takes `{username, password}`: 401 wrong credentials,
+  409 account not confirmed or disabled, 429 locked (three wrong passwords, 20 minutes). It returns `access_token`
+  (about 1200 s, no refresh) and `target_url`, the account's own cloud. That token has every scope except
+  `offline_access`, `state_webhook` and `mqtt_broker`; the app uses it only for `/api/3/oauth-personal-tokens` (GET,
+  `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
+  fake cloud refuses it elsewhere.
 - Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea` and `locations_r`.
 - Shutters use `REVEAL`/`SHUT`/`STOP` and `SHUT_PARTIALLY` (`percentage`; `tilt` only for 900/940). `HVAC_SET_TEMPERATURE` takes only `temperature`, limited by
   `config.temperatureConstraints`. Thermostat state: `temperatureMain` is measured, `temperatureHeat` is the
@@ -137,6 +163,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
 - Never print or commit the token, the cloud host, channel captions or ids. Fixtures go through the sanitiser, and
   the token lives only in `~/.config/ostoja.env` (mode 600).
+- Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as
+  `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`.
 
 ## Process and commits
 

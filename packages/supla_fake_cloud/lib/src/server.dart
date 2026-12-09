@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'history.dart';
 import 'state.dart';
@@ -9,7 +10,15 @@ import 'state.dart';
 /// Fake Supla Cloud on 127.0.0.1; `/api/3/*` mimics the cloud, `/_control/*`
 /// lets tests steer it.
 class FakeSuplaCloud {
-  FakeSuplaCloud._(this._server, this._token, this._scopes, this._state) {
+  FakeSuplaCloud._(
+    this._server,
+    this._token,
+    this._scopes,
+    this._state,
+    this._email,
+    this._password,
+    this._advertiseUrl,
+  ) {
     _server.listen(_handle);
   }
 
@@ -17,6 +26,9 @@ class FakeSuplaCloud {
   final String _token;
   final List<String>? _scopes;
   final CloudState _state;
+  final String? _email;
+  final String? _password;
+  final String? _advertiseUrl;
   bool _revoked = false;
   int? _failStatus;
   Duration _failDelay = Duration.zero;
@@ -26,12 +38,32 @@ class FakeSuplaCloud {
     List<String>? scopes,
     int port = 0,
     String? fixturesDir,
+    String? email,
+    String? password,
+    String? advertiseUrl,
   }) async => FakeSuplaCloud._(
     await HttpServer.bind(InternetAddress.loopbackIPv4, port),
     token,
     scopes,
     CloudState(fixturesDir ?? await defaultFixturesDir()),
+    email,
+    password,
+    advertiseUrl,
   );
+
+  // The cloud's scope names a personal token may carry.
+  static const _scopeNames = {
+    'account_r',
+    'channels_r',
+    'channels_rw',
+    'channels_ea',
+    'channels_files',
+    'locations_r',
+    'locations_rw',
+    'iodevices_r',
+    'iodevices_rw',
+    'offline_access',
+  };
 
   /// The package's own `fixtures/`, independent of the working directory.
   static Future<String> defaultFixturesDir() async {
@@ -70,6 +102,7 @@ class FakeSuplaCloud {
   InternetAddress get address => _server.address;
   int get port => _server.port;
   String get url => 'http://127.0.0.1:$port';
+  String get _advertised => _advertiseUrl ?? url;
 
   /// Replaces a channel's stored schedule, as another client would.
   void setSchedule(int channelId, Map<String, dynamic> schedule) =>
@@ -82,6 +115,8 @@ class FakeSuplaCloud {
       final path = req.uri.path;
       if (path.startsWith('/_control/')) {
         await _control(req, path.substring('/_control/'.length));
+      } else if (path == '/api/webapp-auth') {
+        await _webappAuth(req);
       } else if (path.startsWith('/api/3/')) {
         await _api(req, path.substring('/api/3/'.length));
       } else {
@@ -123,6 +158,14 @@ class FakeSuplaCloud {
         _revoked = false;
         _failStatus = null;
         _failDelay = Duration.zero;
+      case ['account-disabled']:
+        _state.accountDisabled = true;
+      case ['personal-tokens']:
+        _send(req, 200, [
+          for (final t in _state.personalTokens.values)
+            {'id': t.id, 'name': t.name},
+        ]);
+        return;
       case ['actions']:
         _send(req, 200, _state.actions);
         return;
@@ -140,6 +183,75 @@ class FakeSuplaCloud {
     req.response.statusCode = 204;
   }
 
+  // `<random>.<base64 of the advertised url>`, as the cloud's tokens.
+  String _mint() {
+    final random = Random.secure();
+    final bytes = List.generate(18, (_) => random.nextInt(256));
+    return '${base64Url.encode(bytes).replaceAll('=', '')}.'
+        '${base64Url.encode(utf8.encode(_advertised)).replaceAll('=', '')}';
+  }
+
+  Future<void> _webappAuth(HttpRequest req) async {
+    if (_email == null || _password == null || req.method != 'POST') {
+      throw Rejected(404);
+    }
+    final body = await _json(req);
+    if (_state.authFailures >= 3) {
+      _send(req, 429, {'error': 'locked'});
+      return;
+    }
+    if (body['username'] != _email || body['password'] != _password) {
+      if (++_state.authFailures >= 3) {
+        _send(req, 429, {'error': 'locked'});
+        return;
+      }
+      throw Rejected(401);
+    }
+    _state.authFailures = 0;
+    if (_state.accountDisabled) throw Rejected(409);
+    final token = _mint();
+    _state.webappTokens.add(token);
+    _send(req, 200, {
+      'access_token': token,
+      'expires_in': 1200,
+      'target_url': _advertised,
+    });
+  }
+
+  Future<void> _personalTokens(
+    HttpRequest req,
+    List<String> parts,
+    bool webapp,
+  ) async {
+    if (!webapp) throw Rejected(403);
+    final tokens = _state.personalTokens;
+    switch ((req.method, parts)) {
+      case ('GET', []):
+        _send(req, 200, [
+          for (final t in tokens.values) {'id': t.id, 'name': t.name},
+        ]);
+      case ('POST', []):
+        final body = await _json(req);
+        final name = body['name'];
+        final scope = body['scope'];
+        if (name is! String ||
+            name.isEmpty ||
+            scope is! String ||
+            scope.isEmpty ||
+            !_scopeNames.containsAll(scope.split(' '))) {
+          throw Rejected(400);
+        }
+        final t = MintedToken(_state.nextPatId(), name, scope, _mint());
+        tokens[t.id] = t;
+        _send(req, 200, {'id': t.id, 'name': t.name, 'token': t.token});
+      case ('DELETE', [final id]):
+        if (tokens.remove(int.tryParse(id)) == null) throw Rejected(404);
+        req.response.statusCode = 204;
+      default:
+        throw Rejected(404);
+    }
+  }
+
   Future<void> _api(HttpRequest req, String route) async {
     final delay = _failDelay;
     final status = _failStatus;
@@ -147,14 +259,27 @@ class FakeSuplaCloud {
     _failStatus = null;
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (status != null) throw Rejected(status);
-    if (_revoked || req.headers.value('authorization') != 'Bearer $_token') {
+    final bearer = req.headers.value('authorization');
+    final given = bearer != null && bearer.startsWith('Bearer ')
+        ? bearer.substring(7)
+        : null;
+    final pat = _state.personalTokens.values
+        .where((t) => t.token == given)
+        .firstOrNull;
+    final webapp = _state.webappTokens.contains(given);
+    if (_revoked || !(given == _token || webapp || pat != null)) {
       throw Rejected(401);
     }
     final parts = route.split('/');
+    if (parts.first == 'oauth-personal-tokens') {
+      return _personalTokens(req, parts.sublist(1), webapp);
+    }
+    if (webapp) throw Rejected(401);
+    final scopes = pat?.scope.split(' ') ?? _scopes;
     switch ((req.method, parts)) {
       case ('GET', ['token-info']):
         final info = {..._state.tokenInfo};
-        if (_scopes != null) info['scope'] = _scopes.join(' ');
+        if (scopes != null) info['scope'] = scopes.join(' ');
         _send(req, 200, info);
       case ('GET', ['channels']):
         final include = req.uri.queryParameters['include'] ?? '';
@@ -202,7 +327,7 @@ class FakeSuplaCloud {
         _state.apply(int.parse(id), await _json(req));
         req.response.statusCode = 202;
       case ('PUT', ['channels', final id]):
-        if (_scopes != null && !_scopes.contains('channels_rw')) {
+        if (scopes != null && !scopes.contains('channels_rw')) {
           throw Rejected(403);
         }
         final body = await _json(req);

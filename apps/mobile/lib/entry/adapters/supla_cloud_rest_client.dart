@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -21,6 +20,7 @@ import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
+import 'http_errors.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
 class SuplaCloudRestClient
@@ -614,20 +614,7 @@ class SuplaCloudRestClient
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
-    final http.Response response;
-    try {
-      response = await http.Response.fromStream(
-        await _http.send(request).timeout(timeout),
-      ).timeout(timeout);
-    } on TimeoutException {
-      throw const NotReachable('The cloud did not answer in time.');
-    } on SocketException {
-      throw const NotReachable('The cloud is not reachable.');
-    } on http.ClientException {
-      throw const NotReachable('The cloud is not reachable.');
-    } on HandshakeException {
-      throw const NotReachable('The secure connection failed.');
-    }
+    final response = await sendMapped(_http, request, timeout);
     final status = response.statusCode;
     if (status == 401 || status == 403) {
       throw Unauthorized('The cloud refused the token (HTTP $status).');

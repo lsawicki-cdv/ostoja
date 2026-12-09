@@ -38,4 +38,24 @@ void main() {
     });
     expect(await store.load(), isNull);
   });
+
+  test('installId is 8 lowercase hex characters and stays the same', () async {
+    final id = await store.installId();
+    expect(id, matches(RegExp(r'^[0-9a-f]{8}$')));
+    expect(await store.installId(), id);
+  });
+
+  test(
+    'installId is stored under ostoja.installId and survives clear',
+    () async {
+      final id = await store.installId();
+      expect(
+        await const FlutterSecureStorage().read(key: 'ostoja.installId'),
+        id,
+      );
+      await store.save(account);
+      await store.clear();
+      expect(await store.installId(), id);
+    },
+  );
 }

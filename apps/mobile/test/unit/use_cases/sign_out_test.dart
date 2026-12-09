@@ -19,6 +19,8 @@ class _Store implements AccessTokenStore {
   @override
   Future<void> save(CloudAccount account) async => saved = account;
   @override
+  Future<String> installId() async => 'a1b2c3d4';
+  @override
   Future<void> clear() async {
     if (clearError != null) throw clearError!;
     saved = null;

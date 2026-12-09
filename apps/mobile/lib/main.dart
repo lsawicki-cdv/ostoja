@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'entry/adapters/file_history_store.dart';
 import 'entry/adapters/secure_access_token_store.dart';
+import 'entry/adapters/supla_password_sign_in_client.dart';
 import 'entry/config/app.dart';
 
 Future<void> main() async {
@@ -14,6 +15,8 @@ Future<void> main() async {
     OstojaApp(
       store: SecureAccessTokenStore(const FlutterSecureStorage()),
       clientFactory: restClientFactory,
+      passwordSignInFactory: () =>
+          SuplaPasswordSignInClient(allowCleartext: kDebugMode),
       historyStoreFactory: () => FileHistoryStore(support),
       // Cleartext only in debug builds, for the emulator's fake cloud.
       allowCleartext: kDebugMode,

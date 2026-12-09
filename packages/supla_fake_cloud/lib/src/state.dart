@@ -7,6 +7,15 @@ class Rejected implements Exception {
   final int status;
 }
 
+/// A personal access token created through the API.
+class MintedToken {
+  MintedToken(this.id, this.name, this.scope, this.token);
+  final int id;
+  final String name;
+  final String scope;
+  final String token;
+}
+
 /// In-memory copy of the fixtures; accepted actions change it.
 class CloudState {
   CloudState(this._dir) {
@@ -29,11 +38,30 @@ class CloudState {
   // Mode of each thermostat before TURN_OFF, restored by TURN_ON.
   final Map<int, Object?> _lastModes = {};
 
+  /// Consecutive failed `webapp-auth` calls; 3 lock sign-in until reset.
+  int authFailures = 0;
+
+  /// Set by `/_control/account-disabled`.
+  bool accountDisabled = false;
+
+  /// Webapp tokens minted by `webapp-auth`.
+  final Set<String> webappTokens = {};
+
+  /// PATs created through the API, by id.
+  final Map<int, MintedToken> personalTokens = {};
+  int _nextPatId = 1;
+
+  int nextPatId() => _nextPatId++;
+
   Object? _load(String name) =>
       jsonDecode(File('$_dir/$name').readAsStringSync());
 
   void reset() {
     actions.clear();
+    authFailures = 0;
+    accountDisabled = false;
+    webappTokens.clear();
+    personalTokens.clear();
     _lastLevels.clear();
     _lastModes.clear();
     channels = (_load('channels.json') as List).cast<Map<String, dynamic>>();

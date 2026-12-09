@@ -253,6 +253,9 @@ ADRs:
   field labels unchanged.
 - `ErrorBanner` keeps its key and texts; it uses the `errorContainer` colours.
 
+> Superseded by email-sign-in design §11 · 2026-12-06: the sign-in card opens on e-mail, password and server, with
+> the token form one tap away; the footer names the `Ostoja · <id>` token (email-sign-in design §5.5).
+
 ### 5.6 Channel screen helper (`ui/channel_screen.dart`)
 
 - A mixin `ChannelScreenState<T extends StatefulWidget> on State<T>` with two abstract getters,

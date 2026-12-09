@@ -24,3 +24,7 @@ never expiring, which is inherent to Supla personal access tokens and is limited
 
 > Superseded by mobile-app-foundation design §11 · 2026-11-11: T5's safe channel is a roller shutter that only
 > receives `STOP`, never run in CI; nothing is restored.
+>
+> Superseded by email-sign-in design §11 · 2026-12-06: the host confirmation still holds for a pasted token. For
+> e-mail sign-in the sign-in server is shown and confirmed before the password is sent; the account's cloud is
+> accepted only as described in email-sign-in design §7.

@@ -1,0 +1,55 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [1, 2, 3, 4]
+  failed_phases: []
+  created: 2026-12-06T12:00:00+01:00
+  updated: 2026-12-06T13:00:00+01:00
+  task_path: docs/sdd/research/2026-12-06-email-sign-in
+task:
+  title: Research for email-sign-in (roadmap M3b)
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  feature: email-sign-in
+  research_type: mixed
+  research_question: >-
+    Which route lets the Ostoja app sign in with the Supla account's e-mail and password (PAT kept as an option):
+    the cloud's OAuth password grant, OAuth authorization code with a registered client, or the SRPC e-mail
+    registration the official apps use to get a REST token? Endpoints, lifetimes, refresh, scopes, client
+    registration, multi-server handling, third-party usability, app impact, testing and safety for each.
+  scope:
+    included:
+      - apps/mobile, packages/supla_fake_cloud, docs/ (incl. M1 research findings)
+      - supla-cloud, supla-core, supla-android, supla-ios public repos; Supla docs and forum; Flutter OAuth packages
+    excluded:
+      - design decisions, code, live sign-in with a password, copying GPL-2.0 code
+    constraints:
+      - every finding cites a URL with access date (and SHA for source) or file:line
+      - no token, password, e-mail, host, captions or ids
+  methodology: [codebase analysis, documentation review, external web research (raw GitHub at SHAs), cross-source verification]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [ostoja-signin, ostoja-test-safety, cloud-password-grant, cloud-auth-code, srpc-registration, cloud-multiserver-terms, gaps-deployment-forum, gaps-code]
+    count: 8
+    source: planner
+  phase_summaries:
+    initialize: >-
+      Mixed research for email-sign-in (M3b), five questions (password grant, authorization code, SRPC token,
+      app impact, testing and safety). Brief in planning/research-brief.md.
+    plan: >-
+      Planner wrote research-plan.md and sources.md with 6 gathering categories (2 local, 4 web); web gatherers
+      read GitHub source raw through the GitHub MCP tools pinned to SHAs.
+    gather: >-
+      All 6 gatherers completed; 8 findings files (ostoja-signin saved verbatim by the orchestrator from the agent's
+      returned text). Supla repos pinned: supla-cloud 4e2bfb5b, supla-core 18abf34c, supla-android a206dd38,
+      supla-ios 05bd9617. Forum pages refused fetch (low confidence there); autodiscover is closed source.
+    gap_fill: >-
+      Engineer chose to fill gaps before merging; 2 more gatherers: deployment/forum (public read-only GETs show
+      production at v26.11.01 with PKCE and the broker /api/oauth/authorize routed) and code (broker authorize, webapp
+      path rules, lockout IP behind brokers, client scopes/grants, Flutter packages). Host numbers masked as svrN.
+    merge: >-
+      00-summary (facts by route), 98-rejected (74 rows in 28 groups), 99-verification (8 local checks, 11
+      agreements, 8 contradictions) written.
+    report: >-
+      research.md written with 13 key findings, a route comparison table (a, a-prime, b user, b public, c) and 9 open
+      questions for the design.
