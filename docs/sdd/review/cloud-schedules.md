@@ -90,6 +90,12 @@ Reads: docs/sdd/plan/cloud-schedules.md
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`
   - Also: the live test makes one raw read-only GET of the schedules list besides the adapter's, which design §10
     ("two more GETs") does not list; it is test-only and changes nothing the app sends.
+- T14
+  - Planned: design §5.8 step 1 and threats S8 say the manual check's target is harmless, never the safe shutter.
+  - Done: the engineer used the live safe shutter as the target. Run times were outside the check, so the schedule
+    never acted, and it was deleted afterwards. The check passed with nothing changed.
+  - Why: the engineer's choice during the check.
+  - Files: `docs/sdd/evidence/cloud-schedules/manual.md`
 
 ## Findings
 

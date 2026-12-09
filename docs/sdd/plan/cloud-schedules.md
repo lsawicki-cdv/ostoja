@@ -320,7 +320,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
        id answers 403, stop: the design is revised before going on.
   - Done when: `just check` passes and `just live` passes.
 
-- [ ] **T14: Manual check on the real account**
+- [x] **T14: Manual check on the real account**
   - Traces: design §5.8; §12 assumptions (round trip, PUT validation); threats S3, S8
   - Files: new `docs/sdd/evidence/cloud-schedules/manual.md`
   - Test first: none (a manual check). The engineer runs design §5.8 steps 1–4 with the app built from this branch
