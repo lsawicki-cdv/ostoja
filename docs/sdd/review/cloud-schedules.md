@@ -210,6 +210,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
   token and docs name eight scopes — added as T20
 - Consistency review 1 · Minor 1 — this design's §10 "The live suite reads schedules" says two more GETs; the live
   test makes a third, raw read — noted, not fixed: recorded as the T13 departure; the approved design is not edited
+- T18 code review 1 · Important 1 — the §8 Integration row "a 4xx on a read → `ServerError`" had no note — fixed in
+  T18
+- T18 code review 1 · Minor 1 — the PUT note said "every 4xx", though 401 and 403 give `Unauthorized` — fixed in T18
+- T18 code review 2 · Minor 1 — the row note sits after the two other §8 table notes, not first — noted, not fixed:
+  all three notes follow the same table
 
 ## Summary
 

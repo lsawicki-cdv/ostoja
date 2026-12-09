@@ -373,7 +373,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     in `include` adds both `subject` and `closestExecutions`, and `include=subject` alone adds neither.
   - Done when: `just check` passes.
 
-- [ ] **T18: Note in mobile-app-foundation design: schedule 404 and PUT mapping**
+- [x] **T18: Note in mobile-app-foundation design: schedule 404 and PUT mapping**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`
   - Test first: none (annotation only).

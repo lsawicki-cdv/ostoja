@@ -460,8 +460,13 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > `MockClient` (channel-writes design §5.3).
 
 > Superseded by cloud-schedules plan T18 · 2026-12-09: true for the channel `PUT`s; the schedule `PUT` gives
-> `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla Cloud.')` for every 4xx, 409
-> included (never `Conflict`), and `ActionRejected('This schedule no longer exists.')` for a 404.
+> `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla Cloud.')` for every other 4xx (401
+> and 403 stay `Unauthorized`), 409 included (never `Conflict`), and `ActionRejected('This schedule no longer
+> exists.')` for a 404.
+
+> Superseded by cloud-schedules plan T18 · 2026-12-09: the Integration row's "a 4xx on a read → `ServerError`" has one
+> exception: a 404 on `GET schedules/{id}` gives `ActionRejected('This schedule no longer exists.')`. Any other 4xx on
+> a read stays `ServerError`.
 
 Each use case and each error mapping has at least one test. Test names state the behaviour, so a failing line in the
 report reads as the broken behaviour.
