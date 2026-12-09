@@ -166,6 +166,11 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T13 code review 1 · Minor 2 — `where(...).length` counts where `any`/`every` say the intent — fixed in T13
 - T13 code review 2 · Minor 1 — a raw-enabled schedule that the adapter drops for an unknown `subjectType` would fail
   the `nextRun` check with a generic reason — noted, not fixed: negligible edge
+- T14 · no code review (manual check; result in `docs/sdd/evidence/cloud-schedules/manual.md`)
+- T15 code review 1 · Minor 1 — several new CLAUDE.md lines run past the file's 120-column wrap (the tabs line, the
+  schedules endpoint line, the "Schedules:" fact bullet) — noted, not fixed: style only
+- T15 code review 1 · Minor 2 — the `LoadUserIcons` sentence lists channels, groups and scenes without saying the
+  schedule list loads no icons — noted, not fixed: the list is accurate as written
 
 ## Summary
 

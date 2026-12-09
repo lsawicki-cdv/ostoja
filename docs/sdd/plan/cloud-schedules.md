@@ -331,7 +331,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     and what differed, without captions or ids. A difference is a defect: stop and report it.
   - Done when: `manual.md` records a pass, and the test schedule is deleted.
 
-- [ ] **T15: Docs: CLAUDE.md and roadmap**
+- [x] **T15: Docs: CLAUDE.md and roadmap**
   - Traces: design §5.9
   - Files: `CLAUDE.md`, `docs/roadmap.md`
   - Test first: none (docs only). The check is `just check` staying green, plus gitleaks.
