@@ -392,7 +392,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     claim guard refuses the write, stop and report it; do not retry or get around it.
   - Done when: every quoted statement has its note and `just check` passes.
 
-- [ ] **T19: Note in channel-writes design: the schedule PUT mapping**
+- [x] **T19: Note in channel-writes design: the schedule PUT mapping**
   - Traces: consistency review
   - Files: `docs/sdd/design/channel-writes.md`
   - Test first: none (annotation only).

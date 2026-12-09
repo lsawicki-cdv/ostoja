@@ -215,6 +215,9 @@ Reads: docs/sdd/plan/cloud-schedules.md
 - T18 code review 1 · Minor 1 — the PUT note said "every 4xx", though 401 and 403 give `Unauthorized` — fixed in T18
 - T18 code review 2 · Minor 1 — the row note sits after the two other §8 table notes, not first — noted, not fixed:
   all three notes follow the same table
+- T19 code review 1 · Important 1 — the note said the enable PATCH "maps a 4xx" to the refused message, ignoring
+  401/403 and silent on 404 (which gives the same refused message) — fixed in T19
+- T19 code review 2 · no findings
 
 ## Summary
 

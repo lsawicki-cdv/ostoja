@@ -190,7 +190,8 @@ ADR-0002).
 > (`PUT schedules/{id}`) gives `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla
 > Cloud.')` for every other 4xx (401 and 403 stay `Unauthorized`), 409 included (never `Conflict`), and
 > `ActionRejected('This schedule no longer exists.')` for a 404. The schedule `GET schedules/{id}` also maps a 404 to
-> that message, and the enable `PATCH schedules` maps a 4xx to `ActionRejected('The cloud refused to turn it on.')`.
+> that message, and the enable `PATCH schedules` gives `ActionRejected('The cloud refused to turn it on.')` for every
+> 4xx except 401 and 403 (`Unauthorized`), 404 and 409 included.
 
 ### 5.4 List controller
 
