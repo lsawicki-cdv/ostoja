@@ -364,7 +364,7 @@ controller, the tab and the home wiring; then Patrol, live, the manual check and
     `(source ~/.config/ostoja.env; just live)` and add the run to `docs/sdd/evidence/cloud-schedules/live.md`.
   - Done when: `just check` passes and `just live` passes.
 
-- [ ] **T17: Docs: schedule PATCH scope and the fake's include comment**
+- [x] **T17: Docs: schedule PATCH scope and the fake's include comment**
   - Traces: feature review
   - Files: `CLAUDE.md`, `packages/supla_fake_cloud/lib/src/server.dart`
   - Test first: none (docs and a comment). The check is `just check` staying green.

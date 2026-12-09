@@ -191,6 +191,7 @@ Reads: docs/sdd/plan/cloud-schedules.md
   with a non-int id goes unnoticed — noted, not fixed: as the task specifies, and the cloud's ids are integers
 - T16 code review 1 · Minor 2 — the unknown-kind check overlaps the dropped-id check — noted, not fixed: it gives the
   clearer failure reason
+- T17 code review 1 · no findings
 
 ## Summary
 

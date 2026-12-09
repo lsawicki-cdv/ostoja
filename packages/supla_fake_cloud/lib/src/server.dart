@@ -282,7 +282,8 @@ class FakeSuplaCloud {
     return list;
   }
 
-  // Subject and runs come together with `include=subject,closestExecutions`.
+  // `closestExecutions` in `include` adds both `subject` and
+  // `closestExecutions`; `include=subject` alone adds neither.
   bool _includesRuns(HttpRequest req) =>
       (req.uri.queryParameters['include'] ?? '')
           .split(',')

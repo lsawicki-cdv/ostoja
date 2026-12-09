@@ -132,9 +132,10 @@ second `EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId,
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
 `listening:` lines.
 It also serves the schedules: `GET /api/3/schedules` and `/schedules/{id}` (`include=subject,closestExecutions` adds
-`subject` and `closestExecutions`; 404 for an unknown id; `schedules_r`), `PATCH /api/3/schedules` with `{enable: [ids]}`
-(204; 400 for a device-disabled schedule) and `PUT /api/3/schedules/{id}` (`schedules_rw`). The fixture
-`schedules.json` is hand-made, with fake-only keys `_past`, `_noFutureRun`, `_deviceDisabled` and `_putRejected`.
+`subject` and `closestExecutions`; 404 for an unknown id; `schedules_r`), `PATCH /api/3/schedules` with
+`{enable: [ids]}` (204; 400 for a device-disabled schedule) and `PUT /api/3/schedules/{id}` (both need `schedules_rw`).
+The fixture `schedules.json` is hand-made, with fake-only keys `_past`, `_noFutureRun`, `_deviceDisabled` and
+`_putRejected`.
 `/_control/actions` also returns `{subject: 'schedule', id, action: 'ENABLE' or 'DISABLE'}`.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
