@@ -389,6 +389,9 @@ New read-only tests:
 No scene is run or stopped, and no group action is sent. The engineer's live token must be regenerated with the eight
 scopes before the next `just live`.
 
+> Superseded by cloud-schedules plan T20 · 2026-12-09: the live token must have the ten scopes of ADR-0018; one made
+> with eight fails the live `token-info` test.
+
 ### 5.11 Docs
 
 - **`CLAUDE.md`:**
@@ -402,6 +405,10 @@ scopes before the next `just live`.
   - the safety rule: the live suite never runs a scene or acts on a group.
 - **`README.md`.** The token section names the eight scopes.
 - **`docs/development-setup.md`.** The §8 live token needs the eight scopes.
+
+> Superseded by cloud-schedules plan T20 · 2026-12-09: the scopes line in CLAUDE.md ("the scopes line (eight)"), the
+> `README.md` token section and the `docs/development-setup.md` §8 live token (both "the eight scopes") now name the
+> ten scopes; `apps/mobile/README.md` names them too.
 - **`docs/roadmap.md`.** M4 is scenes and channel groups, and the new row M4b covers cloud schedules (planned).
 
 ## 6. Architecture
@@ -497,6 +504,9 @@ None. Settled during the design (2026-12-06):
     - pasted-token users make a new token;
     - the live token is regenerated before the next `just live`;
     - the live test checks eight scopes.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the start check needs the ten scopes of ADR-0018, in
+  > `requiredScopes`, and the live `token-info` test checks ten.
 - **E-mail sign-in creates a PAT with eight scopes.**
   - Before: four.
   - Now: eight, as `requiredScopes`.
@@ -504,6 +514,9 @@ None. Settled during the design (2026-12-06):
     `sign_in_with_password` tests.
   - Consequence: ADR-0016 supersedes ADR-0015, §11 records the design lines, the fake accepts the new names, and the
     tests expect eight.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: e-mail sign-in creates the PAT with the ten scopes of
+  > ADR-0018, as `requiredScopes`.
 - **The signed-in home has three tabs.**
   - Before: the channel list was the whole screen.
   - Now: `HomeScreen` holds Channels, Groups and Scenes, with Channels first.
@@ -511,11 +524,17 @@ None. Settled during the design (2026-12-06):
     find the channel list after sign-in; and the ux-refresh design, whose non-goals ruled out a bottom bar and tabs.
   - Consequence: the channel list is unchanged inside the first tab. Tests that look for it keep working, and the
     goldens of the full screen are regenerated with the navigation bar. §11 records the ux-refresh line.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: `HomeScreen` holds four tabs, Channels, Groups, Scenes and
+  > Schedules, with Channels first.
 - **The sign-in hint names eight scopes.**
   - Before: "Make a token with Channels: Read, Modification, Action execution and Locations: Read".
   - Now: the §5.7 text.
   - Who relies on it: the sign-in widget tests that check the hint, and the token-mode sign-in goldens.
   - Consequence: those tests expect the new text, and the goldens are regenerated.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the sign-in hint names the ten scopes (ADR-0018), adding
+  > "Schedules: Read, Modification".
 - **`LoadUserIcons` takes ids.**
   - Before: `LoadUserIcons(channels)`, called by the channel list once after its first load, with one retry.
   - Now: it takes icon ids. The channel list keeps its rule, and the scene and group controllers each follow the
@@ -564,6 +583,10 @@ None. Settled during the design (2026-12-06):
   - Who relies on it: `just record-fixtures`.
   - Consequence: a recording needs a token with the eight scopes. Recorded scenes and groups have made-up captions
     and no icons.
+
+  > Superseded by cloud-schedules plan T20 · 2026-12-09: the recorder writes six files, `token_info.json`,
+  > `channels.json`, `states.json`, `scenes.json`, `channel_groups.json` and `schedules.json` (hand-made entries
+  > only, no new GET), and a recording needs the ten scopes of ADR-0018.
 - **The live suite reads scenes and groups.**
   - Before: it read channels only.
   - Now: it also makes two list GETs.
