@@ -186,6 +186,12 @@ ADR-0002).
   schedule with a null `source` throws `StateError`: the app only saves schedules it loaded.
 - `_schedule` keeps the decoded map as `source` when it parses the schedule.
 
+> Superseded by cloud-schedules plan T19 · 2026-12-09: true for the channel `PUT`s; the schedule `PUT`
+> (`PUT schedules/{id}`) gives `ActionRejected('The cloud refused to change this schedule. Turn it off in Supla
+> Cloud.')` for every other 4xx (401 and 403 stay `Unauthorized`), 409 included (never `Conflict`), and
+> `ActionRejected('This schedule no longer exists.')` for a 404. The schedule `GET schedules/{id}` also maps a 404 to
+> that message, and the enable `PATCH schedules` maps a 4xx to `ActionRejected('The cloud refused to turn it on.')`.
+
 ### 5.4 List controller
 
 - `reload()`: takes a new generation (`++_generation`) and a reload number (`++_reloads`, a counter only reloads
