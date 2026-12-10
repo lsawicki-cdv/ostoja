@@ -244,7 +244,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - Steps: implement it, choosing the decoder by function and, for 40, by channel type.
   - Done when: the tests pass.
 
-- [ ] **T9: Fake cloud: SRPC server, register, packs, ping**
+- [x] **T9: Fake cloud: SRPC server, register, packs, ping**
   - Traces: design §5.8 Fake cloud and live suite (Fake cloud); §8 Fake cloud row; §3 Constraints (Session)
   - Files:
     - new: `packages/supla_fake_cloud/lib/src/srpc_server.dart` (its own encoder and decoder) and

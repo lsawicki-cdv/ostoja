@@ -63,6 +63,17 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the constants belong in the existing proto file.
   - Files: `apps/mobile/lib/entry/adapters/srpc/srpc_values.dart`, `apps/mobile/lib/entry/adapters/srpc/srpc_proto.dart`, `apps/mobile/test/unit/adapters/srpc/srpc_values_test.dart`
 
+- T9
+  - Planned: the files listed in the task's wrapped `Files:` lines; `start(srpc:, srpcActivityTimeout:,
+    srpcUnregisteredTimeout:)` and the `srpcPort` getter.
+  - Done: the same files, plus three small additions the tests and `serve.dart` need: a `srpcRefusalHold` start
+    parameter (default 2 s, the design's hold on a refused register; tests inject zero), a `srpcCerts` getter (the
+    generated certificate paths, so a client can trust the test CA) and an `srpc-ca:` line from `serve.dart --srpc`
+    with the CA path. Logged also because plan-sync did not match the wrapped `Files:` lines and denied the commit.
+    CI run (`ubuntu-latest`, needs `openssl`): pushed with this commit; the coordinator cannot read Actions, so the engineer checks the run on the `live-updates` branch.
+  - Why: the hold is in design section 3 and must not slow every refusal test; a client needs the CA to connect.
+  - Files: `packages/supla_fake_cloud/lib/src/srpc_server.dart`, `packages/supla_fake_cloud/lib/src/test_certs.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/supla_fake_cloud.dart`, `packages/supla_fake_cloud/bin/serve.dart`, `packages/supla_fake_cloud/test/srpc_server_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -99,6 +110,10 @@ Reads: docs/sdd/plan/live-updates.md
   the feature review to weigh against untrusted input (S1)
 - T8 code review 1 · Minor 2 — srpc_values.dart dimmer `brightness` not clamped to 0–100 — noted, not fixed: left for
   the feature review, as Minor 1
+- T9 code review 1 · Minor 1 — server.dart `start` leaves the certificate temp directory behind if a later bind
+  throws, or if `serve.dart` is killed — noted, not fixed: test tooling only
+- T9 code review 1 · Minor 2 — srpc_server.dart register result leaves group and scene counts, flags at 0 and a
+  constant ClientID — noted, not fixed: the client reads none of them
 
 ## Summary
 

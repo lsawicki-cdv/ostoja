@@ -5,7 +5,9 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'history.dart';
+import 'srpc_server.dart';
 import 'state.dart';
+import 'test_certs.dart';
 
 /// Fake Supla Cloud on 127.0.0.1; `/api/3/*` mimics the cloud, `/_control/*`
 /// lets tests steer it.
@@ -18,6 +20,9 @@ class FakeSuplaCloud {
     this._email,
     this._password,
     this._advertiseUrl,
+    this._srpc,
+    this.srpcCerts,
+    this._certsDir,
   ) {
     _server.listen(_handle);
   }
@@ -29,10 +34,18 @@ class FakeSuplaCloud {
   final String? _email;
   final String? _password;
   final String? _advertiseUrl;
+  final SrpcServer? _srpc;
+  final Directory? _certsDir;
+
+  /// The test certificates of the SRPC server, when it runs; they live in a
+  /// temporary directory removed by [close].
+  final TestCerts? srpcCerts;
   bool _revoked = false;
   int? _failStatus;
   Duration _failDelay = Duration.zero;
 
+  /// With [srpc] the cloud also serves SRPC over TLS on [srpcPort], with
+  /// certificates [srpcCerts] made by `openssl`.
   static Future<FakeSuplaCloud> start({
     required String token,
     List<String>? scopes,
@@ -41,15 +54,43 @@ class FakeSuplaCloud {
     String? email,
     String? password,
     String? advertiseUrl,
-  }) async => FakeSuplaCloud._(
-    await HttpServer.bind(InternetAddress.loopbackIPv4, port),
-    token,
-    scopes,
-    CloudState(fixturesDir ?? await defaultFixturesDir()),
-    email,
-    password,
-    advertiseUrl,
-  );
+    bool srpc = false,
+    Duration srpcActivityTimeout = srpcRealActivityTimeout,
+    Duration srpcUnregisteredTimeout = srpcRealUnregisteredTimeout,
+    Duration srpcRefusalHold = srpcRealRefusalHold,
+  }) async {
+    final state = CloudState(fixturesDir ?? await defaultFixturesDir());
+    SrpcServer? server;
+    TestCerts? certs;
+    Directory? certsDir;
+    if (srpc) {
+      certsDir = await Directory.systemTemp.createTemp('fake_cloud_srpc');
+      certs = await generateTestCerts(certsDir);
+      server = await SrpcServer.start(
+        state: state,
+        context: SecurityContext()
+          ..useCertificateChain(certs.serverCert)
+          ..usePrivateKey(certs.serverKey),
+        email: email,
+        password: password,
+        activityTimeout: srpcActivityTimeout,
+        unregisteredTimeout: srpcUnregisteredTimeout,
+        refusalHold: srpcRefusalHold,
+      );
+    }
+    return FakeSuplaCloud._(
+      await HttpServer.bind(InternetAddress.loopbackIPv4, port),
+      token,
+      scopes,
+      state,
+      email,
+      password,
+      advertiseUrl,
+      server,
+      certs,
+      certsDir,
+    );
+  }
 
   // The cloud's scope names a personal token may carry.
   static const _scopeNames = {
@@ -110,13 +151,20 @@ class FakeSuplaCloud {
   InternetAddress get address => _server.address;
   int get port => _server.port;
   String get url => 'http://127.0.0.1:$port';
+
+  /// The SRPC server's port; null unless started with `srpc: true`.
+  int? get srpcPort => _srpc?.port;
   String get _advertised => _advertiseUrl ?? url;
 
   /// Replaces a channel's stored schedule, as another client would.
   void setSchedule(int channelId, Map<String, dynamic> schedule) =>
       _state.setSchedule(channelId, schedule);
 
-  Future<void> close() => _server.close(force: true);
+  Future<void> close() async {
+    await _srpc?.close();
+    await _server.close(force: true);
+    await _certsDir?.delete(recursive: true);
+  }
 
   Future<void> _handle(HttpRequest req) async {
     try {
