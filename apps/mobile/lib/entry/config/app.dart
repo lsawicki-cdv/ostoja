@@ -161,6 +161,11 @@ class _OstojaAppState extends State<OstojaApp> {
       } on Object {
         // Best effort.
       }
+      try {
+        await widget.liveIdentityStore.clearIdentity();
+      } on Object {
+        // Best effort.
+      }
     }
     // The navigator exists only after the first frame.
     if (_navigator.currentState == null) {

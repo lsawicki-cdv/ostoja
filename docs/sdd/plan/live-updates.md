@@ -511,7 +511,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     error (or rethrow it so `PollController` counts it); keep `_channels` as `applyLive` left it.
   - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
 
-- [ ] **T21: Untrusted live values, a stale identity, and doc wording**
+- [x] **T21: Untrusted live values, a stale identity, and doc wording**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/adapters/srpc/srpc_values.dart`,
     `apps/mobile/test/unit/adapters/srpc/srpc_values_test.dart`, `apps/mobile/lib/entry/config/app.dart`,

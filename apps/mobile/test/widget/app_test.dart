@@ -586,6 +586,13 @@ void main() {
     expect(store.clears, 1);
   });
 
+  appTest('unreadable store clears the live identity too', (tester) async {
+    store.loadFails = true;
+    liveStore.identity = identity();
+    await pump(tester);
+    expect(liveStore.identity, isNull);
+  });
+
   appTest('unreadable store still opens sign-in when clear fails', (
     tester,
   ) async {

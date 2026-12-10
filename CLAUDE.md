@@ -122,8 +122,8 @@ connected and every listed channel is covered it sets `PollController.slow`, so 
 10 s. The covered functions are 130, 140, 300, 110, 950, 40, 42, 45 and 180; thermostats are not covered and keep
 polling. `OstojaApp` requires `liveIdentityStore`, `liveRegistrationFactory` and `liveSourceFactory`; `main.dart` loads
 the CA asset and builds both with one `SuplaSrpcClient.suplaContext`. A refused login (`LiveRefused`, e.g. the client
-app was deleted in the web UI) or a TLS failure turns SRPC off (polling) until sign-out and a new e-mail sign-in, or
-until the app restarts. `architecture_test.dart` also forbids `dart:io` in `domain/` and `use_cases/`.
+app was deleted in the web UI) keeps SRPC off until sign-out and a new e-mail sign-in; only TLS and protocol failures
+retry after an app restart. `architecture_test.dart` also forbids `dart:io` in `domain/` and `use_cases/`.
 
 `test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
 `package:http` or `entry/`, and `domain/` may not import `use_cases/`.

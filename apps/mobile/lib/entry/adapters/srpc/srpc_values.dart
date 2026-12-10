@@ -33,7 +33,10 @@ ChannelState? decodeSrpcValue({
         shutPercent: position >= 0 && position <= 100 ? position : null,
       );
     case ChannelFunction.dimmer:
-      return LightState(on: value[5] != 0, brightness: value[0]);
+      return LightState(
+        on: value[5] != 0,
+        brightness: value[0] <= 100 ? value[0] : null,
+      );
     case ChannelFunction.thermometer:
       return switch (channelType) {
         srpcChannelTypeThermometer ||
@@ -58,7 +61,7 @@ ChannelState? decodeSrpcValue({
 }
 
 // -273 is "no reading".
-double? _temperature(double v) => v <= -273 ? null : v;
+double? _temperature(double v) => v.isFinite && v > -273 ? v : null;
 
 // A negative humidity (-1) is "no reading".
 double? _humidity(ByteData data) {

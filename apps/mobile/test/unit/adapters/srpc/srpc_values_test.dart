@@ -131,6 +131,30 @@ void main() {
     );
   });
 
+  test('dimmer: brightness above 100 is no reading, on/off stays', () {
+    expect(
+      _decode(ChannelFunction.dimmer, _bytes([101, 0, 0, 0, 0, 1])),
+      const LightState(on: true),
+    );
+    expect(
+      _decode(ChannelFunction.dimmer, _bytes([100, 0, 0, 0, 0, 1])),
+      const LightState(on: true, brightness: 100),
+    );
+  });
+
+  test('a non-finite thermometer double is no reading', () {
+    for (final v in [double.nan, double.infinity, double.negativeInfinity]) {
+      expect(
+        _decode(
+          ChannelFunction.thermometer,
+          _double(v),
+          srpcChannelTypeThermometer,
+        ),
+        const ClimateState(),
+      );
+    }
+  });
+
   test('a function outside coverage returns null', () {
     expect(_decode(ChannelFunction.pumpSwitch, _bytes([1])), isNull);
     expect(_decode(ChannelFunction.rgbLighting, _bytes([1])), isNull);
