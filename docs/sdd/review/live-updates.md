@@ -56,6 +56,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/lib/entry/adapters/srpc/srpc_proto.dart`, `apps/mobile/lib/entry/adapters/srpc/srpc_frame.dart`, `apps/mobile/test/unit/adapters/srpc/srpc_frame_test.dart`
 
+- T8
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files, plus the four channel type constants for function 40 added to `srpc_proto.dart`, as the
+    dispatch prompt directed. Logged because plan-sync did not match the wrapped `Files:` lines and denied the commit.
+  - Why: plan-sync denial; the constants belong in the existing proto file.
+  - Files: `apps/mobile/lib/entry/adapters/srpc/srpc_values.dart`, `apps/mobile/lib/entry/adapters/srpc/srpc_proto.dart`, `apps/mobile/test/unit/adapters/srpc/srpc_values_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -88,6 +95,10 @@ Reads: docs/sdd/plan/live-updates.md
   one 10 KB frame
 - T7 code review 1 · Minor 2 — the decoder is not reusable after a `LiveProtocolError` — noted, not fixed: the session
   ends on that error
+- T8 code review 1 · Minor 1 — srpc_values.dart `_temperature` lets a NaN double through — noted, not fixed: left for
+  the feature review to weigh against untrusted input (S1)
+- T8 code review 1 · Minor 2 — srpc_values.dart dimmer `brightness` not clamped to 0–100 — noted, not fixed: left for
+  the feature review, as Minor 1
 
 ## Summary
 

@@ -222,7 +222,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     3. Incremental decoder over a `BytesBuilder`.
   - Done when: the tests pass, and the header is present.
 
-- [ ] **T8: SRPC value decoders**
+- [x] **T8: SRPC value decoders**
   - Traces: design §5.3 Adapter (`srpc_values.dart`, Online flag), §5.4 Covered kinds (the "Taken from SRPC, rule"
     column); §3 Constraints (Data: function 40 by channel type)
   - Files: new `apps/mobile/lib/entry/adapters/srpc/srpc_values.dart`; new

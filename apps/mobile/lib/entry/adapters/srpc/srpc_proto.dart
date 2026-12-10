@@ -37,6 +37,14 @@ const srpcResultCodeTrue = 3;
 // available.
 const srpcOnline = 1;
 
+// Channel types (SUPLA_CHANNELTYPE_*) whose value layout function 40 depends
+// on. DS18B20 and THERMOMETER carry a double; HUMIDITYSENSOR and
+// HUMIDITYANDTEMPSENSOR carry two int32, temperature then humidity, both x 1000.
+const srpcChannelTypeThermometerDs18b20 = 3000;
+const srpcChannelTypeThermometer = 3034;
+const srpcChannelTypeHumiditySensor = 3036;
+const srpcChannelTypeHumidityAndTempSensor = 3038;
+
 // TCS_SuplaRegisterClient_D: Email[256], Password[64], AuthKey[16], GUID[16],
 // Name[201], SoftVer[21], ServerName[65].
 const srpcEmailSize = 256;
