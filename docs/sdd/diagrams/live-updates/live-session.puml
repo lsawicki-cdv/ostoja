@@ -1,5 +1,5 @@
 @startuml
-title live-updates: live values while the app is in the foreground (ADR-0020)
+title live-updates: live values while the app is in the foreground (ADR-0021)
 participant "App lifecycle" as life
 participant "LiveController" as live
 participant "WatchLiveValues" as watch

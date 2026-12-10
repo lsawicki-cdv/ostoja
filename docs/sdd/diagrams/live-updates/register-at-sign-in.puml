@@ -1,5 +1,5 @@
 @startuml
-title live-updates: register this install for SRPC at e-mail sign-in (ADR-0020)
+title live-updates: register this install for SRPC at e-mail sign-in (ADR-0021)
 participant "SignInScreen" as screen
 participant "SignInController" as ctrl
 participant "SignInWithPassword" as signin
@@ -18,7 +18,7 @@ alt account host fails the sign-in host rule
 else host passes
 reg -> reg : guid, authKey = Random.secure() 16 + 16 bytes
 reg -> srpc : register(identity{host, email, guid, authKey}, password, "Ostoja · <install id>")
-srpc -> cloud : TLS connect identity.host:2016 (system CAs, host name; 20 s deadline)
+srpc -> cloud : TLS connect identity.host:2016 (Supla CA only, host name; 20 s deadline)
 srpc -> cloud : REGISTER_CLIENT_D (email, authKey, guid, name, password)
 alt result TRUE
   cloud --> srpc : REGISTER_CLIENT_RESULT_D

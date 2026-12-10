@@ -1,5 +1,5 @@
 @startuml
-title live-updates: components (approach B, ADR-0005; ADR-0020)
+title live-updates: components (approach B, ADR-0005; ADR-0021)
 !include <C4/C4_Component>
 Person(user, "User")
 System_Ext(rest, "Supla Cloud REST", "HTTPS /api/3/")
@@ -25,7 +25,7 @@ Rel(live, list, "applyLive, slow")
 Rel(list, apply, "Uses")
 Rel(srpc, ports, "Implements LiveRegistration, LiveChannelSource")
 Rel(store, ports, "Implements LiveIdentityStore")
-Rel(srpc, srpcsrv, "REGISTER_CLIENT_D, GET_NEXT, ping; value packs", "TLS 1.2+, verified")
+Rel(srpc, srpcsrv, "REGISTER_CLIENT_D, GET_NEXT, ping; value packs", "TLS 1.2+, verified against Supla CA only")
 Rel(list, restc, "Lists, states (10 s / 60 s), actions")
 Rel(restc, rest, "HTTPS")
 @enduml

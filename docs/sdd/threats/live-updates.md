@@ -1,11 +1,10 @@
 # Threats — live-updates
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-10
-Risk-accepted-by: Łukasz Sawicki · 2026-12-10
-Reads: docs/sdd/design/live-updates.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
+Status: draft
+Revision: 2 (revision 1 approved, risks accepted 2026-12-10; revision 2 follows design revision 2: Supla's CA only)
+Reads: docs/sdd/design/live-updates.md, docs/sdd/spikes/live-updates-srpc-tls.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/email-sign-in.md, docs/adr/0019-gpl-3-licence-and-ported-supla-protocol.md,
-docs/adr/0020-live-values-over-srpc.md, docs/sdd/research/2026-12-10-live-updates/research.md
+docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md, docs/sdd/research/2026-12-10-live-updates/research.md
 
 This is the tier L1 threat discussion of 2026-12-10, between the engineer (Łukasz Sawicki, Tech Lead) and Claude.
 The threats of earlier features (M1's T1–T9, email-sign-in's E1–E7 and the later features') still hold.
@@ -23,7 +22,9 @@ The engineer added no threats.
 Threats named:
 
 - **(S1) A hostile server or a man in the middle on port 2016** feeds crafted frames or reads the session. Covered:
-  - TLS is verified against Android's trusted CAs and the host name, never unverified (G5);
+  - TLS is verified against Supla's CA `SUPLA.ORG CA` only, shipped with the app, with the system roots not loaded,
+    and the host name is checked; never unverified (G5, revision 2). A certificate from any other CA, public ones
+    included, is refused, so a mis-issued public certificate cannot intercept port 2016;
   - every frame is at most 10240 bytes and length-checked before any struct is read;
   - a bad tag, trailer, size, version or truncated struct ends the session (`LiveProtocolError`), and SRPC stays off
     until the next app start;
@@ -68,6 +69,11 @@ Threats named:
     gitleaks hook and CI scan every commit;
   - the fake's test certificate and key are generated into a temporary directory at test time and never committed;
   - the fake SRPC server binds to 127.0.0.1 only (design §5.8).
+
+Revision 2 (2026-12-10): the spike showed the hosted certificate chains only to Supla's private CA, so S1's trust
+rule changes from system CAs to that CA alone. The rest of S1, and S2–S9, are unchanged. Trusting one CA moves the
+trust to Supla's key: whoever holds it can sign for port 2016, as for the official apps; and if Supla replaces the CA,
+SRPC stops (the app polls) until an app update, which is an availability effect, not a new exposure.
 
 Design changes from this discussion: none. The PSP §3 data table is still empty; this feature adds the stored e-mail
 (personal data) and AuthKey (secret).
