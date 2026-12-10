@@ -1,6 +1,8 @@
 # Threats — live-updates
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-10
+Risk-accepted-by: Łukasz Sawicki · 2026-12-10
 Reads: docs/sdd/design/live-updates.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/email-sign-in.md, docs/adr/0019-gpl-3-licence-and-ported-supla-protocol.md,
 docs/adr/0020-live-values-over-srpc.md, docs/sdd/research/2026-12-10-live-updates/research.md
