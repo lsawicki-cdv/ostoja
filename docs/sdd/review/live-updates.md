@@ -248,7 +248,8 @@ Reads: docs/sdd/plan/live-updates.md
   swallows its error, so `Unauthorized` and the 3-error back-off are masked — added as T20
 - Feature review 1 · Important 2 — design change: channel_list_controller.dart:203 `applyLive` passes the whole list
   to `tracker.onRefresh`, so an unrelated push confirms "pending" on a channel with no fresh data (gates, locks,
-  shutters) — design change pending
+  shutters) — design revision 3 approved
+  2026-12-10 by Łukasz Sawicki; added as T22
 - Feature review 1 · Minor 1 — srpc_values.dart:61 NaN and ±Infinity temperatures pass through (S1) — added as T21
 - Feature review 1 · Minor 2 — srpc_values.dart:36 dimmer brightness not limited to 0–100, unlike REST (S1) — added
   as T21

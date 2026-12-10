@@ -528,3 +528,21 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     4. CLAUDE.md: a `LiveRefused` keeps SRPC off until sign-out and a new e-mail sign-in; only TLS and protocol
        failures retry after an app restart.
   - Done when: the tests pass and `just check` is green.
+
+- [ ] **T22: Pending is confirmed only by real data for its channel**
+  - Traces: design §5.5 Values (revision 3), §8 Unit row, §10 "Pending confirmation (revision 3)"; feature review
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`,
+    `apps/mobile/test/unit/entry/channel_list_controller_test.dart`.
+  - Test first, with `fake_async`:
+    - a pending `Open` on a gate and a pending `Shut` on a shutter stay pending after a push that carries only a
+      thermometer;
+    - a push that carries the shutter confirms its pending `Shut`, and an unchanged channel in a pack where another
+      channel changed confirms its own pending action;
+    - a poll that started after an action, and was dropped because a push replaced the list, confirms that action
+      from its fetched channels without overwriting the pushed list;
+    - a poll dropped by `reload()` still leaves the tracker alone (channel-writes §5.4).
+  - Steps:
+    1. `applyLive` passes to `tracker.onRefresh` only the channels whose ids are in `values`.
+    2. A poll dropped because `applyLive` replaced the list passes its fetched channels to `tracker.onRefresh` with
+       its own `startedAt` (T20 already makes it handle its error); a poll dropped by a reload does neither.
+  - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
