@@ -208,8 +208,9 @@ a row that disagrees is dropped from the covered list, not adjusted to fit.
 | `LightState` | 180 (dimmer) | `on` = onOff byte ≠ 0; `brightness` = brightness byte (0–100) | `batteryLevel`, `whiteTemperature`, `hue`, `colorBrightness` | medium (`on`) |
 
 Everything else is not covered and keeps REST values: pump and heat-or-cold-source switches (960, 970: REST may
-leave `on` unknown, SRPC cannot), thermostats, colour and white-temperature lights, facade blinds and other covers, gates, garage doors, locks, valves, binary and scalar sensors, tanks, meters and impulse
-counters. A covered list in the list keeps the 60 s cadence; one uncovered channel anywhere in the list keeps 10 s.
+leave `on` unknown, SRPC cannot), thermostats, colour and white-temperature lights, facade blinds and other covers,
+gates, garage doors, locks, valves, binary and scalar sensors, tanks, meters and impulse counters. A list whose
+channels are all covered polls every 60 s; one uncovered channel anywhere in the list keeps it at 10 s.
 The live test (§5.8) compares each covered channel's SRPC state with its REST state, so a wrong mapping shows there
 before the list grows in later work.
 
@@ -223,9 +224,10 @@ before the list grows in later work.
   - **Start.** On the list's first successful load, and on resume, it subscribes to `WatchLiveValues(account,
     functions)` with the functions of `list.channels`. When a later load changes the set of channel ids or functions,
     it cancels and resubscribes.
-  - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would change,
-    `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces `_channels` (so a poll that started before it drops its result, as a reload already does,
-    and the next poll refreshes again), and calls `tracker.onRefresh(fresh, startedAt: ++_generation)`; it does not
+  - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would
+    change, `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces
+    `_channels` (so a poll that started before it drops its result, as a reload already does, and the next poll
+    refreshes again), and calls `tracker.onRefresh(fresh, startedAt: ++_generation)`; it does not
     touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update and
     slow with it.
   - **Cadence.** On `LiveConnected` it sets `list.poll.slow` to true when every channel in `list.channels` is of a
@@ -353,6 +355,8 @@ Approach B (clean architecture, ADR-0005), unchanged:
 - **Freshness.** Before: values up to 10 s old. Now: covered values arrive as the cloud pushes them.
 - **Sign-out.** Before: cleared token and history. Now: also the live identity, and a failure to clear it is
   reported like a token failure; the client app stays in the account.
+- **"Other server" accounts.** With a typed sign-in server, an account whose cloud host differs from the typed host
+  never registers for SRPC (the stricter host rule, §5.2) and keeps polling.
 - **Disabled client.** A client app deleted or disabled in the web UI makes every later login fail with `LiveRefused`;
   SRPC stays off on every start until the user signs out and signs in with e-mail again.
 - **Network.** The app now also opens TCP 2016 to the cloud host in the foreground. A network that blocks it leaves
