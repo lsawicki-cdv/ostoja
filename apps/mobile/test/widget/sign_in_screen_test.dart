@@ -403,8 +403,10 @@ void main() {
   });
 
   group('e-mail mode', () {
-    Finder sendTo(String host) =>
-        find.text('Your e-mail and password will be sent to $host.');
+    Finder sendTo(String host) => find.text(
+      'Your e-mail and password will be sent to $host. For live updates, '
+      "your password is also sent once to your account's Supla server.",
+    );
     Finder signInButton() => find.widgetWithText(FilledButton, 'Sign in');
     bool enabled(WidgetTester t) =>
         t.widget<FilledButton>(signInButton()).onPressed != null;

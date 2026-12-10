@@ -428,7 +428,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        passes the store to `SignOut`. This replaces T5's no-op.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T16: Sign-in registers live updates; the new sign-in line**
+- [x] **T16: Sign-in registers live updates; the new sign-in line**
   - Traces: design §5.2 (`SignInController` calls `RegisterLiveUpdates`), §5.7 Sign-in screen; G3; threat S3; §8
     Widget row (sign-in)
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `sign_in_screen.dart`,

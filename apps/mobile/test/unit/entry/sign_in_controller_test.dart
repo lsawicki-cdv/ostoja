@@ -10,6 +10,9 @@ import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
 
+import 'package:ostoja_mobile/use_cases/register_live_updates.dart';
+
+import '../use_cases/fake_live.dart';
 import '../use_cases/fake_password_sign_in.dart';
 
 class _Store implements AccessTokenStore {
@@ -59,6 +62,7 @@ void main() {
   late _RecordingApi api;
   late List<CloudAccount> signedIn;
   late int built;
+  late FakeLiveRegistration live;
 
   setUp(() {
     store = _Store();
@@ -69,6 +73,7 @@ void main() {
     );
     signedIn = [];
     built = 0;
+    live = FakeLiveRegistration();
   });
 
   SignInController make({Uri? server}) {
@@ -81,6 +86,11 @@ void main() {
         return api;
       },
       defaultSignInServer: server ?? Uri.parse(cloudUrl),
+      registerLiveUpdates: () => RegisterLiveUpdates(
+        live,
+        FakeLiveIdentityStore(),
+        FakeInstallStore(),
+      ),
       onSignedIn: signedIn.add,
     );
     addTearDown(c.dispose);
@@ -130,6 +140,51 @@ void main() {
       await Future.wait([first, second]);
       expect(built, 1);
       expect(api.passwords, hasLength(1));
+    });
+  });
+
+  group('live updates', () {
+    test('registers after sign-in, with the typed credentials', () async {
+      final c = filled();
+      await c.signInWithPassword();
+      expect(live.calls, hasLength(1));
+      expect(live.calls.single.password, 'pw');
+      expect(live.calls.single.identity.email, 'a@b.test');
+      expect(live.calls.single.identity.host, 'cloud.example.test');
+      expect(c.password, '');
+      expect(signedIn, hasLength(1));
+    });
+
+    for (final failure in <Object>[
+      const LiveRefused(1),
+      const NotReachable('x'),
+      const LiveProtocolError(),
+      StateError('pw'),
+    ]) {
+      test('${failure.runtimeType} still signs in, with no error', () async {
+        live.error = failure;
+        final c = filled();
+        await c.signInWithPassword();
+        expect(signedIn, hasLength(1));
+        expect(c.error, isNull);
+        expect(c.password, '');
+        expect(api.closes, 1);
+      });
+    }
+
+    test('a failed sign-in never registers', () async {
+      api.signInError = const SignInRefused(SignInRefusal.wrongCredentials);
+      await filled().signInWithPassword();
+      expect(live.calls, isEmpty);
+    });
+
+    test('token sign-in never registers', () async {
+      final c = make()
+        ..setToken(token)
+        ..decode();
+      await c.confirm();
+      expect(signedIn, hasLength(1));
+      expect(live.calls, isEmpty);
     });
   });
 

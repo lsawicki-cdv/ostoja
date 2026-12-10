@@ -117,6 +117,14 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: code review 1 · Minor 2; the CA asset test and the fake's test certificates call `openssl`.
   - Files: `docs/development-setup.md`
 
+- T16
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit. The controller's `registerLiveUpdates` factory is optional (null skips registration), so the
+    other sign-in controller tests and goldens need no change.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/test/unit/entry/sign_in_controller_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -201,6 +209,12 @@ Reads: docs/sdd/plan/live-updates.md
   fixed in T15
 - T15 code review 1 · Minor 1 — the asset test asserted the issuer line twice — fixed in T15
 - T15 code review 1 · Minor 2 — docs/development-setup.md did not name `openssl` — fixed in T15
+- T16 code review 1 · Minor 1 — app.dart:42 and sign_in_controller_test.dart:13 imports out of order — noted, not
+  fixed: `just check` and the analyzer accept them
+- T16 code review 1 · Minor 2 — no test pins the busy state during the registration wait — noted, not fixed: `busy`
+  stays true until registration ends, so `canSignIn` blocks a second tap
+- T16 code review 1 · Minor 3 — the tests imply rather than check that registration runs before `onSignedIn` —
+  noted, not fixed: the code awaits registration first
 
 ## Summary
 

@@ -39,6 +39,7 @@ import '../../use_cases/save_access_token.dart';
 import '../../use_cases/save_schedule.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
+import '../../use_cases/register_live_updates.dart';
 import '../../use_cases/watch_live_values.dart';
 import '../adapters/supla_cloud_rest_client.dart';
 import '../flutter/channels/channel_list_controller.dart';
@@ -189,6 +190,11 @@ class _OstojaAppState extends State<OstojaApp> {
       store: widget.store,
       passwordSignInFactory: widget.passwordSignInFactory,
       defaultSignInServer: widget.defaultSignInServer,
+      registerLiveUpdates: () => RegisterLiveUpdates(
+        widget.liveRegistrationFactory(),
+        widget.liveIdentityStore,
+        widget.store,
+      ),
       onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(
