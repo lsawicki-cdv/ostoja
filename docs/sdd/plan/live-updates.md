@@ -62,7 +62,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
 
 ## Tasks
 
-- [ ] **T1: Relicense the repository to GPL-3.0-or-later**
+- [x] **T1: Relicense the repository to GPL-3.0-or-later**
   - Traces: design G6, §5.9 Licence and docs; ADR-0019
   - Files:
     - `LICENSE` (replaced by the GPL-3.0 text from gnu.org);
