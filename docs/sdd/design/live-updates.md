@@ -1,9 +1,9 @@
 # Design — live-updates
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-10
-Revision: 2 (revision 1 approved 2026-12-10; revision 2 trusts only Supla's CA on port 2016, after spike
-live-updates-srpc-tls)
+Status: draft
+Revision: 3 (revision 1 approved 2026-12-10; revision 2 trusts only Supla's CA on port 2016, after spike
+live-updates-srpc-tls, approved 2026-12-10 by Łukasz Sawicki; revision 3 confirms pending actions only for the
+channels a push carries, after the feature review)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-10-live-updates/research.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/99-verification.md,
@@ -248,8 +248,9 @@ before the list grows in later work.
   - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would
     change, `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces
     `_channels` (so a poll that started before it drops its result, as a reload already does, and the next poll
-    refreshes again), and calls `tracker.onRefresh(fresh, startedAt: ++_generation)`; it does not
-    touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update and
+    refreshes again), and calls `tracker.onRefresh(pushed, startedAt: ++_generation)`, where `pushed` holds only the
+    channels whose ids are in `values` and whose function is covered (revision 3; revision 2 passed the whole list,
+    so the pre-action REST state of every other channel counted as fresh); it does not touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update and
     slow with it.
   - **Cadence.** On `LiveConnected` it sets `list.poll.slow` to true when every channel in `list.channels` is of a
     covered kind, and re-evaluates after each load. On `LiveStopped`, on pause and on dispose it sets it to false.
@@ -388,6 +389,12 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
 - **Live suite.** Gains an opt-in SRPC test that keeps `~/.config/ostoja-live-srpc.json`; its first run registers a
   client app on the test account (one e-mail).
 - **Fake cloud and CI.** The fake gains an SRPC server; `just check` needs `openssl`.
+- **Pending confirmation (revision 3).** Before (revision 2): a push confirmed "pending" on any channel, because the
+  whole list went to `tracker.onRefresh`. A gate, lock, garage door or shutter whose rule always confirms (ADR-0013
+  kinds) lost "pending" within a second after an unrelated push. Now: only the channels the push carried can be
+  confirmed by it; the others wait for their own push or the next poll, as before this feature. Relied on by
+  `PendingTracker` and the "Not confirmed by the device" message; consequence: "pending" lasts until real data for
+  that channel arrives.
 - **App contents.** The app ships Supla's CA certificate as an asset (revision 2).
 - **SRPC trust (revision 2).** Before (revision 1, ADR-0020): verified against Android's trusted CAs and the host
   name. Now (ADR-0021): verified against `SUPLA.ORG CA` only, system roots not loaded, host name still checked.
