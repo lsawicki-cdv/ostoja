@@ -74,6 +74,15 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: the hold is in design section 3 and must not slow every refusal test; a client needs the CA to connect.
   - Files: `packages/supla_fake_cloud/lib/src/srpc_server.dart`, `packages/supla_fake_cloud/lib/src/test_certs.dart`, `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/supla_fake_cloud.dart`, `packages/supla_fake_cloud/bin/serve.dart`, `packages/supla_fake_cloud/test/srpc_server_test.dart`
 
+- T11
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files, plus `packages/supla_fake_cloud/lib/src/test_certs.dart`: the test server certificate no
+    longer lists `IP:127.0.0.1`, only `DNS:localhost`. Logged also because plan-sync did not match the wrapped
+    `Files:` lines and denied the commit.
+  - Why: with the IP in the certificate, connecting by `127.0.0.1` verified, so the task's host-name mismatch test
+    could not fail; nothing else used the IP name.
+  - Files: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart`, `apps/mobile/lib/entry/config/app_version.dart`, `apps/mobile/test/integration/supla_srpc_client_test.dart`, `apps/mobile/test/unit/adapters/srpc/srpc_context_test.dart`, `apps/mobile/test/unit/entry/app_version_test.dart`, `packages/supla_fake_cloud/lib/src/test_certs.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to

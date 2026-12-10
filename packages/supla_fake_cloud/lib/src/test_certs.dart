@@ -44,7 +44,7 @@ Future<TestCerts> generateTestCerts(Directory dir) async {
   await ca('other-ca', '/CN=Ostoja Other Test CA');
   await File(path('server.ext')).writeAsString(
     'basicConstraints=CA:FALSE\n'
-    'subjectAltName=DNS:localhost,IP:127.0.0.1\n',
+    'subjectAltName=DNS:localhost\n',
   );
   await openssl([
     'req', '-new', '-newkey', 'rsa:2048', '-nodes', //
