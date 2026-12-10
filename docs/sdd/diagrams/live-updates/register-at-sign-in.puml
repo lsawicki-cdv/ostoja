@@ -4,7 +4,7 @@ participant "SignInScreen" as screen
 participant "SignInController" as ctrl
 participant "SignInWithPassword" as signin
 participant "RegisterLiveUpdates" as reg
-participant "SecureAccessTokenStore\n(LiveIdentityStore)" as store
+participant "SecureLiveIdentityStore\n(LiveIdentityStore)" as store
 participant "SuplaSrpcClient\n(LiveRegistration)" as srpc
 participant "Supla Cloud\n(REST, SRPC :2016)" as cloud
 
@@ -12,20 +12,24 @@ screen -> ctrl : signIn(server, email, password)
 ctrl -> signin : call(server, email, password)
 signin -> cloud : webapp-auth, create PAT (unchanged)
 signin --> ctrl : CloudAccount
-ctrl -> reg : call(account, email, password)
+ctrl -> reg : call(account, signInServer, email, password)
+alt account host fails the sign-in host rule
+  reg --> ctrl : return (no registration, app polls)
+else host passes
 reg -> reg : guid, authKey = Random.secure() 16 + 16 bytes
-reg -> srpc : register(account, identity, password, "Ostoja · <install id>")
-srpc -> cloud : TLS connect host:2016 (system CAs, host name)
+reg -> srpc : register(identity{host, email, guid, authKey}, password, "Ostoja · <install id>")
+srpc -> cloud : TLS connect identity.host:2016 (system CAs, host name; 20 s deadline)
 srpc -> cloud : REGISTER_CLIENT_D (email, authKey, guid, name, password)
 alt result TRUE
   cloud --> srpc : REGISTER_CLIENT_RESULT_D
-  srpc --> reg : ok (connection closed, password zeroed)
-  reg -> store : save(email, guid, authKey)
+  srpc --> reg : ok (connection closed, password bytes zeroed)
+  reg -> store : saveIdentity(host, email, guid, authKey)
 else refused, TLS or network error
   cloud --> srpc : error code / failure
   srpc --> reg : LiveRefused / NotReachable / LiveProtocolError
   reg --> ctrl : throws (nothing saved)
   ctrl -> ctrl : swallow: sign-in stays successful, app polls
+end
 end
 ctrl -> ctrl : clear password
 ctrl -> screen : onSignedIn(account)

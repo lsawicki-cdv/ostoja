@@ -30,4 +30,4 @@ the protocol structures and relicense (2026-12-10).
 - Earlier designs' statements that Ostoja copies no Supla code stay true for those features; the repository-wide
   Apache-2.0 statement is superseded (live-updates design §11).
 - The licence change cannot be undone for code already released under GPL-3.0-or-later.
-- Not legal advice was obtained; the decision rests on the research's facts.
+- No legal advice was obtained; the decision rests on the research's facts.
