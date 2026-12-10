@@ -154,6 +154,14 @@ class FakeSuplaCloud {
 
   /// The SRPC server's port; null unless started with `srpc: true`.
   int? get srpcPort => _srpc?.port;
+
+  /// Test hook: sends a frame with [callId] and an empty body to every
+  /// registered SRPC client.
+  void sendRawSrpc(int callId) => _srpc?.sendRaw(callId);
+
+  /// Test hook: pings the SRPC server has received.
+  int get srpcPingsReceived => _srpc?.pingsReceived ?? 0;
+
   String get _advertised => _advertiseUrl ?? url;
 
   /// Replaces a channel's stored schedule, as another client would.

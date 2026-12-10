@@ -4,14 +4,47 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/channel_function.dart';
+import 'package:ostoja_mobile/domain/entities/channel_state.dart';
+import 'package:ostoja_mobile/domain/entities/live_event.dart';
 import 'package:ostoja_mobile/domain/entities/live_identity.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
+import 'package:ostoja_mobile/entry/adapters/srpc/srpc_frame.dart';
 import 'package:ostoja_mobile/entry/adapters/srpc/supla_srpc_client.dart';
 import 'package:supla_fake_cloud/supla_fake_cloud.dart';
 
 const _token = 'fake-test-token.aHR0cDovL2xvY2FsaG9zdA';
 const _email = 'srpc@ostoja.test';
 const _password = 'correct horse';
+
+/// Collects a stream's events and waits for one that matches.
+class _Events {
+  _Events(Stream<LiveEvent> stream) {
+    sub = stream.listen(list.add, onDone: () => done = true);
+  }
+
+  late final StreamSubscription<LiveEvent> sub;
+  final list = <LiveEvent>[];
+  bool done = false;
+
+  Future<void> until(bool Function() test) async {
+    final end = DateTime.now().add(const Duration(seconds: 8));
+    while (!test()) {
+      if (DateTime.now().isAfter(end)) fail('timed out; got $list');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+
+  Future<LiveStopped> stopped() async {
+    await until(() => list.any((e) => e is LiveStopped));
+    return list.whereType<LiveStopped>().single;
+  }
+
+  /// Every value seen so far, the latest per channel id.
+  Map<int, ({ChannelState state, bool online})> get latest => {
+    for (final e in list.whereType<LiveValues>()) ...e.values,
+  };
+}
 
 void main() {
   late FakeSuplaCloud cloud;
@@ -212,5 +245,237 @@ void main() {
         expect(e.toString(), isNot(contains(s)));
       }
     }
+  });
+
+  group('watch', () {
+    late List<Map<String, dynamic>> rest;
+    late Map<int, ChannelFunction> functions;
+
+    Future<void> loadRest() async {
+      final req = await http.getUrl(
+        Uri.parse('${cloud.url}/api/3/channels?include=state'),
+      );
+      req.headers.set('authorization', 'Bearer $_token');
+      final res = await req.close();
+      rest = (jsonDecode(await res.transform(utf8.decoder).join()) as List)
+          .cast<Map<String, dynamic>>();
+      functions = {
+        for (final c in rest)
+          c['id'] as int: ChannelFunction.fromId(c['functionId'] as int),
+      };
+    }
+
+    // A registered identity, as sign-in leaves it.
+    Future<void> registered() async {
+      await client().register(identity(), _password, 'Ostoja · test');
+    }
+
+    Future<void> startCloud({
+      Duration activity = const Duration(seconds: 120),
+    }) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        email: _email,
+        password: _password,
+        srpc: true,
+        srpcRefusalHold: Duration.zero,
+        srpcActivityTimeout: activity,
+      );
+    }
+
+    _Events watch([SuplaSrpcClient? c]) {
+      final e = _Events(
+        (c ?? client()).watch(identity(), 'Ostoja · test', functions),
+      );
+      addTearDown(e.sub.cancel);
+      return e;
+    }
+
+    int idOf(int function) =>
+        rest.firstWhere((c) => c['functionId'] == function)['id'] as int;
+
+    setUp(() async {
+      await registered();
+      await loadRest();
+    });
+
+    test(
+      'first events: connected, then covered values equal the fixture',
+      () async {
+        final e = watch();
+        await e.until(() => e.latest.length >= 10);
+        expect(e.list.first, isA<LiveConnected>());
+        final covered = {
+          for (final c in rest)
+            if ([
+              40,
+              42,
+              45,
+              110,
+              130,
+              140,
+              180,
+              300,
+              950,
+            ].contains(c['functionId']))
+              c['id'] as int,
+        };
+        final got = e.latest;
+        expect(got.keys.toSet(), covered);
+        for (final c in rest.where((c) => covered.contains(c['id']))) {
+          final id = c['id'] as int;
+          final s = c['state'] as Map<String, dynamic>;
+          final v = got[id]!;
+          expect(v.online, s['connected'] == true, reason: 'online of $id');
+          if (s['connected'] != true) continue;
+          switch (v.state) {
+            case SwitchState(:final on):
+              expect(on, s['on']);
+            case ShutterState(:final shutPercent):
+              expect(shutPercent, s['shut']);
+            case LightState(:final on, :final brightness):
+              expect(on, s['on']);
+              expect(brightness, s['brightness']);
+            case ClimateState(:final temperature, :final humidity):
+              expect(temperature, (s['temperature'] as num?)?.toDouble());
+              expect(humidity, (s['humidity'] as num?)?.toDouble());
+            default:
+              fail('unexpected kind for $id');
+          }
+        }
+      },
+    );
+
+    test(
+      'a push for a covered switch gives a LiveValues; uncovered none',
+      () async {
+        final e = watch();
+        await e.until(() => e.latest.length >= 10);
+        final uncovered = idOf(420);
+        await control('/srpc/value', {
+          'channelId': uncovered,
+          'state': {'temperatureHeat': 22},
+        });
+        final id = idOf(130);
+        await control('/srpc/value', {
+          'channelId': id,
+          'state': {'on': true},
+        });
+        await e.until(() => (e.latest[id]!.state as SwitchState).on == true);
+        expect(e.latest.containsKey(uncovered), isFalse);
+      },
+    );
+
+    test('a drop ends the stream with NotReachable, retry', () async {
+      final e = watch();
+      await e.until(() => e.list.isNotEmpty);
+      await control('/srpc/drop', {});
+      final stop = await e.stopped();
+      expect(stop.error, isA<NotReachable>());
+      expect(stop.retry, isTrue);
+      await e.until(() => e.done);
+    });
+
+    test('a refused login ends with LiveRefused, no retry', () async {
+      await control('/srpc/refuse', {'code': 9});
+      final e = watch();
+      final stop = await e.stopped();
+      expect(stop.error, isA<LiveRefused>());
+      expect(stop.retry, isFalse);
+      expect(e.list.whereType<LiveConnected>(), isEmpty);
+    });
+
+    test('a certificate from another CA ends with LiveProtocolError', () async {
+      final e = watch(client(ca: cloud.srpcCerts!.otherCaCert));
+      final stop = await e.stopped();
+      expect(stop.error, isA<LiveProtocolError>());
+      expect(stop.retry, isFalse);
+    });
+
+    test('a ping goes out after half the activity timeout', () async {
+      await startCloud(activity: const Duration(seconds: 2));
+      await registered();
+      final e = watch();
+      await e.until(() => e.list.isNotEmpty);
+      await e.until(() => cloud.srpcPingsReceived > 0);
+      expect(e.list.whereType<LiveStopped>(), isEmpty);
+    });
+
+    test('an unknown call id is skipped and the session goes on', () async {
+      final e = watch();
+      await e.until(() => e.latest.length >= 10);
+      cloud.sendRawSrpc(9999);
+      final id = idOf(140);
+      await control('/srpc/value', {
+        'channelId': id,
+        'state': {'on': true},
+      });
+      await e.until(() => (e.latest[id]!.state as SwitchState).on == true);
+      expect(e.list.whereType<LiveStopped>(), isEmpty);
+    });
+
+    group('against a server that goes quiet', () {
+      late SecureServerSocket server;
+      final sockets = <Socket>[];
+      var closedByClient = Completer<void>();
+
+      setUp(() async {
+        sockets.clear();
+        closedByClient = Completer<void>();
+        server = await SecureServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+          SecurityContext()
+            ..useCertificateChain(cloud.srpcCerts!.serverCert)
+            ..usePrivateKey(cloud.srpcCerts!.serverKey),
+        );
+        server.listen((s) {
+          sockets.add(s);
+          var answered = false;
+          s.listen(
+            (_) {
+              if (answered) return;
+              answered = true;
+              final result = Uint8List(27);
+              ByteData.sublistView(result)
+                ..setInt32(0, 3, Endian.little)
+                ..setUint8(20, 1) // activity timeout, seconds
+                ..setUint8(21, 23);
+              s.add(
+                encodeSrpcFrame(SrpcFrame(rrId: 1, callId: 96, data: result)),
+              );
+            },
+            onDone: closedByClient.complete,
+            onError: (_) {},
+          );
+        });
+        addTearDown(() async {
+          for (final s in sockets) {
+            s.destroy();
+          }
+          await server.close();
+        });
+      });
+
+      test('silence over twice the timeout ends with NotReachable', () async {
+        final e = watch(client(port: server.port));
+        await e.until(() => e.list.isNotEmpty);
+        expect(e.list.first, isA<LiveConnected>());
+        final started = DateTime.now();
+        final stop = await e.stopped();
+        final took = DateTime.now().difference(started);
+        expect(stop.error, isA<NotReachable>());
+        expect(stop.retry, isTrue);
+        expect(took, greaterThan(const Duration(milliseconds: 1500)));
+      });
+
+      test('cancelling the subscription closes the socket', () async {
+        final e = watch(client(port: server.port));
+        await e.until(() => e.list.isNotEmpty);
+        await e.sub.cancel();
+        await closedByClient.future.timeout(const Duration(seconds: 3));
+      });
+    });
   });
 }

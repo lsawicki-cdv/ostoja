@@ -74,6 +74,9 @@ class SrpcServer {
   /// The result code of the next register, once; null for the normal answer.
   int? refuseNext;
 
+  /// Pings received from registered clients since the start or [reset].
+  int pingsReceived = 0;
+
   /// Names of the registered clients.
   List<String> get clientNames => [for (final c in _clients.values) c.name];
 
@@ -89,6 +92,14 @@ class SrpcServer {
     _clients.clear();
     registrationOpen = false;
     refuseNext = null;
+    pingsReceived = 0;
+  }
+
+  /// Sends a frame with [callId] and an empty body to every registered client.
+  void sendRaw(int callId) {
+    for (final conn in _connections) {
+      conn.push(callId, Uint8List(0));
+    }
   }
 
   /// Sends the current value of channel [id] to every registered client.
@@ -404,6 +415,7 @@ class _Connection {
         if (data.length != _registerDSize || _registered) return;
         await _registerClient(rr, data);
       case _callPing when _registered:
+        _server.pingsReceived++;
         final now = DateTime.now().microsecondsSinceEpoch;
         final bd = ByteData(16)
           ..setInt64(0, now ~/ 1000000, Endian.little)

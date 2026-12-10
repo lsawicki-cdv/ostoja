@@ -416,6 +416,30 @@ void main() {
     expect(f!.data.length, 16, reason: 'TSDC_SuplaPingServerResult');
   });
 
+  test('srpcPingsReceived counts pings', () async {
+    final c = await connect();
+    await register(c, password: _password, guid: 14);
+    expect(cloud.srpcPingsReceived, 0);
+    c.send(_ping, const []);
+    _Frame? f;
+    do {
+      f = await c.next();
+    } while (f != null && f.callId != _pingResult);
+    expect(cloud.srpcPingsReceived, 1);
+  });
+
+  test('sendRawSrpc sends an empty frame with that call id', () async {
+    final c = await connect();
+    await register(c, password: _password, guid: 15);
+    cloud.sendRawSrpc(9999);
+    _Frame? f;
+    do {
+      f = await c.next();
+    } while (f != null && f.callId != 9999);
+    expect(f, isNotNull);
+    expect(f!.data, isEmpty);
+  });
+
   test('an unregistered connection is closed', () async {
     await cloud.close();
     cloud = await start(unregistered: const Duration(milliseconds: 300));
