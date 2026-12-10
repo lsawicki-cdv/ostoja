@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/live_identity.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
+import '../../domain/repositories/live_identity_store.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/password_sign_in.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
@@ -227,7 +229,7 @@ class _OstojaAppState extends State<OstojaApp> {
     final history = _history!;
     _history = null;
     try {
-      await SignOut(widget.store, history)();
+      await SignOut(widget.store, const _NoLiveIdentityStore(), history)();
     } on Object {
       // Leave the list anyway; the token must not stay usable on screen.
     }
@@ -471,4 +473,16 @@ class _SignedInState extends State<_SignedIn> {
       ),
     );
   }
+}
+
+/// Placeholder until the secure store is wired in.
+class _NoLiveIdentityStore implements LiveIdentityStore {
+  const _NoLiveIdentityStore();
+
+  @override
+  Future<LiveIdentity?> loadIdentity() async => null;
+  @override
+  Future<void> saveIdentity(LiveIdentity identity) async {}
+  @override
+  Future<void> clearIdentity() async {}
 }

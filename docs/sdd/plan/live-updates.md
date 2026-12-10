@@ -165,7 +165,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     3. Write the fakes.
   - Done when: the tests pass, and `sign_in_with_password_test.dart` passes unchanged.
 
-- [ ] **T5: `SignOut` clears the live identity**
+- [x] **T5: `SignOut` clears the live identity**
   - Traces: design §5.2 Use cases (`SignOut`); G4; threats S2, S4
   - Files: `apps/mobile/lib/use_cases/sign_out.dart`, `apps/mobile/lib/entry/config/app.dart` (constructor call
     only, with the store passed in from T15; until then a no-op `LiveIdentityStore` in `app.dart`), and
