@@ -439,6 +439,153 @@ void main() {
     },
   );
 
+  group('controls', () {
+    Future<(int, String)> call(
+      String method,
+      String path, [
+      Object? body,
+    ]) async {
+      final req = await http.openUrl(method, Uri.parse('${cloud.url}$path'));
+      if (body != null) {
+        req.headers.contentType = ContentType.json;
+        req.write(jsonEncode(body));
+      }
+      final res = await req.close();
+      return (res.statusCode, await res.transform(utf8.decoder).join());
+    }
+
+    Future<Map<String, dynamic>> channel(int function) async {
+      final req = await http.getUrl(
+        Uri.parse('${cloud.url}/api/3/channels?include=state'),
+      );
+      req.headers.set('authorization', 'Bearer $_token');
+      final res = await req.close();
+      return (jsonDecode(await res.transform(utf8.decoder).join()) as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((c) => c['functionId'] == function);
+    }
+
+    Future<Map<String, dynamic>> restState(int id) async {
+      final req = await http.getUrl(
+        Uri.parse('${cloud.url}/api/3/channels/states'),
+      );
+      req.headers.set('authorization', 'Bearer $_token');
+      final res = await req.close();
+      final body = jsonDecode(await res.transform(utf8.decoder).join()) as Map;
+      return ((body['states'] as List).firstWhere((s) => s['id'] == id)
+              as Map)['state']
+          as Map<String, dynamic>;
+    }
+
+    Future<_Frame> nextCall(_Conn c, int callId) async {
+      for (;;) {
+        final f = await c.next();
+        expect(f, isNotNull, reason: 'connection closed');
+        if (f!.callId == callId) return f;
+        if (f.callId != _getNext) c.send(_getNext, const []);
+      }
+    }
+
+    test('value pushes a value update and changes the REST state', () async {
+      final c = await connect();
+      await register(c, password: _password, guid: 20);
+      final shutter = await channel(110);
+      final id = shutter['id'] as int;
+      final (status, _) = await call('POST', '/_control/srpc/value', {
+        'channelId': id,
+        'state': {'shut': 40},
+      });
+      expect(status, 204);
+      final f = await nextCall(c, 171);
+      expect(f.data.length, 23);
+      expect(_i32(f.data, 1), id);
+      expect(f.data[5], 1, reason: 'online');
+      expect(f.data[6], 40);
+      expect((await restState(id))['shut'], 40);
+    });
+
+    test('value with a relay state encodes on', () async {
+      final c = await connect();
+      await register(c, password: _password, guid: 21);
+      final id = (await channel(130))['id'] as int;
+      await call('POST', '/_control/srpc/value', {
+        'channelId': id,
+        'state': {'on': true},
+      });
+      final f = await nextCall(c, 171);
+      expect(_i32(f.data, 1), id);
+      expect(f.data[6], 1);
+      expect((await restState(id))['on'], true);
+    });
+
+    test('value for an unknown channel is 404', () async {
+      final (status, _) = await call('POST', '/_control/srpc/value', {
+        'channelId': 999999,
+        'state': {'on': true},
+      });
+      expect(status, 404);
+    });
+
+    test('drop closes every SRPC connection', () async {
+      final a = await connect();
+      await register(a, password: _password, guid: 22);
+      final b = await connect();
+      await register(b, password: _password, guid: 23);
+      final (status, _) = await call('POST', '/_control/srpc/drop');
+      expect(status, 204);
+      for (final c in [a, b]) {
+        _Frame? f;
+        do {
+          f = await c.next();
+        } while (f != null);
+        expect(c.closed, isTrue);
+      }
+    });
+
+    test('refuse makes the next register answer the code', () async {
+      await call('POST', '/_control/srpc/refuse', {'code': 9});
+      final c = await connect();
+      expect(_i32(await register(c, password: _password, guid: 24), 0), 9);
+      final d = await connect();
+      expect(
+        _i32(await register(d, password: _password, guid: 24), 0),
+        _resultTrue,
+      );
+    });
+
+    test('registration open lets a new GUID in without a password', () async {
+      await call('POST', '/_control/srpc/registration', {'open': true});
+      final c = await connect();
+      expect(_i32(await register(c, guid: 25), 0), _resultTrue);
+    });
+
+    test('clients lists the registered names', () async {
+      final c = await connect();
+      await register(c, password: _password, guid: 26);
+      final (status, body) = await call('GET', '/_control/srpc/clients');
+      expect(status, 200);
+      expect(jsonDecode(body), ['Test client']);
+    });
+
+    test('reset clears the controls and the clients', () async {
+      await call('POST', '/_control/srpc/refuse', {'code': 9});
+      await call('POST', '/_control/srpc/registration', {'open': true});
+      final first = await connect();
+      await register(first, password: _password, guid: 27); // takes the refusal
+      await call('POST', '/_control/srpc/refuse', {'code': 9});
+      await call('POST', '/_control/reset');
+      final c = await connect();
+      expect(_i32(await register(c, guid: 28), 0), _resultRegistrationDisabled);
+      final d = await connect();
+      expect(
+        _i32(await register(d, password: _password, guid: 29), 0),
+        _resultTrue,
+      );
+      final (_, body) = await call('GET', '/_control/srpc/clients');
+      expect(jsonDecode(body), ['Test client']);
+    });
+  });
+
   group('generateTestCerts', () {
     test('makes files a SecurityContext loads', () async {
       final dir = await Directory.systemTemp.createTemp('certs_test');

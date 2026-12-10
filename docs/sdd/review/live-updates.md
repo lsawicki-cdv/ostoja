@@ -114,6 +114,12 @@ Reads: docs/sdd/plan/live-updates.md
   throws, or if `serve.dart` is killed — noted, not fixed: test tooling only
 - T9 code review 1 · Minor 2 — srpc_server.dart register result leaves group and scene counts, flags at 0 and a
   constant ClientID — noted, not fixed: the client reads none of them
+- T10 code review 1 · Minor 1 — server.dart `value` route: `cast<String, dynamic>()` and ignored state keys — noted,
+  not fixed: JSON keys are strings; a test fake
+- T10 code review 1 · Minor 2 — srpc_server_test.dart has no test for 404 without `srpc: true` or for `reset` keeping
+  connections — noted, not fixed: not in the plan
+- T10 code review 1 · Minor 3 — srpc_server.dart `pushValue` `firstWhere` has no `orElse` — noted, not fixed: the
+  route checks the channel first
 
 ## Summary
 

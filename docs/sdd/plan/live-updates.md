@@ -270,7 +270,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - Done when: the tests pass. CI's `ubuntu-latest` has `openssl` and `just ci` passes there; the run's link goes
     in the task's review.md entry.
 
-- [ ] **T10: Fake cloud: SRPC test controls**
+- [x] **T10: Fake cloud: SRPC test controls**
   - Traces: design §5.8 Fake cloud and live suite (Controls)
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `lib/src/srpc_server.dart`,
     `test/srpc_server_test.dart`.

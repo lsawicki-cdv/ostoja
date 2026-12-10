@@ -17,6 +17,7 @@ const _callPing = 40;
 const _callPingResult = 50;
 const _callRegisterD = 87;
 const _callRegisterResultD = 96;
+const _callValueUpdateB = 171;
 const _callLocationPack = 140;
 const _callGetNext = 180;
 const _callChannelPackE = 363;
@@ -70,6 +71,35 @@ class SrpcServer {
   /// Whether a new GUID may register without the password.
   bool registrationOpen = false;
 
+  /// The result code of the next register, once; null for the normal answer.
+  int? refuseNext;
+
+  /// Names of the registered clients.
+  List<String> get clientNames => [for (final c in _clients.values) c.name];
+
+  /// Closes every connection.
+  void drop() {
+    for (final c in _connections.toList()) {
+      c.destroy();
+    }
+  }
+
+  /// Back to the start: no clients, registration closed, no pending refusal.
+  void reset() {
+    _clients.clear();
+    registrationOpen = false;
+    refuseNext = null;
+  }
+
+  /// Sends the current value of channel [id] to every registered client.
+  void pushValue(int id) {
+    final c = _channels().firstWhere((c) => c['id'] == id);
+    final item = _valueItem(c, true);
+    for (final conn in _connections) {
+      conn.push(_callValueUpdateB, item);
+    }
+  }
+
   static Future<SrpcServer> start({
     required CloudState state,
     required SecurityContext context,
@@ -110,6 +140,11 @@ class SrpcServer {
       return utf8.decode(d.sublist(at, stop), allowMalformed: true);
     }
 
+    final refusal = refuseNext;
+    if (refusal != null) {
+      refuseNext = null;
+      return _RegisterOutcome(refusal);
+    }
     final email = text(0, 256);
     final password = text(256, 64);
     final authKey = d.sublist(320, 336);
@@ -420,6 +455,10 @@ class _Connection {
       final (c, d) = _queue.removeAt(0);
       _send(c, 0, d);
     }
+  }
+
+  void push(int call, Uint8List data) {
+    if (_registered) _send(call, 0, data);
   }
 
   void _send(int call, int rr, Uint8List data) {

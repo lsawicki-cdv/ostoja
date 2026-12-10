@@ -211,6 +211,7 @@ class FakeSuplaCloud {
     switch (parts) {
       case ['reset']:
         _state.reset();
+        _srpc?.reset();
         _revoked = false;
         _failStatus = null;
         _failDelay = Duration.zero;
@@ -236,6 +237,29 @@ class FakeSuplaCloud {
         final ms = body['ms'];
         if (ms is! int || ms < 0) throw Rejected(400);
         _state.setSceneRunning(int.parse(id), ms);
+      case ['srpc', 'value']:
+        final body = await _json(req);
+        final id = body['channelId'];
+        final value = body['state'];
+        if (id is! int || value is! Map) throw Rejected(400);
+        final srpc = _srpc ?? (throw Rejected(404));
+        final state = _state.states[id]?['state'] as Map<String, dynamic>?;
+        if (state == null) throw Rejected(404);
+        state.addAll(value.cast<String, dynamic>());
+        srpc.pushValue(id);
+      case ['srpc', 'drop']:
+        (_srpc ?? (throw Rejected(404))).drop();
+      case ['srpc', 'refuse']:
+        final code = (await _json(req))['code'];
+        if (code is! int) throw Rejected(400);
+        (_srpc ?? (throw Rejected(404))).refuseNext = code;
+      case ['srpc', 'registration']:
+        final open = (await _json(req))['open'];
+        if (open is! bool) throw Rejected(400);
+        (_srpc ?? (throw Rejected(404))).registrationOpen = open;
+      case ['srpc', 'clients']:
+        _send(req, 200, (_srpc ?? (throw Rejected(404))).clientNames);
+        return;
       case ['devices', final id, 'offline']:
         _state.setOffline(int.parse(id));
       default:
