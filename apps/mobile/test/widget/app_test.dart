@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,8 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/entities/live_event.dart';
+import 'package:ostoja_mobile/domain/entities/live_identity.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
@@ -32,6 +35,7 @@ import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
 import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_cloud_schedule_repository.dart';
 import '../unit/use_cases/fake_history.dart';
+import '../unit/use_cases/fake_live.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
 import '../support/channel_actions.dart';
@@ -207,6 +211,8 @@ void main() {
   late List<CloudAccount> created;
   late List<CloudAccount> closed;
   late List<FakeHistoryStore> histories;
+  late FakeLiveIdentityStore liveStore;
+  late FakeLiveChannelSource liveSource;
 
   setUp(() {
     store = MemoryStore();
@@ -217,12 +223,17 @@ void main() {
     created = [];
     closed = [];
     histories = [];
+    liveStore = FakeLiveIdentityStore();
+    liveSource = FakeLiveChannelSource();
   });
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
+        liveIdentityStore: liveStore,
+        liveRegistrationFactory: FakeLiveRegistration.new,
+        liveSourceFactory: () => liveSource,
         historyStoreFactory: () {
           final h = FakeHistoryStore();
           histories.add(h);
@@ -286,6 +297,52 @@ void main() {
     await tester.pump();
     expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
     expect(created, isEmpty);
+  });
+
+  LiveIdentity identity() => LiveIdentity(
+    host: 'cloud.example.test',
+    email: 'a@example.test',
+    guid: Uint8List(16),
+    authKey: Uint8List(16),
+  );
+
+  int switchesOn(WidgetTester tester) => tester
+      .widgetList<Switch>(find.byType(Switch))
+      .where((s) => s.value)
+      .length;
+
+  appTest('list shows a pushed value without a poll', (tester) async {
+    store.account = account;
+    liveStore.identity = identity();
+    await pump(tester);
+    expect(liveSource.calls, hasLength(1));
+    expect(switchesOn(tester), 1);
+    final lists = client.lists;
+    liveSource.stream.add(const LiveConnected());
+    liveSource.stream.add(
+      const LiveValues({1: (state: SwitchState(on: true), online: true)}),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(switchesOn(tester), 2);
+    expect(client.lists, lists);
+  });
+
+  appTest('an install with no identity never calls the source', (tester) async {
+    store.account = account;
+    await pump(tester);
+    expect(find.text('Lamp'), findsOneWidget);
+    expect(liveSource.calls, isEmpty);
+  });
+
+  appTest('sign-out clears the live identity', (tester) async {
+    store.account = account;
+    liveStore.identity = identity();
+    await pump(tester);
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(liveStore.clears, 1);
+    expect(liveStore.identity, isNull);
   });
 
   appTest('stored account opens the channel list', (tester) async {
