@@ -1,6 +1,8 @@
 # Threats — live-updates
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-10
+Risk-accepted-by: Łukasz Sawicki · 2026-12-10
 Revision: 2 (revision 1 approved, risks accepted 2026-12-10; revision 2 follows design revision 2: Supla's CA
 only)
 Reads: docs/sdd/design/live-updates.md, docs/sdd/spikes/live-updates-srpc-tls.md,
