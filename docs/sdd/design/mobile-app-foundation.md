@@ -50,6 +50,8 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by live-updates design §11 · 2026-12-10: live-updates adds SRPC live values for e-mail sign-ins
 > (ADR-0020).
+>
+> Superseded by live-updates plan T23 · 2026-12-10: ADR-0021 supersedes ADR-0020.
 
 ## 3. Constraints
 
@@ -80,6 +82,8 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by live-updates design §11 · 2026-12-10: REST v3, plus SRPC over TLS on port 2016 for live values
 > (ADR-0020).
+>
+> Superseded by live-updates plan T23 · 2026-12-10: ADR-0021 supersedes ADR-0020.
 >
 > Superseded by live-updates design §11 · 2026-12-10: the repository is GPL-3.0-or-later; live-updates ports
 > Supla's protocol definitions and also uses SRPC (ADR-0019).
@@ -304,8 +308,15 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 > Superseded by channel-writes design §11 · 2026-12-03: there are five domain errors: `Conflict` (409 on a write) is
 > added, and `ActionRejected` also covers any other 4xx on a write (channel-writes design §5.2, §5.3).
 >
+> Superseded by live-updates plan T23 · 2026-12-10: there are now seven domain errors; `LiveRefused` and
+> `LiveProtocolError` extend `DomainError`, REST never raises them, and the exhaustive switches show no banner for them.
+>
 > Superseded by channel-writes design §11 · 2026-12-03: while a reload is pending the poll runs `listChannels`
 > instead, and a poll whose list was replaced while it ran drops its result (channel-writes design §5.4).
+>
+> Superseded by live-updates plan T23 · 2026-12-10: a poll whose list `applyLive` replaced keeps the pushed list but
+> still passes its fetched channels to `tracker.onRefresh` and handles its error; only a poll dropped by `reload()`
+> drops its result silently.
 >
 > Superseded by email-sign-in design §11 · 2026-12-06: the user signs in with e-mail and password, from which the app
 > creates its own PAT, or pastes a PAT. For e-mail sign-in the user confirms the sign-in server; the account's cloud
@@ -323,6 +334,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 >
 > Superseded by live-updates design §11 · 2026-12-10: the channel list polls every 10 s, or every 60 s while SRPC is
 > connected and every listed channel is covered (live-updates design §5.5).
+>
+> Superseded by live-updates plan T23 · 2026-12-10: after an action the cadence returns to 10 s, or 60 s while SRPC is
+> connected and every channel is covered.
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
@@ -418,6 +432,9 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 > Superseded by channel-writes design §11 · 2026-12-03: `Conflict` is a fifth domain error; the use cases also
 > include `CheckSavedToken`, `RenameChannel` and `SaveSchedule` (channel-writes design §6).
 >
+> Superseded by live-updates plan T23 · 2026-12-10: there are now seven domain errors; `LiveRefused` and
+> `LiveProtocolError` extend `DomainError`, REST never raises them, and the exhaustive switches show no banner for them.
+>
 > Superseded by email-sign-in design §11 · 2026-12-06: also `PasswordSignIn` (port), `SignInWithPassword` (use case)
 > and `SuplaPasswordSignInClient` (adapter) (email-sign-in design §6).
 >
@@ -501,6 +518,9 @@ report reads as the broken behaviour.
 
 None block M1. Roadmap-level questions (AURATON Box server field, Mill models, porting GPL-2.0 protocol code) are
 tracked in [docs/roadmap.md][roadmap].
+
+> Superseded by live-updates plan T23 · 2026-12-10: the GPL-2.0 porting question is answered by ADR-0019
+> (GPL-3.0-or-later, ported `proto.h`).
 
 ## 10. Behaviour changes and consequences
 

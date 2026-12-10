@@ -312,6 +312,10 @@ Reads: docs/sdd/plan/live-updates.md
 - Branch check 1 · Minor 6 — mobile-app-foundation §9 still lists the GPL question as open — added as T23
 - Branch check 1 · Minor 7 — "REST API v3 only" and "Trust boundaries. Unchanged" in other features' §3 and §7 —
   noted, not fixed: each is still true for its own feature
+- T23 code review 1 · Minor 1 — CLAUDE.md:54-56 one rewrapped line is 154 characters — noted, not fixed: no effect;
+  CLAUDE.md is not an approved artifact
+- T23 code review 1 · Minor 2 — the §2 and §3 ADR-0021 notes do not say what holds now — noted, not fixed: the
+  earlier §11 notes under them say it, and ADR-0021 is linked
 
 ## Summary
 

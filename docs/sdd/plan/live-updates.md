@@ -547,7 +547,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        its own `startedAt` (T20 already makes it handle its error); a poll dropped by a reload does neither.
   - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
 
-- [ ] **T23: Notes in mobile-app-foundation design; CLAUDE.md error count**
+- [x] **T23: Notes in mobile-app-foundation design; CLAUDE.md error count**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`, `CLAUDE.md`.
   - Steps (each note in the plan-task form of templates/common.md "Superseded statements", dated 2026-12-10, written

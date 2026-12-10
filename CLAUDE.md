@@ -52,9 +52,9 @@ The app (`apps/mobile/lib`) follows Clean Architecture (approach B, ADR-0005), w
 library beyond `ChangeNotifier`:
 
 - `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
-  by the channel's function, ADR-0007), the five domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
-  `ActionRejected`, `Conflict`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
-  `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
+  by the channel's function, ADR-0007), the seven domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
+  `ActionRejected`, `Conflict`, `LiveRefused`, `LiveProtocolError`) and the ports (`ChannelRepository`, whose
+  `channelStates` takes the channels' functions, `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token
   into a `CloudAccount` before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
   unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password. It checks
