@@ -286,7 +286,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - Steps: implement the controls next to the existing `/_control/` routes.
   - Done when: the tests pass.
 
-- [ ] **T11: `SuplaSrpcClient`: connect, trust and register**
+- [x] **T11: `SuplaSrpcClient`: connect, trust and register**
   - Traces: design §5.3 Adapter (Connect, Register, Errors); G5; threats S1, S3; §8 Integration row (trust part)
   - Files:
     - new: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart` (`SuplaSrpcClient` implementing

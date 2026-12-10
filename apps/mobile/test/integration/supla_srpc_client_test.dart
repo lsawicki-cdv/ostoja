@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -108,6 +109,68 @@ void main() {
       ).register(identity(host: '127.0.0.1'), _password, 'n'),
       throwsA(isA<NotReachable>()),
     );
+  });
+
+  test('a handshake that finishes after the deadline sends nothing', () async {
+    final stall = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final held = <Socket>[];
+    final upstreams = <Socket>[];
+    stall.listen(held.add);
+    addTearDown(() async {
+      for (final s in [...held, ...upstreams]) {
+        s.destroy();
+      }
+      await stall.close();
+    });
+    await expectLater(
+      client(
+        port: stall.port,
+        deadline: const Duration(milliseconds: 300),
+      ).register(identity(), _password, 'late'),
+      throwsA(isA<NotReachable>()),
+    );
+    // Let the handshake go on to the real server after the deadline.
+    final up = await Socket.connect(
+      InternetAddress.loopbackIPv4,
+      cloud.srpcPort!,
+    );
+    upstreams.add(up);
+    final late = held.single;
+    late.listen(up.add, onError: (_) {});
+    up.listen(late.add, onError: (_) {});
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    expect(await clients(), isEmpty);
+  });
+
+  test('a password over 63 bytes is refused before connecting', () async {
+    final long = 'ż' * 32; // 64 bytes
+    await expectLater(
+      client(port: 1).register(identity(), long, 'n'),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
+  test('a long client name is cut on a character boundary', () async {
+    final name = '${'a' * 199}żż'; // 200 usable bytes: ż would be cut in half
+    await client().register(identity(), _password, name);
+    final got = (await clients()).single as String;
+    expect(got, 'a' * 199);
+  });
+
+  test('a failed send leaves no unobserved error', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((s) => s.destroy());
+    final errors = <Object>[];
+    await runZonedGuarded(() async {
+      try {
+        await client(port: server.port).register(identity(), _password, 'n');
+      } on Object {
+        // expected
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }, (e, _) => errors.add(e));
+    expect(errors, isEmpty);
   });
 
   test('a closed port gives NotReachable', () async {

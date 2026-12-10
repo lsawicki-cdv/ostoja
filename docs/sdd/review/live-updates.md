@@ -129,6 +129,17 @@ Reads: docs/sdd/plan/live-updates.md
   connections — noted, not fixed: not in the plan
 - T10 code review 1 · Minor 3 — srpc_server.dart `pushValue` `firstWhere` has no `orElse` — noted, not fixed: the
   route checks the channel first
+- T11 code review 1 · Important 1 — supla_srpc_client.dart:57-79 deadline did not stop the work: a late socket
+  leaked and the password could be sent after `NotReachable` — fixed in T11
+- T11 code review 1 · Important 2 — supla_srpc_client.dart:67-68 the result future could fail unobserved — fixed in
+  T11
+- T11 code review 1 · Minor 1 — `put` truncated mid UTF-8 character; a long password was cut silently — fixed in T11
+- T11 code review 1 · Minor 2 — srpc_context_test.dart only asserts the context is not null — noted, not fixed: the
+  integration tests prove which CA is trusted
+- T11 code review 1 · Minor 3 — two separate rethrow clauses — noted, not fixed: valid Dart as written
+- T11 code review 1 · Minor 4 — `_firstFrame` drops frames that follow the result — noted, not fixed: T12's session
+  reads them
+- T11 code review 1 · Minor 5 — the T11 Departures entry is noisy — noted, not fixed: accurate
 
 ## Summary
 

@@ -50,11 +50,20 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
   ) async {
     final context = this.context;
     if (context == null) throw const LiveProtocolError();
+    // A password that does not fit is never sent truncated.
+    if (utf8.encode(password).length > srpcPasswordSize - 1) {
+      throw ArgumentError.value(
+        password.length,
+        'password',
+        'too long for the live-data protocol',
+      );
+    }
     Socket? socket;
     var badCertificate = false;
+    var timedOut = false;
     try {
       await (() async {
-        socket = await SecureSocket.connect(
+        final connected = await SecureSocket.connect(
           identity.host,
           port,
           context: context,
@@ -63,8 +72,16 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
             return false;
           },
         );
-        final result = _firstFrame(socket!, srpcCallRegisterResultD);
-        await _sendRegister(socket!, identity, password, clientName);
+        socket = connected;
+        // The deadline passed while connecting: close, send nothing.
+        if (timedOut) {
+          connected.destroy();
+          throw const NotReachable('The live-data connection failed.');
+        }
+        final result = _firstFrame(connected, srpcCallRegisterResultD)
+          // Observed below, unless the send fails first.
+          ..ignore();
+        await _sendRegister(connected, identity, password, clientName);
         final data = await result;
         if (data.length < srpcRegisterResultDSize) {
           throw const LiveProtocolError();
@@ -72,7 +89,14 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
         final code = ByteData.sublistView(Uint8List.fromList(data))
             .getInt32(srpcRegisterResultCode, Endian.little);
         if (code != srpcResultCodeTrue) throw LiveRefused(code);
-      })().timeout(deadline);
+      })().timeout(
+        deadline,
+        onTimeout: () {
+          timedOut = true;
+          socket?.destroy();
+          throw TimeoutException(null);
+        },
+      );
     } on LiveProtocolError {
       rethrow;
     } on LiveRefused {
@@ -139,8 +163,12 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
     String clientName,
   ) async {
     final data = Uint8List(srpcRegisterClientDSize);
+    // Copies at most size - 1 bytes, never cutting a UTF-8 character.
     void put(int offset, int size, List<int> bytes) {
-      final n = bytes.length < size - 1 ? bytes.length : size - 1;
+      var n = bytes.length < size - 1 ? bytes.length : size - 1;
+      while (n > 0 && n < bytes.length && (bytes[n] & 0xC0) == 0x80) {
+        n--;
+      }
       data.setRange(offset, offset + n, bytes);
     }
 
