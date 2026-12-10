@@ -395,7 +395,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     tests).
   - Done when: the tests pass.
 
-- [ ] **T15: Wiring: Supla CA asset, factories, `OstojaApp`**
+- [x] **T15: Wiring: Supla CA asset, factories, `OstojaApp`**
   - Traces: design §5.3 Adapter (Connect: asset, `rootBundle`), §5.5 (`LiveController` created by `OstojaApp`),
     §5.6, §5.9 (attribution); §8 Widget row "list shows a pushed value"
   - Files:

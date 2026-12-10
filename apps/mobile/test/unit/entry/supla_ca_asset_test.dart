@@ -19,9 +19,10 @@ void main() {
     expect(r.exitCode, 0, reason: '${r.stderr}');
     final out = r.stdout as String;
     final lines = out.split('\n');
-    expect(lines.firstWhere((l) => l.startsWith('subject')), contains('SUPLA.ORG CA'));
-    expect(lines.firstWhere((l) => l.startsWith('issuer')), contains('SUPLA.ORG CA'));
-
+    expect(
+      lines.firstWhere((l) => l.startsWith('subject')),
+      contains('SUPLA.ORG CA'),
+    );
     expect(
       lines.firstWhere((l) => l.startsWith('issuer')),
       contains('SUPLA.ORG CA'),

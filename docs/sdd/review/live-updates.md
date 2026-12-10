@@ -111,6 +111,12 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/assets/certs/supla_org_ca.crt`, `apps/mobile/pubspec.yaml`, `apps/mobile/lib/main.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/unit/entry/supla_ca_asset_test.dart`
 
+- T15 fix
+  - Planned: none
+  - Done: one line in the setup guide saying `openssl` is needed by the tests, and `openssl` added to the apt line.
+  - Why: code review 1 · Minor 2; the CA asset test and the fake's test certificates call `openssl`.
+  - Files: `docs/development-setup.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -191,6 +197,10 @@ Reads: docs/sdd/plan/live-updates.md
 - T14 code review 1 · Minor 1 — `listen` had no `onError` — fixed in T14
 - T14 code review 1 · Minor 2 — resume reset the back-off, beyond design §5.5 — fixed in T14 (dropped)
 - T14 code review 1 · Minor 3 — no tests for a stream ending without `LiveStopped` or for dispose — fixed in T14
+- T15 code review 1 · Important 1 — supla_ca_asset_test.dart was not `dart format` clean, so `just check` failed —
+  fixed in T15
+- T15 code review 1 · Minor 1 — the asset test asserted the issuer line twice — fixed in T15
+- T15 code review 1 · Minor 2 — docs/development-setup.md did not name `openssl` — fixed in T15
 
 ## Summary
 

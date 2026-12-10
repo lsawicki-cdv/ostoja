@@ -17,12 +17,14 @@ sudo usermod -aG kvm "$USER"                  # log out and back in afterwards
 ## 2. Base packages
 
 ```bash
-sudo apt install -y curl git unzip xz-utils zip libglu1-mesa openjdk-21-jdk-headless pipx
+sudo apt install -y curl git unzip xz-utils zip libglu1-mesa openjdk-21-jdk-headless pipx openssl
 pipx ensurepath
 mkdir -p ~/.local/bin ~/.config
 ```
 
 The JDK is needed by `sdkmanager`, `avdmanager` and the Gradle build; Java 21 is what was verified.
+
+`openssl` is needed by the tests: the fake cloud's test certificates and the Supla CA asset test.
 
 ## 3. PATH for every shell
 
