@@ -97,6 +97,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
 
+- T14
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/lib/entry/flutter/live_controller.dart`, `apps/mobile/test/unit/entry/live_controller_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
