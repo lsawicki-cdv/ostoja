@@ -1,6 +1,7 @@
 # Design — live-updates
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-10
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-10-live-updates/research.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/99-verification.md,

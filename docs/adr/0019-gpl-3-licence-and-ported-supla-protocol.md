@@ -1,7 +1,7 @@
 # 0019. GPL-3.0-or-later licence and a ported Supla protocol codec
 
 Date: 2026-12-10
-Status: proposed
+Status: accepted
 Feature: live-updates
 
 ## Context

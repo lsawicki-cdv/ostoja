@@ -1,7 +1,7 @@
 # 0020. Live channel values over SRPC, registered at e-mail sign-in
 
 Date: 2026-12-10
-Status: proposed, supersedes ADR-0018
+Status: accepted, supersedes ADR-0018
 Feature: live-updates
 
 ## Context

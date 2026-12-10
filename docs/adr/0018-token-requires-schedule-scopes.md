@@ -1,7 +1,7 @@
 # 0018. The app's token also needs the schedule scopes
 
 Date: 2026-12-08
-Status: accepted, supersedes ADR-0016
+Status: superseded by ADR-0020
 Feature: cloud-schedules
 
 ## Context

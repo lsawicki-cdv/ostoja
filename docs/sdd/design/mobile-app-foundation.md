@@ -47,6 +47,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: scenes and channel groups are goals of
 > scenes-groups-schedules; cloud schedules move to roadmap M4b.
+>
+> Superseded by live-updates design §11 · 2026-12-10: live-updates adds SRPC live values for e-mail sign-ins
+> (ADR-0020).
 
 ## 3. Constraints
 
@@ -74,6 +77,12 @@ Rust cloud; Mill devices; release signing and store publishing.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018;
 > `schedules_r`/`schedules_rw` list schedules and turn them on and off.
+>
+> Superseded by live-updates design §11 · 2026-12-10: REST v3, plus SRPC over TLS on port 2016 for live values
+> (ADR-0020).
+>
+> Superseded by live-updates design §11 · 2026-12-10: the repository is GPL-3.0-or-later; live-updates ports
+> Supla's protocol definitions and also uses SRPC (ADR-0019).
 
 ## 4. Options considered
 
@@ -183,6 +192,9 @@ ChannelRepository   listChannels() -> List<Channel>
 >
 > Superseded by email-sign-in design §11 · 2026-12-06: `AccessTokenStore` also has `installId()`; a new port
 > `PasswordSignIn` signs in with e-mail and password and manages the account's PATs (email-sign-in design §5.1).
+>
+> Superseded by live-updates design §11 · 2026-12-10: also `LiveIdentityStore`, `LiveRegistration` and
+> `LiveChannelSource` (live-updates design §5.1).
 
 `SuplaCloudRestClient` implements `CloudAccountVerifier` and `ChannelRepository`. The composition root creates one
 `SuplaCloudRestClient` per signed-in `CloudAccount` (at start-up from `AccessTokenStore.load()`, and after sign-in);
@@ -308,6 +320,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 >
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
 > `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
+>
+> Superseded by live-updates design §11 · 2026-12-10: the channel list polls every 10 s, or every 60 s while SRPC is
+> connected and every listed channel is covered (live-updates design §5.5).
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 
@@ -355,6 +370,9 @@ with placeholders; the engineer reviews the diff before committing.
 > Superseded by scenes-groups-schedules plan T21 · 2026-12-08: `scenes.json` and `channel_groups.json`, and the
 > hand-made group-member channels in `channels.json` and `states.json`, were written by hand once to equal
 > `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
+>
+> Superseded by live-updates design §11 · 2026-12-10: it also runs an SRPC `SecureServerSocket` on 127.0.0.1
+> (live-updates design §5.8).
 
 ### 5.5 Feedback loop
 
@@ -406,6 +424,10 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: also `SceneRepository` and `ChannelGroupRepository`,
 > and the use cases `ListScenes`, `RunScene`, `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`
 > (scenes-groups-schedules design §6).
+>
+> Superseded by live-updates design §11 · 2026-12-10: also the ports `LiveIdentityStore`, `LiveRegistration` and
+> `LiveChannelSource`, the use cases `RegisterLiveUpdates`, `WatchLiveValues` and `ApplyLiveValues`, and the
+> adapters `SuplaSrpcClient` and `SecureLiveIdentityStore` (live-updates design §6).
 
 Domain and use cases import no Flutter or HTTP packages. The project uses no dependency-injection or
 state-management library: `main.dart` constructs the adapters and use cases and hands them to the controllers.
@@ -443,6 +465,10 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app requires the eight scopes of ADR-0016.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the app requires the ten scopes of ADR-0018.
+>
+> Superseded by live-updates design §11 · 2026-12-10: inputs also include SRPC frames; a second trust boundary is TLS
+> to the account's cloud on port 2016; secrets also include the stored AuthKey, GUID and e-mail (live-updates design
+> §7).
 
 ## 8. Testing approach
 
