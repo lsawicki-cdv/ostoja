@@ -137,7 +137,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     2. Copy each REST-kept field from the current state when building the new one.
   - Done when: the tests pass.
 
-- [ ] **T4: `RegisterLiveUpdates` and `WatchLiveValues`**
+- [x] **T4: `RegisterLiveUpdates` and `WatchLiveValues`**
   - Traces: design §5.2 Use cases; G3, G4; threats S3, S4, S5
   - Files:
     - new: `apps/mobile/lib/use_cases/register_live_updates.dart` and `watch_live_values.dart`;

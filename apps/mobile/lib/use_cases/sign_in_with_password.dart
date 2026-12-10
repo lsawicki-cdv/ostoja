@@ -22,11 +22,9 @@ class SignInWithPassword {
     final session = await _signIn.signIn(server, email, password);
 
     // The default cloud may only hand out sessions on *.supla.org.
-    if (sameCloud(server, suplaCloud)) {
-      final host = session.baseUrl.host.toLowerCase();
-      if (host != 'cloud.supla.org' && !host.endsWith('.supla.org')) {
-        throw _unexpected;
-      }
+    if (sameCloud(server, suplaCloud) &&
+        !isSuplaOrgHost(session.baseUrl.host)) {
+      throw _unexpected;
     }
 
     final created = await _signIn.createPersonalToken(

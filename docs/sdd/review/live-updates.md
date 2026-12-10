@@ -28,6 +28,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/lib/use_cases/apply_live_values.dart`, `apps/mobile/test/unit/use_cases/apply_live_values_test.dart`
 
+- T4
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/lib/use_cases/decode_cloud_account.dart`, `apps/mobile/lib/use_cases/sign_in_with_password.dart`, `apps/mobile/lib/use_cases/register_live_updates.dart`, `apps/mobile/lib/use_cases/watch_live_values.dart`, `apps/mobile/test/unit/use_cases/register_live_updates_test.dart`, `apps/mobile/test/unit/use_cases/watch_live_values_test.dart`, `apps/mobile/test/unit/use_cases/fake_live.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -47,6 +54,10 @@ Reads: docs/sdd/plan/live-updates.md
 - T3 code review 2 · Minor 1 — apply_live_values.dart:13-36 nested `if`s could be a helper — noted, not fixed:
   optional style
 - T3 code review 2 · Minor 2 — `Channel(...)` copy still duplicated — noted, not fixed: as review 1
+- T4 code review 1 · Minor 1 — register_live_updates_test.dart does not pin `Random.secure()` as the default —
+  noted, not fixed: the code does it, the plan asks only for an injectable `Random`
+- T4 code review 1 · Minor 2 — no test for a sign-in server with cloud.supla.org's host but another port or scheme —
+  noted, not fixed: `sameCloud` covers it
 
 ## Summary
 
