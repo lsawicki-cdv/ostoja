@@ -19,7 +19,7 @@ planned. Next after M3: M3b, sign-in with e-mail and password (engineer's choice
 | M3b | E-mail sign-in | Sign in with the Supla account's e-mail and password instead of pasting a personal access token; the PAT stays as an option. Route chosen: the password is used once against `POST /api/webapp-auth` (1200 s token, no refresh) to create the app's own PAT, and the app then keeps only that PAT (ADR-0015); OAuth and SRPC were not needed, so M5 is not pulled forward (design `docs/sdd/design/email-sign-in.md`) | M3 | Done on branch `email-sign-in`, awaiting merge |
 | M4 | Scenes, channel groups | Run and interrupt scenes, list channel groups and send them one-tap actions (REST, API ≥ 2.4); tabs Channels, Groups and Scenes (design `docs/sdd/design/scenes-groups-schedules.md`, ADR-0016) | M1 | Done on branch `scenes-groups-schedules`, awaiting merge |
 | M4b | Cloud schedules | Schedules list and enable/disable; starting point is research K6 and K7 in `docs/sdd/research/2026-12-06-scenes-groups-schedules/research.md`; fourth tab, ten-scope token (design `docs/sdd/design/cloud-schedules.md`, ADR-0018) | M4 | Done on branch `cloud-schedules` |
-| M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, Access ID login (e-mail login moves to M3b); REST polling stays as fallback | M1 | Planned |
+| M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values, action results, Access ID login (e-mail login moves to M3b); REST polling stays as fallback (design `docs/sdd/design/live-updates.md`) | M1 | Done on branch `live-updates`, awaiting merge |
 | M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 | Planned |
 | M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 | Planned |
 | M8 | Self-hosted Supla | Official `supla-docker` on a home server; register with Autodiscover; switch the AURATON Box; app and live suite pointed at the own instance | M1 | Planned |
@@ -32,5 +32,5 @@ planned. Next after M3: M3b, sign-in with e-mail and password (engineer's choice
 - Does the AURATON Box configuration page (AP mode) have a server-address field? Blocks M8's switch-over plan.
 - Exact Mill models: is the socket Gen3; which purifier (Silent Pro / Compact); is capturing Mill app traffic
   acceptable? Blocks M10.
-- GPL-2.0: will M5, M9 or M11 port Supla protocol code (e.g. `proto.h` structures)? Porting makes that code
-  GPL-2.0; a clean-room implementation from the protocol behaviour keeps Apache-2.0. Decide before M5.
+- ~~GPL-2.0: will M5, M9 or M11 port Supla protocol code?~~ Answered by ADR-0019: M5 ported `proto.h`, so Ostoja is
+  GPL-3.0-or-later.

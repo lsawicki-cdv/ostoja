@@ -482,7 +482,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     3. Write both results into the PR description.
   - Done when: `just ux` passes, and the engineer reports the device check passed.
 
-- [ ] **T19: Docs: CLAUDE.md and roadmap**
+- [x] **T19: Docs: CLAUDE.md and roadmap**
   - Traces: design §5.9 Licence and docs; §10 Behaviour changes
   - Files: `CLAUDE.md`, `docs/roadmap.md`.
   - Test first: none, because these are docs.

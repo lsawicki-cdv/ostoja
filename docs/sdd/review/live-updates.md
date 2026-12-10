@@ -133,6 +133,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/test/live/supla_srpc_live_test.dart`
 
+- T19
+  - Planned: the files listed in the task's `Files:` line.
+  - Done: the same files; no other change. Logged because plan-sync did not match the `Files:` line and denied the
+    commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `CLAUDE.md`, `docs/roadmap.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -233,6 +240,10 @@ Reads: docs/sdd/plan/live-updates.md
 - T17 code review 1 · Minor 5 — `HOME` read without a null check — fixed in T17
 - T17 code review 1 · Minor 6 — `listen` had no `onError` — fixed in T17
 - T17 code review 2 · Minor 1 — Minor 4 of round 1 still open — noted, not fixed: as round 1
+- T19 code review 1 · Minor 1 — docs/roadmap.md M5 row still says "Access ID login" — noted, not fixed: left for
+  the feature review
+- T19 code review 1 · Minor 2 — CLAUDE.md says a refusal or TLS failure turns SRPC off "until the app restarts" —
+  noted, not fixed: matches design §10
 
 ## Summary
 
