@@ -196,7 +196,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - Steps: implement it, writing and deleting the four keys together.
   - Done when: the tests pass.
 
-- [ ] **T7: SRPC protocol constants and frame codec**
+- [x] **T7: SRPC protocol constants and frame codec**
   - Traces: design §5.3 Adapter (`srpc_frame.dart`, `srpc_proto.dart`, Errors: frame rules), §3 Constraints
     (Protocol), §8 first Unit row; G6; threat S1
   - Files:
