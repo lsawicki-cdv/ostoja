@@ -13,7 +13,7 @@ docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/email-sign-in.md, docs
 docs/sdd/design/sensors-meters-icons.md, docs/sdd/threats/scenes-groups-schedules.md,
 docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
 docs/adr/0007-channel-state-sealed-per-kind.md, docs/adr/0008-fl-chart-as-chart-library.md,
-docs/adr/0018-token-requires-schedule-scopes.md
+docs/adr/0018-token-requires-schedule-scopes.md, docs/sdd/design/channel-writes.md
 
 ## 1. Problem
 
@@ -397,15 +397,14 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
 - **Fake cloud and CI.** The fake gains an SRPC server; `just check` needs `openssl`.
 - **Pending confirmation (revision 3).** Before (revision 2): a push confirmed "pending" on any channel, because the
   whole list went to `tracker.onRefresh`. A channel whose pending rule confirms on any refresh (`Reveal`, `Shut`,
-  `Stop`, tilt-only `ShutPartially`, `OpenClose`, and `Open`/`Close` on a non-valve) lost "pending" after an
-  unrelated push, with no fresh data about it. A poll dropped because a push replaced the list also skipped the
-  tracker and swallowed its error. Now: a push confirms only the channels it carries, and a dropped poll still
-  confirms from its fetched channels and still reports its error. So the refresh that follows an action's 202
-  (mobile-app-foundation §5.3 Act) still confirms within the 30 s `PendingTracker` timeout (§5.3 Pending) even when a
-  push lands during it, and a revoked token still signs out at once. Relied on by `PendingTracker`, the "Not
-  confirmed by the device" message, loss-of-access cleanup and channel-writes §5.4 (a dropped poll left the tracker
-  alone; §11); consequence: "pending" clears only on real data for
-  that channel, from a push or a poll.
+  `Stop`, tilt-only `ShutPartially`, `OpenClose`, and `Open`/`Close` on a non-valve) lost "pending" after an unrelated
+  push, with no fresh data about it. A poll dropped because a push replaced the list also skipped the tracker and
+  swallowed its error. Now: a push confirms only the channels it carries, and a dropped poll still confirms from its
+  fetched channels and still reports its error. So the refresh that follows an action's 202 (mobile-app-foundation
+  §5.3 Act) still confirms within the 30 s `PendingTracker` timeout (§5.3 Pending) even when a push lands during it,
+  and a revoked token still signs out at once. Relied on by `PendingTracker`, the "Not confirmed by the device"
+  message, loss-of-access cleanup and channel-writes §5.4 (a dropped poll left the tracker alone; §11); consequence:
+  "pending" clears only on real data for that channel, from a push or a poll.
 - **App contents.** The app ships Supla's CA certificate as an asset (revision 2).
 - **SRPC trust (revision 2).** Before (revision 1, ADR-0020): verified against Android's trusted CAs and the host
   name. Now (ADR-0021): verified against `SUPLA.ORG CA` only, system roots not loaded, host name still checked.
