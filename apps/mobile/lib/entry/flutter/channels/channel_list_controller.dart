@@ -73,6 +73,10 @@ class ChannelListController extends ChangeNotifier {
   // A reload failed: the next poll runs a full load.
   bool _reloadPending = false;
   bool _pruned = false;
+  // The list the last `applyLive` produced; a reload or poll replaces it.
+  List<Channel>? _pushed;
+
+  bool get _replacedByPush => _pushed != null && identical(_channels, _pushed);
 
   /// Null until the first load succeeds.
   List<Channel>? get channels => _channels;
@@ -102,7 +106,8 @@ class ChannelListController extends ChangeNotifier {
       if (!_reloadPending) _banner = null;
       tracker.onRefresh(fresh, startedAt: generation);
     } on DomainError catch (e) {
-      if (!identical(_channels, current)) return;
+      // A poll a reload outlived is stale; one a push outlived still failed.
+      if (!identical(_channels, current) && !_replacedByPush) return;
       _handle(e);
       _notify();
       rethrow;
@@ -199,7 +204,7 @@ class ChannelListController extends ChangeNotifier {
       }
     }
     if (!changed) return;
-    _channels = fresh;
+    _channels = _pushed = fresh;
     tracker.onRefresh(fresh, startedAt: ++_generation);
     _notify();
   }

@@ -498,7 +498,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     2. Roadmap: mark M5 done, and answer the GPL question (ADR-0019).
   - Done when: `just check` is green, and the docs name no host, e-mail or id.
 
-- [ ] **T20: A poll dropped by a pushed value still counts its failure**
+- [x] **T20: A poll dropped by a pushed value still counts its failure**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`,
     `apps/mobile/test/unit/entry/channel_list_controller_test.dart`.

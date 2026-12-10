@@ -261,6 +261,12 @@ Reads: docs/sdd/plan/live-updates.md
   is tested
 - Feature review 1 · Minor 6 — CLAUDE.md says a `LiveRefused` ends at an app restart; a refused client is refused
   again — added as T21
+- T20 code review 1 · Minor 1 — channel_list_controller_test.dart:197-258 the tests use real async with a gated
+  repository, not `fake_async` as the task said — noted, not fixed: no timers are awaited, and they passed every run
+- T20 code review 1 · Minor 2 — channel_list_controller.dart:76 `_pushed` holds the last pushed list alive — noted,
+  not fixed: an identity marker, replaced on the next push
+- T20 code review 1 · Note — a `supla_srpc_client_test.dart` failure on one `just check` run did not recur in 6 runs
+  — noted, watched in the final full runs
 
 ## Summary
 

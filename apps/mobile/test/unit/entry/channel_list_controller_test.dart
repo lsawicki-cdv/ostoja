@@ -194,6 +194,69 @@ void main() {
       expect((controller.channels!.single.state as SwitchState).on, isFalse);
     });
 
+    // Starts a poll, lets a push replace the list, then fails the poll.
+    Future<void> failedPollDroppedBy(
+      void Function() replace,
+      Object error,
+    ) async {
+      repo.gateRefreshes = true;
+      final polling = controller.poll.refreshNow();
+      await settle();
+      replace();
+      repo.error = error;
+      repo.refreshes.last.complete();
+      await polling;
+      await settle();
+    }
+
+    test('a poll dropped by a push still signs out on Unauthorized', () async {
+      await refresh();
+      await failedPollDroppedBy(
+        () => controller.applyLive(pushed(false)),
+        const Unauthorized('revoked'),
+      );
+      expect(unauthorized, ['revoked']);
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    test('a poll dropped by a push still counts NotReachable', () async {
+      await refresh();
+      var on = false;
+      for (var i = 0; i < 3; i++) {
+        expect(controller.poll.interval, const Duration(seconds: 10));
+        await failedPollDroppedBy(
+          () => controller.applyLive(pushed(on)),
+          const NotReachable('x'),
+        );
+        on = !on;
+      }
+      expect(controller.poll.interval, const Duration(seconds: 60));
+      expect(controller.banner, isNotNull);
+      // The last push (false) is kept.
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    test('a poll dropped by a reload with an error changes nothing', () async {
+      await refresh();
+      repo.gateLists = true;
+      repo.gateRefreshes = true;
+      final polling = controller.poll.refreshNow();
+      await settle();
+      final reloading = controller.reload();
+      await settle();
+      repo.lists.single.complete([channel(1, 5)]);
+      await reloading;
+      final kept = controller.channels;
+      repo.error = const Unauthorized('revoked');
+      repo.refreshes.single.complete();
+      await polling;
+      await settle();
+      expect(unauthorized, isEmpty);
+      expect(controller.banner, isNull);
+      expect(identical(controller.channels, kept), isTrue);
+      expect(controller.poll.interval, const Duration(seconds: 10));
+    });
+
     test('a pushed state confirms a pending action', () async {
       await refresh();
       await controller.act(repo.channels.single, const TurnOff());
