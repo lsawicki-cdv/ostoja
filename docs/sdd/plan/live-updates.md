@@ -546,3 +546,5 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     2. A poll dropped because `applyLive` replaced the list passes its fetched channels to `tracker.onRefresh` with
        its own `startedAt` (T20 already makes it handle its error); a poll dropped by a reload does neither.
   - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
+
+Feature review: PASS — 967a910

@@ -139,9 +139,15 @@ Reads: docs/sdd/plan/live-updates.md
     commit.
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `CLAUDE.md`, `docs/roadmap.md`
-- T22: two existing tests in `channel_list_controller_test.dart` now complete their gated poll with a copy of the
-  fake's list (`[...repo.channels]`), because the fake returned the same list instance as `_channels`, so a poll
-  replaced by a push looked unreplaced. Files: apps/mobile/test/unit/entry/channel_list_controller_test.dart
+
+- T22
+  - Planned: existing list and poll tests unchanged.
+  - Done: two existing tests in `channel_list_controller_test.dart` complete their gated `listChannels` with a copy of
+    the fake's list (`[...repo.channels]`) instead of the fake's own list instance.
+  - Why: the fake hands out one list instance, and the controller decides whether its list was replaced by identity;
+    with T22's identity checks a shared instance made the reload look as if nothing had replaced the list. The
+    assertions are unchanged.
+  - Files: `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
 
 ## Findings
 
@@ -277,6 +283,16 @@ Reads: docs/sdd/plan/live-updates.md
   not fixed: `PendingTracker`'s generation rule guarantees it and has its own tests
 - T22 code review 1 · Minor 3 — the comment at channel_list_controller.dart:101-102 is long — noted, not fixed:
   accurate
+- Feature review 2 · Minor 1 — channel_list_controller.dart:79, :104, :114 a poll outlived by a reload and then a
+  push counts as dropped by the push, so its error can re-set a banner the reload cleared — noted, not fixed: rare,
+  the tracker side is guarded by the generation rule, and the next poll corrects the banner
+- Feature review 2 · Minor 2 — channel_list_controller.dart:101-105 a poll dropped by a push that succeeds does not
+  clear an existing banner — noted, not fixed: the design does not specify it; the next kept poll clears it
+- Feature review 2 · Minor 3 — channel_list_controller.dart:195-197 the `applyLive` doc comment says a running poll
+  "drops its result", though since T22 that poll still confirms and reports — noted, not fixed: a one-word
+  comment inaccuracy, no behaviour effect
+- Feature review 2 · Minor 4 — the T22 Departures entry lacked the Planned/Done/Why/Files form and its reason did not
+  fit the changed tests — fixed in the record commit
 
 ## Summary
 
