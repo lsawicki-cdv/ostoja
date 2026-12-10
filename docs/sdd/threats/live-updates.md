@@ -24,6 +24,11 @@ Threats named:
 
 - **(S1) A hostile server or a man in the middle on port 2016** feeds crafted frames or reads the session. Covered:
   - TLS is verified against Android's trusted CAs and the host name, never unverified (G5);
+
+    > Superseded by live-updates design §11 · 2026-12-10: verified against `SUPLA.ORG CA` only, system roots not
+    > loaded, host name checked (design revision 2, ADR-0021); a certificate that fails verification stops SRPC
+    > until the next app start.
+
   - every frame is at most 10240 bytes and length-checked before any struct is read;
   - a bad tag, trailer, size, version or truncated struct ends the session (`LiveProtocolError`), and SRPC stays off
     until the next app start;

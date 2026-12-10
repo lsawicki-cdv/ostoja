@@ -1,7 +1,7 @@
 # 0021. Live channel values over SRPC, trusting only Supla's CA
 
 Date: 2026-12-10
-Status: proposed, supersedes ADR-0020
+Status: accepted, supersedes ADR-0020
 Feature: live-updates
 
 ## Context

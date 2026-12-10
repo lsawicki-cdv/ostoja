@@ -1,6 +1,7 @@
 # Design — live-updates
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-10
 Revision: 2 (revision 1 approved 2026-12-10; revision 2 trusts only Supla's CA on port 2016, after spike
 live-updates-srpc-tls)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-10-live-updates/research.md,
