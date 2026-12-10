@@ -293,6 +293,25 @@ Reads: docs/sdd/plan/live-updates.md
   comment inaccuracy, no behaviour effect
 - Feature review 2 · Minor 4 — the T22 Departures entry lacked the Planned/Done/Why/Files form and its reason did not
   fit the changed tests — fixed in the record commit
+- Branch check 1 · Important 1 — missed annotation: mobile-app-foundation design §5.3 Errors and §6, "five domain
+  errors" — added as T23
+- Branch check 1 · Important 2 — missed annotation: the drop rule in mobile-app-foundation §5.3 Poll and
+  channel-writes §10 — added as T23 and T24
+- Branch check 1 · Important 3 — missed annotation: sensor-history §4 "Apache-2.0 repository" — added as T25
+- Branch check 1 · Important 4 — missed annotation: ADR-0003 Decision, the live suite's credentials — added as T27
+  (not annotated: ADR)
+- Branch check 1 · Important 5 — missed annotation: mobile-app-foundation threats T3, platform TLS — added as T26
+- Branch check 1 · Minor 1 — `OstojaApp`'s three new required parameters have no §10 entry — noted, not fixed: no
+  approved statement becomes false; planned in T15
+- Branch check 1 · Minor 2 — an unreadable saved sign-in now also clears the live identity, not in §10 — noted, not
+  fixed: nothing relied on the old behaviour (T21)
+- Branch check 1 · Minor 3 — the new `DomainError` subtypes have no §10 entry; CLAUDE.md says "five domain errors" —
+  added as T23 (CLAUDE.md)
+- Branch check 1 · Minor 4 — mobile-app-foundation §2 and §3 notes cite superseded ADR-0020 — added as T23
+- Branch check 1 · Minor 5 — mobile-app-foundation §5.3 Act "returns to the 10 s cadence" — added as T23
+- Branch check 1 · Minor 6 — mobile-app-foundation §9 still lists the GPL question as open — added as T23
+- Branch check 1 · Minor 7 — "REST API v3 only" and "Trust boundaries. Unchanged" in other features' §3 and §7 —
+  noted, not fixed: each is still true for its own feature
 
 ## Summary
 

@@ -547,4 +547,54 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        its own `startedAt` (T20 already makes it handle its error); a poll dropped by a reload does neither.
   - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
 
-Feature review: PASS — 967a910
+- [ ] **T23: Notes in mobile-app-foundation design; CLAUDE.md error count**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/mobile-app-foundation.md`, `CLAUDE.md`.
+  - Steps (each note in the plan-task form of templates/common.md "Superseded statements", dated 2026-12-10, written
+    with the Edit tool directly after the paragraph that holds the statement):
+    1. §5.3 Flows (Errors) and §6 Architecture (Domain / Errors row), under the channel-writes notes "there are five
+       domain errors: `Conflict` (409 on a write) is added…" and "`Conflict` is a fifth domain error": there are now
+       seven; `LiveRefused` and `LiveProtocolError` extend `DomainError`, REST never raises them, and the exhaustive
+       switches show no banner for them.
+    2. §5.3 Flows (Poll), under the channel-writes note "a poll whose list was replaced while it ran drops its result":
+       a poll whose list `applyLive` replaced keeps the pushed list but still passes its fetched channels to
+       `tracker.onRefresh` and handles its error; only a poll dropped by `reload()` drops its result silently.
+    3. §5.3 Act, "then returns to the 10 s cadence": 10 s, or 60 s while SRPC is connected and every channel is
+       covered.
+    4. §9 Open questions, the GPL-2.0 porting question: answered by ADR-0019 (GPL-3.0-or-later, ported `proto.h`).
+    5. The live-updates notes under §2 and §3 that cite ADR-0020: add a note that ADR-0021 supersedes ADR-0020.
+    6. CLAUDE.md: "the five domain errors" becomes the seven, naming `LiveRefused` and `LiveProtocolError`.
+  - Done when: the notes are in place and `just check` is green.
+
+- [ ] **T24: Note in channel-writes design §10**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/channel-writes.md`.
+  - Steps: under §10 "Channel list loading", "a poll whose list was replaced while it ran drops its result": a poll
+    whose list `applyLive` replaced keeps the pushed list but still passes its fetched channels to
+    `tracker.onRefresh` and handles its error as any failed poll; a poll dropped by `reload()` is unchanged. Plan-task
+    note form, 2026-12-10, Edit tool.
+  - Done when: the note is in place.
+
+- [ ] **T25: Note in sensor-history design §4**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/sensor-history.md`.
+  - Steps: under §4 "Chart library", "a commercial or registered community licence for an Apache-2.0 repository":
+    the repository is GPL-3.0-or-later (ADR-0019). Plan-task note form, 2026-12-10, Edit tool.
+  - Done when: the note is in place.
+
+- [ ] **T26: Note in mobile-app-foundation threats T3**
+  - Traces: consistency review
+  - Files: `docs/sdd/threats/mobile-app-foundation.md`.
+  - Steps: under T3, "man-in-the-middle on the phone ↔ cloud link, covered by platform TLS validation": a second
+    link, TLS on port 2016, is verified against the bundled `SUPLA.ORG CA` only, with system roots not loaded
+    (live-updates threats S1, ADR-0021); platform validation covers the HTTPS link only. Plan-task note form,
+    2026-12-10, Edit tool.
+  - Done when: the note is in place.
+
+- [x] **T27: ADR-0003 Decision: the live suite's credentials** — not annotated: ADR
+  - Traces: consistency review
+  - Statement: "The same contract tests, tagged `live`, run on demand against the real cloud with a token and one
+    designated safe channel taken from environment variables."
+  - What holds now: the opt-in live SRPC test also takes `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`; its first
+    run registers one client app on the account (one Supla e-mail) and keeps an identity in
+    `~/.config/ostoja-live-srpc.json` (mode 600).
