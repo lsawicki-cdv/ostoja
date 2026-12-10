@@ -3,7 +3,7 @@
 Status: draft
 Revision: 3 (revision 1 approved 2026-12-10; revision 2 trusts only Supla's CA on port 2016, after spike
 live-updates-srpc-tls, approved 2026-12-10 by Łukasz Sawicki; revision 3 confirms pending actions only for the
-channels a push carries, after the feature review)
+channels a push carries, and a poll dropped by a push still confirms and reports, after the feature review)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-10-live-updates/research.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/00-summary.md,
 docs/sdd/research/2026-12-10-live-updates/analysis/findings/99-verification.md,
@@ -248,15 +248,16 @@ before the list grows in later work.
   - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would
     change, `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces
     `_channels` (so a poll that started before it does not overwrite the list, as after a reload, and the next poll
-    refreshes again; revision 3: that dropped poll still passes its fetched channels to `tracker.onRefresh` with its
-    own `startedAt`, and still handles its error as any failed poll, so the refresh after an action's 202 still
-    confirms or reports, and `Unauthorized` still signs out), and calls `tracker.onRefresh(pushed, startedAt:
-    ++_generation)`, where `pushed` holds only the updated channels whose ids are in `values` (revision 3; revision 2
-    passed the whole list, so the pre-action REST state of every other channel counted as fresh). Every channel in
-    `values` counts, changed or not: a pushed value is real cloud data, like a poll, so an unchanged channel in the
-    same pack (for example the first value pack after a reconnect) can still confirm its own pending action. It does
-    not touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update
-    and slow with it.
+    refreshes again; revision 3: a poll dropped because a push replaced the list still passes its fetched channels to
+    `tracker.onRefresh` with its own `startedAt`, and still handles its error as any failed poll, so the refresh after
+    an action's 202 still confirms or reports, and `Unauthorized` still signs out; a poll dropped by a reload is
+    unchanged), and calls `tracker.onRefresh(pushed, startedAt: ++_generation)`, where `pushed` holds the channels
+    whose ids are in `values` (revision 3; revision 2 passed the whole list, so the pre-action REST state of every
+    other channel counted as fresh). Every channel in `values` counts, changed or not: a pushed value is real cloud
+    data, like a poll, so an unchanged channel in the same pack (for example the first value pack after a reconnect)
+    can still confirm its own pending action. A pack in which no channel changed is ignored as above, so it confirms
+    nothing; that action waits for its own change or the next poll. It does not touch the banner. The channel screens
+    read their channel from the list and share `list.poll`, so they update and slow with it.
   - **Cadence.** On `LiveConnected` it sets `list.poll.slow` to true when every channel in `list.channels` is of a
     covered kind, and re-evaluates after each load. On `LiveStopped`, on pause and on dispose it sets it to false.
   - **Reconnect.** After `LiveStopped(retry: true)` it resubscribes after 2 s, doubling to at most 60 s, reset by a
@@ -402,7 +403,8 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
   confirms from its fetched channels and still reports its error. So the refresh that follows an action's 202
   (mobile-app-foundation §5.3 Act) still confirms within the 30 s `PendingTracker` timeout (§5.3 Pending) even when a
   push lands during it, and a revoked token still signs out at once. Relied on by `PendingTracker`, the "Not
-  confirmed by the device" message and loss-of-access cleanup; consequence: "pending" clears only on real data for
+  confirmed by the device" message, loss-of-access cleanup and channel-writes §5.4 (a dropped poll left the tracker
+  alone; §11); consequence: "pending" clears only on real data for
   that channel, from a push or a poll.
 - **App contents.** The app ships Supla's CA certificate as an asset (revision 2).
 - **SRPC trust (revision 2).** Before (revision 1, ADR-0020): verified against Android's trusted CAs and the host
@@ -418,6 +420,7 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
+| docs/sdd/design/channel-writes.md | 5.4 List controller | "otherwise it drops the result and leaves the tracker alone. … A dropped poll result changes nothing else: no banner change, no notify." | contradiction | A poll dropped because `applyLive` replaced the list still does not overwrite `_channels`, but it passes its fetched channels to `tracker.onRefresh` with its own `startedAt` and handles its error as any failed poll (live-updates §5.5, revision 3). A poll dropped by a `reload()` stays as channel-writes says. |
 | docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "Non-goals (each is a later roadmap milestone): iOS build; native SRPC protocol and live push updates; …" | stale | live-updates adds SRPC live values for e-mail sign-ins (ADR-0021). |
 | docs/sdd/design/mobile-app-foundation.md | 3 Constraints | "Supla Cloud REST API only, pinned to version 3 (`/api/3/...`, …). No WebSocket/SSE exists (K5)." | stale | REST v3, plus SRPC over TLS on port 2016 for live values (live-updates, ADR-0021). |
 | docs/sdd/design/mobile-app-foundation.md | 3 Constraints | "Licence: the repository is Apache-2.0; the Supla repositories are GPL-2.0 (K17). M1 copies no Supla code; it uses the public REST interface only." | stale | The repository is GPL-3.0-or-later; live-updates ports Supla's protocol definitions and also uses SRPC (ADR-0019). |
