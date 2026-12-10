@@ -42,6 +42,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/lib/use_cases/sign_out.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/unit/use_cases/sign_out_test.dart`
 
+- T6
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/lib/entry/adapters/secure_live_identity_store.dart`, `apps/mobile/test/unit/entry/secure_live_identity_store_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -68,6 +75,8 @@ Reads: docs/sdd/plan/live-updates.md
 - T5 code review 1 · Minor 1 — app.dart:477 placeholder comment could name T15 — noted, not fixed: T15 removes it
 - T5 code review 1 · Minor 2 — app.dart:232 swallows every `SignOut` error — noted, not fixed: a token failure is
   handled the same way today, which is what design §10 asks ("reported like a token failure")
+- T6 code review 1 · Minor 1 — secure_live_identity_store.dart:38-46 writes the four keys one at a time — noted, not
+  fixed: a partial set loads as null and the next save overwrites it
 
 ## Summary
 

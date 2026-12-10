@@ -182,7 +182,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     3. Update the callers.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T6: `SecureLiveIdentityStore`**
+- [x] **T6: `SecureLiveIdentityStore`**
   - Traces: design §5.6 Storage; G4; threat S2
   - Files: new `apps/mobile/lib/entry/adapters/secure_live_identity_store.dart`; new
     `apps/mobile/test/unit/entry/secure_live_identity_store_test.dart`.
