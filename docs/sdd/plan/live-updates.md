@@ -450,7 +450,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     4. Run `just goldens` and commit the sign-in goldens.
   - Done when: the tests pass, and the golden diff shows only the line.
 
-- [ ] **T17: Opt-in live SRPC test**
+- [x] **T17: Opt-in live SRPC test**
   - Traces: design §5.8 Fake cloud and live suite (Live suite), §5.4 Covered kinds (each row checked against REST);
     §8 Live row; threats S7, S9
   - Files: new `apps/mobile/test/live/supla_srpc_live_test.dart` (tagged `live`).

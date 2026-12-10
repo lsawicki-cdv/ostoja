@@ -223,6 +223,16 @@ Reads: docs/sdd/plan/live-updates.md
   stays true until registration ends, so `canSignIn` blocks a second tap
 - T16 code review 1 · Minor 3 — the tests imply rather than check that registration runs before `onSignedIn` —
   noted, not fixed: the code awaits registration first
+- T17 code review 1 · Minor 1 — a corrupt identity file's `FormatException` could carry the GUID or AuthKey —
+  fixed in T17
+- T17 code review 1 · Minor 2 — a host or e-mail mismatch silently registered again (another Supla e-mail) — fixed
+  in T17
+- T17 code review 1 · Minor 3 — the identity was lost if the file write failed after register — fixed in T17
+- T17 code review 1 · Minor 4 — the live `online` flag is not compared, so an offline difference shows as a field
+  mismatch — noted, not fixed: the mismatch is still caught
+- T17 code review 1 · Minor 5 — `HOME` read without a null check — fixed in T17
+- T17 code review 1 · Minor 6 — `listen` had no `onError` — fixed in T17
+- T17 code review 2 · Minor 1 — Minor 4 of round 1 still open — noted, not fixed: as round 1
 
 ## Summary
 
