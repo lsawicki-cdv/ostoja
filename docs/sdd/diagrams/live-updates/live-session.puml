@@ -28,11 +28,11 @@ loop while connected
   live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh
   srpc -> cloud : PING_SERVER (after half the activity timeout idle)
 end
-alt socket, TLS or timeout error
+alt socket error, timeout, or TLS error other than certificate verification
   srpc --> live : LiveStopped(NotReachable, retry: true)
   live -> poll : slow = false (refresh now, 10 s)
   live -> live : resubscribe after 2 s .. 60 s back-off
-else refused or protocol error
+else refused, protocol error or certificate not verified
   srpc --> live : LiveStopped(LiveRefused / LiveProtocolError, retry: false)
   live -> poll : slow = false
   live -> live : stop until next app start

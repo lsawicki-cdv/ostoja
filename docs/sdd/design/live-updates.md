@@ -185,9 +185,11 @@ layouts used here, with the attribution header of ADR-0019), `srpc_values.dart` 
 - **Connect.** `SecureSocket.connect(identity.host, 2016, context: supla)` where `supla` is a `SecurityContext(
   withTrustedRoots: false)` that trusts only the asset `apps/mobile/assets/certs/supla_org_ca.crt` (Supla's CA,
   taken from the official Android app, GPL-2.0-or-later, used under ADR-0019); the host name check stays on and there
-  is no `onBadCertificate`. The client checks at start-up that the asset parses as a CA certificate; if it does not,
-  SRPC is off for the session (`LiveProtocolError`). The port and the `SecurityContext` are constructor parameters
-  that only tests override.
+  is no `onBadCertificate`. `apps/mobile/pubspec.yaml` declares the asset; `main.dart` reads it with `rootBundle`
+  and passes the bytes to the client's factory, which builds the context once. If the bytes do not load into the
+  context without error (a packaging fault), SRPC is off for the session: `LiveStopped(LiveProtocolError, retry:
+  false)`, reusing `LiveProtocolError` rather than adding an error for a fault no user can fix. The port and the
+  `SecurityContext` are constructor parameters that only tests override.
 - **Register.** Sends `REGISTER_CLIENT_D` at protocol 23 with e-mail, AuthKey, GUID, the client name, software
   version `Ostoja/<app version>` and, for `register`, the password encoded into a byte buffer that is zeroed after
   the write (the password `String` itself stays in memory until garbage collection, as email-sign-in threat E1
@@ -203,7 +205,9 @@ layouts used here, with the attribution header of ADR-0019), `srpc_values.dart` 
 - **Online flag.** Only the protocol's plain "online" value counts as online; every other value, including "online
   but not available", is offline.
 - **Errors.** A bad tag, trailer, size over 10240, unknown version or truncated struct ends the session with
-  `LiveProtocolError`; socket and TLS errors and timeouts with `NotReachable`; a refused register with `LiveRefused`.
+  `LiveProtocolError`; a server certificate that fails verification (other CA, wrong host name, expired) also with
+  `LiveProtocolError`, so a replaced CA or an intercepting network does not cause endless reconnects; other socket
+  and TLS errors and timeouts with `NotReachable`; a refused register with `LiveRefused`.
   Each ends the stream with `LiveStopped(error, retry: false for LiveRefused and LiveProtocolError, true otherwise)`.
   No error carries frame bytes, the e-mail, the GUID or the AuthKey.
 
@@ -284,7 +288,9 @@ It is hidden under the same conditions as today. Goldens of the sign-in screen a
 ### 5.9 Licence and docs
 
 Per ADR-0019: `LICENSE` becomes the GPL-3.0 text; `README.md`'s licence section says GPL-3.0-or-later and credits
-Supla (AC SOFTWARE SP. Z O.O.) for the ported protocol definitions; `srpc_proto.dart` carries a header naming
+Supla (AC SOFTWARE SP. Z O.O.) for the ported protocol definitions and for the bundled CA certificate
+`assets/certs/supla_org_ca.crt` (from `supla-android`, GPL-2.0-or-later; a PEM file holds a comment line before the
+certificate naming that source); `srpc_proto.dart` carries a header naming
 `supla-core` `supla-common/proto.h` as its source, its GPL-2.0-or-later grant, and its use under GPL-3.0-or-later.
 The plan checks that every dependency's licence is compatible with GPL-3.0. `CLAUDE.md` and `docs/roadmap.md` (M5,
 the GPL open question answered) are updated.
@@ -336,7 +342,7 @@ Approach B (clean architecture, ADR-0005), unchanged:
 | --- | --- | --- |
 | Unit | Frame encoder and decoder: hand-made byte fixtures (sizes from `proto.h`), split and merged chunks, bad tag, bad trailer, oversized and truncated frames; value decoders per covered function (function 40 for both channel types), online flag values | `apps/mobile/test/unit/adapters/srpc/` |
 | Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
-| Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused: a certificate signed by a second test CA, a host-name mismatch; the app context does not load the system roots (unit check on the context) | `test/integration/` (`test()`) |
+| Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused, as `LiveProtocolError` with `retry: false`: a certificate signed by a second test CA, a host-name mismatch; a unit test that the production factory builds its context with `withTrustedRoots: false` (through a seam taking the constructor) | `test/integration/` (`test()`) |
 | Fake cloud | SRPC server encoding independent of the app; register rules; controls | `packages/supla_fake_cloud/test/` |
 | Widget | Sign-in still succeeds when registration fails; the new sign-in line; list shows a pushed value | `test/widget/`, goldens |
 | Live | Opt-in SRPC test comparing SRPC and REST states (§5.8) | `just live` |
@@ -379,19 +385,26 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
   client app on the test account (one e-mail).
 - **Fake cloud and CI.** The fake gains an SRPC server; `just check` needs `openssl`.
 - **App contents.** The app ships Supla's CA certificate as an asset (revision 2).
+- **SRPC trust (revision 2).** Before (revision 1, ADR-0020): verified against Android's trusted CAs and the host
+  name. Now (ADR-0021): verified against `SUPLA.ORG CA` only, system roots not loaded, host name still checked.
+  Relied on by threats S1 and ADR-0020. Consequences: a certificate from any public CA is refused on port 2016; an
+  "Other server" account whose host passes the exact-host rule still attempts registration, but a server certificate
+  not signed by Supla's CA fails the handshake, so it never gets SRPC and keeps polling (the password is not sent:
+  TLS fails first); if Supla replaces its CA, SRPC is off (`retry: false`, polling) until an app update ships the new
+  one.
 
 ## 11. Effect on existing specs
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "Non-goals (each is a later roadmap milestone): iOS build; native SRPC protocol and live push updates; …" | stale | live-updates adds SRPC live values for e-mail sign-ins (ADR-0020). |
-| docs/sdd/design/mobile-app-foundation.md | 3 Constraints | "Supla Cloud REST API only, pinned to version 3 (`/api/3/...`, …). No WebSocket/SSE exists (K5)." | stale | REST v3, plus SRPC over TLS on port 2016 for live values (live-updates, ADR-0020). |
+| docs/sdd/design/mobile-app-foundation.md | 2 Goals and non-goals | "Non-goals (each is a later roadmap milestone): iOS build; native SRPC protocol and live push updates; …" | stale | live-updates adds SRPC live values for e-mail sign-ins (ADR-0021). |
+| docs/sdd/design/mobile-app-foundation.md | 3 Constraints | "Supla Cloud REST API only, pinned to version 3 (`/api/3/...`, …). No WebSocket/SSE exists (K5)." | stale | REST v3, plus SRPC over TLS on port 2016 for live values (live-updates, ADR-0021). |
 | docs/sdd/design/mobile-app-foundation.md | 3 Constraints | "Licence: the repository is Apache-2.0; the Supla repositories are GPL-2.0 (K17). M1 copies no Supla code; it uses the public REST interface only." | stale | The repository is GPL-3.0-or-later; live-updates ports Supla's protocol definitions and also uses SRPC (ADR-0019). |
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "AccessTokenStore    load() -> CloudAccount?;  save(CloudAccount);  clear()" | stale | Also `LiveIdentityStore`, `LiveRegistration` and `LiveChannelSource` (live-updates §5.1). |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows | "A `PollController` runs it every 10 s while the app is in the foreground" | stale | Every 10 s, or 60 s while SRPC is connected and every listed channel is covered (live-updates §5.5). |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "A Dart `HttpServer` bound to `127.0.0.1` only (never `0.0.0.0`)." | stale | Also an SRPC `SecureServerSocket` on 127.0.0.1 (live-updates §5.8). |
 | docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`"; "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, …"; "`SuplaCloudRestClient` (implements `ChannelRepository`, `CloudAccountVerifier`), `SecureAccessTokenStore` (implements `AccessTokenStore`)" | stale | Also the live-updates ports, use cases and adapters `SuplaSrpcClient` and `SecureLiveIdentityStore` (live-updates §6). |
-| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Inputs:** …REST responses from the cloud", "**Trust boundaries:** phone ↔ Supla Cloud over HTTPS …", "**Secrets:** the PAT …" | stale | Also SRPC frames as input, the TLS boundary to port 2016, and the AuthKey, GUID and e-mail as stored secrets (live-updates §7). |
+| docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Inputs:** …REST responses from the cloud", "**Trust boundaries:** phone ↔ Supla Cloud over HTTPS …", "**Secrets:** the PAT …" | stale | Also SRPC frames as input, the TLS boundary to port 2016 (verified against Supla's CA only, a custom trust anchor unlike the HTTPS boundary), and the AuthKey, GUID and e-mail as stored secrets (live-updates §7). |
 | docs/sdd/design/email-sign-in.md | 2 Goals and non-goals | "**G3: what the phone keeps.** Neither the password nor the e-mail is stored or logged. The phone keeps only a token …" | contradiction | The password is never stored; the phone also keeps the e-mail, SRPC host, GUID and AuthKey while registered (live-updates G4). |
 | docs/sdd/design/email-sign-in.md | 2 Goals and non-goals | "**Other routes:** OAuth (authorization code or a public client) and SRPC, both left for later (research K5–K8)." | stale | E-mail sign-in also registers the install over SRPC (live-updates G3). |
 | docs/sdd/design/email-sign-in.md | 5.5 Sign-in screen and controller | "above the button the screen states "Your e-mail and password will be sent to `<host>`."" | contradiction | The line also says the password is sent once to the account's Supla server (live-updates §5.7). |
@@ -402,6 +415,7 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
 | docs/sdd/threats/email-sign-in.md | (E2) | ""Your e-mail and password will be sent to `<host>`" is shown before sending." | stale | The line also names the account's Supla server as a destination of the password; that destination must pass the sign-in host rule (live-updates §5.2, §5.7). |
 | docs/sdd/design/sensors-meters-icons.md | 3 Constraints | "Supla Cloud REST API v3 only (ADR-0002)." and "Polling stays at 10 s" | stale | REST v3 plus SRPC live values; polling 10 s or 60 s (live-updates). |
 | docs/sdd/threats/scenes-groups-schedules.md | Threat discussion | "There is no new trust boundary. The app still talks only to the account's cloud over HTTPS." | stale | live-updates adds TLS to the account's cloud on port 2016. |
+| docs/sdd/threats/live-updates.md | (S1) | "TLS is verified against Android's trusted CAs and the host name, never unverified (G5)" | contradiction | Verified against `SUPLA.ORG CA` only, system roots not loaded, host name checked (G5 revision 2, ADR-0021). Public CAs can no longer sign for port 2016; trust now rests on Supla's CA key, and a CA change turns SRPC off until an app update. S1 is revised and approved again after this design. |
 | docs/adr/0003-test-strategy-fake-cloud-live-suite-patrol.md | Decision | "`packages/supla_fake_cloud`, a Dart HTTP server replaying sanitised fixtures recorded from the real cloud" | stale | The fake also serves SRPC (live-updates §5.8) (ADR, not annotated). |
 | docs/adr/0008-fl-chart-as-chart-library.md | Context | "The repository is Apache-2.0 and the app has few dependencies." | stale | The repository is GPL-3.0-or-later (ADR-0019) (ADR, not annotated). |
 

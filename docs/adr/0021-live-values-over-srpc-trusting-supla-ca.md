@@ -24,7 +24,7 @@ Everything ADR-0020 decided stays, except trust:
 - **Token.** A PAT holding exactly the ten scopes `channels_r`, `channels_rw`, `channels_ea`, `locations_r`,
   `scenes_r`, `scenes_ea`, `channelgroups_r`, `channelgroups_ea`, `schedules_r` and `schedules_rw`, all required and
   checked through `GET /api/3/token-info` at sign-in and at every session start; a token missing one, or refused at
-  start, is not used, and the sign-in screen names the missing scopes.
+  start, is not used: the app signs out and the sign-in screen names the missing scopes.
 - **Getting the PAT.** After an e-mail and password sign-in the app creates `Ostoja · <install id>` with exactly these
   scopes, or the user pastes one made in the web UI.
 - **Session.** The PAT stays until the user signs out, revokes it, or the start check fails.
