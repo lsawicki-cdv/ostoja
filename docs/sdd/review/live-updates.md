@@ -139,6 +139,9 @@ Reads: docs/sdd/plan/live-updates.md
     commit.
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `CLAUDE.md`, `docs/roadmap.md`
+- T22: two existing tests in `channel_list_controller_test.dart` now complete their gated poll with a copy of the
+  fake's list (`[...repo.channels]`), because the fake returned the same list instance as `_channels`, so a poll
+  replaced by a push looked unreplaced. Files: apps/mobile/test/unit/entry/channel_list_controller_test.dart
 
 ## Findings
 
@@ -267,7 +270,13 @@ Reads: docs/sdd/plan/live-updates.md
   not fixed: an identity marker, replaced on the next push
 - T20 code review 1 · Note — a `supla_srpc_client_test.dart` failure on one `just check` run did not recur in 6 runs
   — noted, watched in the final full runs
-
+- T22 code review 1 · Minor 1 — channel_list_controller_test.dart:573, :593 two existing tests now complete with a
+  copy of the list, though the task says existing tests stay unchanged — noted, not fixed: the fake returned the same
+  list instance, which hid a replaced list; logged in Departures
+- T22 code review 1 · Minor 2 — no controller test that a poll started before an action never confirms it — noted,
+  not fixed: `PendingTracker`'s generation rule guarantees it and has its own tests
+- T22 code review 1 · Minor 3 — the comment at channel_list_controller.dart:101-102 is long — noted, not fixed:
+  accurate
 
 ## Summary
 

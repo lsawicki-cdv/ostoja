@@ -98,8 +98,12 @@ class ChannelListController extends ChangeNotifier {
     final reloads = _reloads;
     try {
       final fresh = full ? await _list() : await _refreshStates(current);
-      // A reload replaced the list while this poll ran: its result is stale.
-      if (!identical(_channels, current)) return;
+      if (!identical(_channels, current)) {
+        // A reload made this result stale. A push made only the list stale:
+        // the fetched states still confirm actions, as real cloud data.
+        if (_replacedByPush) tracker.onRefresh(fresh, startedAt: generation);
+        return;
+      }
       _channels = fresh;
       // Only a full poll that no reload outlived or followed clears the flag.
       if (full && reloads == _reloads) _reloadPending = false;
@@ -205,7 +209,11 @@ class ChannelListController extends ChangeNotifier {
     }
     if (!changed) return;
     _channels = _pushed = fresh;
-    tracker.onRefresh(fresh, startedAt: ++_generation);
+    // Only the channels the push carries hold fresh data.
+    tracker.onRefresh([
+      for (final c in fresh)
+        if (values.containsKey(c.id)) c,
+    ], startedAt: ++_generation);
     _notify();
   }
 

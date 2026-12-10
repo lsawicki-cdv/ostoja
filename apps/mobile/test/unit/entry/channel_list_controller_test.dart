@@ -266,6 +266,98 @@ void main() {
     });
   });
 
+  group('pending after a push', () {
+    Channel of(int id, ChannelFunction f, ChannelState s) => Channel(
+      id: id,
+      caption: 'c$id',
+      location: const Location(id: 1, caption: 'Home'),
+      function: f,
+      state: s,
+      online: true,
+      actions: actionsFor(f),
+    );
+
+    const thermo = 4;
+    Map<int, ({ChannelState state, bool online})> climate(double t) => {
+      thermo: (state: ClimateState(temperature: t), online: true),
+    };
+
+    setUp(() async {
+      repo.channels = [
+        of(1, ChannelFunction.powerSwitch, const SwitchState(on: true)),
+        of(2, ChannelFunction.gate, const BinaryState(hi: true)),
+        of(
+          3,
+          ChannelFunction.rollerShutter,
+          const ShutterState(shutPercent: 0),
+        ),
+        of(
+          thermo,
+          ChannelFunction.thermometer,
+          const ClimateState(temperature: 20),
+        ),
+      ];
+      await refresh();
+      repo.gateRefreshes = true;
+    });
+
+    // Acts without waiting for the gated refresh that follows the 202.
+    Future<void> actOn(int id, ChannelAction action) async {
+      final channel = repo.channels.firstWhere((c) => c.id == id);
+      unawaited(controller.act(channel, action));
+      await settle();
+    }
+
+    test('a push without the channel leaves its pending action', () async {
+      await actOn(2, const Open());
+      await actOn(3, const Shut());
+      controller.applyLive(climate(21));
+      expect(controller.tracker.statusOf(2), PendingStatus.pending);
+      expect(controller.tracker.statusOf(3), PendingStatus.pending);
+    });
+
+    test('a push that carries the shutter confirms its Shut', () async {
+      await actOn(3, const Shut());
+      controller.applyLive({
+        3: (state: const ShutterState(shutPercent: 100), online: true),
+      });
+      expect(controller.tracker.statusOf(3), isNull);
+    });
+
+    test('an unchanged channel in a changed pack confirms itself', () async {
+      await actOn(3, const Shut());
+      controller.applyLive({
+        ...climate(21),
+        3: (state: const ShutterState(shutPercent: 0), online: true),
+      });
+      expect(controller.tracker.statusOf(3), isNull);
+    });
+
+    test('a poll dropped by a push still confirms, keeps the list', () async {
+      await actOn(3, const Shut());
+      controller.applyLive(climate(21));
+      final pushedList = controller.channels;
+      expect(controller.tracker.statusOf(3), PendingStatus.pending);
+      repo.refreshes.single.complete();
+      await settle();
+      expect(controller.tracker.statusOf(3), isNull);
+      expect(identical(controller.channels, pushedList), isTrue);
+    });
+
+    test('a poll dropped by a reload leaves the tracker alone', () async {
+      await actOn(1, const TurnOff());
+      repo.gateLists = true;
+      final reloading = controller.reload();
+      await settle();
+      repo.states = {1: (state: const SwitchState(on: false), online: true)};
+      repo.lists.single.complete([...repo.channels]);
+      await reloading;
+      repo.refreshes.single.complete();
+      await settle();
+      expect(controller.tracker.statusOf(1), PendingStatus.pending);
+    });
+  });
+
   test('a Conflict from an action sets no banner', () async {
     await refresh();
     repo.error = const Conflict('changed');
@@ -481,7 +573,7 @@ void main() {
         final poll = controller.poll.refreshNow();
         await settle();
         repo.channels = renamed('New');
-        repo.lists.single.complete(repo.channels);
+        repo.lists.single.complete([...repo.channels]);
         await write;
         final replaced = controller.channels;
         controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
@@ -501,7 +593,7 @@ void main() {
       await settle();
       await refresh();
       repo.channels = renamed('New');
-      repo.lists.single.complete(repo.channels);
+      repo.lists.single.complete([...repo.channels]);
       await write;
       expect(controller.channels!.single.caption, 'New');
     });

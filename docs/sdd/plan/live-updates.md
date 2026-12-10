@@ -529,7 +529,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        failures retry after an app restart.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T22: Pending is confirmed only by real data for its channel**
+- [x] **T22: Pending is confirmed only by real data for its channel**
   - Traces: design §5.5 Values (revision 3), §8 Unit row, §10 "Pending confirmation (revision 3)"; feature review
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`,
     `apps/mobile/test/unit/entry/channel_list_controller_test.dart`.
