@@ -92,18 +92,31 @@ Future<LiveIdentity> _identity(
   required String email,
   required String password,
 }) async {
-  final file = File(
-    '${Platform.environment['HOME']}/.config/ostoja-live-srpc.json',
-  );
+  final home = Platform.environment['HOME'];
+  if (home == null || home.isEmpty) fail('HOME is not set');
+  final file = File('$home/.config/ostoja-live-srpc.json');
   if (file.existsSync()) {
-    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-    final saved = LiveIdentity(
-      host: json['host'] as String,
-      email: json['email'] as String,
-      guid: base64Decode(json['guid'] as String),
-      authKey: base64Decode(json['authKey'] as String),
-    );
-    if (saved.host == host && saved.email == email) return saved;
+    // Fixed texts only: a parse error could carry the GUID or AuthKey.
+    LiveIdentity? saved;
+    try {
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      saved = LiveIdentity(
+        host: json['host'] as String,
+        email: json['email'] as String,
+        guid: base64Decode(json['guid'] as String),
+        authKey: base64Decode(json['authKey'] as String),
+      );
+    } catch (_) {
+      saved = null;
+    }
+    if (saved == null) fail('identity file is unreadable; delete it');
+    if (saved.host != host || saved.email != email) {
+      fail(
+        'identity file is for another host or e-mail; delete it to register '
+        'again (Supla sends an e-mail for each new client app)',
+      );
+    }
+    return saved;
   }
   final random = Random.secure();
   Uint8List bytes() =>
@@ -114,13 +127,22 @@ Future<LiveIdentity> _identity(
     guid: bytes(),
     authKey: bytes(),
   );
-  await srpc.register(identity, password, _clientName);
-  // Created empty and restricted before the secret is written.
+  // Created empty and restricted before registering, so a secret never
+  // lands in a readable file.
   file
     ..createSync(recursive: true)
     ..writeAsStringSync('');
   final chmod = await Process.run('chmod', ['600', file.path]);
-  expect(chmod.exitCode, 0, reason: 'chmod of the identity file failed');
+  if (chmod.exitCode != 0) {
+    file.deleteSync();
+    fail('chmod of the identity file failed');
+  }
+  try {
+    await srpc.register(identity, password, _clientName);
+  } catch (_) {
+    file.deleteSync();
+    rethrow;
+  }
   file.writeAsStringSync(
     jsonEncode({
       'host': identity.host,
@@ -139,20 +161,27 @@ Future<Map<int, ({ChannelState state, bool online})>> _firstFullSet(
 ) async {
   final got = <int, ({ChannelState state, bool online})>{};
   final done = Completer<void>();
-  final sub = events.listen((e) {
-    if (done.isCompleted) return;
-    switch (e) {
-      case LiveValues(:final values):
-        got.addAll(values);
-        if (got.keys.toSet().containsAll(wanted)) done.complete();
-      case LiveStopped(:final error):
-        done.completeError(
-          StateError('the live stream stopped: ${error.runtimeType}'),
-        );
-      case LiveConnected():
-        break;
-    }
-  });
+  final sub = events.listen(
+    (e) {
+      if (done.isCompleted) return;
+      switch (e) {
+        case LiveValues(:final values):
+          got.addAll(values);
+          if (got.keys.toSet().containsAll(wanted)) done.complete();
+        case LiveStopped(:final error):
+          done.completeError(
+            StateError('the live stream stopped: ${error.runtimeType}'),
+          );
+        case LiveConnected():
+          break;
+      }
+    },
+    onError: (Object e) {
+      if (!done.isCompleted) {
+        done.completeError(StateError('live stream error: ${e.runtimeType}'));
+      }
+    },
+  );
   try {
     await done.future.timeout(
       const Duration(seconds: 30),
