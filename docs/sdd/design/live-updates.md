@@ -1,6 +1,7 @@
 # Design — live-updates
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-10
 Revision: 3 (revision 1 approved 2026-12-10; revision 2 trusts only Supla's CA on port 2016, after spike
 live-updates-srpc-tls, approved 2026-12-10 by Łukasz Sawicki; revision 3 confirms pending actions only for the
 channels a push carries, and a poll dropped by a push still confirms and reports, after the feature review)
