@@ -31,3 +31,15 @@ class Conflict extends DomainError {
 class ServerError extends DomainError {
   const ServerError(super.message);
 }
+
+/// The cloud refused the live-data login or registration with [code].
+class LiveRefused extends DomainError {
+  const LiveRefused(this.code) : super('The cloud refused live updates.');
+
+  final int code;
+}
+
+/// A bad frame, version or certificate on the live-data connection.
+class LiveProtocolError extends DomainError {
+  const LiveProtocolError() : super('The live-data connection failed.');
+}

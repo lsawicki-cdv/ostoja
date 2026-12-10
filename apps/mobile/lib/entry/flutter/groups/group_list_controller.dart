@@ -120,7 +120,10 @@ class GroupListController extends ChangeNotifier {
         _banner = cannotReachBanner;
       case ServerError():
         _banner = serverErrorBanner;
-      case ActionRejected() || Conflict():
+      case ActionRejected() ||
+          Conflict() ||
+          LiveRefused() ||
+          LiveProtocolError():
         break; // Shown by the caller; the switch must be exhaustive.
     }
   }

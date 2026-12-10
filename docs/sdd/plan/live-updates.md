@@ -84,7 +84,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        GPL-3.0". If one is not, stop and report it to the engineer.
   - Done when: the test passes, `just check` is green, and the README names the CA certificate's source.
 
-- [ ] **T2: Domain: live identity, events, errors, ports, coverage, `dart:io` rule**
+- [x] **T2: Domain: live identity, events, errors, ports, coverage, `dart:io` rule**
   - Traces: design §5.1 Domain, §5.4 Covered kinds (the kind and function list), §6 Architecture (domain rows and the
     `dart:io` rule)
   - Files:

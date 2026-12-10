@@ -14,6 +14,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `LICENSE`, `README.md`, `apps/mobile/test/unit/licence_test.dart`
 
+- T2
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/lib/domain/entities/live_identity.dart`, `apps/mobile/lib/domain/entities/live_event.dart`, `apps/mobile/lib/domain/entities/live_coverage.dart`, `apps/mobile/lib/domain/repositories/live_identity_store.dart`, `apps/mobile/lib/domain/repositories/live_registration.dart`, `apps/mobile/lib/domain/repositories/live_channel_source.dart`, `apps/mobile/lib/domain/errors/errors.dart`, `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`, `apps/mobile/lib/entry/flutter/groups/group_list_controller.dart`, `apps/mobile/lib/entry/flutter/scenes/scene_list_controller.dart`, `apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_controller.dart`, `apps/mobile/lib/entry/flutter/history/history_controller.dart`, `apps/mobile/test/unit/architecture_test.dart`, `apps/mobile/test/unit/domain/live_identity_test.dart`, `apps/mobile/test/unit/domain/live_coverage_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -21,6 +28,10 @@ Reads: docs/sdd/plan/live-updates.md
 - T1 code review 1 · Minor 2 — README.md:140 dependency-licence claim gives no list or method — noted, not fixed:
   checked against every pubspec.lock package (BSD-3-Clause, MIT, Apache-2.0); enough at L1
 - T1 code review 1 · Minor 3 — docs/roadmap.md:36 still says Apache-2.0 — noted, not fixed: T19 updates the roadmap
+- T2 code review 1 · Minor 1 — tests were not run red first (process) — noted, not fixed: the new tests cannot pass
+  without the change
+- T2 code review 1 · Minor 2 — architecture_test.dart:52 fixture test checks the shared predicate on a temp dir —
+  noted, not fixed: the existing tests run the same predicate over domain/ and use_cases/
 
 ## Summary
 

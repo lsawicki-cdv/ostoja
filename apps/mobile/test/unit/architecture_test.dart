@@ -28,6 +28,7 @@ List<String> _violations(String dir, bool Function(String uri) isForbidden) {
 
 bool _entry(String uri) =>
     _forbiddenEverywhere.any(uri.startsWith) ||
+    uri == 'dart:io' ||
     uri.startsWith('entry/') ||
     uri.contains('/entry/');
 
@@ -46,5 +47,12 @@ void main() {
 
   test('use cases import no Flutter, HTTP or entry', () {
     expect(_violations('lib/use_cases', _entry), isEmpty);
+  });
+
+  test('the rule catches a dart:io import', () {
+    final dir = Directory.systemTemp.createTempSync('arch_fixture');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/a.dart').writeAsStringSync("import 'dart:io';\n");
+    expect(_violations(dir.path, _entry), hasLength(1));
   });
 }
