@@ -497,3 +497,34 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        - the safety rule that the live SRPC test only reads.
     2. Roadmap: mark M5 done, and answer the GPL question (ADR-0019).
   - Done when: `just check` is green, and the docs name no host, e-mail or id.
+
+- [ ] **T20: A poll dropped by a pushed value still counts its failure**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`,
+    `apps/mobile/test/unit/entry/channel_list_controller_test.dart`.
+  - Test first, with `fake_async`:
+    - a poll that starts, then `applyLive` replaces the list, then the poll fails with `Unauthorized`: loss of
+      access is handled as for any failed poll (the same callback and banner as today);
+    - the same with `NotReachable`: the failure is counted, so three in a row still back off to 60 s;
+    - in both cases the pushed list is kept, not overwritten.
+  - Steps: in the poll's catch, when the result is dropped because `applyLive` replaced the list, still handle the
+    error (or rethrow it so `PollController` counts it); keep `_channels` as `applyLive` left it.
+  - Done when: the tests pass, and the existing list and poll tests are unchanged and green.
+
+- [ ] **T21: Untrusted live values, a stale identity, and doc wording**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/adapters/srpc/srpc_values.dart`,
+    `apps/mobile/test/unit/adapters/srpc/srpc_values_test.dart`, `apps/mobile/lib/entry/config/app.dart`,
+    `apps/mobile/test/widget/app_test.dart`, `docs/roadmap.md`, `CLAUDE.md`.
+  - Test first:
+    - a thermometer value of NaN, +Infinity or -Infinity decodes to a null temperature;
+    - a dimmer brightness above 100 decodes to a null brightness, as the REST adapter does;
+    - when the saved token is unreadable at start, the live identity is cleared too.
+  - Steps:
+    1. `_temperature`: `v.isFinite && v > -273 ? v : null`; brightness outside 0–100 becomes null.
+    2. `app.dart` `_start`: clear the live identity with the token.
+    3. Roadmap M5 row: "live channel values for covered kinds; registration at e-mail sign-in" in place of
+       "action results, Access ID login".
+    4. CLAUDE.md: a `LiveRefused` keeps SRPC off until sign-out and a new e-mail sign-in; only TLS and protocol
+       failures retry after an app restart.
+  - Done when: the tests pass and `just check` is green.

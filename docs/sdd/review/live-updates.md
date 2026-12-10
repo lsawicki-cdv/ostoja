@@ -244,6 +244,22 @@ Reads: docs/sdd/plan/live-updates.md
   the feature review
 - T19 code review 1 · Minor 2 — CLAUDE.md says a refusal or TLS failure turns SRPC off "until the app restarts" —
   noted, not fixed: matches design §10
+- Feature review 1 · Important 1 — channel_list_controller.dart:105 a poll whose result a pushed value made stale
+  swallows its error, so `Unauthorized` and the 3-error back-off are masked — added as T20
+- Feature review 1 · Important 2 — design change: channel_list_controller.dart:203 `applyLive` passes the whole list
+  to `tracker.onRefresh`, so an unrelated push confirms "pending" on a channel with no fresh data (gates, locks,
+  shutters) — design change pending
+- Feature review 1 · Minor 1 — srpc_values.dart:61 NaN and ±Infinity temperatures pass through (S1) — added as T21
+- Feature review 1 · Minor 2 — srpc_values.dart:36 dimmer brightness not limited to 0–100, unlike REST (S1) — added
+  as T21
+- Feature review 1 · Minor 3 — docs/roadmap.md:22 M5 row still lists action results and Access ID login — added as
+  T21
+- Feature review 1 · Minor 4 — app.dart:158 an unreadable saved token clears the token but not the live identity —
+  added as T21
+- Feature review 1 · Minor 5 — the client name is built in three places — noted, not fixed: the three agree and each
+  is tested
+- Feature review 1 · Minor 6 — CLAUDE.md says a `LiveRefused` ends at an app restart; a refused client is refused
+  again — added as T21
 
 ## Summary
 
