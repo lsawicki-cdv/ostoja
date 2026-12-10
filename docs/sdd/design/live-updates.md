@@ -250,12 +250,13 @@ before the list grows in later work.
     `_channels` (so a poll that started before it does not overwrite the list, as after a reload, and the next poll
     refreshes again; revision 3: that dropped poll still passes its fetched channels to `tracker.onRefresh` with its
     own `startedAt`, and still handles its error as any failed poll, so the refresh after an action's 202 still
-    confirms or reports, and `Unauthorized` still signs out), and calls `tracker.onRefresh(pushed, startedAt: ++_generation)`, where `pushed` holds only the
-    updated channels whose ids are in `values` (revision 3; revision 2 passed the whole list, so the pre-action REST
-    state of every other channel counted as fresh). Every channel in `values` counts, changed or not: a pushed value
-    is real cloud data, like a poll, so an unchanged channel in the same pack (for example the first value pack after
-    a reconnect) can still confirm its own pending action. It does not touch the banner. The channel screens read
-    their channel from the list and share `list.poll`, so they update and slow with it.
+    confirms or reports, and `Unauthorized` still signs out), and calls `tracker.onRefresh(pushed, startedAt:
+    ++_generation)`, where `pushed` holds only the updated channels whose ids are in `values` (revision 3; revision 2
+    passed the whole list, so the pre-action REST state of every other channel counted as fresh). Every channel in
+    `values` counts, changed or not: a pushed value is real cloud data, like a poll, so an unchanged channel in the
+    same pack (for example the first value pack after a reconnect) can still confirm its own pending action. It does
+    not touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update
+    and slow with it.
   - **Cadence.** On `LiveConnected` it sets `list.poll.slow` to true when every channel in `list.channels` is of a
     covered kind, and re-evaluates after each load. On `LiveStopped`, on pause and on dispose it sets it to false.
   - **Reconnect.** After `LiveStopped(retry: true)` it resubscribes after 2 s, doubling to at most 60 s, reset by a
@@ -350,7 +351,7 @@ Approach B (clean architecture, ADR-0005), unchanged:
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | Frame encoder and decoder: hand-made byte fixtures (sizes from `proto.h`), split and merged chunks, bad tag, bad trailer, oversized and truncated frames; value decoders per covered function (function 40 for both channel types), online flag values | `apps/mobile/test/unit/adapters/srpc/` |
-| Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `ChannelListController.applyLive` (a push confirms pending only on the channels it carries: a pending `Open` on a gate or `Shut` on a shutter not in the push stays pending); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
+| Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `ChannelListController.applyLive` (a push confirms pending only on the channels it carries: a pending `Open` on a gate or `Shut` on a shutter not in the push stays pending; a poll dropped by a push still confirms from its channels and still reports `Unauthorized` and other errors); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
 | Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused, each asserting `LiveStopped(LiveProtocolError, retry: false)`: a certificate signed by a second test CA, a host-name mismatch; a unit test that the production factory builds its context with `withTrustedRoots: false` (through a seam taking the constructor) | `test/integration/` (`test()`) |
 | Fake cloud | SRPC server encoding independent of the app; register rules; controls | `packages/supla_fake_cloud/test/` |
 | Widget | Sign-in still succeeds when registration fails; the new sign-in line; list shows a pushed value | `test/widget/`, goldens |
