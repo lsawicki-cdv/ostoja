@@ -137,7 +137,8 @@ and live values, and trusts only Supla's CA on port 2016).
   state, bool online})>)`, `LiveStopped(Object error, {required bool retry})`.
 - Errors (`domain/errors/errors.dart`): `LiveRefused(int code)` for a refused register (bad credentials, AuthKey
   error, client disabled, client limit, access ID disabled or not assigned, inactive, registration disabled) and
-  `LiveProtocolError` (bad frame, wrong version, oversized or truncated packet). TLS and socket failures, and
+  `LiveProtocolError` (bad frame, wrong version, oversized or truncated packet, a server certificate that fails
+  verification). Other TLS and socket failures, and
   timeouts, map to the existing `NotReachable`.
 - Ports (`domain/repositories/`):
   - `LiveIdentityStore`: `loadIdentity() -> LiveIdentity?`, `saveIdentity(LiveIdentity)`, `clearIdentity()`.
@@ -206,7 +207,9 @@ layouts used here, with the attribution header of ADR-0019), `srpc_values.dart` 
   but not available", is offline.
 - **Errors.** A bad tag, trailer, size over 10240, unknown version or truncated struct ends the session with
   `LiveProtocolError`; a server certificate that fails verification (other CA, wrong host name, expired) also with
-  `LiveProtocolError`, so a replaced CA or an intercepting network does not cause endless reconnects; other socket
+  `LiveProtocolError`, so a replaced CA or an intercepting network does not cause endless reconnects. The client
+  tells it apart by a `badCertificateCallback` that records the call and always returns false: a
+  `HandshakeException` after that call is a verification failure, any other is `NotReachable`; other socket
   and TLS errors and timeouts with `NotReachable`; a refused register with `LiveRefused`.
   Each ends the stream with `LiveStopped(error, retry: false for LiveRefused and LiveProtocolError, true otherwise)`.
   No error carries frame bytes, the e-mail, the GUID or the AuthKey.
@@ -342,7 +345,7 @@ Approach B (clean architecture, ADR-0005), unchanged:
 | --- | --- | --- |
 | Unit | Frame encoder and decoder: hand-made byte fixtures (sizes from `proto.h`), split and merged chunks, bad tag, bad trailer, oversized and truncated frames; value decoders per covered function (function 40 for both channel types), online flag values | `apps/mobile/test/unit/adapters/srpc/` |
 | Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
-| Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused, as `LiveProtocolError` with `retry: false`: a certificate signed by a second test CA, a host-name mismatch; a unit test that the production factory builds its context with `withTrustedRoots: false` (through a seam taking the constructor) | `test/integration/` (`test()`) |
+| Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused, each asserting `LiveStopped(LiveProtocolError, retry: false)`: a certificate signed by a second test CA, a host-name mismatch; a unit test that the production factory builds its context with `withTrustedRoots: false` (through a seam taking the constructor) | `test/integration/` (`test()`) |
 | Fake cloud | SRPC server encoding independent of the app; register rules; controls | `packages/supla_fake_cloud/test/` |
 | Widget | Sign-in still succeeds when registration fails; the new sign-in line; list shows a pushed value | `test/widget/`, goldens |
 | Live | Opt-in SRPC test comparing SRPC and REST states (§5.8) | `just live` |
@@ -391,7 +394,8 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
   "Other server" account whose host passes the exact-host rule still attempts registration, but a server certificate
   not signed by Supla's CA fails the handshake, so it never gets SRPC and keeps polling (the password is not sent:
   TLS fails first); if Supla replaces its CA, SRPC is off (`retry: false`, polling) until an app update ships the new
-  one.
+  one. The same stop follows an expired certificate or a network that intercepts TLS (captive portal, corporate
+  proxy): one such connection turns SRPC off until the app process restarts, even on a clean network later.
 
 ## 11. Effect on existing specs
 
