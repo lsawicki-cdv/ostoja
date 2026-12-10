@@ -3,7 +3,8 @@
 Status: draft
 Revision: 2 (revision 1 approved, risks accepted 2026-12-10; revision 2 follows design revision 2: Supla's CA
 only)
-Reads: docs/sdd/design/live-updates.md, docs/sdd/spikes/live-updates-srpc-tls.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
+Reads: docs/sdd/design/live-updates.md, docs/sdd/spikes/live-updates-srpc-tls.md,
+docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/email-sign-in.md, docs/adr/0019-gpl-3-licence-and-ported-supla-protocol.md,
 docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md, docs/sdd/research/2026-12-10-live-updates/research.md
 
