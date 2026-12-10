@@ -170,4 +170,33 @@ void main() {
     expect(result[1].actions, actionsFor(ChannelFunction.powerSwitch));
     expect(result[1].userIconId, 7);
   });
+
+  for (final (function, state, pushed) in [
+    (
+      ChannelFunction.pumpSwitch,
+      const SwitchState(on: false),
+      const SwitchState(on: true),
+    ),
+    (
+      ChannelFunction.heatOrColdSourceSwitch,
+      const SwitchState(on: false),
+      const SwitchState(on: true),
+    ),
+    (
+      ChannelFunction.facadeBlind,
+      const ShutterState(shutPercent: 10),
+      const ShutterState(shutPercent: 80),
+    ),
+    (
+      ChannelFunction.rgbLighting,
+      const LightState(on: false),
+      const LightState(on: true),
+    ),
+  ]) {
+    test('an uncovered ${function.name} is left unchanged', () {
+      final channels = [_channel(1, function, state)];
+      final result = apply(channels, {1: (state: pushed, online: false)});
+      expect(result.single, same(channels.single));
+    });
+  }
 }

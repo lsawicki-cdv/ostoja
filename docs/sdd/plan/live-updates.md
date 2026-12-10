@@ -117,7 +117,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     6. Extend the architecture rule.
   - Done when: the tests pass, `flutter analyze` is clean and `just check` is green.
 
-- [ ] **T3: `ApplyLiveValues`**
+- [x] **T3: `ApplyLiveValues`**
   - Traces: design §5.2 Use cases (`ApplyLiveValues`), §5.4 Covered kinds (REST-kept fields)
   - Files: new `apps/mobile/lib/use_cases/apply_live_values.dart`; new
     `apps/mobile/test/unit/use_cases/apply_live_values_test.dart`.

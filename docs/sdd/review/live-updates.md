@@ -39,6 +39,14 @@ Reads: docs/sdd/plan/live-updates.md
   without the change
 - T2 code review 1 · Minor 2 — architecture_test.dart:52 fixture test checks the shared predicate on a temp dir —
   noted, not fixed: the existing tests run the same predicate over domain/ and use_cases/
+- T3 code review 1 · Important 1 — apply_live_values.dart merged by state kind, not covered function (960/970,
+  facade blinds, 190 would take pushed values) — fixed in T3
+- T3 code review 1 · Minor 1 — `Channel(...)` copy duplicated from `RefreshChannelStates` — noted, not fixed: the plan
+  asked for that shape
+- T3 code review 1 · Minor 2 — the T3 Departures entry records a plan-sync denial — noted, not fixed: kept for the hook
+- T3 code review 2 · Minor 1 — apply_live_values.dart:13-36 nested `if`s could be a helper — noted, not fixed:
+  optional style
+- T3 code review 2 · Minor 2 — `Channel(...)` copy still duplicated — noted, not fixed: as review 1
 
 ## Summary
 
