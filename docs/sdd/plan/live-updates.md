@@ -575,7 +575,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     note form, 2026-12-10, Edit tool.
   - Done when: the note is in place.
 
-- [ ] **T25: Note in sensor-history design §4**
+- [x] **T25: Note in sensor-history design §4**
   - Traces: consistency review
   - Files: `docs/sdd/design/sensor-history.md`.
   - Steps: under §4 "Chart library", "a commercial or registered community licence for an Apache-2.0 repository":

@@ -73,6 +73,8 @@ fewer repeated downloads and offline viewing (G3).
 commercial or registered community licence for an Apache-2.0 repository); graphic (MIT, time scale not confirmed);
 community_charts_flutter (upstream archived) (research K20). Recorded in ADR-0008.
 
+> Superseded by live-updates plan T25 · 2026-12-10: the repository is GPL-3.0-or-later (ADR-0019), not Apache-2.0.
+
 **Store.** One file per channel in app-private storage (chosen: no new dependency, a few thousand rows per channel);
 sqflite (indexed range queries, a native plugin, host tests need an FFI variant); drift (typed, code generation and
 migrations). Recorded in ADR-0009.
