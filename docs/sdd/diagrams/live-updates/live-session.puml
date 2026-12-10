@@ -21,11 +21,11 @@ loop list pushes
   srpc -> cloud : GET_NEXT
 end
 srpc --> live : LiveValues(initial values)
-live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh
+live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh(pushed channels)
 loop while connected
   cloud --> srpc : CHANNELVALUE_PACK_UPDATE_B
   srpc --> live : LiveValues(changed)
-  live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh
+  live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh(pushed channels)
   srpc -> cloud : PING_SERVER (after half the activity timeout idle)
 end
 alt socket error, timeout, or TLS error other than certificate verification

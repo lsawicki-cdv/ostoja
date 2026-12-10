@@ -247,11 +247,15 @@ before the list grows in later work.
     it cancels and resubscribes.
   - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would
     change, `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces
-    `_channels` (so a poll that started before it drops its result, as a reload already does, and the next poll
-    refreshes again), and calls `tracker.onRefresh(pushed, startedAt: ++_generation)`, where `pushed` holds only the
-    channels whose ids are in `values` and whose function is covered (revision 3; revision 2 passed the whole list,
-    so the pre-action REST state of every other channel counted as fresh); it does not touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update and
-    slow with it.
+    `_channels` (so a poll that started before it does not overwrite the list, as after a reload, and the next poll
+    refreshes again; revision 3: that dropped poll still passes its fetched channels to `tracker.onRefresh` with its
+    own `startedAt`, and still handles its error as any failed poll, so the refresh after an action's 202 still
+    confirms or reports, and `Unauthorized` still signs out), and calls `tracker.onRefresh(pushed, startedAt: ++_generation)`, where `pushed` holds only the
+    updated channels whose ids are in `values` (revision 3; revision 2 passed the whole list, so the pre-action REST
+    state of every other channel counted as fresh). Every channel in `values` counts, changed or not: a pushed value
+    is real cloud data, like a poll, so an unchanged channel in the same pack (for example the first value pack after
+    a reconnect) can still confirm its own pending action. It does not touch the banner. The channel screens read
+    their channel from the list and share `list.poll`, so they update and slow with it.
   - **Cadence.** On `LiveConnected` it sets `list.poll.slow` to true when every channel in `list.channels` is of a
     covered kind, and re-evaluates after each load. On `LiveStopped`, on pause and on dispose it sets it to false.
   - **Reconnect.** After `LiveStopped(retry: true)` it resubscribes after 2 s, doubling to at most 60 s, reset by a
@@ -346,7 +350,7 @@ Approach B (clean architecture, ADR-0005), unchanged:
 | Level | What | Where |
 | --- | --- | --- |
 | Unit | Frame encoder and decoder: hand-made byte fixtures (sizes from `proto.h`), split and merged chunks, bad tag, bad trailer, oversized and truncated frames; value decoders per covered function (function 40 for both channel types), online flag values | `apps/mobile/test/unit/adapters/srpc/` |
-| Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
+| Unit | `RegisterLiveUpdates` (host rule, CSPRNG bytes, save only on success, save failure, client name); `WatchLiveValues` (no identity, host mismatch clears); `ApplyLiveValues` (REST-kept fields survive); `ChannelListController.applyLive` (a push confirms pending only on the channels it carries: a pending `Open` on a gate or `Shut` on a shutter not in the push stays pending); `SignOut` (clears identity, failure rethrown); `LiveController` (start after first load, resubscribe on changed functions, back-off, stop on refusal, pause cancels the timer, `slow` rule) with `fake_async`; `PollController` `slow`; architecture rule | `test/unit/` |
 | Integration | `SuplaSrpcClient` against the fake SRPC server over TLS: register with password, register refused, login, value pushes after `/_control/srpc/value`, drop and reconnect, ping, unknown call ids skipped, 20 s deadline; refused, each asserting `LiveStopped(LiveProtocolError, retry: false)`: a certificate signed by a second test CA, a host-name mismatch; a unit test that the production factory builds its context with `withTrustedRoots: false` (through a seam taking the constructor) | `test/integration/` (`test()`) |
 | Fake cloud | SRPC server encoding independent of the app; register rules; controls | `packages/supla_fake_cloud/test/` |
 | Widget | Sign-in still succeeds when registration fails; the new sign-in line; list shows a pushed value | `test/widget/`, goldens |
@@ -390,11 +394,15 @@ spike live-updates-srpc-tls: no; it chains to Supla's CA, which revision 2 trust
   client app on the test account (one e-mail).
 - **Fake cloud and CI.** The fake gains an SRPC server; `just check` needs `openssl`.
 - **Pending confirmation (revision 3).** Before (revision 2): a push confirmed "pending" on any channel, because the
-  whole list went to `tracker.onRefresh`. A gate, lock, garage door or shutter whose rule always confirms (ADR-0013
-  kinds) lost "pending" within a second after an unrelated push. Now: only the channels the push carried can be
-  confirmed by it; the others wait for their own push or the next poll, as before this feature. Relied on by
-  `PendingTracker` and the "Not confirmed by the device" message; consequence: "pending" lasts until real data for
-  that channel arrives.
+  whole list went to `tracker.onRefresh`. A channel whose pending rule confirms on any refresh (`Reveal`, `Shut`,
+  `Stop`, tilt-only `ShutPartially`, `OpenClose`, and `Open`/`Close` on a non-valve) lost "pending" after an
+  unrelated push, with no fresh data about it. A poll dropped because a push replaced the list also skipped the
+  tracker and swallowed its error. Now: a push confirms only the channels it carries, and a dropped poll still
+  confirms from its fetched channels and still reports its error. So the refresh that follows an action's 202
+  (mobile-app-foundation §5.3 Act) still confirms within the 30 s `PendingTracker` timeout (§5.3 Pending) even when a
+  push lands during it, and a revoked token still signs out at once. Relied on by `PendingTracker`, the "Not
+  confirmed by the device" message and loss-of-access cleanup; consequence: "pending" clears only on real data for
+  that channel, from a push or a poll.
 - **App contents.** The app ships Supla's CA certificate as an asset (revision 2).
 - **SRPC trust (revision 2).** Before (revision 1, ADR-0020): verified against Android's trusted CAs and the host
   name. Now (ADR-0021): verified against `SUPLA.ORG CA` only, system roots not loaded, host name still checked.
