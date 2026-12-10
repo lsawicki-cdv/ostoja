@@ -322,7 +322,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     4. Close the connection on every path.
   - Done when: the tests pass.
 
-- [ ] **T12: `SuplaSrpcClient`: live session (`watch`)**
+- [x] **T12: `SuplaSrpcClient`: live session (`watch`)**
   - Traces: design §5.3 Adapter (Session, Online flag, Errors), §5.4 Covered kinds; §8 Integration row (session
     part); threats S1, S8
   - Files: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart`;

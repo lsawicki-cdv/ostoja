@@ -83,6 +83,13 @@ Reads: docs/sdd/plan/live-updates.md
     could not fail; nothing else used the IP name.
   - Files: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart`, `apps/mobile/lib/entry/config/app_version.dart`, `apps/mobile/test/integration/supla_srpc_client_test.dart`, `apps/mobile/test/unit/adapters/srpc/srpc_context_test.dart`, `apps/mobile/test/unit/entry/app_version_test.dart`, `packages/supla_fake_cloud/lib/src/test_certs.dart`
 
+- T12
+  - Planned: the register result's activity timeout used as sent.
+  - Done: a timeout of 0 falls back to 120 s; a non-zero one below 10 s is raised to 10 s (`minActivityTimeout`, a
+    constructor parameter tests lower).
+  - Why: a hostile server must not force a ping every 0.5 s (threat S8).
+  - Files: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -140,6 +147,20 @@ Reads: docs/sdd/plan/live-updates.md
 - T11 code review 1 · Minor 4 — `_firstFrame` drops frames that follow the result — noted, not fixed: T12's session
   reads them
 - T11 code review 1 · Minor 5 — the T11 Departures entry is noisy — noted, not fixed: accurate
+- T12 code review 1 · Important 1 — supla_srpc_client_test.dart:307 and :407 waited on a count and failed 3 of 6
+  runs — fixed in T12
+- T12 code review 1 · Important 2 — no tests drove the pack parsers with hostile data, nor the `GET_NEXT` stop rule —
+  fixed in T12
+- T12 code review 1 · Minor 1 — pack `count` not capped at 20 — fixed in T12
+- T12 code review 1 · Minor 2 — `_types` recorded every server channel id — fixed in T12
+- T12 code review 1 · Minor 3 — activity timeout 0 → 120 s is undocumented, and a tiny timeout allows a ping storm —
+  fixed in T12 (minimum 10 s, logged in Departures)
+- T12 code review 1 · Minor 4 — `register()` could leak a broken-pipe error from `socket.done` — fixed in T12
+- T12 code review 1 · Minor 5 — no comment on why `GET_NEXT` stops after the value pack — fixed in T12
+- T12 code review 1 · Minor 6 — the implementer did not read the coding-standard index — noted, not fixed: the plugin
+  has no Dart standard
+- T12 code review 2 · Minor 1 — the 10 s timeout floor is a departure and must stay logged — noted, not fixed: it is
+  in Departures
 
 ## Summary
 

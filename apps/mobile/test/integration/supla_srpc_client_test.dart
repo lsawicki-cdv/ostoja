@@ -35,6 +35,17 @@ class _Events {
     }
   }
 
+  /// Waits until no event has arrived for [quiet].
+  Future<void> settled([
+    Duration quiet = const Duration(milliseconds: 300),
+  ]) async {
+    var seen = -1;
+    while (seen != list.length) {
+      seen = list.length;
+      await Future<void>.delayed(quiet);
+    }
+  }
+
   Future<LiveStopped> stopped() async {
     await until(() => list.any((e) => e is LiveStopped));
     return list.whereType<LiveStopped>().single;
@@ -62,10 +73,12 @@ void main() {
     String? ca,
     int? port,
     Duration deadline = const Duration(seconds: 5),
+    Duration minTimeout = const Duration(seconds: 1),
   }) => SuplaSrpcClient(
     context: trusting(ca ?? cloud.srpcCerts!.caCert),
     port: port ?? cloud.srpcPort!,
     deadline: deadline,
+    minActivityTimeout: minTimeout,
   );
 
   Future<void> control(String path, Object body) async {
@@ -292,6 +305,39 @@ void main() {
       return e;
     }
 
+    Set<int> coveredIds() => {
+      for (final c in rest)
+        if ([
+          40,
+          42,
+          45,
+          110,
+          130,
+          140,
+          180,
+          300,
+          950,
+        ].contains(c['functionId']))
+          c['id'] as int,
+    };
+
+    /// Waits until the whole covered set and every pack has arrived.
+    Future<void> initialDone(_Events e) async {
+      await e.until(() => e.latest.keys.toSet().containsAll(coveredIds()));
+      await e.settled();
+    }
+
+    /// A push after event [before] that switched [id] on.
+    bool pushedOn(_Events e, int before, int id) => e.list
+        .skip(before)
+        .whereType<LiveValues>()
+        .any(
+          (v) => switch (v.values[id]?.state) {
+            SwitchState(:final on) => on == true,
+            _ => false,
+          },
+        );
+
     int idOf(int function) =>
         rest.firstWhere((c) => c['functionId'] == function)['id'] as int;
 
@@ -304,23 +350,10 @@ void main() {
       'first events: connected, then covered values equal the fixture',
       () async {
         final e = watch();
-        await e.until(() => e.latest.length >= 10);
+        final covered = coveredIds();
+        await e.until(() => e.latest.keys.toSet().containsAll(covered));
+        await e.settled();
         expect(e.list.first, isA<LiveConnected>());
-        final covered = {
-          for (final c in rest)
-            if ([
-              40,
-              42,
-              45,
-              110,
-              130,
-              140,
-              180,
-              300,
-              950,
-            ].contains(c['functionId']))
-              c['id'] as int,
-        };
         final got = e.latest;
         expect(got.keys.toSet(), covered);
         for (final c in rest.where((c) => covered.contains(c['id']))) {
@@ -351,7 +384,8 @@ void main() {
       'a push for a covered switch gives a LiveValues; uncovered none',
       () async {
         final e = watch();
-        await e.until(() => e.latest.length >= 10);
+        await initialDone(e);
+        final before = e.list.length;
         final uncovered = idOf(420);
         await control('/srpc/value', {
           'channelId': uncovered,
@@ -362,7 +396,7 @@ void main() {
           'channelId': id,
           'state': {'on': true},
         });
-        await e.until(() => (e.latest[id]!.state as SwitchState).on == true);
+        await e.until(() => pushedOn(e, before, id));
         expect(e.latest.containsKey(uncovered), isFalse);
       },
     );
@@ -404,15 +438,187 @@ void main() {
 
     test('an unknown call id is skipped and the session goes on', () async {
       final e = watch();
-      await e.until(() => e.latest.length >= 10);
+      await initialDone(e);
+      final before = e.list.length;
       cloud.sendRawSrpc(9999);
       final id = idOf(140);
       await control('/srpc/value', {
         'channelId': id,
         'state': {'on': true},
       });
-      await e.until(() => (e.latest[id]!.state as SwitchState).on == true);
+      await e.until(() => pushedOn(e, before, id));
       expect(e.list.whereType<LiveStopped>(), isEmpty);
+    });
+
+    group('against a hostile server', () {
+      late SecureServerSocket server;
+      final sockets = <Socket>[];
+      // Call ids the client sent, in order, after the register.
+      final calls = <int>[];
+      late List<Uint8List> Function() script;
+      late int activitySeconds;
+      late int resultSize;
+
+      Uint8List result() {
+        final r = Uint8List(resultSize);
+        if (resultSize >= 27) {
+          ByteData.sublistView(r)
+            ..setInt32(0, 3, Endian.little)
+            ..setUint8(20, activitySeconds)
+            ..setUint8(21, 23);
+        }
+        return r;
+      }
+
+      setUp(() async {
+        sockets.clear();
+        calls.clear();
+        activitySeconds = 120;
+        resultSize = 27;
+        script = () => [];
+        server = await SecureServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+          SecurityContext()
+            ..useCertificateChain(cloud.srpcCerts!.serverCert)
+            ..usePrivateKey(cloud.srpcCerts!.serverKey),
+        );
+        server.listen((s) {
+          sockets.add(s);
+          final decoder = SrpcFrameDecoder();
+          var answered = false;
+          s.listen((chunk) {
+            for (final f in decoder.add(chunk)) {
+              if (f.callId == 87 && !answered) {
+                answered = true;
+                s.add(
+                  encodeSrpcFrame(
+                    SrpcFrame(rrId: 1, callId: 96, data: result()),
+                  ),
+                );
+                for (final d in script()) {
+                  s.add(d);
+                }
+              } else if (f.callId != 87) {
+                calls.add(f.callId);
+              }
+            }
+          }, onError: (_) {});
+        });
+        addTearDown(() async {
+          for (final s in sockets) {
+            s.destroy();
+          }
+          await server.close();
+        });
+      });
+
+      Uint8List frame(int call, List<int> data) => encodeSrpcFrame(
+        SrpcFrame(rrId: 0, callId: call, data: Uint8List.fromList(data)),
+      );
+
+      List<int> pack(int count, int left, List<int> items) {
+        final b = ByteData(8)
+          ..setInt32(0, count, Endian.little)
+          ..setInt32(4, left, Endian.little);
+        return [...b.buffer.asUint8List(), ...items];
+      }
+
+      List<int> valueItem(int id) {
+        final b = Uint8List(23);
+        ByteData.sublistView(b).setInt32(1, id, Endian.little);
+        b[5] = 1;
+        return b;
+      }
+
+      List<int> channelItem({required int captionSize, int extra = 0}) {
+        final b = Uint8List(68 + extra);
+        ByteData.sublistView(b)
+          ..setInt32(1, 1, Endian.little)
+          ..setUint32(64, captionSize, Endian.little);
+        return b;
+      }
+
+      Future<void> expectProtocolError() async {
+        final e = watch(client(port: server.port));
+        final stop = await e.stopped();
+        expect(stop.error, isA<LiveProtocolError>());
+        expect(stop.retry, isFalse);
+      }
+
+      test('a pack count larger than its data stops the session', () async {
+        script = () => [frame(401, pack(5, 0, valueItem(1)))];
+        await expectProtocolError();
+      });
+
+      test('a pack count above 20 stops the session', () async {
+        script = () => [
+          frame(
+            401,
+            pack(21, 0, [for (var i = 0; i < 21; i++) ...valueItem(i)]),
+          ),
+        ];
+        await expectProtocolError();
+      });
+
+      test('a caption size above 10240 stops the session', () async {
+        script = () => [
+          frame(363, pack(1, 0, channelItem(captionSize: 10241))),
+        ];
+        await expectProtocolError();
+      });
+
+      test('a caption running past the data stops the session', () async {
+        script = () => [
+          frame(363, pack(1, 0, channelItem(captionSize: 100, extra: 10))),
+        ];
+        await expectProtocolError();
+      });
+
+      test('a value item under 23 bytes stops the session', () async {
+        script = () => [frame(401, pack(1, 0, List.filled(22, 0)))];
+        await expectProtocolError();
+      });
+
+      test('a register result under 27 bytes stops the session', () async {
+        resultSize = 26;
+        await expectProtocolError();
+      });
+
+      test('GET_NEXT follows a value pack with total_left above 0', () async {
+        script = () => [frame(401, pack(1, 1, valueItem(1)))];
+        final e = watch(client(port: server.port));
+        await e.until(() => calls.contains(180));
+        expect(e.list.whereType<LiveStopped>(), isEmpty);
+      });
+
+      test('no GET_NEXT follows the last value pack', () async {
+        script = () => [frame(401, pack(1, 0, valueItem(1)))];
+        final e = watch(client(port: server.port));
+        await e.until(() => e.list.isNotEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        expect(calls, isNot(contains(180)));
+      });
+
+      test('an activity timeout under 10 s is raised to 10 s', () async {
+        activitySeconds = 1;
+        final e = watch(
+          client(port: server.port, minTimeout: const Duration(seconds: 10)),
+        );
+        await e.until(() => e.list.isNotEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        expect(calls, isNot(contains(40)));
+      });
+
+      test('an activity timeout of 0 falls back to 120 s', () async {
+        activitySeconds = 0;
+        final e = watch(
+          client(port: server.port, minTimeout: const Duration(seconds: 10)),
+        );
+        await e.until(() => e.list.isNotEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        expect(calls, isNot(contains(40)));
+      });
     });
 
     group('against a server that goes quiet', () {

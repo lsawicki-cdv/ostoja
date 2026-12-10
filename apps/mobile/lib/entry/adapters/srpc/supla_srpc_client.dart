@@ -23,6 +23,7 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
     required this.context,
     this.port = 2016,
     this.deadline = const Duration(seconds: 20),
+    this.minActivityTimeout = const Duration(seconds: 10),
   });
 
   final SecurityContext? context;
@@ -30,6 +31,9 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
 
   /// Covers connect, handshake and the register result.
   final Duration deadline;
+
+  /// Floor for the server's activity timeout, so it cannot force fast pings.
+  final Duration minActivityTimeout;
 
   /// A context that trusts only [caPem]; null when the bytes do not load.
   static SecurityContext? suplaContext(
@@ -76,6 +80,7 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
           },
         );
         socket = connected;
+        connected.done.ignore();
         // The deadline passed while connecting: close, send nothing.
         if (timedOut) {
           connected.destroy();
@@ -219,6 +224,9 @@ class SuplaSrpcClient implements LiveRegistration, LiveChannelSource {
   }
 }
 
+/// `SUPLA_CHANNELPACK_MAXCOUNT` in proto.h.
+const _maxPackCount = 20;
+
 /// One live connection: connect, log in, read the packs and the pushes.
 class _LiveSession {
   _LiveSession({
@@ -344,6 +352,7 @@ class _LiveSession {
         _readPack(data, _channelItem);
         _send(srpcCallGetNext, Uint8List(0));
       case srpcCallValuePackB:
+        // The value pack is the last; GET_NEXT only while more remain.
         if (_readPack(data, _valueItem) > 0) {
           _send(srpcCallGetNext, Uint8List(0));
         }
@@ -358,7 +367,12 @@ class _LiveSession {
     final code = view.getInt32(srpcRegisterResultCode, Endian.little);
     if (code != srpcResultCodeTrue) throw LiveRefused(code);
     final seconds = data[srpcRegisterResultActivityTimeout];
-    if (seconds > 0) _timeout = Duration(seconds: seconds);
+    if (seconds > 0) {
+      final asked = Duration(seconds: seconds);
+      _timeout = asked < client.minActivityTimeout
+          ? client.minActivityTimeout
+          : asked;
+    }
     _registered = true;
     _deadline?.cancel();
     _armDead();
@@ -408,7 +422,9 @@ class _LiveSession {
     final view = ByteData.sublistView(data);
     final count = view.getInt32(srpcPackCount, Endian.little);
     final left = view.getInt32(srpcPackTotalLeft, Endian.little);
-    if (count < 0 || count > data.length) throw const LiveProtocolError();
+    if (count < 0 || count > _maxPackCount || count > data.length) {
+      throw const LiveProtocolError();
+    }
     final out = <int, ({ChannelState state, bool online})>{};
     var at = srpcPackHeaderSize;
     for (var i = 0; i < count; i++) {
@@ -441,7 +457,10 @@ class _LiveSession {
     final size = srpcChannelPackEFixedSize + captionSize;
     if (captionSize > srpcMaxDataSize || data.length - at < size) return null;
     final id = view.getInt32(at + srpcChannelEId, Endian.little);
-    _types[id] = view.getInt32(at + srpcChannelEType, Endian.little);
+    // Only ids the app knows, so a hostile server cannot grow the map.
+    if (functions.containsKey(id)) {
+      _types[id] = view.getInt32(at + srpcChannelEType, Endian.little);
+    }
     return _Item(
       id,
       size,
