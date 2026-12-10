@@ -7,6 +7,8 @@ import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/user_icon.dart';
 import '../../../domain/entities/weekly_schedule.dart';
 import '../../../domain/errors/errors.dart';
+import '../../../domain/entities/channel_state.dart';
+import '../../../use_cases/apply_live_values.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/load_user_icons.dart';
@@ -178,6 +180,27 @@ class ChannelListController extends ChangeNotifier {
     } finally {
       _loadingIcons = false;
     }
+    _notify();
+  }
+
+  /// Takes pushed values. Does nothing when no state or online flag changes;
+  /// otherwise replaces the list, so a poll already running drops its result,
+  /// and leaves the banner alone.
+  void applyLive(Map<int, ({ChannelState state, bool online})> values) {
+    final current = _channels;
+    if (current == null || _disposed) return;
+    final fresh = const ApplyLiveValues()(current, values);
+    var changed = false;
+    for (var i = 0; i < current.length; i++) {
+      if (current[i].state != fresh[i].state ||
+          current[i].online != fresh[i].online) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
+    _channels = fresh;
+    tracker.onRefresh(fresh, startedAt: ++_generation);
     _notify();
   }
 

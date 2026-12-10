@@ -351,7 +351,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     4. End the stream after `LiveStopped`.
   - Done when: the tests pass.
 
-- [ ] **T13: `PollController.slow` and `ChannelListController.applyLive`**
+- [x] **T13: `PollController.slow` and `ChannelListController.applyLive`**
   - Traces: design §5.5 Flutter (PollController, Values); G2
   - Files: `apps/mobile/lib/entry/flutter/poll_controller.dart`,
     `apps/mobile/lib/entry/flutter/channels/channel_list_controller.dart`,

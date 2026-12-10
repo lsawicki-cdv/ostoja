@@ -143,6 +143,66 @@ void main() {
 
   tearDown(() => controller.dispose());
 
+  group('applyLive', () {
+    Map<int, ({ChannelState state, bool online})> pushed(
+      bool on, {
+      bool online = true,
+    }) => {1: (state: SwitchState(on: on), online: online)};
+
+    test('with no change does not notify or bump the generation', () async {
+      await refresh();
+      var notified = 0;
+      controller.addListener(() => notified++);
+      final before = controller.channels;
+      controller.applyLive(pushed(true));
+      expect(notified, 0);
+      expect(identical(controller.channels, before), isTrue);
+    });
+
+    test(
+      'with a change replaces channels, keeps the banner, confirms',
+      () async {
+        await refresh();
+        repo.error = const NotReachable('x');
+        await refresh();
+        expect(controller.banner, isNotNull);
+        final banner = controller.banner;
+        var notified = 0;
+        controller.addListener(() => notified++);
+        controller.applyLive(pushed(false));
+        expect(notified, 1);
+        expect((controller.channels!.single.state as SwitchState).on, isFalse);
+        expect(controller.banner, banner);
+      },
+    );
+
+    test('an online change alone counts', () async {
+      await refresh();
+      controller.applyLive(pushed(true, online: false));
+      expect(controller.channels!.single.online, isFalse);
+    });
+
+    test('a poll that started before it drops its result', () async {
+      await refresh();
+      repo.gateRefreshes = true;
+      repo.states = {1: (state: const SwitchState(on: true), online: true)};
+      final polling = controller.poll.refreshNow();
+      await settle();
+      controller.applyLive(pushed(false));
+      repo.refreshes.single.complete();
+      await polling;
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    test('a pushed state confirms a pending action', () async {
+      await refresh();
+      await controller.act(repo.channels.single, const TurnOff());
+      expect(controller.tracker.statusOf(1), PendingStatus.pending);
+      controller.applyLive(pushed(false));
+      expect(controller.tracker.statusOf(1), isNull);
+    });
+  });
+
   test('a Conflict from an action sets no banner', () async {
     await refresh();
     repo.error = const Conflict('changed');

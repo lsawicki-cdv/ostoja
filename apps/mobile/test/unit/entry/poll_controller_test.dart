@@ -229,4 +229,83 @@ void main() {
       });
     });
   });
+
+  group('slow', () {
+    test('interval is 60 s, also with the back-off', () {
+      setUpController();
+      expect(controller.interval, const Duration(seconds: 10));
+      controller.slow = true;
+      expect(controller.interval, const Duration(seconds: 60));
+      failing = true;
+      fakeAsync((async) {
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        async.elapse(const Duration(minutes: 5));
+        expect(controller.interval, const Duration(seconds: 60));
+        controller.dispose();
+      });
+    });
+
+    test('polls every 60 s while slow', () {
+      fakeAsync((async) {
+        setUpController();
+        controller.slow = true;
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        expect(calls, 1);
+        async.elapse(const Duration(seconds: 59));
+        expect(calls, 1);
+        async.elapse(const Duration(seconds: 1));
+        expect(calls, 2);
+        controller.dispose();
+      });
+    });
+
+    test('setting it false refreshes at once while active', () {
+      fakeAsync((async) {
+        setUpController();
+        controller.slow = true;
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        controller.slow = false;
+        async.flushMicrotasks();
+        expect(calls, 2);
+        controller.dispose();
+      });
+    });
+
+    test('setting it false sends nothing while paused, covered or hidden', () {
+      fakeAsync((async) {
+        setUpController();
+        controller.slow = true;
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        controller.onPaused();
+        controller.slow = true;
+        controller.slow = false;
+        controller.onResumed();
+        controller.onCovered();
+        controller.slow = true;
+        controller.slow = false;
+        controller.onTabHidden();
+        controller.slow = true;
+        controller.slow = false;
+        async.flushMicrotasks();
+        expect(calls, 2); // the first poll and the one on resume
+        controller.dispose();
+      });
+    });
+
+    test('setting the same value does not refresh', () {
+      fakeAsync((async) {
+        setUpController();
+        controller.onTopRoute();
+        async.flushMicrotasks();
+        controller.slow = false;
+        async.flushMicrotasks();
+        expect(calls, 1);
+        controller.dispose();
+      });
+    });
+  });
 }

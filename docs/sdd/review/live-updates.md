@@ -90,6 +90,13 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: a hostile server must not force a ping every 0.5 s (threat S8).
   - Files: `apps/mobile/lib/entry/adapters/srpc/supla_srpc_client.dart`
 
+- T13
+  - Planned: the files listed in the task's wrapped `Files:` lines.
+  - Done: the same files; no other change. Logged because plan-sync did not match the wrapped `Files:` lines and
+    denied the commit.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/test/unit/entry/poll_controller_test.dart`, `apps/mobile/test/unit/entry/channel_list_controller_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
@@ -161,6 +168,10 @@ Reads: docs/sdd/plan/live-updates.md
   has no Dart standard
 - T12 code review 2 · Minor 1 — the 10 s timeout floor is a departure and must stay logged — noted, not fixed: it is
   in Departures
+- T13 code review 1 · Minor 1 — channel_list_controller.dart:10 import out of alphabetical order — noted, not fixed:
+  the analyzer accepts it
+- T13 code review 1 · Minor 2 — `slow = true` leaves a pending 10 s timer, so one more 10 s poll runs — noted, not
+  fixed: harmless, design §5.5 fixes only `interval`
 
 ## Summary
 
