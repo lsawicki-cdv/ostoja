@@ -125,6 +125,14 @@ Reads: docs/sdd/plan/live-updates.md
   - Why: plan-sync denial; the work itself matches the task.
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/test/unit/entry/sign_in_controller_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
 
+- T17
+  - Planned: the files listed in the task's `Files:` line.
+  - Done: the same file; no other change. Logged because plan-sync did not match the `Files:` line and denied the
+    commit. The test skips inside its body when the e-mail and password are unset, because `just live` uses
+    `--run-skipped`, which ignores a `skip:` argument.
+  - Why: plan-sync denial; the work itself matches the task.
+  - Files: `apps/mobile/test/live/supla_srpc_live_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the T1 Departures bullet is not a real departure (licence text is byte-identical to
