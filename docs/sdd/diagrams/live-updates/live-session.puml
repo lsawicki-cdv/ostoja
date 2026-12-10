@@ -1,0 +1,42 @@
+@startuml
+title live-updates: live values while the app is in the foreground (ADR-0020)
+participant "App lifecycle" as life
+participant "LiveController" as live
+participant "WatchLiveValues" as watch
+participant "SuplaSrpcClient\n(LiveChannelSource)" as srpc
+participant "Supla Cloud\nSRPC :2016" as cloud
+participant "ChannelListController\n(ApplyLiveValues)" as list
+participant "PollController(s)" as poll
+
+life -> live : resumed
+live -> watch : call(account, functions)
+watch -> srpc : watch(account, identity, name, functions)
+srpc -> cloud : TLS connect, REGISTER_CLIENT_D (email, authKey, guid)
+cloud --> srpc : REGISTER_CLIENT_RESULT_D (activity timeout)
+srpc --> live : LiveConnected
+live -> poll : slow = true (60 s unless an uncovered kind is shown)
+loop list pushes
+  cloud --> srpc : location / channel / value packs
+  srpc -> cloud : GET_NEXT
+end
+srpc --> live : LiveValues(initial values)
+live -> list : applyLive(values)
+loop while connected
+  cloud --> srpc : CHANNELVALUE_PACK_UPDATE_B
+  srpc --> live : LiveValues(changed)
+  live -> list : applyLive(values)
+  srpc -> cloud : PING_SERVER (after half the activity timeout idle)
+end
+alt socket, TLS or timeout error
+  srpc --> live : LiveStopped(NotReachable, retry: true)
+  live -> poll : slow = false (refresh now, 10 s)
+  live -> live : resubscribe after 2 s .. 60 s back-off
+else refused or protocol error
+  srpc --> live : LiveStopped(LiveRefused / LiveProtocolError, retry: false)
+  live -> poll : slow = false
+  live -> live : stop until next app start
+end
+life -> live : paused
+live -> srpc : cancel subscription (socket closed)
+live -> poll : slow = false
+@enduml
