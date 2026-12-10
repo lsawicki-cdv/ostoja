@@ -224,4 +224,85 @@ void main() {
       expect(h.calls, hasLength(3));
     });
   });
+
+  test('a load during the back-off does not subscribe before the timer', () {
+    run((a, h) {
+      h.load(a);
+      h.emit(a, const LiveStopped('x', retry: true));
+      h.repo.channels = [ch(1), ch(2)];
+      h.list.reload();
+      a.flushMicrotasks();
+      h.load(a);
+      a.elapse(const Duration(seconds: 1));
+      expect(h.calls, hasLength(1));
+      a.elapse(const Duration(seconds: 1));
+      expect(h.calls, hasLength(2));
+      expect(h.calls.last.keys, [1, 2]);
+    });
+  });
+
+  test('a stream error stays off, slow cleared', () {
+    run((a, h) {
+      h.load(a);
+      h.emit(a, const LiveConnected());
+      h.sources.last.addError(StateError('x'));
+      a.flushMicrotasks();
+      expect(h.slow, isFalse);
+      a.elapse(const Duration(minutes: 5));
+      h.live.onPaused();
+      h.live.onResumed();
+      h.load(a);
+      expect(h.calls, hasLength(1));
+    });
+  });
+
+  test('a stream that ends without LiveStopped stays off', () {
+    run((a, h) {
+      h.load(a);
+      h.emit(a, const LiveConnected());
+      h.sources.last.close();
+      a.flushMicrotasks();
+      expect(h.slow, isFalse);
+      h.live.onPaused();
+      h.live.onResumed();
+      h.load(a);
+      a.elapse(const Duration(minutes: 5));
+      expect(h.calls, hasLength(1));
+    });
+  });
+
+  test('resume does not reset the back-off', () {
+    run((a, h) {
+      h.load(a);
+      h.emit(a, const LiveStopped('x', retry: true));
+      a.elapse(const Duration(seconds: 2));
+      h.emit(a, const LiveStopped('x', retry: true));
+      h.live.onPaused();
+      h.live.onResumed();
+      expect(h.calls, hasLength(3));
+      h.emit(a, const LiveStopped('x', retry: true));
+      a.elapse(const Duration(seconds: 7));
+      expect(h.calls, hasLength(3));
+      a.elapse(const Duration(seconds: 1));
+      expect(h.calls, hasLength(4));
+    });
+  });
+
+  test('nothing runs after dispose', () {
+    run((a, h) {
+      h.load(a);
+      h.emit(a, const LiveStopped('x', retry: true));
+      h.live.dispose();
+      h.sources.last.add(
+        const LiveValues({1: (state: SwitchState(on: true), online: true)}),
+      );
+      h.list.reload();
+      a.flushMicrotasks();
+      a.elapse(const Duration(minutes: 5));
+      h.live.onResumed();
+      expect(h.calls, hasLength(1));
+      expect(h.slow, isFalse);
+      expect(h.list.channels!.single.state, const SwitchState(on: false));
+    });
+  });
 }

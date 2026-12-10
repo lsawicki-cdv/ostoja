@@ -48,7 +48,6 @@ class LiveController {
 
   void onResumed() {
     _resumed = true;
-    _delay = _firstDelay;
     _onList();
   }
 
@@ -64,6 +63,8 @@ class LiveController {
   void _onList() {
     final fns = _functions();
     if (fns == null || _disposed || !_resumed || _off) return;
+    // Back-off pending: the timer subscribes with the latest channels.
+    if (_timer != null) return;
     final current = _subscribed;
     if (current == null) {
       _subscribe(fns);
@@ -76,7 +77,10 @@ class LiveController {
 
   void _subscribe(Map<int, ChannelFunction> fns) {
     _subscribed = fns;
-    _sub = watch(account, fns).listen(_onEvent, onDone: _onDone);
+    _sub = watch(
+      account,
+      fns,
+    ).listen(_onEvent, onError: (Object _) => _onDone(), onDone: _onDone);
   }
 
   void _onEvent(LiveEvent event) {
@@ -104,7 +108,7 @@ class LiveController {
     }
   }
 
-  // A stream that ends without a LiveStopped (no identity) has nothing to retry.
+  // A stream that errors or ends without a LiveStopped has nothing to retry.
   void _onDone() {
     _cancel();
     _off = true;

@@ -372,7 +372,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        unchanged).
   - Done when: the tests pass, and the existing poll and list tests are unchanged and green.
 
-- [ ] **T14: `LiveController`**
+- [x] **T14: `LiveController`**
   - Traces: design §5.5 Flutter (`LiveController`: Start, Values, Cadence, Reconnect); G1, G2; threat S8
   - Files: new `apps/mobile/lib/entry/flutter/live_controller.dart`; new
     `apps/mobile/test/unit/entry/live_controller_test.dart`.

@@ -179,6 +179,11 @@ Reads: docs/sdd/plan/live-updates.md
   the analyzer accepts it
 - T13 code review 1 · Minor 2 — `slow = true` leaves a pending 10 s timer, so one more 10 s poll runs — noted, not
   fixed: harmless, design §5.5 fixes only `interval`
+- T14 code review 1 · Important 1 — live_controller.dart:68-76, 100-112 a list load during the back-off resubscribed
+  at once, so every poll reconnected (S8) — fixed in T14
+- T14 code review 1 · Minor 1 — `listen` had no `onError` — fixed in T14
+- T14 code review 1 · Minor 2 — resume reset the back-off, beyond design §5.5 — fixed in T14 (dropped)
+- T14 code review 1 · Minor 3 — no tests for a stream ending without `LiveStopped` or for dispose — fixed in T14
 
 ## Summary
 
