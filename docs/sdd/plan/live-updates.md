@@ -471,7 +471,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
        coverage; that change goes through a design revision, not a silent fix.
   - Done when: `just live` passes; the engineer is told that the first run sent one Supla e-mail.
 
-- [ ] **T18: Patrol run and manual device check**
+- [x] **T18: Patrol run and manual device check**
   - Traces: design §8 Device row; G1
   - Files: none, unless `just ux` finds a regression; a fix goes in its own commit.
   - Test first: none, because this is verification.
