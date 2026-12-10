@@ -409,6 +409,9 @@ None.
   after a schedule conflict, and retried as a full load by the next poll when that reload fails; a poll whose list
   was replaced while it ran drops its result. Relied on by `possibleActions` (ADR-0012), `temperatureRange` and
   captions, which update then too; consequence: none breaks, they only refresh sooner.
+  > Superseded by live-updates plan T24 · 2026-12-10: a poll whose list `applyLive` replaced while it ran keeps the
+  > pushed list but still passes its fetched channels to `tracker.onRefresh` and handles its error as any failed poll;
+  > a poll dropped by `reload()` still drops its result.
 - Card long press: did nothing; now opens the rename sheet. Relied on by no test; consequence: none.
 - Fake cloud: answered `PUT` with 404 (no route); now serves rename and schedule writes. Relied on by no test.
 - `DomainError`: gains `Conflict`. Relied on by the exhaustive switches in `ChannelListController._handle` and

@@ -566,7 +566,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     6. CLAUDE.md: "the five domain errors" becomes the seven, naming `LiveRefused` and `LiveProtocolError`.
   - Done when: the notes are in place and `just check` is green.
 
-- [ ] **T24: Note in channel-writes design §10**
+- [x] **T24: Note in channel-writes design §10**
   - Traces: consistency review
   - Files: `docs/sdd/design/channel-writes.md`.
   - Steps: under §10 "Channel list loading", "a poll whose list was replaced while it ran drops its result": a poll

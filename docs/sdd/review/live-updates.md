@@ -316,6 +316,8 @@ Reads: docs/sdd/plan/live-updates.md
   CLAUDE.md is not an approved artifact
 - T23 code review 1 · Minor 2 — the §2 and §3 ADR-0021 notes do not say what holds now — noted, not fixed: the
   earlier §11 notes under them say it, and ADR-0021 is linked
+- T24 code review 1 · Minor 1 — channel-writes.md:412-414 the note is nested inside the §10 list item rather than
+  after the whole list — noted, not fixed: it sits directly under the bullet that holds the statement
 
 ## Summary
 
