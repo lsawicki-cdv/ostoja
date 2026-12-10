@@ -38,9 +38,11 @@ Changed or new:
 - **E-mail sign-in flow.** The app sends the e-mail and password to `POST /api/webapp-auth` on the server shown to the
   user, creates the PAT, deletes the install's earlier PATs and drops the short-lived token, as before. Then it sends
   the password once more, to register the install over SRPC (variant D), to the account's cloud host on port 2016,
-  only when that host passes the same host rule as the sign-in session. The screen names both destinations. The
+  only when that host passes the host rule: `*.supla.org` for the default sign-in server, and exactly the typed host
+  for another server (stricter than sign-in itself). The screen names both destinations. The
   password and the short-lived token are never stored or logged.
-- **Live values.** SRPC brings channel values only, for kinds it covers fully; everything else stays on REST.
+- **Live values.** SRPC brings channel values only, for the kinds and fields live-updates design §5.4 covers; other
+  fields and kinds stay on REST.
 - **What the phone keeps.** The PAT; and, for installs registered over SRPC, the SRPC host, the e-mail, a GUID and an
   AuthKey (16 bytes each from a CSPRNG) in secure storage. Later SRPC sessions log in with e-mail and AuthKey, only
   to the stored host. Installs signed in with a pasted PAT do not use SRPC.

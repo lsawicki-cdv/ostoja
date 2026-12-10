@@ -6,7 +6,7 @@ participant "WatchLiveValues" as watch
 participant "SuplaSrpcClient\n(LiveChannelSource)" as srpc
 participant "Supla Cloud\nSRPC :2016" as cloud
 participant "ChannelListController\n(ApplyLiveValues)" as list
-participant "PollController(s)" as poll
+participant "list.poll\n(PollController)" as poll
 
 life -> live : first list load, or resumed
 live -> watch : call(account, functions of list.channels)

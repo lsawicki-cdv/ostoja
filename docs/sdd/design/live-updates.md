@@ -141,9 +141,11 @@ forward and adds SRPC registration, the second password destination and live val
 ### 5.2 Use cases
 
 - `RegisterLiveUpdates(CloudAccount account, Uri signInServer, String email, String password)`:
-  1. Registers only when the account's host passes the same rule `SignInWithPassword` applies to the session: a
-     `*.supla.org` host when the sign-in server is `cloud.supla.org`, otherwise exactly the typed server's host. Else
-     it returns without registering (the app polls).
+  1. Registers only when the account's host passes the host rule: a `*.supla.org` host when the sign-in server is
+     `cloud.supla.org` (the check `SignInWithPassword` already applies to the session), and, for an "Other server",
+     exactly the typed server's host. The second half is new and stricter than sign-in, which accepts any account
+     cloud for an "Other server": the password must not reach a host the user did not type. Else it returns without
+     registering (the app polls).
   2. Creates a `LiveIdentity` with `host` = the account's host, the e-mail, and 16 + 16 bytes from `Random.secure()`.
   3. Calls `LiveRegistration.register` with the client name `Ostoja · <install id>` (`AccessTokenStore.installId()`).
   4. On success saves the identity. If saving fails, the client app and Supla's e-mail exist with no identity kept;
@@ -159,8 +161,10 @@ forward and adds SRPC registration, the second password destination and live val
 - `ApplyLiveValues(List<Channel>, Map<int, ({ChannelState state, bool online})>)`: like `RefreshChannelStates`, for
   each channel of a covered kind with a value it takes the pushed state and online flag, but keeps `batteryLevel` and
   any field §5.4 marks as REST-kept from the channel's current state; other channels stay as they are.
-- `SignOut` also calls `clearIdentity()`, after the token and before the history; a failure is rethrown like the
-  token's (not best effort), so an identity never outlives a sign-out silently.
+- `SignOut` also calls `clearIdentity()`. It tries all three, in order token, identity, history; one failing never
+  stops the others (the history is cleared even when the token or identity fails, as today); afterwards the first
+  failure of the token or the identity is rethrown (the history stays best effort), so an identity never outlives a
+  sign-out silently.
 
 ### 5.3 Adapter `SuplaSrpcClient` (`entry/adapters/srpc/`)
 
@@ -178,7 +182,8 @@ layouts used here, with the attribution header of ADR-0019), `srpc_values.dart` 
   other codes become `LiveRefused(code)`.
 - **Session (`watch`).** After a successful register: emits `LiveConnected`; answers the list pushes with `GET_NEXT`
   until the server has sent them all; keeps each channel's type from the channel pack; decodes channel packs and value
-  packs (pack B and its updates) into `LiveValues` for the channel ids in the given map (others ignored), choosing the
+  packs (pack B and its updates) into `LiveValues` for the ids in the given map whose function is covered (§5.4;
+  others ignored, so a `LiveValues` never holds uncovered channels), choosing the
   decoder by function and, for function 40, by channel type; sends `PING_SERVER` when nothing was sent for half the
   activity timeout; treats 2 × activity timeout of silence as a dead connection. Call ids the client does not handle
   are skipped.
@@ -191,17 +196,19 @@ layouts used here, with the attribution header of ADR-0019), `srpc_values.dart` 
 
 ### 5.4 Covered kinds
 
-SRPC values replace REST values only where the research maps the 8-byte value with high confidence (mapping file):
+SRPC values replace REST values only for these kinds and fields; the rules are fixed here, and the confidence column
+is the research's (mapping file). Every row is checked against REST by the live comparison test (§5.8) before merge;
+a row that disagrees is dropped from the covered list, not adjusted to fit.
 
-| Kind | Functions | Kept from REST |
-| --- | --- | --- |
-| `SwitchState` | 130, 140, 300, 960, 970 | `batteryLevel` |
-| `ShutterState` | 110 (roller shutter), 950 (roller garage door) | `batteryLevel`, `tiltPercent` |
-| `ClimateState` | 40, 42, 45 | `batteryLevel` |
-| `LightState` | 180 (dimmer) | `batteryLevel`, `whiteTemperature`, `hue`, `colorBrightness` |
+| Kind | Functions | Taken from SRPC, rule | Kept from REST | Confidence |
+| --- | --- | --- | --- | --- |
+| `SwitchState` | 130, 140, 300 | `on` = relay byte 0 ≠ 0 | `batteryLevel` | high |
+| `ShutterState` | 110 (roller shutter), 950 (roller garage door) | `shutPercent` = position when 0–100, else unchanged | `batteryLevel`, `tiltPercent`, `notCalibrated` | medium (open/closed sense) |
+| `ClimateState` | 40, 42, 45 | temperature and humidity by channel type; "no reading" values (-273, -1) become null | `batteryLevel` | high |
+| `LightState` | 180 (dimmer) | `on` = onOff byte ≠ 0; `brightness` = brightness byte (0–100) | `batteryLevel`, `whiteTemperature`, `hue`, `colorBrightness` | medium (`on`) |
 
-Everything else is not covered and keeps REST values: thermostats, colour and white-temperature lights, facade
-blinds and other covers, gates, garage doors, locks, valves, binary and scalar sensors, tanks, meters and impulse
+Everything else is not covered and keeps REST values: pump and heat-or-cold-source switches (960, 970: REST may
+leave `on` unknown, SRPC cannot), thermostats, colour and white-temperature lights, facade blinds and other covers, gates, garage doors, locks, valves, binary and scalar sensors, tanks, meters and impulse
 counters. A covered list in the list keeps the 60 s cadence; one uncovered channel anywhere in the list keeps 10 s.
 The live test (§5.8) compares each covered channel's SRPC state with its REST state, so a wrong mapping shows there
 before the list grows in later work.
@@ -216,8 +223,8 @@ before the list grows in later work.
   - **Start.** On the list's first successful load, and on resume, it subscribes to `WatchLiveValues(account,
     functions)` with the functions of `list.channels`. When a later load changes the set of channel ids or functions,
     it cancels and resubscribes.
-  - **Values.** On `LiveValues` it calls `list.applyLive(values)`. `applyLive` runs `ApplyLiveValues` on the current
-    channels, replaces `_channels` (so a poll that started before it drops its result, as a reload already does,
+  - **Values.** On `LiveValues` it calls `list.applyLive(values)`. When no channel's state or online flag would change,
+    `applyLive` does nothing. Otherwise it runs `ApplyLiveValues` on the current channels, replaces `_channels` (so a poll that started before it drops its result, as a reload already does,
     and the next poll refreshes again), and calls `tracker.onRefresh(fresh, startedAt: ++_generation)`; it does not
     touch the banner. The channel screens read their channel from the list and share `list.poll`, so they update and
     slow with it.
@@ -332,8 +339,9 @@ Approach B (clean architecture, ADR-0005), unchanged:
   consequence: derived works must be GPL-3.0-compatible.
 - **E-mail sign-in registers a client app.** Before: it created only a PAT. Now: it also registers `Ostoja · <install
   id>` as a Supla client app, and Supla sends the user one "new client app" e-mail per sign-in. Relied on by the
-  sign-in flow; consequence: sign-in can take up to 20 s longer when port 2016 is slow; a failure does not fail
-  sign-in.
+  sign-in flow and the user's client app list; consequence: sign-in can take up to 20 s longer when port 2016 is slow;
+  a failure does not fail sign-in; client apps from earlier sign-ins accumulate in the account (unlike PATs, which
+  email-sign-in G4 cleans up) until the user removes them in the web UI.
 - **Password destination.** Before: sent once, to the server shown on screen. Now: also once to the account's cloud
   host on port 2016, and the screen says so (§5.7). Relied on by email-sign-in §5.5, §7, threat E2 and ADR-0018;
   consequence: those are superseded (§11, ADR-0020).
@@ -363,7 +371,7 @@ Approach B (clean architecture, ADR-0005), unchanged:
 | docs/sdd/design/mobile-app-foundation.md | 5.2 Ports and domain types | "AccessTokenStore    load() -> CloudAccount?;  save(CloudAccount);  clear()" | stale | Also `LiveIdentityStore`, `LiveRegistration` and `LiveChannelSource` (live-updates §5.1). |
 | docs/sdd/design/mobile-app-foundation.md | 5.3 Flows | "A `PollController` runs it every 10 s while the app is in the foreground" | stale | Every 10 s, or 60 s while SRPC is connected and every listed channel is covered (live-updates §5.5). |
 | docs/sdd/design/mobile-app-foundation.md | 5.4 Fake Supla Cloud | "A Dart `HttpServer` bound to `127.0.0.1` only (never `0.0.0.0`)." | stale | Also an SRPC `SecureServerSocket` on 127.0.0.1 (live-updates §5.8). |
-| docs/sdd/design/mobile-app-foundation.md | 6 Architecture | Domain / Repositories, UseCases and Entry / Adapters rows | stale | Also the live-updates ports, use cases and adapters `SuplaSrpcClient` and `SecureLiveIdentityStore` (live-updates §6). |
+| docs/sdd/design/mobile-app-foundation.md | 6 Architecture | "`ChannelRepository`, `CloudAccountVerifier`, `AccessTokenStore`"; "`DecodeCloudAccount`, `SaveAccessToken`, `SignOut`, …"; "`SuplaCloudRestClient` (implements `ChannelRepository`, `CloudAccountVerifier`), `SecureAccessTokenStore` (implements `AccessTokenStore`)" | stale | Also the live-updates ports, use cases and adapters `SuplaSrpcClient` and `SecureLiveIdentityStore` (live-updates §6). |
 | docs/sdd/design/mobile-app-foundation.md | 7 Security-relevant surface | "**Inputs:** …REST responses from the cloud", "**Trust boundaries:** phone ↔ Supla Cloud over HTTPS …", "**Secrets:** the PAT …" | stale | Also SRPC frames as input, the TLS boundary to port 2016, and the AuthKey, GUID and e-mail as stored secrets (live-updates §7). |
 | docs/sdd/design/email-sign-in.md | 2 Goals and non-goals | "**G3: what the phone keeps.** Neither the password nor the e-mail is stored or logged. The phone keeps only a token …" | contradiction | The password is never stored; the phone also keeps the e-mail, SRPC host, GUID and AuthKey while registered (live-updates G4). |
 | docs/sdd/design/email-sign-in.md | 2 Goals and non-goals | "**Other routes:** OAuth (authorization code or a public client) and SRPC, both left for later (research K5–K8)." | stale | E-mail sign-in also registers the install over SRPC (live-updates G3). |

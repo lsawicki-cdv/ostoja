@@ -24,6 +24,11 @@ alt result TRUE
   cloud --> srpc : REGISTER_CLIENT_RESULT_D
   srpc --> reg : ok (connection closed, password bytes zeroed)
   reg -> store : saveIdentity(host, email, guid, authKey)
+  alt save fails
+    store --> reg : error
+    reg --> ctrl : throws (client app and Supla e-mail exist, no identity kept)
+    ctrl -> ctrl : swallow: sign-in stays successful, app polls
+  end
 else refused, TLS or network error
   cloud --> srpc : error code / failure
   srpc --> reg : LiveRefused / NotReachable / LiveProtocolError
