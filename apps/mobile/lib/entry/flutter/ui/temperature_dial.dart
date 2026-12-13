@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../channel_texts.dart';
 
 /// The target changes in steps of this many °C.
-const temperatureStep = 0.5;
+const temperatureStep = 0.1;
 
 /// Dragging and tapping the dial snap to this many °C.
 const dialSnapStep = 0.5;
@@ -27,7 +27,7 @@ double snapTemperature(
 
 /// [value] plus [delta], to one decimal, kept inside [lo]..[hi].
 double stepTemperature(double value, double delta, double lo, double hi) =>
-    _tenths(value + delta).clamp(lo, hi).toDouble();
+    _tenths(value + delta).clamp(lo, hi);
 
 double _fraction(double celsius, TemperatureRange range) =>
     range.max <= range.min

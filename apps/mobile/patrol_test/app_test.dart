@@ -321,7 +321,10 @@ void main() {
         if (after[id] != before[id]) id,
     ];
     expect(changed, hasLength(1));
-    expect(after[changed.single]! - before[changed.single]!, 0.5);
+    expect(
+      after[changed.single]! - before[changed.single]!,
+      closeTo(0.1, 1e-9),
+    );
   });
 
   patrolTest('set a thermostat target on the dial', ($) async {

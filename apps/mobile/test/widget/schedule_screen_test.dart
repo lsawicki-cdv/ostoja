@@ -418,7 +418,7 @@ void main() {
       expect(tappable(4), isFalse);
     });
 
-    testWidgets('steps 0.5 inside the range and changes the program', (
+    testWidgets('steps 0.1 inside the range and changes the program', (
       tester,
     ) async {
       await pump(tester, schedule: withModes());
@@ -426,20 +426,20 @@ void main() {
       await tapKey(tester, 'setpoint-heat-up');
       await tapKey(tester, 'setpoint-heat-up');
       await tapKey(tester, 'setpoint-heat-down');
-      expect(find.text('21.5 °C'), findsOneWidget);
+      expect(find.text('21.1 °C'), findsOneWidget);
       await tester.tap(find.byKey(const Key('setpoint-ok')));
       await tester.pumpAndSettle();
-      expect(find.text('Program 1 · 21.5 °C'), findsOneWidget);
+      expect(find.text('Program 1 · 21.1 °C'), findsOneWidget);
       expect(saveEnabled(tester), isTrue);
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
-      expect(save.saved.single.programs[1]!.heat, 21.5);
+      expect(save.saved.single.programs[1]!.heat, 21.1);
     });
 
     testWidgets('stops at the range ends', (tester) async {
       await pump(tester, schedule: withModes());
       await openRow(tester, 1);
-      for (var i = 0; i < 20; i++) {
+      for (var i = 0; i < 60; i++) {
         await tapKey(tester, 'setpoint-heat-up');
       }
       expect(find.text('25.0 °C'), findsOneWidget);
@@ -470,11 +470,11 @@ void main() {
       await pump(tester, schedule: withModes());
       await openRow(tester, 2);
       // Offset 3 (see _channel): heat may rise to 24 - 3 = 21.
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 50; i++) {
         await tapKey(tester, 'setpoint-heat-up');
       }
       expect(find.text('21.0 °C'), findsOneWidget);
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 50; i++) {
         await tapKey(tester, 'setpoint-cool-down');
       }
       // Cool cannot go below heat plus the offset.

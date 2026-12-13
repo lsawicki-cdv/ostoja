@@ -114,7 +114,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     3. Keep `temperatureStep` at 0.5 in this task.
   - Done when: the tests pass, and every widget test is unchanged and green.
 
-- [ ] **T5: 0.1 °C steps for buttons, dial semantics and schedule steppers**
+- [x] **T5: 0.1 °C steps for buttons, dial semantics and schedule steppers**
   - Traces: design §5.5 Step; G4, G5; §10 (target buttons, reported target, dial screen-reader actions, dial drag);
     threats R3, R4
   - Files:

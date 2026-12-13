@@ -33,6 +33,14 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Done: the same two files, as T4 lists.
   - Why: logged for the plan-sync hook only.
   - Files: apps/mobile/lib/entry/flutter/ui/temperature_dial.dart, apps/mobile/test/unit/entry/temperature_dial_test.dart
+- T5
+  - Planned: "Files: `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`;
+    `.../thermostat/thermostat_screen.dart`; `.../thermostat/schedule_screen.dart`; widget, unit and Patrol tests."
+    (no departure in substance: the wrapped Files line was not matched by the plan-sync hook)
+  - Done: the same files, as T5 lists. Also dropped the redundant `.toDouble()` in `stepTemperature`, T4's Minor
+    finding, in the same file.
+  - Why: logged for the plan-sync hook only.
+  - Files: apps/mobile/lib/entry/flutter/ui/temperature_dial.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart, apps/mobile/test/widget/thermostat_screen_test.dart, apps/mobile/test/widget/schedule_screen_test.dart, apps/mobile/test/widget/temperature_dial_test.dart, apps/mobile/test/unit/entry/temperature_dial_test.dart, apps/mobile/patrol_test/app_test.dart
 
 ## Findings
 
@@ -44,6 +52,10 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   the rounding is correct for negatives; thermostat ranges here are positive
 - T4 code review 1 · Minor 3 — temperature_dial.dart: no blank line between `dialSnapStep` and `_start` — noted, not
   fixed: cosmetic
+- T5 code review 1 · Minor 1 — no new test for "dial drag still lands on a 0.5 multiple"; the existing guard in
+  test/widget/temperature_dial_test.dart:52-69 covers it — noted, not fixed: the existing test is that guard
+- T5 code review 1 · Minor 2 — the reviewer reran only the four touched suites, not `just check` or `just ux` —
+  noted, not fixed: the implementer reported `just check` green and `just ux` 26/26
 
 ## Summary
 
