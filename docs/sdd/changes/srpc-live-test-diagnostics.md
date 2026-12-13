@@ -1,6 +1,7 @@
 # Change — srpc-live-test-diagnostics
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
 Reads: apps/mobile/test/live/supla_srpc_live_test.dart; docs/sdd/plan/live-updates.md (the live SRPC test task);
 apps/mobile/lib/entry/adapters/srpc/srpc_values.dart; apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart
 
