@@ -6,17 +6,31 @@ participant "RouteRequest\n(use_cases)" as route
 participant "HttpClient\n(dart:io)" as client
 participant "Supla Cloud\n(<host>)" as cloud
 app -> srv : GET /cloud/<host>/api/3/channels\nAuthorization: Bearer <token>
-srv -> route : method, path, query, Host, Origin
-alt refused (Host or Origin not the proxy's own, host not allowed, path not /api/, bad segment)
-  route --> srv : Refusal(status)
+srv -> route : method, raw path, query, Host, Origin
+alt Refuse(status, reason): Host or Origin not the proxy's own, host not allowed, path not /api/, bad segment, method
+  route --> srv : Refuse(status, reason)
   srv --> app : 400 / 403 / 404 / 405, no upstream call
-else forward
+else Forward(target)
   route --> srv : Forward(https://<host>/api/3/channels?...)
-  srv -> client : request with allowed headers only\n(Authorization, Content-Type, Accept), body ≤ 1 MiB
-  client -> cloud : HTTPS, redirects not followed
-  cloud --> client : status, headers, body
-  client --> srv : response
-  srv --> app : status, allowed headers only\n(Content-Type, X-Total-Count, X-Count, X-Min-Timestamp, X-Max-Timestamp), body streamed
+  srv -> srv : read body into memory (at most 1 MiB)
+  alt body over 1 MiB
+    srv --> app : 413, no upstream call
+  else
+    srv -> client : allowed headers only\n(Authorization, Content-Type, Accept), body with Content-Length
+    client -> cloud : HTTPS, redirects not followed
+    alt unreachable or TLS failure
+      srv --> app : 502
+    else no response headers within the response timeout
+      srv --> app : 504
+    else 3xx
+      cloud --> client : 3xx
+      srv --> app : 502
+    else response
+      cloud --> client : status, headers, body
+      client --> srv : response
+      srv --> app : status, allowed headers only\n(Content-Type, X-Total-Count, X-Count, X-Min-Timestamp,\nX-Max-Timestamp, SUPLA-MQTT-Password), body streamed
+    end
+  end
 end
 note over srv : nothing logged per request
 @enduml
