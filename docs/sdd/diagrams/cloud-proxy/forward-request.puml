@@ -28,7 +28,7 @@ else Forward(target)
     else response
       cloud --> client : status, headers, body
       client --> srv : response
-      srv --> app : status, allowed headers only\n(Content-Type, X-Total-Count, X-Count, X-Min-Timestamp,\nX-Max-Timestamp, SUPLA-MQTT-Password), body streamed
+      srv --> app : status, allowed headers only\n(Content-Type, X-Total-Count, X-Count, X-Min-Timestamp,\nX-Max-Timestamp, SUPLA-MQTT-Password)\n+ Cache-Control: no-store, body streamed
     end
   end
 end

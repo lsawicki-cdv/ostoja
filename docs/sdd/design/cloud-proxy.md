@@ -1,7 +1,8 @@
 # Design — cloud-proxy
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-13
+Status: draft
+Revision: 2 (revision 1 approved 2026-12-13 by Łukasz Sawicki; revision 2 adds `Cache-Control: no-store` to
+every `/cloud/` response, from the threat discussion)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/cors-live.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/flutter-web.md,
@@ -155,7 +156,9 @@ The proxy's own refusals answer with a short plain-text body (`proxy: <reason>`)
 - **Response.** The status passes through, except a 3xx, which becomes 502 (the API does not redirect, and a
   `Location` could point outside the allow-list). Only `Content-Type`, `X-Total-Count`, `X-Count`,
   `X-Min-Timestamp`, `X-Max-Timestamp` and `SUPLA-MQTT-Password` are passed; `Set-Cookie`, `Access-Control-*` and
-  the rest are dropped. The body is streamed, decompressed by `HttpClient`.
+  the rest are dropped. Every `/cloud/` response, the proxy's own refusals included, carries
+  `Cache-Control: no-store`, so the browser never keeps a token or channel data on disk (the `webapp-auth` answer
+  holds a token and its request carries no `Authorization`). The body is streamed, decompressed by `HttpClient`.
 - **Failures.** Upstream unreachable or TLS failure: 502. Response timeout: 504. The client closing early aborts the
   upstream request.
 - **Logging.** Nothing per request. An unexpected error is logged as its type only, with no URL, header or body.
@@ -211,7 +214,7 @@ proxy cannot import the app package, which depends on Flutter. The package has n
 | Unit | `ProxyConfig`: `--dev-upstream` refuses non-loopback and `https` URLs | `apps/proxy/test/unit/` | `just check` |
 | Unit | No `dart:io` in `domain/` or `use_cases/` | `apps/proxy/test/unit/` | `just check` |
 | Integration | Through the proxy to the fake cloud (`supla_fake_cloud`, unchanged, as dev upstream): list channels with a token, `PATCH` an action (seen in `/_control/actions`), `webapp-auth` and PAT create; status, body and allowed headers pass | `apps/proxy/test/integration/` | `just check` |
-| Integration | Through the proxy to a stub upstream (a small `HttpServer` in the test) that records what it receives and answers as told: only the three headers arrive, cookie and origin never do; the body arrives with `Content-Length`; `Set-Cookie` and `Access-Control-*` never reach the client; 413 without an upstream request; 502 for a 3xx and for a closed upstream; 504 with a 100 ms response timeout | `apps/proxy/test/integration/` | `just check` |
+| Integration | Through the proxy to a stub upstream (a small `HttpServer` in the test) that records what it receives and answers as told: only the three headers arrive, cookie and origin never do; the body arrives with `Content-Length`; `Set-Cookie` and `Access-Control-*` never reach the client; `Cache-Control: no-store` on every `/cloud/` answer, also when the upstream sends another `Cache-Control`; 413 without an upstream request; 502 for a 3xx and for a closed upstream; 504 with a 100 ms response timeout | `apps/proxy/test/integration/` | `just check` |
 | Integration | Files: `index.html`, content types, `..` and encoded slashes refused, a symbolic link out of the directory refused, headers of §5.4 | `apps/proxy/test/integration/` | `just check` |
 | Integration | The server is bound to `127.0.0.1`; nothing is written to stdout or stderr per request | `apps/proxy/test/integration/` | `just check` |
 | Live | Through the proxy, `GET /api/3/token-info` on the account's cloud returns 200 with the token's scopes; read-only, prints nothing but pass or fail | `apps/proxy/test/live/` (tag `live`) | `just live` |
