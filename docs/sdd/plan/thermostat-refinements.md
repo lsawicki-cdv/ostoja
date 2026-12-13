@@ -223,7 +223,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
   - Done when: `just check` is green; the docs name no host, caption or id; and the engineer reports the device check.
     If it fails, stop: R1 or R2 has happened, and it goes back to the design.
 
-- [ ] **T10: Feature review fixes: Patrol comment, card label word, small test gaps**
+- [x] **T10: Feature review fixes: Patrol comment, card label word, small test gaps**
   - Traces: feature review
   - Files: `apps/mobile/patrol_test/app_test.dart`; `apps/mobile/lib/entry/flutter/ui/channel_card.dart`;
     `apps/mobile/lib/entry/flutter/channel_texts.dart`; `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`;

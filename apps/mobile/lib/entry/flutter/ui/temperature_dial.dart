@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../channel_texts.dart';
 
-/// The target changes in steps of this many °C.
+/// The step of the − and + buttons and the screen-reader actions, in °C;
+/// dragging uses [dialSnapStep].
 const temperatureStep = 0.1;
 
 /// Dragging and tapping the dial snap to this many °C.

@@ -210,7 +210,7 @@ class ChannelCard extends StatelessWidget {
                   hint: onLongPress == null ? null : 'Rename',
                   label:
                       '${c.caption}, ${tileValueText(c)}'
-                      '${activity == null ? '' : ', ${activity.name}'}',
+                      '${activity == null ? '' : ', ${thermostatActivityWord(activity)}'}',
                   excludeSemantics: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -523,7 +523,7 @@ void main() {
   });
 
   patrolTest('the heat-and-cool thermostat card shows cooling', ($) async {
-    // First thermostat test of the run: no 422 action has been sent yet.
+    // patrolSetUp resets the fake before every test, so the 422 is unchanged.
     await _launch($);
     await _signIn($);
 
@@ -531,10 +531,6 @@ void main() {
     final card = find.byWidgetPredicate(
       (w) => w is ChannelCard,
       description: 'ChannelCard',
-    );
-    final cooling = find.ancestor(
-      of: find.bySemanticsLabel(RegExp(r', cooling$')),
-      matching: card,
     );
     final label = find.bySemanticsLabel(RegExp(r', cooling$'));
     await _reveal($, label);
@@ -545,7 +541,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(cooling, findsWidgets);
     semantics.dispose();
   });
 

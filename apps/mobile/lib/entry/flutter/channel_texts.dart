@@ -283,6 +283,12 @@ String _thermostatLine(ChannelFunction function, ThermostatState s) {
       '${targets.isEmpty ? 'no target set' : targets}';
 }
 
+/// The spoken word for what a thermostat is doing.
+String thermostatActivityWord(ThermostatActivity a) => switch (a) {
+  ThermostatActivity.heating => 'heating',
+  ThermostatActivity.cooling => 'cooling',
+};
+
 /// The thermostat screen's state line; a 422 adds its mode, and an online
 /// thermostat adds " · heating" or " · cooling".
 String thermostatStateLine(
@@ -292,11 +298,8 @@ String thermostatStateLine(
 }) {
   final base = _thermostatMode(function, s);
   if (!online) return base;
-  return switch (s.activity) {
-    ThermostatActivity.heating => '$base · heating',
-    ThermostatActivity.cooling => '$base · cooling',
-    null => base,
-  };
+  final a = s.activity;
+  return a == null ? base : '$base · ${thermostatActivityWord(a)}';
 }
 
 String _thermostatMode(ChannelFunction function, ThermostatState s) {

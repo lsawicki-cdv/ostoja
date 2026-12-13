@@ -206,6 +206,10 @@ void main() {
             );
             expect(find.byIcon(Icons.local_fire_department), findsNothing);
             expect(find.byIcon(Icons.ac_unit), findsNothing);
+            expect(
+              find.bySemanticsLabel(RegExp(r', (heating|cooling)$')),
+              findsNothing,
+            );
           });
         }
       });
