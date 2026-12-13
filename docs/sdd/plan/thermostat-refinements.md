@@ -222,3 +222,20 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     5. Write the result into review.md and the PR description.
   - Done when: `just check` is green; the docs name no host, caption or id; and the engineer reports the device check.
     If it fails, stop: R1 or R2 has happened, and it goes back to the design.
+
+- [ ] **T10: Feature review fixes: Patrol comment, card label word, small test gaps**
+  - Traces: feature review
+  - Files: `apps/mobile/patrol_test/app_test.dart`; `apps/mobile/lib/entry/flutter/ui/channel_card.dart`;
+    `apps/mobile/lib/entry/flutter/channel_texts.dart`; `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`;
+    `apps/mobile/test/widget/channel_card_test.dart`.
+  - Test first: the "thermostat without activity" card cases (offline, off with `heating: true`, unknown mode) also
+    assert the semantics label has no ", heating" or ", cooling".
+  - Steps:
+    1. `patrol_test/app_test.dart:526`: replace the false comment with the real reason in one line (`patrolSetUp`
+       resets the fake before every test, so the 422 is unchanged here). Drop the `cooling` finder and its final
+       `findsWidgets` expect.
+    2. The card label's word comes from one shared helper in `channel_texts.dart` with explicit strings, used by both
+       the card and `thermostatStateLine`, instead of `activity.name`.
+    3. `temperature_dial.dart`: the `temperatureStep` comment says it is the step of the − and + buttons and the
+       screen-reader actions; dragging uses `dialSnapStep`.
+  - Done when: the tests pass, `just check` is green and `just ux` passes.

@@ -62,7 +62,7 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Files: apps/mobile/patrol_test/app_test.dart, apps/mobile/test/live/supla_cloud_live_test.dart
 - T9
   - Planned: "Files: `CLAUDE.md`, `docs/roadmap.md`." (no departure in substance: the plan-sync hook did not match the Files line)
-  - Done: the same two files, as T9 lists, steps 1-3 only; the device check (steps 4-5) is left to the engineer.
+  - Done: the same two files, as T9 lists, steps 1-3 by the implementer; steps 4-5 by the engineer and the coordinator.
     Device check, by Łukasz Sawicki on 2026-12-13 (app debug build on the emulator, real cloud): a +0.1 °C target
     step was reported back with pending cleared within 30 s, and with the boiler heating the tile showed the flame
     and the thermostat screen "· heating". R1 and R2 did not occur.
@@ -101,6 +101,19 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   ~120 — noted, not fixed: cosmetic
 - T9 code review 1 · Minor 2 — CLAUDE.md does not say the card's icon and border show only while the thermostat is on
   — noted, not fixed: `activity` and design §10 carry the rule
+- feature review 1 · Important 1 — patrol_test/app_test.dart:526: the comment "First thermostat test of the run" is
+  false; the per-test `/_control/reset` in `patrolSetUp` is the real reason — added as T10
+- feature review 1 · Minor 1 — channel_card.dart:213: the label word comes from `activity.name`, unlike the explicit
+  strings in `thermostatStateLine` — added as T10
+- feature review 1 · Minor 2 — channel_card_test.dart:167: the no-activity cases do not assert the label lacks the
+  word — added as T10
+- feature review 1 · Minor 3 — patrol_test/app_test.dart:534-549: redundant `cooling` finder and expect — added as T10
+- feature review 1 · Minor 4 — temperature_dial.dart:7: the `temperatureStep` comment no longer covers drag — added as
+  T10
+- feature review 1 · Minor 5 — review.md T9 entry said the device check was left to the engineer and then recorded it —
+  fixed in the feature review record: reworded
+- feature review 1 · Minor 6 — CLAUDE.md:98 line length, and the 422 "heat and cool" state-line example tested only as
+  "heat" (T9 Minor 1, T6 Minor 1) — noted, not fixed: cosmetic
 
 ## Summary
 
