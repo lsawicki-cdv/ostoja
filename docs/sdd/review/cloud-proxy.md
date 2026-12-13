@@ -83,6 +83,14 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T7 code review 1 · Minor 2 — the body was read before the status check — fixed in T7
 - T8 code review 1 · Minor 1 — the roadmap M7b row is one long table line — noted, not fixed: every row of that table is one line
 - T8 code review 1 · Minor 2 — the T8 departure's reason is copied from T4–T7 and was not checked against the hook — noted, not fixed: it matches the wrapped `Files:` line in the plan
+- feature review 1 · Minor 1 — `proxy_server.dart:81` logs `proxy: unexpected <type>` when a client leaves mid-upload or mid-download, one stderr line per such request — noted, not fixed: no secret, only on an abandoned request
+- feature review 1 · Minor 2 — `proxy_server.dart:62` decides `no-store` by a second `/cloud` path test besides `RouteRequest`, and `_head` writes it again; the unexpected-error line is written in two places — noted, not fixed: harmless duplication
+- feature review 1 · Minor 3 — `proxy_server.dart:162` calls `socket.destroy()` before `onGone()`, which destroys it too — noted, not fixed: redundant, safe
+- feature review 1 · Minor 4 — `proxy_server.dart:156` streams the upstream body with no backpressure, so a slow client buffers it in memory — noted, not fixed: local proxy, threat P11 accepted
+- feature review 1 · Minor 5 — `headers.dart:33` `_copy` has one caller — noted, not fixed: readability
+- feature review 1 · Minor 6 — no test for a 304 with no body (only 204 and 205) — noted, not fixed: a 3xx never reaches the client (becomes 502)
+- feature review 1 · Minor 7 — `static_files_test.dart:119` checks any 4xx, not 404; no file-path test with an encoded slash — noted, not fixed: unit tests and the `/cloud/` raw test cover it
+- feature review 1 · Minor 8 — four commit subjects are noun phrases, not imperative — noted, not fixed: pushed history
 
 ## Summary
 
