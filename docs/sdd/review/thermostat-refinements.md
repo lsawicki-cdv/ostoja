@@ -48,6 +48,13 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Done: the same four files, as T6 lists.
   - Why: logged for the plan-sync hook only.
   - Files: apps/mobile/lib/entry/flutter/channel_texts.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/test/unit/entry/channel_texts_test.dart, apps/mobile/test/widget/thermostat_screen_test.dart
+- T7
+  - Planned: "Files: `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart` (`heatingAccent`, `coolingAccent`);
+    `apps/mobile/lib/entry/flutter/ui/channel_card.dart`; the card and tint tests; `screens_golden_test.dart` and its
+    images." (no departure in substance: the wrapped Files line was not matched by the plan-sync hook)
+  - Done: the same files, as T7 lists, with the new images `thermostat_card.png` and the changed `thermostat.png`.
+  - Why: logged for the plan-sync hook only.
+  - Files: apps/mobile/lib/entry/flutter/ui/temperature_tint.dart, apps/mobile/lib/entry/flutter/ui/channel_card.dart, apps/mobile/test/widget/channel_card_test.dart, apps/mobile/test/unit/entry/temperature_tint_test.dart, apps/mobile/test/goldens/screens_golden_test.dart, apps/mobile/test/goldens/goldens/ci/thermostat.png, apps/mobile/test/goldens/goldens/ci/thermostat_card.png
 
 ## Findings
 
@@ -65,6 +72,11 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   noted, not fixed: the implementer reported `just check` green and `just ux` 26/26
 - T6 code review 1 · Minor 1 — the plan's 422 example "Manual, heat and cool · heating" is tested as "Manual, heat ·
   heating" (channel_texts_test.dart) — noted, not fixed: the same append logic serves both mode texts
+- T7 code review 1 · Minor 1 — channel_card_test.dart "thermostat without activity": `shape is!
+  RoundedRectangleBorder || side == none` would also pass with a null shape — noted, not fixed: it still catches a
+  border on an inactive card
+- T7 code review 1 · Minor 2 — `heatingAccent`/`coolingAccent` alias the scale's `_red`/`_blue`; the reviewer could not
+  see `_blue`'s value in the diff — noted, not fixed: checked, `_blue` is 0xFF1E88E5 and `_red` 0xFFE53935, as §5.3
 
 ## Summary
 

@@ -161,7 +161,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     2. The screen passes `channel.online`.
   - Done when: the tests pass.
 
-- [ ] **T7: Card: icon, border, label; goldens**
+- [x] **T7: Card: icon, border, label; goldens**
   - Traces: design §5.3 Card; G1; §10 (card colour, card semantics label); threats R6, R7
   - Files:
     - `apps/mobile/lib/entry/flutter/ui/temperature_tint.dart` (`heatingAccent`, `coolingAccent`);

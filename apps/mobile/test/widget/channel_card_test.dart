@@ -109,6 +109,107 @@ void main() {
         expect(find.bySemanticsLabel('25.0 °C'), findsNothing);
       });
 
+      for (final (flags, icon, accent, word) in [
+        (
+          (heating: true, cooling: false),
+          Icons.local_fire_department,
+          heatingAccent,
+          'heating',
+        ),
+        (
+          (heating: false, cooling: true),
+          Icons.ac_unit,
+          coolingAccent,
+          'cooling',
+        ),
+      ]) {
+        testWidgets('thermostat $word shows icon, border and label', (
+          tester,
+        ) async {
+          await _pump(
+            tester,
+            _ch(
+              ChannelFunction.thermostat,
+              ThermostatState(
+                temperature: 25,
+                targetTemperature: 21.5,
+                mode: ThermostatMode.heat,
+                heating: flags.heating,
+                cooling: flags.cooling,
+              ),
+            ),
+            brightness: b,
+          );
+          final card = tester.widget<Card>(find.byType(Card));
+          final shape = card.shape! as RoundedRectangleBorder;
+          expect(shape.side.color, accent);
+          expect(shape.side.width, 2);
+          final row = find.ancestor(
+            of: find.text('25.0 °C'),
+            matching: find.byType(Row),
+          );
+          expect(
+            find.descendant(of: row.first, matching: find.byIcon(icon)),
+            findsOneWidget,
+          );
+          expect(
+            tester.widget<Icon>(find.byIcon(icon)).color,
+            tester.widget<Text>(find.text('25.0 °C')).style?.color,
+          );
+          expect(
+            find.bySemanticsLabel('Cap, 25.0 °C, target 21.5 °C, $word'),
+            findsOneWidget,
+          );
+          expect(_color(tester), tintedSurface(_scheme(tester), 25));
+        });
+      }
+
+      group('thermostat without activity', () {
+        for (final (name, channel) in [
+          (
+            'offline',
+            _ch(
+              ChannelFunction.thermostat,
+              const ThermostatState(
+                temperature: 25,
+                mode: ThermostatMode.heat,
+                heating: true,
+              ),
+              online: false,
+            ),
+          ),
+          (
+            'off with heating true',
+            _ch(
+              ChannelFunction.thermostat,
+              const ThermostatState(
+                temperature: 25,
+                mode: ThermostatMode.off,
+                heating: true,
+              ),
+            ),
+          ),
+          (
+            'unknown mode',
+            _ch(
+              ChannelFunction.thermostat,
+              const ThermostatState(temperature: 25, heating: true),
+            ),
+          ),
+        ]) {
+          testWidgets(name, (tester) async {
+            await _pump(tester, channel, brightness: b);
+            final shape = tester.widget<Card>(find.byType(Card)).shape;
+            expect(
+              shape is! RoundedRectangleBorder || shape.side == BorderSide.none,
+              isTrue,
+            );
+            expect(find.byIcon(Icons.local_fire_department), findsNothing);
+            expect(find.byIcon(Icons.ac_unit), findsNothing);
+          });
+        }
+      });
+
       testWidgets('offline is muted with controls disabled', (tester) async {
         await _pump(
           tester,

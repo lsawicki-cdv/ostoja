@@ -5,6 +5,10 @@ const _teal = Color(0xFF26A69A);
 const _amber = Color(0xFFFFB300);
 const _red = Color(0xFFE53935);
 
+/// Accents of a thermostat card that is heating or cooling now.
+const heatingAccent = _red;
+const coolingAccent = _blue;
+
 const _lightStrength = 0.22;
 const _darkStrength = 0.28;
 

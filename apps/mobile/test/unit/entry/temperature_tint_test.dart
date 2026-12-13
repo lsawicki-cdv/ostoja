@@ -87,6 +87,11 @@ void main() {
     }
   });
 
+  test('the accents are the scale\'s red and blue', () {
+    expect(heatingAccent, _red);
+    expect(coolingAccent, _blue);
+  });
+
   group('cardSurface', () {
     final scheme = ostojaTheme(Brightness.light).colorScheme;
 
