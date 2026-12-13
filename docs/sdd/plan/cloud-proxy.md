@@ -38,7 +38,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
 
 ## Tasks
 
-- [ ] **T1: Package, `CloudHostRule` and checks wiring**
+- [x] **T1: Package, `CloudHostRule` and checks wiring**
   - Traces: design §6 Architecture; §5.2 Routing (step 5); G2; §8 (unit rows for `CloudHostRule` and the `dart:io`
     rule); §10 (`just check`, CI); threats P3
   - Files:

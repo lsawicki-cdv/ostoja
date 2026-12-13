@@ -5,11 +5,16 @@ Reads: docs/sdd/plan/cloud-proxy.md
 
 ## Departures
 
-none
+- T1
+  - Planned: the `Files:` list of T1 (root `pubspec.yaml`, `apps/proxy/...`, `justfile`, `.github/workflows/ci.yml`)
+  - Done: the same files were changed as planned; plan-sync did not match them to the task, so they are logged here
+  - Why: plan-sync denied the commit although every file is listed in T1
+  - Files: `.github/workflows/ci.yml`, `apps/proxy/dart_test.yaml`, `apps/proxy/lib/domain/cloud_host_rule.dart`, `apps/proxy/pubspec.yaml`, `apps/proxy/test/unit/architecture_test.dart`, `apps/proxy/test/unit/cloud_host_rule_test.dart`, `justfile`, `pubspec.yaml`
 
 ## Findings
 
-none
+- T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
+- T1 code review 1 · Minor 2 — architecture test names for `lib/use_cases` mention `entry/`; `entry/` matched by substring — noted, not fixed: matches the plan
 
 ## Summary
 

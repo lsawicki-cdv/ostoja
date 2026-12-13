@@ -4,6 +4,7 @@ check *test_args="": lint-ci
     flutter analyze
     cd apps/mobile && dirs=""; for d in test/unit test/widget test/integration test/goldens; do [ -d "$d" ] && dirs="$dirs $d"; done; TZ=Europe/Warsaw flutter test --reporter expanded {{test_args}} $dirs
     cd packages/supla_fake_cloud && dart test --reporter expanded {{test_args}}
+    cd apps/proxy && dart test --reporter expanded {{test_args}}
 
 # Regenerate the golden images (commit them with the code that changed them).
 goldens:
@@ -76,7 +77,7 @@ ci:
     status=0
     just check --file-reporter json:build/test-results/results.json || status=$?
     echo "just check took $(( $(date +%s) - start )) s"
-    for d in apps/mobile packages/supla_fake_cloud; do
+    for d in apps/mobile packages/supla_fake_cloud apps/proxy; do
         [ -f "$d/build/test-results/results.json" ] && tojunit --input "$d/build/test-results/results.json" --output "$d/build/test-results/junit.xml"
     done
     exit $status
