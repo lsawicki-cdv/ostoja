@@ -60,6 +60,14 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Done: `just ux` 27/27. `just live` 13 passed, 1 skipped (user icons, none on the account), 1 failed. The thermostat test ran, was not skipped, passed, and printed only the count of thermostats reporting heating. The one failure is "SRPC values of covered channels agree with REST", which also fails at base 487ce03. It is outside this feature.
   - Why: a pre-existing failure in the live-updates SRPC check, raised to the engineer as a separate defect.
   - Files: apps/mobile/patrol_test/app_test.dart, apps/mobile/test/live/supla_cloud_live_test.dart
+- T9
+  - Planned: "Files: `CLAUDE.md`, `docs/roadmap.md`." (no departure in substance: the plan-sync hook did not match the Files line)
+  - Done: the same two files, as T9 lists, steps 1-3 only; the device check (steps 4-5) is left to the engineer.
+    Device check, by Łukasz Sawicki on 2026-12-13 (app debug build on the emulator, real cloud): a +0.1 °C target
+    step was reported back with pending cleared within 30 s, and with the boiler heating the tile showed the flame
+    and the thermostat screen "· heating". R1 and R2 did not occur.
+  - Why: logged for the plan-sync hook only.
+  - Files: CLAUDE.md, docs/roadmap.md
 
 ## Findings
 
@@ -89,6 +97,10 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   nothing after the icon check — noted, not fixed: harmless redundancy
 - T8 code review 1 · Minor 3 — supla_cloud_live_test.dart:190-193: `withHeating > 0` fails when no thermostat reports
   `heating` — noted, not fixed: intended, the plan records it as going past design §5.7
+- T9 code review 1 · Minor 1 — CLAUDE.md UI kit bullet: the first added line is 163 characters, past the file's
+  ~120 — noted, not fixed: cosmetic
+- T9 code review 1 · Minor 2 — CLAUDE.md does not say the card's icon and border show only while the thermostat is on
+  — noted, not fixed: `activity` and design §10 carry the rule
 
 ## Summary
 

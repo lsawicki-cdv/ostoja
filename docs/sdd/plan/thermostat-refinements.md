@@ -205,7 +205,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
   - Done when: `just ux` passes and `just live` passes (the thermostat test is not skipped on the account). The
     results go in the task's review.md entry.
 
-- [ ] **T9: Docs and the device check**
+- [x] **T9: Docs and the device check**
   - Traces: design §8 Device row, §12 Assumptions; threats R1, R2
   - Files: `CLAUDE.md`, `docs/roadmap.md`.
   - Test first: none, because these are docs.
