@@ -47,6 +47,12 @@ Reads: docs/sdd/plan/cloud-proxy.md
   - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
   - Files: apps/proxy/test/live/proxy_live_test.dart, justfile
 
+- T8
+  - Planned: the `Files:` list of T8 (`CLAUDE.md`, `docs/development-setup.md`, `docs/roadmap.md`)
+  - Done: the same files were changed as planned; plan-sync did not match them to the task, so they are logged here
+  - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
+  - Files: `CLAUDE.md`, `docs/development-setup.md`, `docs/roadmap.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
@@ -75,6 +81,8 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T7 code review 1 · Important 2 — the `just live` result the task asks for was not recorded in review.md — fixed in T7
 - T7 code review 1 · Minor 1 — `proxy_live_test.dart:30` decode failures could quote the cloud URL or the body in a `FormatException` — fixed in T7
 - T7 code review 1 · Minor 2 — the body was read before the status check — fixed in T7
+- T8 code review 1 · Minor 1 — the roadmap M7b row is one long table line — noted, not fixed: every row of that table is one line
+- T8 code review 1 · Minor 2 — the T8 departure's reason is copied from T4–T7 and was not checked against the hook — noted, not fixed: it matches the wrapped `Files:` line in the plan
 
 ## Summary
 

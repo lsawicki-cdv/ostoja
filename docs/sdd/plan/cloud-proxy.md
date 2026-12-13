@@ -197,7 +197,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
     2. Run `(source ~/.config/ostoja.env; just live)`.
   - Done when: `just live` passes (the app's live tests as before, and this one). The result goes in review.md.
 
-- [ ] **T8: Docs**
+- [x] **T8: Docs**
   - Traces: design §10 (`just proxy`, CLAUDE.md, `docs/development-setup.md`); §1 Problem (the roadmap's M7b open
     point on CORS)
   - Files: `CLAUDE.md`, `docs/development-setup.md`, `docs/roadmap.md`.
