@@ -41,6 +41,9 @@ Non-goals:
 
   > Superseded by thermostat-modes design §11 · 2026-11-30: thermostat mode, on/off and the schedule (read-only) are
   > now shown and controlled (thermostat-modes design §2).
+  >
+  > Superseded by thermostat-refinements design §11 · 2026-12-13: the heating and cooling state is now read and shown
+  > on the thermostat card and screen (thermostat-refinements design §2 G1, G2).
 
 - New navigation: no bottom bar, tabs or room screen; the push routes stay.
 
@@ -213,6 +216,9 @@ ADRs:
 >
 > Superseded by open-close-controls design §11 · 2026-12-03: `errorContainer` is also used for a valve whose
 > `flooding` is true (open-close-controls design §5.4).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: an active thermostat card's label adds ", heating" or
+> ", cooling" after the tile value line (thermostat-refinements design §5.3).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 
@@ -235,6 +241,15 @@ ADRs:
 > disabled while the thermostat is off; the screen also has a state line, an on/off switch, a schedule/manual
 > selector and a schedule button, and a 422 shows heat and cool rows instead of the dial (thermostat-modes design
 > §5.4).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: drag and tap still snap to 0.5 °C, but the stepper
+> now steps 0.1 °C (thermostat-refinements design §5.5).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: the − and + buttons step 0.1 °C, snapped to the
+> 0.1 °C grid; Confirm's rule is unchanged (thermostat-refinements design §5.5).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: the dial's semantics increase and decrease actions
+> step 0.1 °C (thermostat-refinements design §5.5).
 
 ### 5.5 Meter, history and sign-in screens
 
@@ -324,6 +339,9 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
 | Accessibility | Tap target, labelled tap target and text contrast guidelines on five screens, light and dark | `test/widget/` |
 | Golden | Five screens, light and dark (ADR-0011) | `test/goldens/` |
 | UX | Patrol suite passes with updated finders; one new test drags the dial and confirms; the suite is run once with the emulator in dark mode (`adb shell cmd uimode night yes`) | `patrol_test/` |
+
+> Superseded by thermostat-refinements design §11 · 2026-12-13: an active thermostat card's semantics label adds
+> ", heating" or ", cooling" after the tile value line (thermostat-refinements design §5.3, §8).
 
 ## 9. Open questions
 

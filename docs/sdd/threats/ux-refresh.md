@@ -39,3 +39,6 @@ Change the plan carries beyond the approved design:
 
 Accepted: U3 — the temperature tint is informational and can be mistaken for the thermostat's heating state, which
 the app does not read until M3; every card also shows its values and state as text.
+
+> Superseded by thermostat-refinements design §11 · 2026-12-13: the app now reads the heating state and shows it with
+> an icon, a border and a word; the tint stays informational (thermostat-refinements design §2 G1, G2).

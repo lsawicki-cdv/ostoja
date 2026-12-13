@@ -1,6 +1,7 @@
 # Design — thermostat-refinements
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-12-13-thermostat-refinements/research.md, docs/roadmap.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/ux-refresh.md, docs/sdd/design/thermostat-modes.md,
 docs/sdd/design/channel-writes.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/threats/ux-refresh.md,
