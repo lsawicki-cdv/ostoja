@@ -3,7 +3,8 @@
 Status: draft
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-12-13-thermostat-refinements/research.md, docs/roadmap.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/ux-refresh.md, docs/sdd/design/thermostat-modes.md,
-docs/sdd/design/channel-writes.md, docs/sdd/threats/ux-refresh.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
+docs/sdd/design/channel-writes.md, docs/sdd/design/sensors-meters-icons.md, docs/sdd/threats/ux-refresh.md,
+docs/sdd/threats/thermostat-modes.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
 docs/adr/0007-channel-state-sealed-per-kind.md, docs/adr/0010-ostoja-ui-kit-and-theme.md,
 docs/adr/0011-golden-tests-with-alchemist.md
 
@@ -98,28 +99,36 @@ No diagrams: no new component or data flow. One more pair of keys is read in the
 
 ### 5.2 Adapter (`entry/adapters/supla_cloud_rest_client.dart`)
 
-- `_thermostat` reads `state['heating']` and `state['cooling']` as bools: `true` and `false` are kept, and any other
-  value or a missing key gives null. It is never an error, as with the other optional thermostat keys.
+- `_thermostat` reads `state['heating']` and `state['cooling']` as `bool?`, like `manual` and
+  `weeklyScheduleTemporalOverride`. A missing key or `null` gives null (unknown). A key that is present with another
+  type makes the reply a `ServerError`, under the existing strict rule (sensors-meters-icons §5.1; thermostat-modes
+  threat M3).
 - No request changes. The values sent by `SetThermostatTemperature`, `SetThermostatTemperatures` and the schedule
   `PUT` are unchanged in form. They are now multiples of 0.1 instead of 0.5.
 
 ### 5.3 Card (`ui/channel_card.dart`)
 
 - **When the card shows it.** When a thermostat card is online and `activity` is not null:
-  - The value row shows an icon after the primary value: `Icons.local_fire_department` for heating,
-    `Icons.ac_unit` for cooling. Both are in the card's `onSurface` colour, so their contrast is that of the text.
+  - The primary value `Text` becomes a `Row` of that `Text` and an icon: `Icons.local_fire_department` for heating,
+    `Icons.ac_unit` for cooling. The icon uses the value's colour, so its contrast is that of the text, and it
+    carries the meaning. The flame is also the built-in icon of gas and heat meters (sensors-meters-icons §5.2), but
+    there it is the leading icon, and here it sits after a temperature.
   - The card gets a 2 dp border in the heating colour (the tint scale's red, `0xFFE53935`) or the cooling colour (the
     scale's blue, `0xFF1E88E5`). The two colours come from new `ui/temperature_tint.dart` constants,
-    `heatingAccent` and `coolingAccent`.
-  - The card's semantics label gets ", heating" or ", cooling".
+    `heatingAccent` and `coolingAccent`. The border is supplementary: on a card tinted red (27 °C or above) it can be
+    close to the surface, so it has no contrast target, and the icon and the label carry the state.
+  - The card's semantics label becomes the caption, a comma, the tile value line, then ", heating" or ", cooling",
+    added in the card (`tileValueText` is unchanged).
 - The temperature tint of the surface is unchanged.
-- **When it does not.** Offline cards keep today's offline style with no icon or border. So does an attention state,
-  which takes precedence as today.
+- **When it does not.** Offline cards keep today's offline style with no icon or border. Thermostat cards have no
+  attention state (`_attention` has no thermostat case), so nothing else competes.
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`)
 
-- The state line under the title ("Off", "Schedule", "Schedule, temporary change", "Manual", then the 422's mode, as
-  in thermostat-modes §5.4) gets " · heating" or " · cooling" when `activity` is not null and the channel is online.
+- `thermostatStateLine` (`channel_texts.dart`) appends " · heating" or " · cooling" when `activity` is not null. Its
+  current texts are "Off", "Schedule", "Schedule, temporary change", "Manual" and "unknown", plus the 422's mode, as
+  in thermostat-modes §5.4. `activity` is null whenever the line is "Off". When the schedule state is unknown but
+  the mode is on, the line reads "unknown · heating". The screen shows the word only while the channel is online.
 - Nothing else on the screen changes for G2.
 
 ### 5.5 Step (`ui/temperature_dial.dart` and its users)
@@ -129,9 +138,19 @@ No diagrams: no new component or data flow. One more pair of keys is read in the
 - **Snapping.** `snapTemperature(celsius, range, {double step = temperatureStep})` rounds to the nearest multiple of
   `step`, then to one decimal (`(x * 10).round() / 10`) so binary noise never shows or gets sent. It is then clamped
   to the range. `dialTemperature` calls it with `dialSnapStep`.
-- **Buttons.** A − or + press moves the value by `temperatureStep` and snaps it with the default step. This covers
-  the 420 stepper (`target-down`, `target-up`), the 422 rows (`heat-*`, `cool-*`) and the schedule's program
-  setpoint steppers (`schedule_screen.dart`).
+- **Buttons.** One new function, `stepTemperature(double value, double delta, double lo, double hi)` in
+  `temperature_dial.dart`, rounds `value + delta` to the nearest 0.1 °C (one decimal), then clamps it to `lo`–`hi`.
+  - An off-grid value lands on the grid: 21.37 + 0.1 gives 21.5.
+  - A value outside the bounds moves to the bound on its first press, which keeps channel-writes §5.6's "its first
+    step moves it inside".
+  - Callers: the 420 `stepBy` (`thermostat_screen.dart`, keys `target-down` and `target-up`) with the channel's range;
+    `_TargetRow` (keys `heat-*` and `cool-*`) with the same range; and the schedule's `_Stepper._step`
+    (`schedule_screen.dart`) with its own `min` and `max(min, max)`, where the heat bound is cool minus the offset, as
+    today. Today none of them snaps; they only add and clamp.
+- **Reported targets.** The screen shows a reported target through `snapTemperature` with the default step
+  (`thermostat_screen.dart`, the `target` and `cool` values). It now rounds to 0.1 °C instead of 0.5 °C, so a target
+  of 21.3 set from Supla's app shows as 21.3, not 21.5. This is on purpose: Confirm then stays disabled until the
+  user changes it.
 - **Screen reader.** The dial's semantics increase and decrease by `temperatureStep`, and its increased and decreased
   values show 0.1 °C apart.
 - **Unchanged.** `formatTemperature` already shows one decimal. "Pending" keeps its 0.05 °C tolerance, which is half
@@ -162,9 +181,10 @@ Approach B, Clean Architecture (ADR-0005), with the layers as today:
 | `ThermostatState.heating`, `.cooling`, `.activity`; `ThermostatActivity` | Domain | `lib/domain/entities/channel_state.dart` |
 | Parsing `heating` and `cooling` | Adapter | `lib/entry/adapters/supla_cloud_rest_client.dart` |
 | `heatingAccent`, `coolingAccent`, card icon and border | Framework (UI kit) | `lib/entry/flutter/ui/temperature_tint.dart`, `ui/channel_card.dart` |
-| State line word | Framework | `lib/entry/flutter/thermostat/thermostat_screen.dart` |
-| `temperatureStep`, `dialSnapStep`, `snapTemperature(step:)` | Framework (UI kit) | `lib/entry/flutter/ui/temperature_dial.dart` |
-| Schedule program steppers | Framework | `lib/entry/flutter/thermostat/schedule_screen.dart` |
+| State line word | Framework | `lib/entry/flutter/channel_texts.dart` (`thermostatStateLine`) |
+| `temperatureStep`, `dialSnapStep`, `snapTemperature(step:)`, `stepTemperature` | Framework (UI kit) | `lib/entry/flutter/ui/temperature_dial.dart` |
+| 420 `stepBy`, 422 `_TargetRow`, reported-target display | Framework | `lib/entry/flutter/thermostat/thermostat_screen.dart` |
+| Schedule program steppers (`_Stepper._step`) | Framework | `lib/entry/flutter/thermostat/schedule_screen.dart` |
 | Hand-made 422 flags | Test support | `packages/supla_fake_cloud` |
 
 No new use case and no new port. `SetThermostatTemperature` and `SetThermostatTemperatures` are unchanged.
@@ -172,7 +192,8 @@ No new use case and no new port. `SetThermostatTemperature` and `SetThermostatTe
 ## 7. Security-relevant surface
 
 - **Inputs.** Two more keys of the cloud's JSON state, read over the existing HTTPS link from the same account. They
-  are parsed tolerantly: anything but a bool is null. They only choose an icon and a border, never an action.
+  are parsed under the existing strict rule: missing or null is unknown, and another type is a `ServerError`, which
+  goes through the poll back-off. They only choose an icon, a border and a word, never an action.
 - **Outputs.** Target values are still checked against the range before they are sent, and only their precision
   changes.
 - **Unchanged.** No new trust boundary, secret, network exposure or permission.
@@ -184,13 +205,13 @@ No new use case and no new port. `SetThermostatTemperature` and `SetThermostatTe
 | Level | What | Where | Run by |
 | --- | --- | --- | --- |
 | Unit | `activity`: heating, cooling, both (heating wins), flag with OFF, NOT_SET or unknown mode (null), missing keys (null); `_fields` change notifies | `test/unit/domain/` | `just check` |
-| Unit | Adapter: `heating`/`cooling` true, false, missing, a string or number (null), offline state | `test/unit/adapters/` (MockClient) | `just check` |
-| Unit | `snapTemperature` with 0.1 and 0.5; no binary noise over a sweep (every result equals its one-decimal string); clamp; `dialTemperature` snaps to 0.5 | `test/unit/entry/temperature_dial_test.dart` | `just check` |
+| Unit | Adapter: `heating`/`cooling` true, false, missing, null (null); a string or number gives `ServerError`; offline state | `test/unit/adapters/` (MockClient) | `just check` |
+| Unit | `snapTemperature` with 0.1 and 0.5; `stepTemperature` from on-grid, off-grid (21.37 + 0.1 gives 21.5) and out-of-bound values; no binary noise over a sweep (every result equals its one-decimal string); clamp; `dialTemperature` snaps to 0.5; `thermostatStateLine` with each activity, including "unknown · heating" | `test/unit/entry/` | `just check` |
 | Widget | Card icon, border and semantics for heating and cooling; none when offline, when off with the flag set, or with an unknown mode; tint unchanged | `test/widget/` | `just check` |
-| Widget | Screen state line with " · heating"; 420 −/+ by 0.1; 422 rows by 0.1; dial drag still 0.5; dial semantics by 0.1; schedule program stepper by 0.1 | `test/widget/thermostat_screen_test.dart`, `schedule_screen_test.dart`, `temperature_dial_test.dart` | `just check` |
+| Widget | Screen state line with " · heating"; 420 −/+ by 0.1; 422 rows by 0.1; dial drag still 0.5; dial semantics by 0.1; a reported 21.3 target shows 21.3 with Confirm disabled; schedule program stepper by 0.1, and a loaded out-of-range setpoint moves inside on its first step | `test/widget/thermostat_screen_test.dart`, `schedule_screen_test.dart`, `temperature_dial_test.dart` | `just check` |
 | Golden | Thermostat card heating and cooling (light and dark); thermostat screen with a heating state line | `test/goldens/` | `just check`, `just goldens` |
 | Fake cloud | The hand-made 422 serves `cooling: true`; `TURN_OFF` leaves it set | `packages/supla_fake_cloud/test/` | `just check` |
-| Patrol | The 422 card shows the cooling icon; a + press on a 420 changes the target by 0.1 °C before Confirm | `patrol_test/` | `just ux` |
+| Patrol | The 422 card shows the cooling icon (checked right after sign-in, before any 422 action in the run); a + press on a 420 changes the target by 0.1 °C before Confirm | `patrol_test/` | `just ux` |
 | Live | `heating` and `cooling` parse as bool or null on the account's thermostats; read-only | `test/live/` | `just live` |
 | Device | The engineer sets a target to x.1 °C on the real thermostat. It is reported back (pending clears), and the tile shows the flame while the boiler heats | manual | engineer |
 
@@ -216,6 +237,17 @@ None blocking. The device check in §8 answers the assumption in §12.
   - Relied on by: users; the unit, widget and Patrol tests that press −/+ and expect 0.5; the cloud and the device,
     which receive finer setpoints.
   - Consequence: tests are updated. A device that rounds a setpoint would leave "Not confirmed by the device" (§12).
+- **Reported target on the thermostat screen.**
+  - Before: shown rounded to 0.5 °C, so a target of 21.3 set elsewhere showed as 21.5 and Confirm was enabled,
+    ready to send 21.5.
+  - Now: shown rounded to 0.1 °C (21.3), with Confirm disabled until the user changes it.
+  - Relied on by: users, and the thermostat screen widget tests.
+  - Consequence: the screen shows the device's real target, and tests are updated.
+- **Thermostat card semantics label.**
+  - Before: the caption, a comma and the tile value line.
+  - Now: the same, then ", heating" or ", cooling" while active.
+  - Relied on by: TalkBack users, and the card widget tests that match the label.
+  - Consequence: tests for active thermostats match the longer label.
 - **Dial screen-reader actions.**
   - Before: 0.5 °C.
   - Now: 0.1 °C.
@@ -230,7 +262,7 @@ None blocking. The device check in §8 answers the assumption in §12.
   - Relied on by: `ChannelListController` (notify on change) and `PendingTracker`.
   - Consequence: a flag change alone now rebuilds the list. Pending matching still looks only at the targets and the
     mode.
-- **Hand-made 422 fixture.**
+- **Hand-made 422 fixture** (thermostat-modes §5.7).
   - Before: no flags.
   - Now: `heating: false, cooling: true`.
   - Relied on by: fake-cloud tests and Patrol.
@@ -241,14 +273,19 @@ None blocking. The device check in §8 answers the assumption in §12.
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
 | docs/sdd/design/mobile-app-foundation.md | §5.3 Act | "the UI offers 0.5 °C steps within `temperatureRange`" | stale | The −/+ buttons step 0.1 °C and the dial drag snaps to 0.5 °C, within the same range (thermostat-refinements §5.5) |
-| docs/sdd/design/ux-refresh.md | §2 Non-goals | "thermostat heating state … stay out (M3)" | stale | Heating and cooling now are shown on the thermostat card and screen (thermostat-refinements G1, G2) |
-| docs/sdd/design/ux-refresh.md | §4 Card colour | "Tint by measured temperature …; colour only for attention states …; no state colour." | stale | The tint stays, and an active thermostat also gets a red (heating) or blue (cooling) border and icon (thermostat-refinements §5.3) |
-| docs/sdd/design/ux-refresh.md | §5.4 | "Semantics: … increase/decrease actions of 0.5 °C" | stale | The dial's semantics actions step 0.1 °C; drag and tap still snap to 0.5 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §2 Non-goals | "Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3); no adapter, domain or use-case change." | stale | Heating and cooling now are read and shown on the thermostat card and screen (thermostat-refinements G1, G2) |
+| docs/sdd/design/ux-refresh.md | §5.3 Home screen | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" | stale | An active thermostat card's label adds ", heating" or ", cooling" after the value line (thermostat-refinements §5.3) |
+| docs/sdd/design/ux-refresh.md | §5.4 | "Dragging the handle or tapping the arc moves the chosen target to the nearest 0.5 °C inside the range, like the stepper." | stale | Drag and tap still snap to 0.5 °C, but the stepper now steps 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §5.4 | "Semantics: the dial is a slider with value "Target T", increased and decreased values, and increase/decrease actions of 0.5 °C, so TalkBack users can set the target without dragging." | stale | The dial's semantics actions step 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §8 Widget | "semantics label is the caption, a comma and today's tile value line" | stale | Active thermostat cards add ", heating" or ", cooling" (thermostat-refinements §5.3, §8) |
+| docs/sdd/threats/ux-refresh.md | Accepted U3 | "the temperature tint is informational and can be mistaken for the thermostat's heating state, which the app does not read until M3" | stale | The app now reads the heating state and shows it with an icon, a border and a word; the tint stays informational (thermostat-refinements G1, G2) |
+| docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`ThermostatState` \| 420 \| `temperature` (`temperatureMain`), `targetTemperature` (`temperatureHeat`)" | stale | `ThermostatState` also carries `heating` (`heating`) and `cooling` (`cooling`), parsed under the same strict rule, and the derived `activity` (thermostat-refinements §5.1, §5.2) |
 | docs/sdd/design/thermostat-modes.md | §5.4 | "Each row steps 0.5 °C within `temperatureRange`" | stale | Each 422 row steps 0.1 °C (thermostat-refinements §5.5) |
 | docs/sdd/design/channel-writes.md | §5.6 Program list | "in `temperatureStep` (0.5 °C) inside the range" | stale | `temperatureStep` is 0.1 °C (thermostat-refinements §5.5) |
 
-ux-refresh §5.2 ("from the measured temperature. The target plays no part") and §5.4 drag snapping to 0.5 °C still
-hold. So do ux-refresh threats' 0.5 °C snapping tests, for the drag.
+ux-refresh §4's chosen card colour (tint by measured temperature) and §5.2 ("from the measured temperature. The
+target plays no part") still hold, since the tint is unchanged. So does the 0.5 °C snapping in the ux-refresh threats'
+tests, for the drag.
 
 ## 12. Assumptions
 
