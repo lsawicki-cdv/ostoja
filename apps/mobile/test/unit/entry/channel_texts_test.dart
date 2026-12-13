@@ -328,8 +328,65 @@ void main() {
   });
 
   group('thermostatStateLine', () {
-    String line(ThermostatState s, [ChannelFunction? f]) =>
-        thermostatStateLine(f ?? ChannelFunction.thermostat, s);
+    String line(ThermostatState s, [ChannelFunction? f, bool online = true]) =>
+        thermostatStateLine(f ?? ChannelFunction.thermostat, s, online: online);
+
+    test('appends heating or cooling while online', () {
+      const heat = ThermostatMode.heat;
+      const cool = ThermostatMode.cool;
+      const hc = ChannelFunction.thermostatHeatCool;
+      expect(
+        line(
+          const ThermostatState(
+            mode: heat,
+            scheduleRunning: false,
+            heating: true,
+          ),
+        ),
+        'Manual · heating',
+      );
+      expect(
+        line(
+          const ThermostatState(
+            mode: cool,
+            scheduleRunning: true,
+            cooling: true,
+          ),
+        ),
+        'Schedule · cooling',
+      );
+      expect(
+        line(
+          const ThermostatState(
+            mode: heat,
+            scheduleRunning: false,
+            heating: true,
+          ),
+          hc,
+        ),
+        'Manual, heat · heating',
+      );
+      expect(
+        line(const ThermostatState(mode: heat, heating: true)),
+        'unknown · heating',
+      );
+      expect(
+        line(const ThermostatState(mode: ThermostatMode.off, heating: true)),
+        'Off',
+      );
+      expect(
+        line(
+          const ThermostatState(
+            mode: heat,
+            scheduleRunning: false,
+            heating: true,
+          ),
+          null,
+          false,
+        ),
+        'Manual',
+      );
+    });
 
     test('420 reads off, schedule, manual or unknown', () {
       for (final m in [ThermostatMode.off, ThermostatMode.notSet]) {

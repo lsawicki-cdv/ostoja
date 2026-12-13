@@ -131,7 +131,11 @@ class _ThermostatScreenState extends State<ThermostatScreen>
           if (state is ThermostatState)
             Text(
               key: const Key('thermostat-state'),
-              thermostatStateLine(channel.function, state),
+              thermostatStateLine(
+                channel.function,
+                state,
+                online: channel.online,
+              ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           if (channel.offers(ActionKind.turnOn) &&

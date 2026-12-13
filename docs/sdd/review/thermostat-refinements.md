@@ -41,6 +41,13 @@ Reads: docs/sdd/plan/thermostat-refinements.md
     finding, in the same file.
   - Why: logged for the plan-sync hook only.
   - Files: apps/mobile/lib/entry/flutter/ui/temperature_dial.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart, apps/mobile/test/widget/thermostat_screen_test.dart, apps/mobile/test/widget/schedule_screen_test.dart, apps/mobile/test/widget/temperature_dial_test.dart, apps/mobile/test/unit/entry/temperature_dial_test.dart, apps/mobile/patrol_test/app_test.dart
+- T6
+  - Planned: "Files: `apps/mobile/lib/entry/flutter/channel_texts.dart` (`thermostatStateLine`);
+    `.../thermostat/thermostat_screen.dart` (online only); the unit and widget tests." (no departure in substance: the
+    wrapped Files line was not matched by the plan-sync hook)
+  - Done: the same four files, as T6 lists.
+  - Why: logged for the plan-sync hook only.
+  - Files: apps/mobile/lib/entry/flutter/channel_texts.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/test/unit/entry/channel_texts_test.dart, apps/mobile/test/widget/thermostat_screen_test.dart
 
 ## Findings
 
@@ -56,6 +63,8 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   test/widget/temperature_dial_test.dart:52-69 covers it — noted, not fixed: the existing test is that guard
 - T5 code review 1 · Minor 2 — the reviewer reran only the four touched suites, not `just check` or `just ux` —
   noted, not fixed: the implementer reported `just check` green and `just ux` 26/26
+- T6 code review 1 · Minor 1 — the plan's 422 example "Manual, heat and cool · heating" is tested as "Manual, heat ·
+  heating" (channel_texts_test.dart) — noted, not fixed: the same append logic serves both mode texts
 
 ## Summary
 

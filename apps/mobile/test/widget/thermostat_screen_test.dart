@@ -82,6 +82,7 @@ Channel thermostat({
   ThermostatMode? mode = ThermostatMode.heat,
   bool? scheduleRunning = false,
   bool temporaryChange = false,
+  bool? heating,
   Set<ActionKind>? actions,
   WeeklySchedule? schedule,
 }) => Channel(
@@ -95,6 +96,7 @@ Channel thermostat({
     mode: mode,
     scheduleRunning: scheduleRunning,
     temporaryChange: temporaryChange,
+    heating: heating,
   ),
   online: online,
   actions: actions ?? actionsFor(ChannelFunction.thermostat),
@@ -411,6 +413,16 @@ void main() {
 
   screenTest('shows the state line', (tester) async {
     await pump(tester, thermostat());
+    expect(stateLine(tester), 'Manual');
+  });
+
+  screenTest('the state line adds the word while online', (tester) async {
+    await pump(tester, thermostat(heating: true));
+    expect(stateLine(tester), 'Manual · heating');
+  });
+
+  screenTest('the state line has no word while offline', (tester) async {
+    await pump(tester, thermostat(heating: true, online: false));
     expect(stateLine(tester), 'Manual');
   });
 

@@ -144,7 +144,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
   - Done when: the tests pass, `just check` is green and `just ux` passes. The goldens are unchanged, since no golden
     shows a stepped value; if one changes, regenerate it in this task.
 
-- [ ] **T6: State line: " · heating" / " · cooling"**
+- [x] **T6: State line: " · heating" / " · cooling"**
   - Traces: design §5.4 Thermostat screen; G2
   - Files:
     - `apps/mobile/lib/entry/flutter/channel_texts.dart` (`thermostatStateLine`);
