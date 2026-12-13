@@ -1,0 +1,23 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [initialize, plan-and-gather, merge-and-verify, research-md]
+  failed_phases: []
+  created: 2026-12-13T00:00:00Z
+  updated: 2026-12-13T00:00:00Z
+  task_path: docs/sdd/research/2026-12-13-thermostat-refinements
+task:
+  title: thermostat-refinements (#25 heating tint, #26 0.1 °C step) research
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  research_type: mixed
+  research_question: "What does Supla expose for HVAC thermostats (420, 422) to show heating/cooling now, and what target step and resolution do the cloud and devices accept?"
+  scope:
+    included: [REST API v3 for 420/422, local supla-cloud/core/android/ios, Ostoja code, fixtures, designs and ADRs, public Supla docs]
+    excluded: [design decisions, SRPC thermostat coverage, other HVAC functions, schedules]
+    constraints: [no live requests, no secrets or ids recorded, no GPL code copied]
+  phase_summaries:
+    merge: "Summary, verification (V1-V9, C1-C4), rejected (20 groups) and research.md with K1-K9 and 8 open design questions."
+    gather: "5 gatherers wrote 5 findings files. Cloud REST has state.heating/cooling (flags bits 2/3); no step anywhere, cloud rounds to 0.01; Supla's clients step 0.1; Ostoja has one 0.5 constant."
+    plan: "Planner chose 5 categories (4 local, 1 web)."
+    initialize: "Mixed research on the heating/cooling flag and the target temperature step for thermostats 420/422; brief in planning/research-brief.md."
