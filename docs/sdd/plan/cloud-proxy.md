@@ -211,3 +211,4 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
   - Done when: `just check` is green, and the docs name no host, token, e-mail, id or caption.
 
 Feature review: PASS — 7b6903c
+Consistency review: PASS — a877786

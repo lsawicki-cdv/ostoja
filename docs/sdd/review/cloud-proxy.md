@@ -1,6 +1,6 @@
 # Review — cloud-proxy
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/cloud-proxy.md
 
 ## Departures
@@ -91,7 +91,18 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - feature review 1 · Minor 6 — no test for a 304 with no body (only 204 and 205) — noted, not fixed: a 3xx never reaches the client (becomes 502)
 - feature review 1 · Minor 7 — `static_files_test.dart:119` checks any 4xx, not 404; no file-path test with an encoded slash — noted, not fixed: unit tests and the `/cloud/` raw test cover it
 - feature review 1 · Minor 8 — four commit subjects are noun phrases, not imperative — noted, not fixed: pushed history
+- consistency review 1 · Minor 1 — design §10 says the root `pubspec.lock` changes once for the new member, but no commit touches it — noted, not fixed: the package adds no new external dependency, so the lock stays the same; no other spec relies on it
+- consistency review 1 · Minor 2 — ADR-0022, threat P4 and design §8 say nothing is logged per request, but `proxy_server.dart:81` writes `proxy: unexpected <type>` when a client abandons an upload or a file download — noted, not fixed: same as feature review Minor 1; the error type only, no secret
 
 ## Summary
 
-—
+Built `apps/proxy`, a dependency-free Dart program on `127.0.0.1` that serves the web build and forwards
+`/cloud/<host>/api/...` to `https://<host>/api/...` for `cloud.supla.org` and `*.supla.org` only (ADR-0022). It
+refuses a foreign `Host` or `Origin`, passes three request headers, follows no redirect, caps bodies at 1 MiB, marks
+every `/cloud/` answer `no-store` and logs nothing per request. `just proxy` runs it; `just check`, `just ci` and
+`just live` include its tests (111, plus one live `token-info` check).
+
+A pull request reviewer should look first at `apps/proxy/lib/entry/adapters/proxy_server.dart`: the `/cloud/` answer
+is written on the detached socket with a hand-written head and a close-delimited body (T3 departure), and the path it
+routes is the one `dart:io` has already normalised. Then `static_files.dart` (real-path containment) and
+`route_request.dart` (the order of the checks).
