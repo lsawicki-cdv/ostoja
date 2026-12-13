@@ -148,7 +148,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
   - Steps: write the tests; fix `ProxyServer` only if a test shows a gap in T3.
   - Done when: the tests pass. The fake cloud is unchanged.
 
-- [ ] **T5: `StaticFiles`**
+- [x] **T5: `StaticFiles`**
   - Traces: design §5.4 Files; G1; §8 (files row); threats P6
   - Files: `apps/proxy/lib/entry/adapters/static_files.dart`, `apps/proxy/lib/entry/adapters/proxy_server.dart`
     (serve `ServeFile`), `apps/proxy/test/integration/static_files_test.dart` (a temporary web directory).

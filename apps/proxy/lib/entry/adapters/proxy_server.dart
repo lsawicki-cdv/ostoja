@@ -5,6 +5,7 @@ import 'dart:io';
 import '../../domain/proxy_route.dart';
 import '../../use_cases/route_request.dart';
 import 'headers.dart';
+import 'static_files.dart';
 
 /// Local HTTP server that forwards `/cloud/` requests (design 5.3).
 class ProxyServer {
@@ -13,6 +14,7 @@ class ProxyServer {
     this._route,
     this._client,
     this._responseTimeout,
+    this._files,
   ) {
     _server.listen(_handle);
   }
@@ -36,6 +38,7 @@ class ProxyServer {
       RouteRequest(port: server.port, devUpstream: devUpstream),
       client,
       responseTimeout,
+      StaticFiles(webDir),
     );
   }
 
@@ -43,6 +46,7 @@ class ProxyServer {
   final RouteRequest _route;
   final HttpClient _client;
   final Duration _responseTimeout;
+  final StaticFiles _files;
 
   int get port => _server.port;
   InternetAddress get address => _server.address;
@@ -69,8 +73,8 @@ class ProxyServer {
       switch (route) {
         case Refuse(:final status, :final reason):
           await _reply(res, status, reason);
-        case ServeFile():
-          await _reply(res, 404, 'proxy: not found');
+        case ServeFile(:final relativePath):
+          await _serveFile(req, relativePath);
         case Forward(:final target):
           await _forward(req, target);
       }
@@ -83,6 +87,20 @@ class ProxyServer {
         // The client is gone.
       }
     }
+  }
+
+  Future<void> _serveFile(HttpRequest req, String relativePath) async {
+    final res = req.response;
+    final file = await _files.find(relativePath);
+    if (file == null) return _reply(res, 404, 'proxy: not found');
+    res
+      ..headers.set('content-type', StaticFiles.contentType(file.path))
+      ..contentLength = await file.length();
+    if (relativePath == 'index.html') {
+      res.headers.set('cache-control', 'no-cache');
+    }
+    if (req.method != 'HEAD') await res.addStream(file.openRead());
+    await res.close();
   }
 
   Future<void> _forward(HttpRequest req, Uri target) async {
