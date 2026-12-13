@@ -17,6 +17,12 @@ Reads: docs/sdd/plan/cloud-proxy.md
   - Why: plan-sync denied the commit although every file is listed in T2
   - Files: `apps/proxy/lib/use_cases/route_request.dart`, `apps/proxy/test/unit/route_request_test.dart`
 
+- T3
+  - Planned: design §5.2 passes the raw path to `RouteRequest`; §5.3 answers through `HttpResponse`
+  - Done: `ProxyServer` passes `req.uri.path` and `req.uri.query`, which `dart:io` has already parsed (`%2e` decoded, dot segments removed). For `/cloud/` forwards it writes the answer on the detached socket (`detachSocket`), by hand: status line, the filtered headers, chunked body
+  - Why: `dart:io` gives no raw request target; and it stops reading the socket while a response is pending, so a client that leaves before the first byte is not noticed unless the socket is detached
+  - Files: `apps/proxy/test/integration/proxy_server_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
