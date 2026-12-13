@@ -50,4 +50,6 @@ A live test cannot fail on demand, so the check is a run with a forced mismatch:
 2. With the real tolerance restored, run it once more; it passes or fails as before.
 3. `just check` is green.
 
-- [ ] Done
+- [x] Done — 272eb30
+
+Code review: PASS — 272eb30
