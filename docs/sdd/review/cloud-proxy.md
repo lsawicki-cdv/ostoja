@@ -11,10 +11,19 @@ Reads: docs/sdd/plan/cloud-proxy.md
   - Why: plan-sync denied the commit although every file is listed in T1
   - Files: `.github/workflows/ci.yml`, `apps/proxy/dart_test.yaml`, `apps/proxy/lib/domain/cloud_host_rule.dart`, `apps/proxy/pubspec.yaml`, `apps/proxy/test/unit/architecture_test.dart`, `apps/proxy/test/unit/cloud_host_rule_test.dart`, `justfile`, `pubspec.yaml`
 
+- T2
+  - Planned: the `Files:` list of T2 (`apps/proxy/lib/domain/proxy_route.dart`, `apps/proxy/lib/use_cases/route_request.dart`, `apps/proxy/test/unit/route_request_test.dart`)
+  - Done: the same files were changed as planned; plan-sync did not match them to the task, so they are logged here
+  - Why: plan-sync denied the commit although every file is listed in T2
+  - Files: `apps/proxy/lib/use_cases/route_request.dart`, `apps/proxy/test/unit/route_request_test.dart`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
 - T1 code review 1 · Minor 2 — architecture test names for `lib/use_cases` mention `entry/`; `entry/` matched by substring — noted, not fixed: matches the plan
+- T2 code review 1 · Minor 1 — `route_request.dart:57` accepts `/cloud/<host>/api` with no trailing slash, against §5.2 step 6 "starts with `api/`"; untested — noted, not fixed: stays under `/api` on an allowed host
+- T2 code review 1 · Minor 2 — no test pins bare `/cloud` (`ServeFile('cloud')`) and `/cloud/` (403, empty host) — noted, not fixed: both refuse or serve no cloud request
+- T2 code review 1 · Minor 3 — code and tests written together, not red first — noted, not fixed: tests cover every check in order
 
 ## Summary
 

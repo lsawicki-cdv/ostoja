@@ -64,7 +64,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
     3. Wire `just check`, `just ci` and `ci.yml`.
   - Done when: the tests pass, `just check` runs them, and `just lint-ci` passes.
 
-- [ ] **T2: `RouteRequest` and `ProxyRoute`**
+- [x] **T2: `RouteRequest` and `ProxyRoute`**
   - Traces: design §5.2 Routing; G1, G2, G5; §8 (unit row for `RouteRequest`); threats P1, P2, P3, P6
   - Files: `apps/proxy/lib/domain/proxy_route.dart` (`Forward`, `ServeFile`, `Refuse`),
     `apps/proxy/lib/use_cases/route_request.dart`, `apps/proxy/test/unit/route_request_test.dart`.
