@@ -241,3 +241,4 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
   - Done when: the tests pass, `just check` is green and `just ux` passes.
 
 Feature review: PASS — eda30e0
+Consistency review: PASS — b14ecff

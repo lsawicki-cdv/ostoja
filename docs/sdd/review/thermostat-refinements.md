@@ -1,6 +1,6 @@
 # Review — thermostat-refinements
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/thermostat-refinements.md
 
 ## Departures
@@ -117,7 +117,29 @@ Reads: docs/sdd/plan/thermostat-refinements.md
 - feature review 2 · Minor 1 — channel_texts.dart:286: the `thermostatActivityWord` doc says "spoken", though the
   state line shows it too — noted, not fixed: wording only
 - feature review 2 · Minor 2 — CLAUDE.md:98 line length (carried over) — noted, not fixed: cosmetic
+- branch check 1 · Minor 1 — CLAUDE.md:98-99: the card icon and border text leaves out "only while online" (as T9
+  Minor 2) — noted, not fixed: wording only; design §5.3 and the code carry the rule
+- branch check 1 · Minor 2 — thermostat-modes design §5.7 lists the hand-made 422 state without the new flags — noted,
+  not fixed: an extension recorded in this design's §10, no statement is contradicted
 
 ## Summary
 
-—
+Issues #25 and #26 for Supla thermostats (420, 422):
+
+- **Heating and cooling (#25).** The app reads the cloud's `heating` and `cooling` state flags strictly; a wrong type
+  gives `ServerError`. `ThermostatState.activity` says the thermostat is heating or cooling only while it is on
+  (heating wins when both flags are set). While it is online, the card shows a flame or snowflake after the value, a
+  2 dp red or blue border and a spoken ", heating" / ", cooling", and the thermostat screen's state line ends in
+  " · heating" / " · cooling". The temperature tint is unchanged.
+- **0.1 °C steps (#26).** The − and + buttons, the dial's screen-reader actions and the schedule program steppers
+  step 0.1 °C through `stepTemperature` (round to tenths, then clamp); dragging the dial still snaps to 0.5 °C
+  (`dialSnapStep`). A reported target is now shown to 0.1 °C.
+
+Checks: `just check` green, `just ux` 27/27, the engineer's device check passed on the real thermostat, and the live
+thermostat test passed read-only (19 thermostats report `heating`). The one `just live` failure, the SRPC "agree
+with REST" thermometer check, also fails at the branch base 487ce03 and is a separate live-updates defect (T8
+departure).
+
+A pull request reviewer should look first at `channel_card.dart` (icon, border, label), `stepTemperature` and
+`snapTemperature` in `temperature_dial.dart`, and the reported-target change in `thermostat_screen.dart`. The branch
+is built on `live-updates`, which is not merged yet.
