@@ -610,3 +610,4 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - Done when: the note is in place.
 
 Feature review: PASS — 9ea9e69
+Consistency review: PASS — f46b097

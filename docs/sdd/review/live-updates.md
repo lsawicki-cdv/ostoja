@@ -1,6 +1,6 @@
 # Review — live-updates
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/live-updates.md
 
 ## Departures
@@ -330,7 +330,22 @@ Reads: docs/sdd/plan/live-updates.md
   sign-out and new e-mail sign-in also restarts it — noted, not fixed: wording only, and the effect only helps
 - Feature review 4 · Minor 1 — mobile-app-foundation.md:490 the T28 note is dated 2026-12-10 but committed
   2026-12-13 — noted, not fixed: the date the task gives, consistent with the feature's other notes
+- Branch check 3 · Minor 1 — as branch check 2 Minor 1, the "until the app restarts" wording — noted, not fixed: as
+  round 2
 
 ## Summary
 
-—
+Live updates over SRPC (roadmap M5). An e-mail sign-in registers the install as a Supla client app over TLS on port
+2016, trusting only the bundled `SUPLA.ORG CA` (design revision 2, ADR-0021). While the app is in the foreground,
+pushed values of covered channels (switches, shutters, climate sensors, dimmers) show at once, and the list polls every
+60 s instead of 10 s when every channel is covered. The repository is now GPL-3.0-or-later (ADR-0019), and the SRPC
+codec is a port of Supla's `proto.h`. Verified by `just check`, the opt-in live SRPC test against the real cloud,
+`just ux` (26/26) and a device check (a roller shutter change showed in under 2 s).
+
+A pull request reviewer should look first at:
+- `entry/adapters/srpc/supla_srpc_client.dart`: TLS trust, the register and login frames, bounds checks on untrusted
+  packs (threat S1), and the ping, dead-connection and back-off timers (S8);
+- `entry/flutter/channels/channel_list_controller.dart` (`applyLive`, `_refresh`) with `PendingTracker`: design
+  revision 3, where a push confirms pending only for the channels it carries and a poll a push overtook still confirms
+  and reports its error;
+- the sign-in flow (`SignInController`, `RegisterLiveUpdates`) and `SignOut`, which now also handle the live identity.
