@@ -239,6 +239,10 @@ None. The CSP and how the app builds proxy URLs belong to `web-build`.
   new package.
 - **CI.** `ci.yml` uploads a third JUnit file; consequence: the test report shows the proxy's tests.
 - **Mobile app and fake cloud.** Unchanged.
+- **`/cloud/` caching (revision 2).** Revision 1 set no `Cache-Control` on forwarded answers; revision 2 sends
+  `no-store` on every `/cloud/` answer, refusals included, overriding the upstream's. Relied on by `web-build` (the
+  browser cache) and the threat model (P5); consequence: no token or channel data in the browser's disk cache, and
+  no cached API answers. No plan or code relied on revision 1 yet.
 
 ## 11. Effect on existing specs
 
