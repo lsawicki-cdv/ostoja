@@ -21,10 +21,7 @@ void main() {
       email: _email,
       password: _password,
     );
-    proxy = await ProxyServer.start(
-      port: 0,
-      devUpstream: Uri.parse(fake.url),
-    );
+    proxy = await ProxyServer.start(port: 0, devUpstream: Uri.parse(fake.url));
     http = HttpClient();
   });
 

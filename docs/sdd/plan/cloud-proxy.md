@@ -132,7 +132,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
     3. `ServeFile` answers 404 in this task (files come in T5).
   - Done when: the tests pass, and `cd apps/proxy && dart test` takes under 10 s.
 
-- [ ] **T4: Whole flows through the proxy to the fake cloud**
+- [x] **T4: Whole flows through the proxy to the fake cloud**
   - Traces: design §8 (fake cloud row); G3, G6
   - Files: `apps/proxy/test/integration/fake_cloud_flow_test.dart`.
   - Coverage task: the tests run over T3's code and are not expected to fail first; a failing one is fixed in this

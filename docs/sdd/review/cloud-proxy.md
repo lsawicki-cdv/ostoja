@@ -26,7 +26,7 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T4
   - Planned: the `Files:` list of T4 (`apps/proxy/test/integration/fake_cloud_flow_test.dart`)
   - Done: the same file was added as planned; plan-sync did not match it to the task, so it is logged here
-  - Why: plan-sync denied the commit although the file is listed in T4
+  - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
   - Files: apps/proxy/test/integration/fake_cloud_flow_test.dart
 
 ## Findings
@@ -47,6 +47,9 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T3 code review 2 · Important 1 — the detached socket was never closed after the client left (file descriptor leak) — fixed in T3
 - T3 code review 2 · Minor 1 — a close-delimited body cannot be told from a truncated one; mid-stream test did not assert close and short body — fixed in T3 (test assertions, departure note)
 - T3 code review 2 · Minor 2 — no test pins the half-closed client case — noted, not fixed: browsers do not half-close
+- T4 code review 1 · Important 1 — `apps/proxy/test/integration/fake_cloud_flow_test.dart:24` not `dart format` clean, so `just check` fails — fixed in T4
+- T4 code review 1 · Minor 1 — the wrong-token test also asserts the fake's own 401 — noted, not fixed: harmless
+- T4 code review 1 · Minor 2 — channel list and wrong-token tests compare with a direct call to the fake — noted, not fixed: a fair pass-through check
 
 ## Summary
 
