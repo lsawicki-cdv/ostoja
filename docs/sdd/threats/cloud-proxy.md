@@ -1,6 +1,8 @@
 # Threats — cloud-proxy
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
+Risk-accepted-by: Łukasz Sawicki · 2026-12-13
 Reads: docs/sdd/design/cloud-proxy.md, docs/adr/0022-web-build-through-local-same-origin-proxy.md, docs/sdd/psp.md,
 docs/sdd/threats/email-sign-in.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/research/2026-12-13-web-and-management/research.md
