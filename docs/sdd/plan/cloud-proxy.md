@@ -209,3 +209,5 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
     2. **development-setup.md:** how to run the proxy and open the web build (built by `web-build`).
     3. **Roadmap:** in the M7b row, the CORS open point names the proxy (`cloud-proxy`, ADR-0022) as chosen.
   - Done when: `just check` is green, and the docs name no host, token, e-mail, id or caption.
+
+Feature review: PASS — 7b6903c
