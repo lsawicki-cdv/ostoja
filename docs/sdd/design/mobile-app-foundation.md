@@ -148,6 +148,12 @@ ostoja/
 └── devices/                     # reserved for Rust devices (M11), not created in M1
 ```
 
+> Superseded by cloud-proxy design §11 · 2026-12-13: the workspace also holds `apps/proxy`, and the tree has
+> `apps/proxy/`.
+
+> Superseded by cloud-proxy design §11 · 2026-12-13: the justfile also has `proxy` (and `goldens`, `lint-ci`, `ci`,
+> `setup-patrol` from earlier features).
+
 ### 5.2 Ports and domain types
 
 ```text
@@ -403,6 +409,8 @@ with placeholders; the engineer reviews the diff before committing.
 
 > Superseded by email-sign-in design §11 · 2026-12-06: optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`
 > enable the e-mail sign-in live test (email-sign-in design §5.7).
+
+> Superseded by cloud-proxy design §11 · 2026-12-13: `just check` also runs the proxy package's tests.
 
 CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs` (blocking on High/Critical). The
 Patrol suite runs locally with `just ux` before a pull request is merged, and the engineer writes the result (pass

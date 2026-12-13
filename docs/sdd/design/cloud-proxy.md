@@ -1,6 +1,7 @@
 # Design — cloud-proxy
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/cors-live.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/flutter-web.md,
@@ -87,7 +88,7 @@ How the app names the cloud:
 
 ## 5. Chosen design
 
-ADRs: [ADR-0022](../../adr/0022-web-build-through-local-same-origin-proxy.md) (proposed).
+ADRs: [ADR-0022](../../adr/0022-web-build-through-local-same-origin-proxy.md) (accepted).
 
 Diagrams ([containers.puml](../diagrams/cloud-proxy/containers.puml),
 [forward-request.puml](../diagrams/cloud-proxy/forward-request.puml),

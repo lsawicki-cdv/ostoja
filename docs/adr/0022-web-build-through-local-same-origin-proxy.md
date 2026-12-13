@@ -1,7 +1,7 @@
 # 0022. Web build reaches Supla's cloud through a local same-origin proxy
 
 Date: 2026-12-13
-Status: proposed
+Status: accepted
 Feature: cloud-proxy
 
 ## Context
