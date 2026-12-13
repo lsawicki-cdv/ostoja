@@ -184,7 +184,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
   - Done when: the tests pass; `just proxy` prints the not-found message while `apps/mobile/build/web` does not
     exist (it comes with `web-build`), and with a directory in place starts and prints its line.
 
-- [ ] **T7: Live check through the proxy**
+- [x] **T7: Live check through the proxy**
   - Traces: design §8 (live row); §10 (`just live`); G6
   - Files: `apps/proxy/test/live/proxy_live_test.dart` (tag `live`), `justfile` (`live` is a shebang recipe that
     already did `cd apps/mobile`, so it then runs `(cd ../../apps/proxy && dart test test/live --run-skipped)`).

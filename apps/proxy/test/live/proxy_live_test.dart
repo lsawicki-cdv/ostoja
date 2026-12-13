@@ -26,10 +26,16 @@ void main() {
   test('token-info through the proxy grants the ten scopes', () async {
     final token = Platform.environment['OSTOJA_LIVE_TOKEN'];
     if (token == null || token.isEmpty) fail('OSTOJA_LIVE_TOKEN is not set');
-    final cloudUrl = utf8.decode(
-      base64.decode(base64.normalize(token.split('.').last)),
-    );
-    final host = Uri.parse(cloudUrl).host;
+    // FormatException messages quote their source, so none is passed on.
+    late final String host;
+    try {
+      final cloudUrl = utf8.decode(
+        base64.decode(base64.normalize(token.split('.').last)),
+      );
+      host = Uri.parse(cloudUrl).host;
+    } on FormatException {
+      fail('the token could not be decoded');
+    }
 
     final proxy = await ProxyServer.start(port: 0);
     final http = HttpClient();
@@ -43,10 +49,15 @@ void main() {
     );
     req.headers.set('Authorization', 'Bearer $token');
     final res = await req.close();
-    final body = await utf8.decodeStream(res);
     expect(res.statusCode, 200, reason: 'status through the proxy');
+    final body = await utf8.decodeStream(res);
 
-    final scope = (jsonDecode(body) as Map<String, dynamic>)['scope'] as String;
+    late final String scope;
+    try {
+      scope = (jsonDecode(body) as Map<String, dynamic>)['scope'] as String;
+    } on FormatException {
+      fail('the token-info body could not be decoded');
+    }
     final granted = scope.split(' ').toSet();
     final missing = _required.difference(granted);
     expect(missing, isEmpty, reason: 'missing scopes');
