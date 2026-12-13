@@ -62,7 +62,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     3. Add the getter `activity`, built on `isOn == true`.
   - Done when: the tests pass, and `just check` is green with every existing test unchanged.
 
-- [ ] **T2: Adapter: parse `heating` and `cooling` strictly**
+- [x] **T2: Adapter: parse `heating` and `cooling` strictly**
   - Traces: design §5.2 Adapter; §7; threats R5
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart` (`_thermostat`);
     `apps/mobile/test/integration/supla_cloud_rest_client_test.dart` (the MockClient cases next to the existing
