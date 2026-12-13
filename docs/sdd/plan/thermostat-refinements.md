@@ -239,3 +239,5 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     3. `temperature_dial.dart`: the `temperatureStep` comment says it is the step of the − and + buttons and the
        screen-reader actions; dragging uses `dialSnapStep`.
   - Done when: the tests pass, `just check` is green and `just ux` passes.
+
+Feature review: PASS — eda30e0

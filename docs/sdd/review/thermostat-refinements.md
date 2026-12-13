@@ -114,6 +114,9 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   fixed in the feature review record: reworded
 - feature review 1 · Minor 6 — CLAUDE.md:98 line length, and the 422 "heat and cool" state-line example tested only as
   "heat" (T9 Minor 1, T6 Minor 1) — noted, not fixed: cosmetic
+- feature review 2 · Minor 1 — channel_texts.dart:286: the `thermostatActivityWord` doc says "spoken", though the
+  state line shows it too — noted, not fixed: wording only
+- feature review 2 · Minor 2 — CLAUDE.md:98 line length (carried over) — noted, not fixed: cosmetic
 
 ## Summary
 
