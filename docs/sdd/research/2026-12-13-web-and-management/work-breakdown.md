@@ -1,6 +1,7 @@
 # Work breakdown — M7b web build and management
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
 Reads: docs/sdd/research/2026-12-13-web-and-management/research.md
 
 M7b (#24) splits into eleven features, each run through the SDD phases on its own. The engineer decided on
