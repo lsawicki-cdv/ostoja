@@ -1097,7 +1097,9 @@
         "manual": true,
         "temperatureHeat": 20,
         "temperatureCool": 24,
-        "temperatureMain": 22
+        "temperatureMain": 22,
+        "heating": false,
+        "cooling": true
       },
       "checksum": "checksum-78"
     },

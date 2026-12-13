@@ -76,7 +76,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
   - Steps: read both keys with `as bool?` in `_thermostat`, like `manual`.
   - Done when: the tests pass.
 
-- [ ] **T3: Fake cloud: flags on the hand-made 422**
+- [x] **T3: Fake cloud: flags on the hand-made 422**
   - Traces: design §5.6 Fake cloud and fixtures; §10 (hand-made 422 fixture)
   - Files:
     - `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`_thermostats()` state);

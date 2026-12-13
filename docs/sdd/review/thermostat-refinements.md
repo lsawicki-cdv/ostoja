@@ -18,6 +18,14 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Done: the same two files, as T2 lists.
   - Why: logged for the plan-sync hook only.
   - Files: apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart, apps/mobile/test/integration/supla_cloud_rest_client_test.dart
+- T3
+  - Planned: "Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart` (`_thermostats()` state);
+    `packages/supla_fake_cloud/fixtures/channels.json` and `.../states.json`; `test/server_test.dart`,
+    `test/sanitiser_test.dart`." (no departure in substance: the wrapped Files line was not matched by the plan-sync
+    hook)
+  - Done: the same five files, as T3 lists.
+  - Why: logged for the plan-sync hook only.
+  - Files: packages/supla_fake_cloud/lib/src/sanitiser.dart, packages/supla_fake_cloud/fixtures/channels.json, packages/supla_fake_cloud/fixtures/states.json, packages/supla_fake_cloud/test/server_test.dart, packages/supla_fake_cloud/test/sanitiser_test.dart
 
 ## Findings
 

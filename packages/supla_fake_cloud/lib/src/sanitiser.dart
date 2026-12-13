@@ -505,6 +505,8 @@ class Sanitiser {
         'temperatureHeat': 20,
         'temperatureCool': 24,
         'temperatureMain': 22,
+        'heating': false,
+        'cooling': true,
       },
       config: () => {
         'temperatureConstraints': {

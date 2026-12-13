@@ -514,6 +514,8 @@ void main() {
         'temperatureHeat': 20,
         'temperatureCool': 24,
         'temperatureMain': 22,
+        'heating': false,
+        'cooling': true,
       });
       final config = t['config']! as Map;
       expect(config['temperatureConstraints'], {
