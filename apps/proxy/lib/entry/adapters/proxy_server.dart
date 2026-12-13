@@ -101,6 +101,7 @@ class ProxyServer {
     final streamEnded = Completer<void>();
     void onGone() {
       gone = true;
+      socket.destroy();
       upstream?.abort();
       stream?.cancel();
       if (!streamEnded.isCompleted) streamEnded.complete();

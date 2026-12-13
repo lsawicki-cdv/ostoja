@@ -336,6 +336,35 @@ void main() {
     );
   });
 
+  group('client exit', () {
+    test('the proxy closes its side when the client half-closes', () async {
+      final listener = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(listener.close);
+      listener.listen((socket) {
+        socket.listen((_) {}, onError: (_) {});
+        // Headers and part of a body, then silence: the stream is open.
+        socket.write('HTTP/1.1 200 OK\r\ncontent-length: 100\r\n\r\npartial');
+      });
+      final other = await startProxy(
+        Uri.parse('http://127.0.0.1:${listener.port}'),
+      );
+      addTearDown(other.close);
+      final client = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        other.port,
+      );
+      client.write(
+        'GET $api HTTP/1.1\r\nHost: 127.0.0.1:${other.port}\r\n\r\n',
+      );
+      await client.flush();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await client.close();
+      // Without socket.destroy() the proxy keeps its end open.
+      await client.drain<void>().timeout(const Duration(seconds: 3));
+      client.destroy();
+    });
+  });
+
   group('mid-stream', () {
     test('an upstream cut mid-body closes the client connection', () async {
       final listener = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -364,6 +393,8 @@ void main() {
       client.destroy();
       expect('HTTP/1.1'.allMatches(text), hasLength(1));
       expect(text, startsWith('HTTP/1.1 200'));
+      // decodeStream ended: the connection is closed, with a short body.
+      expect(text.split('\r\n\r\n').last.length, lessThan(100));
     });
   });
 

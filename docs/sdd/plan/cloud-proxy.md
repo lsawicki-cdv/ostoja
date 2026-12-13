@@ -89,7 +89,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
     `CloudHostRule`, with the port and optional dev upstream given at construction.
   - Done when: the tests pass, and the T1 architecture test still passes.
 
-- [ ] **T3: `ProxyServer` forwarding against a stub upstream**
+- [x] **T3: `ProxyServer` forwarding against a stub upstream**
   - Traces: design §5.3 Forwarding; §5.4 Files (the three headers on every response only); G3, G4, G5; §8 (stub
     upstream row, bind and no-output row); threats P1, P2, P4, P5, P6
   - Files: `apps/proxy/lib/entry/adapters/proxy_server.dart`, `apps/proxy/lib/entry/adapters/headers.dart`

@@ -19,7 +19,7 @@ Reads: docs/sdd/plan/cloud-proxy.md
 
 - T3
   - Planned: design §5.2 passes the raw path to `RouteRequest`; §5.3 answers through `HttpResponse`
-  - Done: `ProxyServer` passes `req.uri.path` and `req.uri.query`, which `dart:io` has already parsed (`%2e` decoded, dot segments removed). For `/cloud/` forwards it writes the answer on the detached socket (`detachSocket(writeHeaders: false)`, detached before the upstream request so a client that leaves is noticed): status line and the filtered headers by hand, then a close-delimited body (no chunk framing, no body for 1xx, 204, 205, 304). dart:io cannot write the head here: it does so at detach time, before the status is known
+  - Done: `ProxyServer` passes `req.uri.path` and `req.uri.query`, which `dart:io` has already parsed (`%2e` decoded, dot segments removed). For `/cloud/` forwards it writes the answer on the detached socket (`detachSocket(writeHeaders: false)`, detached before the upstream request so a client that leaves is noticed): status line and the filtered headers by hand, then a close-delimited body (no chunk framing, no body for 1xx, 204, 205, 304). dart:io cannot write the head here: it does so at detach time, before the status is known. A close-delimited body lets a client not tell a cut from a complete answer (a JSON body then fails to parse in the app)
   - Why: `dart:io` gives no raw request target; and it stops reading the socket while a response is pending, so a client that leaves before the first byte is not noticed unless the socket is detached
   - Files: apps/proxy/lib/entry/adapters/proxy_server.dart, apps/proxy/test/integration/proxy_server_test.dart
 
@@ -30,6 +30,17 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T2 code review 1 · Minor 1 — `route_request.dart:57` accepts `/cloud/<host>/api` with no trailing slash, against §5.2 step 6 "starts with `api/`"; untested — noted, not fixed: stays under `/api` on an allowed host
 - T2 code review 1 · Minor 2 — no test pins bare `/cloud` (`ServeFile('cloud')`) and `/cloud/` (403, empty host) — noted, not fixed: both refuse or serve no cloud request
 - T2 code review 1 · Minor 3 — code and tests written together, not red first — noted, not fixed: tests cover every check in order
+- T3 code review 1 · Important 1 — hand-written chunked framing in `proxy_server.dart` put a body on 205/304/1xx answers; replace with dart:io writing the head — fixed in T3 (chunk framing removed, body close-delimited, no body for 1xx/204/205/304; the head stays hand-written, see round 2)
+- T3 code review 1 · Important 2 — a client leaving during `openUrl` aborted nothing and left the stream subscription live — fixed in T3
+- T3 code review 1 · Important 3 — an error after detaching replied on the detached response and leaked the socket; a late failure could write a second head — fixed in T3
+- T3 code review 1 · Important 4 — no tests for large bodies, 204/205/304, mid-stream failure or hostile header values — fixed in T3
+- T3 code review 1 · Minor 1 — a half-closed client counts as gone — fixed in T3 (comment)
+- T3 code review 1 · Minor 2 — empty reason phrase in the status line — noted, not fixed: the head stays hand-written, and an empty phrase is legal
+- T3 code review 1 · Minor 3 — security headers written in two places — fixed in T3 (one `_head` function)
+- T3 code review 1 · Minor 4 — T3 Departures bullet lacked the adapter files — fixed in T3
+- T3 code review 2 · Important 1 — the detached socket was never closed after the client left (file descriptor leak) — fixed in T3
+- T3 code review 2 · Minor 1 — a close-delimited body cannot be told from a truncated one; mid-stream test did not assert close and short body — fixed in T3 (test assertions, departure note)
+- T3 code review 2 · Minor 2 — no test pins the half-closed client case — noted, not fixed: browsers do not half-close
 
 ## Summary
 
