@@ -1,6 +1,7 @@
 # Design — cloud-proxy
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
 Revision: 2 (revision 1 approved 2026-12-13 by Łukasz Sawicki; revision 2 adds `Cache-Control: no-store` to
 every `/cloud/` response, from the threat discussion)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
