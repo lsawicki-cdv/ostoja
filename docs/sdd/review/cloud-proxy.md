@@ -69,3 +69,9 @@ Reads: docs/sdd/plan/cloud-proxy.md
 ## Summary
 
 —
+
+- T7
+  - Planned: the `Files:` list of T7 (`apps/proxy/test/live/proxy_live_test.dart`, `justfile`)
+  - Done: the same files were changed as planned; plan-sync did not match them to the task, so they are logged here
+  - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
+  - Files: apps/proxy/test/live/proxy_live_test.dart, justfile

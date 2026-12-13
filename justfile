@@ -26,7 +26,8 @@ live:
     #!/usr/bin/env bash
     set -euo pipefail
     if [ -z "${OSTOJA_LIVE_TOKEN:-}" ]; then echo "OSTOJA_LIVE_TOKEN is not set; see docs/development-setup.md section 8." >&2; exit 1; fi
-    cd apps/mobile && flutter test test/live --run-skipped
+    (cd apps/mobile && flutter test test/live --run-skipped)
+    (cd apps/proxy && dart test test/live --run-skipped)
 
 # Refresh the fake-cloud fixtures from the real cloud (reads OSTOJA_LIVE_TOKEN).
 record-fixtures:
