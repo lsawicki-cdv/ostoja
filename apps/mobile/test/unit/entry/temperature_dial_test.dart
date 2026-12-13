@@ -63,4 +63,36 @@ void main() {
     expect(dialTemperature(start, odd), 10.5);
     expect(dialTemperature(start + sweep, odd), 24);
   });
+
+  test('snapTemperature with 0.1 rounds to tenths without binary noise', () {
+    for (var i = 0; i <= 2500; i++) {
+      final v = snapTemperature(5 + i * 0.01, range, step: 0.1);
+      final text = v.toString();
+      expect(text.contains('.') ? text.split('.')[1].length : 0, lessThan(2));
+      expect(v, inInclusiveRange(5, 30));
+    }
+    expect(snapTemperature(21.37, range, step: 0.1), 21.4);
+    expect(snapTemperature(2, range, step: 0.1), 5);
+    expect(snapTemperature(40, range, step: 0.1), 30);
+  });
+
+  test('snapTemperature with 0.5 rounds to halves', () {
+    expect(snapTemperature(20.26, range, step: 0.5), 20.5);
+    expect(snapTemperature(20.24, range, step: 0.5), 20);
+  });
+
+  test('stepTemperature moves by delta onto the 0.1 grid', () {
+    expect(stepTemperature(21.0, 0.1, 5, 30), 21.1);
+    expect(stepTemperature(21.37, 0.1, 5, 30), 21.5);
+    expect(stepTemperature(35.0, -0.1, 5, 30), 30);
+    expect(stepTemperature(2.0, 0.1, 5, 30), 5);
+    expect(stepTemperature(30.0, 0.1, 5, 30), 30);
+    expect(stepTemperature(5.0, -0.1, 5, 30), 5);
+  });
+
+  test('dialTemperature still snaps to 0.5', () {
+    expect(dialSnapStep, 0.5);
+    expect(dialTemperature(start + sweep * 0.3, range), 12.5);
+    expect(dialTemperature(start + sweep * 0.32, range), 13);
+  });
 }

@@ -93,7 +93,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     3. Leave `CloudState.apply` unchanged.
   - Done when: the tests pass, and `just check` is green (the app's integration tests use these fixtures).
 
-- [ ] **T4: Step helpers, no behaviour change**
+- [x] **T4: Step helpers, no behaviour change**
   - Traces: design §5.5 Step (Constants, Snapping, Buttons: `stepTemperature`)
   - Files: `apps/mobile/lib/entry/flutter/ui/temperature_dial.dart`;
     `apps/mobile/test/unit/entry/temperature_dial_test.dart`.

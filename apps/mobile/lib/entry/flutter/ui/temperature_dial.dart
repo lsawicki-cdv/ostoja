@@ -6,18 +6,28 @@ import '../channel_texts.dart';
 
 /// The target changes in steps of this many °C.
 const temperatureStep = 0.5;
+
+/// Dragging and tapping the dial snap to this many °C.
+const dialSnapStep = 0.5;
 const _start = 3 * math.pi / 4; // bottom left, clockwise in screen angles
 const _sweep = 3 * math.pi / 2;
 const _tau = 2 * math.pi;
 
 typedef TemperatureRange = ({double min, double max});
 
-/// The nearest 0.5 °C to [celsius], kept inside [range].
-double snapTemperature(double celsius, TemperatureRange range) =>
-    ((celsius / temperatureStep).round() * temperatureStep).clamp(
-      range.min,
-      range.max,
-    );
+double _tenths(double x) => (x * 10).round() / 10;
+
+/// The nearest multiple of [step] to [celsius], to one decimal, kept inside
+/// [range].
+double snapTemperature(
+  double celsius,
+  TemperatureRange range, {
+  double step = temperatureStep,
+}) => _tenths((celsius / step).round() * step).clamp(range.min, range.max);
+
+/// [value] plus [delta], to one decimal, kept inside [lo]..[hi].
+double stepTemperature(double value, double delta, double lo, double hi) =>
+    _tenths(value + delta).clamp(lo, hi).toDouble();
 
 double _fraction(double celsius, TemperatureRange range) =>
     range.max <= range.min
@@ -36,7 +46,11 @@ double dialTemperature(double angle, TemperatureRange range) {
   final fraction = along <= _sweep
       ? along / _sweep
       : (along - _sweep < (_tau - _sweep) / 2 ? 1.0 : 0.0);
-  return snapTemperature(range.min + fraction * (range.max - range.min), range);
+  return snapTemperature(
+    range.min + fraction * (range.max - range.min),
+    range,
+    step: dialSnapStep,
+  );
 }
 
 /// A circular target picker. It only reports the chosen value; sending is the
