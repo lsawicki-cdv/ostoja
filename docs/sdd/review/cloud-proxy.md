@@ -19,9 +19,9 @@ Reads: docs/sdd/plan/cloud-proxy.md
 
 - T3
   - Planned: design §5.2 passes the raw path to `RouteRequest`; §5.3 answers through `HttpResponse`
-  - Done: `ProxyServer` passes `req.uri.path` and `req.uri.query`, which `dart:io` has already parsed (`%2e` decoded, dot segments removed). For `/cloud/` forwards it writes the answer on the detached socket (`detachSocket`), by hand: status line, the filtered headers, chunked body
+  - Done: `ProxyServer` passes `req.uri.path` and `req.uri.query`, which `dart:io` has already parsed (`%2e` decoded, dot segments removed). For `/cloud/` forwards it writes the answer on the detached socket (`detachSocket(writeHeaders: false)`, detached before the upstream request so a client that leaves is noticed): status line and the filtered headers by hand, then a close-delimited body (no chunk framing, no body for 1xx, 204, 205, 304). dart:io cannot write the head here: it does so at detach time, before the status is known
   - Why: `dart:io` gives no raw request target; and it stops reading the socket while a response is pending, so a client that leaves before the first byte is not noticed unless the socket is detached
-  - Files: `apps/proxy/test/integration/proxy_server_test.dart`
+  - Files: apps/proxy/lib/entry/adapters/proxy_server.dart, apps/proxy/test/integration/proxy_server_test.dart
 
 ## Findings
 

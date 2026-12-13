@@ -91,9 +91,11 @@ class ProxyServer {
 
     // dart:io stops watching the socket while a response is pending, so
     // the answer is written on the detached socket to notice a client
-    // that leaves.
+    // that leaves (a half-closed client counts as gone; browsers do not
+    // half-close). The body is close-delimited: no chunk framing.
     final socket = await req.response.detachSocket(writeHeaders: false);
     var gone = false;
+    var headersSent = false;
     HttpClientRequest? upstream;
     StreamSubscription<List<int>>? stream;
     final streamEnded = Completer<void>();
@@ -108,6 +110,7 @@ class ProxyServer {
 
     try {
       upstream = await _client.openUrl(req.method, target);
+      if (gone) return upstream.abort();
       upstream
         ..followRedirects = false
         ..contentLength = body.length;
@@ -120,52 +123,53 @@ class ProxyServer {
         upstream.abort();
         return await _finish(socket, 504, 'proxy: upstream timeout');
       }
-      if (answer.statusCode >= 300 && answer.statusCode < 400) {
+      if (gone) return;
+      final status = answer.statusCode;
+      if (status >= 300 && status < 400) {
         await answer.drain<void>();
         return await _finish(socket, 502, 'proxy: bad upstream answer');
       }
-      final bodyless = answer.statusCode == 204;
-      socket.write(
-        _head(
-          answer.statusCode,
-          responseHeaders(answer.headers),
-          chunked: !bodyless,
-        ),
-      );
-      stream = answer.listen(
-        (chunk) {
-          if (gone || bodyless || chunk.isEmpty) return;
-          socket.write('${chunk.length.toRadixString(16)}\r\n');
-          socket.add(chunk);
-          socket.write('\r\n');
-        },
-        onDone: () {
-          if (!streamEnded.isCompleted) streamEnded.complete();
-        },
-        onError: (Object _) => socket.destroy(),
-        cancelOnError: true,
-      );
-      await streamEnded.future;
-      if (!gone && !bodyless) socket.write('0\r\n\r\n');
+      headersSent = true;
+      socket.write(_head(status, responseHeaders(answer.headers)));
+      if (_bodyless(status)) {
+        await answer.drain<void>();
+      } else {
+        stream = answer.listen(
+          socket.add,
+          onDone: () {
+            if (!streamEnded.isCompleted) streamEnded.complete();
+          },
+          onError: (Object _) {
+            // Headers are out: all that is left is to cut the connection.
+            socket.destroy();
+            onGone();
+          },
+          cancelOnError: true,
+        );
+        await streamEnded.future;
+      }
+      if (gone) return;
       await socket.close();
-    } on SocketException {
-      await _finish(socket, 502, 'proxy: upstream not reachable');
-    } on HttpException {
-      await _finish(socket, 502, 'proxy: upstream not reachable');
-    } on TlsException {
-      await _finish(socket, 502, 'proxy: upstream not reachable');
-    } on Object {
-      if (!gone) rethrow;
+    } on Object catch (e) {
+      if (gone || headersSent) {
+        socket.destroy();
+      } else if (e is SocketException ||
+          e is HttpException ||
+          e is TlsException) {
+        await _finish(socket, 502, 'proxy: upstream not reachable');
+      } else {
+        stderr.writeln('proxy: unexpected ${e.runtimeType}');
+        await _finish(socket, 500, 'proxy: error');
+      }
     }
   }
 
-  /// Status line and headers of a response on the detached socket.
-  String _head(
-    int status,
-    Iterable<(String, String)> headers, {
-    bool chunked = false,
-    int? length,
-  }) {
+  static bool _bodyless(int status) =>
+      status < 200 || status == 204 || status == 205 || status == 304;
+
+  /// Status line and headers of a response on the detached socket; the body
+  /// ends when the connection closes unless [length] is given.
+  String _head(int status, Iterable<(String, String)> headers, {int? length}) {
     final out = StringBuffer('HTTP/1.1 $status \r\n');
     for (final (name, value) in headers) {
       out.write('$name: $value\r\n');
@@ -174,7 +178,6 @@ class ProxyServer {
     out
       ..write('cache-control: no-store\r\n')
       ..write('connection: close\r\n');
-    if (chunked) out.write('transfer-encoding: chunked\r\n');
     if (length != null) out.write('content-length: $length\r\n');
     out.write('\r\n');
     return out.toString();

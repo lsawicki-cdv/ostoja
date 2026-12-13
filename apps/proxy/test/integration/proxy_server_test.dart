@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:ostoja_proxy/entry/adapters/proxy_server.dart';
 import 'package:test/test.dart';
@@ -210,6 +211,35 @@ void main() {
       expect(h['cache-control'], ['no-store']);
     });
 
+    test('a large multi-chunk body passes intact', () async {
+      final data = List<int>.generate(600 * 1024, (i) => i % 251);
+      stub.answer = (request) async {
+        request.response.statusCode = 200;
+        for (var i = 0; i < data.length; i += 64 * 1024) {
+          request.response.add(
+            data.sublist(i, min(i + 64 * 1024, data.length)),
+          );
+          await request.response.flush();
+        }
+        await request.response.close();
+      };
+      final reply = await _fetch(proxy, 'GET', api);
+      expect(reply.status, 200);
+      expect(reply.body, data);
+    });
+
+    test('204 and 205 reach the client with no body', () async {
+      for (final status in [204, 205]) {
+        stub.answer = (request) async {
+          request.response.statusCode = status;
+          await request.response.close();
+        };
+        final reply = await _fetch(proxy, 'GET', api);
+        expect(reply.status, status);
+        expect(reply.body, isEmpty);
+      }
+    });
+
     test('no-store also on a refusal', () async {
       final reply = await _fetch(
         proxy,
@@ -304,6 +334,37 @@ void main() {
         await closed.future.timeout(const Duration(seconds: 3));
       },
     );
+  });
+
+  group('mid-stream', () {
+    test('an upstream cut mid-body closes the client connection', () async {
+      final listener = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(listener.close);
+      listener.listen((socket) {
+        socket.listen((_) {
+          socket
+            ..write('HTTP/1.1 200 OK\r\ncontent-length: 100\r\n\r\npartial')
+            ..flush().then((_) => socket.destroy());
+        });
+      });
+      final other = await startProxy(
+        Uri.parse('http://127.0.0.1:${listener.port}'),
+      );
+      addTearDown(other.close);
+      final client = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        other.port,
+      );
+      client.write(
+        'GET $api HTTP/1.1\r\nHost: 127.0.0.1:${other.port}\r\n\r\n',
+      );
+      final text = await utf8
+          .decodeStream(client)
+          .timeout(const Duration(seconds: 5));
+      client.destroy();
+      expect('HTTP/1.1'.allMatches(text), hasLength(1));
+      expect(text, startsWith('HTTP/1.1 200'));
+    });
   });
 
   group('host and path', () {
