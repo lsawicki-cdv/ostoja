@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+title web-build: wiring of the web entry point
+Container(proxy, "Ostoja proxy", "Dart, apps/proxy", "127.0.0.1, serves the build and /cloud/<host>/api/*")
+Container_Boundary(webbuild, "Ostoja web build: apps/mobile, main_web.dart") {
+  Component(entrypoint, "main_web.dart", "entry point", "Wires the web adapters into OstojaApp, no live-update wiring")
+  Component(ostojaapp, "OstojaApp", "entry/config", "Composition root as on Android, allowOtherServer false")
+  Component(restclients, "SuplaCloudRestClient, SuplaPasswordSignInClient", "adapters", "Build https://<host>/api/... from the account")
+  Component(routing, "ProxyRoutingClient", "adapters/web", "Rewrites https://<host>/... to <origin>/cloud/<host>/..., refuses hosts outside CloudHostRule")
+  Component(tokenstore, "SessionAccessTokenStore", "adapters/web", "Token in session storage, install id in local storage")
+  Component(historystore, "MemoryHistoryStore", "adapters/web", "History in memory for the session")
+}
+SystemDb_Ext(storage, "Browser storage", "sessionStorage and localStorage of origin 127.0.0.1:8080")
+Rel(entrypoint, ostojaapp, "Builds with web adapters")
+Rel(ostojaapp, restclients, "Per account and per sign-in attempt")
+Rel(restclients, routing, "http.Client")
+Rel(routing, proxy, "Same origin", "HTTP on 127.0.0.1")
+Rel(ostojaapp, tokenstore, "AccessTokenStore")
+Rel(ostojaapp, historystore, "HistoryStore")
+Rel(tokenstore, storage, "Reads and writes")
+@enduml
