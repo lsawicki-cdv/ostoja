@@ -1,0 +1,23 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [initialize, plan-and-gather, merge-and-verify, research-md]
+  failed_phases: []
+  created: 2026-12-13T00:00:00Z
+  updated: 2026-12-13T00:00:00Z
+  task_path: docs/sdd/research/2026-12-13-web-and-management
+task:
+  title: web and management (M7b, issue #27) research
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  research_type: mixed
+  research_question: "What does the Supla Cloud web UI offer, through which REST v3 endpoints and scopes (PAT or webapp-only), and what would a Flutter web build of Ostoja need (CORS, web-ready dependencies, token scopes)?"
+  scope:
+    included: [supla-cloud controllers/routes/scopes/CORS/frontend, supla-core relay, supla-android and supla-ios for the mobile gap, Ostoja code and pubspec, ADRs and SDD artifacts, public Supla docs, pub.dev web support]
+    excluded: [design decisions, M8/M9 beyond CORS options, iOS build details]
+    constraints: [live probes GET/OPTIONS only, no webapp-auth POST, no secrets/hosts/ids/captions/IPs/MACs recorded, no GPL code copied]
+  phase_summaries:
+    merge: "Summary, verification (V1-V14, C1-C4), rejected (13 items) and research.md with K1-K10, a proposed order of management features and 9 open design questions."
+    gather: "8 gatherers wrote 8 findings files (6 resumed after a usage limit). CORS blocks third-party origins; almost all routes PAT-capable; webapp-only for PAT/OAuth management; scope gap for scenes, groups, devices, locations and organisation."
+    plan: "Planner chose 8 categories: 4 inventory groups, auth-scopes, cors-live (only live one), flutter-web, mobile-gap-and-docs."
+    initialize: "Mixed research on the web UI feature inventory, endpoints and scopes, CORS, Flutter web readiness and token-scope strategy; brief in planning/research-brief.md."
