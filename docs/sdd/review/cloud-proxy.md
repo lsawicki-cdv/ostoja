@@ -23,6 +23,12 @@ Reads: docs/sdd/plan/cloud-proxy.md
   - Why: `dart:io` gives no raw request target; and it stops reading the socket while a response is pending, so a client that leaves before the first byte is not noticed unless the socket is detached
   - Files: apps/proxy/lib/entry/adapters/proxy_server.dart, apps/proxy/test/integration/proxy_server_test.dart
 
+- T4
+  - Planned: the `Files:` list of T4 (`apps/proxy/test/integration/fake_cloud_flow_test.dart`)
+  - Done: the same file was added as planned; plan-sync did not match it to the task, so it is logged here
+  - Why: plan-sync denied the commit although the file is listed in T4
+  - Files: apps/proxy/test/integration/fake_cloud_flow_test.dart
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
