@@ -62,7 +62,7 @@ Non-goals:
 ## 4. Options considered
 
 - **A. Raw flags in the state, one rule in the domain (chosen).**
-  - `ThermostatState` gets nullable `heating` and `cooling`, parsed tolerantly. A domain getter `activity` applies
+  - `ThermostatState` gets nullable `heating` and `cooling`, parsed under the existing strict rule. A domain getter `activity` applies
     G3.
   - The card and the screen read the getter, and the rule is unit-tested in one place.
   - This is the simplest option, and the state stays a plain copy of what the cloud said.
@@ -149,8 +149,9 @@ No diagrams: no new component or data flow. One more pair of keys is read in the
     today. Today none of them snaps; they only add and clamp.
 - **Reported targets.** The screen shows a reported target through `snapTemperature` with the default step
   (`thermostat_screen.dart`, the `target` and `cool` values). It now rounds to 0.1 °C instead of 0.5 °C, so a target
-  of 21.3 set from Supla's app shows as 21.3, not 21.5. This is on purpose: Confirm then stays disabled until the
-  user changes it.
+  of 21.3 set from Supla's app shows as 21.3, not 21.5. This is on purpose: for a target on the 0.1 °C grid,
+  Confirm then stays disabled until the user changes it. A target off that grid (the cloud keeps hundredths, such
+  as 21.37) shows rounded (21.4) and enables Confirm, as an off-grid target does today.
 - **Screen reader.** The dial's semantics increase and decrease by `temperatureStep`, and its increased and decreased
   values show 0.1 °C apart.
 - **Unchanged.** `formatTemperature` already shows one decimal. "Pending" keeps its 0.05 °C tolerance, which is half
@@ -240,7 +241,8 @@ None blocking. The device check in §8 answers the assumption in §12.
 - **Reported target on the thermostat screen.**
   - Before: shown rounded to 0.5 °C, so a target of 21.3 set elsewhere showed as 21.5 and Confirm was enabled,
     ready to send 21.5.
-  - Now: shown rounded to 0.1 °C (21.3), with Confirm disabled until the user changes it.
+  - Now: shown rounded to 0.1 °C (21.3), with Confirm disabled until the user changes it. A target off the 0.1 °C
+    grid (21.37) still shows rounded and enables Confirm.
   - Relied on by: users, and the thermostat screen widget tests.
   - Consequence: the screen shows the device's real target, and tests are updated.
 - **Thermostat card semantics label.**
@@ -275,12 +277,14 @@ None blocking. The device check in §8 answers the assumption in §12.
 | docs/sdd/design/mobile-app-foundation.md | §5.3 Act | "the UI offers 0.5 °C steps within `temperatureRange`" | stale | The −/+ buttons step 0.1 °C and the dial drag snaps to 0.5 °C, within the same range (thermostat-refinements §5.5) |
 | docs/sdd/design/ux-refresh.md | §2 Non-goals | "Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3); no adapter, domain or use-case change." | stale | Heating and cooling now are read and shown on the thermostat card and screen (thermostat-refinements G1, G2) |
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" | stale | An active thermostat card's label adds ", heating" or ", cooling" after the value line (thermostat-refinements §5.3) |
-| docs/sdd/design/ux-refresh.md | §5.4 | "Dragging the handle or tapping the arc moves the chosen target to the nearest 0.5 °C inside the range, like the stepper." | stale | Drag and tap still snap to 0.5 °C, but the stepper now steps 0.1 °C (thermostat-refinements §5.5) |
-| docs/sdd/design/ux-refresh.md | §5.4 | "Semantics: the dial is a slider with value "Target T", increased and decreased values, and increase/decrease actions of 0.5 °C, so TalkBack users can set the target without dragging." | stale | The dial's semantics actions step 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Dragging the handle or tapping the arc moves the chosen target to the nearest 0.5 °C inside the range, like the stepper." | stale | Drag and tap still snap to 0.5 °C, but the stepper now steps 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Semantics: the dial is a slider with value "Target T", increased and decreased values, and increase/decrease actions of 0.5 °C, so TalkBack users can set the target without dragging." | stale | The dial's semantics actions step 0.1 °C (thermostat-refinements §5.5) |
 | docs/sdd/design/ux-refresh.md | §8 Widget | "semantics label is the caption, a comma and today's tile value line" | stale | Active thermostat cards add ", heating" or ", cooling" (thermostat-refinements §5.3, §8) |
 | docs/sdd/threats/ux-refresh.md | Accepted U3 | "the temperature tint is informational and can be mistaken for the thermostat's heating state, which the app does not read until M3" | stale | The app now reads the heating state and shows it with an icon, a border and a word; the tint stays informational (thermostat-refinements G1, G2) |
 | docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`ThermostatState` \| 420 \| `temperature` (`temperatureMain`), `targetTemperature` (`temperatureHeat`)" | stale | `ThermostatState` also carries `heating` (`heating`) and `cooling` (`cooling`), parsed under the same strict rule, and the derived `activity` (thermostat-refinements §5.1, §5.2) |
 | docs/sdd/design/thermostat-modes.md | §5.4 | "Each row steps 0.5 °C within `temperatureRange`" | stale | Each 422 row steps 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/thermostat-modes.md | §5.4 Thermostat screen | "Under the title, a state line: "Off" when `isOn` is false (mode off or not set, as the official app treats not set), else "Schedule", "Schedule, temporary change" or "Manual"; "unknown" when the mode or `scheduleRunning` is null. For 422 it is followed by the mode: "heat", "cool", "heat and cool"." | stale | The line also appends " · heating" or " · cooling" while `activity` is not null (thermostat-refinements §5.4) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key `target-confirm`), unchanged in behaviour" | stale | The − and + buttons step 0.1 °C, snapped to the 0.1 °C grid (thermostat-refinements §5.5) |
 | docs/sdd/design/channel-writes.md | §5.6 Program list | "in `temperatureStep` (0.5 °C) inside the range" | stale | `temperatureStep` is 0.1 °C (thermostat-refinements §5.5) |
 
 ux-refresh §4's chosen card colour (tint by measured temperature) and §5.2 ("from the measured temperature. The
