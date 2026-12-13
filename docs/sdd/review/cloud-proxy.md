@@ -35,6 +35,12 @@ Reads: docs/sdd/plan/cloud-proxy.md
   - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
   - Files: apps/proxy/lib/entry/adapters/static_files.dart, apps/proxy/lib/entry/adapters/proxy_server.dart, apps/proxy/test/integration/static_files_test.dart
 
+- T6
+  - Planned: the `Files:` list of T6 (`apps/proxy/lib/entry/config/proxy_config.dart`, `apps/proxy/bin/proxy.dart`, `justfile`, `apps/proxy/test/unit/proxy_config_test.dart`, `apps/proxy/test/integration/proxy_cli_test.dart`)
+  - Done: the same files were changed as planned; plan-sync did not match them to the task, so they are logged here
+  - Why: the plan-sync hook requires a Departures bullet when a task's `Files:` line is wrapped across lines
+  - Files: apps/proxy/lib/entry/config/proxy_config.dart, apps/proxy/bin/proxy.dart, justfile, apps/proxy/test/unit/proxy_config_test.dart, apps/proxy/test/integration/proxy_cli_test.dart
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `_label` in `apps/proxy/lib/domain/cloud_host_rule.dart:4` could be `static const` — noted, not fixed: same behaviour
@@ -58,6 +64,7 @@ Reads: docs/sdd/plan/cloud-proxy.md
 - T4 code review 1 · Minor 2 — channel list and wrong-token tests compare with a direct call to the fake — noted, not fixed: a fair pass-through check
 - T5 code review 1 · Minor 1 — no test pins a sibling directory named like the web dir (`web-evil/`) or a web dir that is itself a symbolic link; `static_files.dart:31` handles both — noted, not fixed: outside the task's test list; the code compares against the resolved root with a separator
 - T5 code review 1 · Minor 2 — `_serveFile` reads the length and then streams, so a file changed in between fails the response — noted, not fixed: a local dev proxy serving built files
+- T6 code review 1 · Minor 1 — `proxy_config.dart:14` parses `--flag value` pairs only, so `--port=8080` is refused — noted, not fixed: matches design §5.1's `--port <p>` form
 
 ## Summary
 

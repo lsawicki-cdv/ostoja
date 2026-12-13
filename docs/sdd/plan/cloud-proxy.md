@@ -164,7 +164,7 @@ ADR-0022 (accepted). The threat model accepts P7–P11; P1–P6 are covered by t
   - Steps: write the tests, then `StaticFiles` with the real-path check and the extension table.
   - Done when: the tests pass.
 
-- [ ] **T6: `ProxyConfig`, `bin/proxy.dart` and `just proxy`**
+- [x] **T6: `ProxyConfig`, `bin/proxy.dart` and `just proxy`**
   - Traces: design §5.1 Command line; §6 (config, entry point); §8 (`ProxyConfig` row); §10 (`just proxy`);
     threats P3, P9
   - Files: `apps/proxy/lib/entry/config/proxy_config.dart`, `apps/proxy/bin/proxy.dart`, `justfile` (`proxy`

@@ -6,6 +6,10 @@ check *test_args="": lint-ci
     cd packages/supla_fake_cloud && dart test --reporter expanded {{test_args}}
     cd apps/proxy && dart test --reporter expanded {{test_args}}
 
+# Run the local proxy for the web build, serving apps/mobile/build/web.
+proxy:
+    dart run apps/proxy/bin/proxy.dart --web-dir apps/mobile/build/web
+
 # Regenerate the golden images (commit them with the code that changed them).
 goldens:
     cd apps/mobile && TZ=Europe/Warsaw flutter test --update-goldens test/goldens
