@@ -182,6 +182,15 @@ void main() {
         greaterThan(0),
         reason: 'no thermostat with a parsed schedule',
       );
+      // Strict parse passed above; count flags only, never print a value.
+      final withHeating = states.values
+          .map((s) => s.state)
+          .whereType<ThermostatState>()
+          .where((s) => s.heating != null)
+          .length;
+      // ignore: avoid_print
+      print('thermostats reporting heating: $withHeating');
+      expect(withHeating, greaterThan(0), reason: 'no heating key sent');
     },
   );
 

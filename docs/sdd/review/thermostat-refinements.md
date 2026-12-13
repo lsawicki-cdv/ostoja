@@ -55,6 +55,11 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   - Done: the same files, as T7 lists, with the new images `thermostat_card.png` and the changed `thermostat.png`.
   - Why: logged for the plan-sync hook only.
   - Files: apps/mobile/lib/entry/flutter/ui/temperature_tint.dart, apps/mobile/lib/entry/flutter/ui/channel_card.dart, apps/mobile/test/widget/channel_card_test.dart, apps/mobile/test/unit/entry/temperature_tint_test.dart, apps/mobile/test/goldens/screens_golden_test.dart, apps/mobile/test/goldens/goldens/ci/thermostat.png, apps/mobile/test/goldens/goldens/ci/thermostat_card.png
+- T8
+  - Planned: "Done when: `just ux` passes and `just live` passes (the thermostat test is not skipped on the account)."
+  - Done: `just ux` 27/27. `just live` 13 passed, 1 skipped (user icons, none on the account), 1 failed. The thermostat test ran, was not skipped, passed, and printed only the count of thermostats reporting heating. The one failure is "SRPC values of covered channels agree with REST", which also fails at base 487ce03. It is outside this feature.
+  - Why: a pre-existing failure in the live-updates SRPC check, raised to the engineer as a separate defect.
+  - Files: apps/mobile/patrol_test/app_test.dart, apps/mobile/test/live/supla_cloud_live_test.dart
 
 ## Findings
 
@@ -77,6 +82,13 @@ Reads: docs/sdd/plan/thermostat-refinements.md
   border on an inactive card
 - T7 code review 1 · Minor 2 — `heatingAccent`/`coolingAccent` alias the scale's `_red`/`_blue`; the reviewer could not
   see `_blue`'s value in the diff — noted, not fixed: checked, `_blue` is 0xFF1E88E5 and `_red` 0xFFE53935, as §5.3
+- T8 code review 1 · Minor 1 — patrol_test/app_test.dart:526: the comment "First thermostat test of the run" is wrong;
+  the per-test `/_control/reset` in `patrolSetUp` is what keeps it safe — noted, not fixed: misleading only, left for
+  the feature review
+- T8 code review 1 · Minor 2 — patrol_test/app_test.dart:534-549: the `cooling` finder and its final expect add
+  nothing after the icon check — noted, not fixed: harmless redundancy
+- T8 code review 1 · Minor 3 — supla_cloud_live_test.dart:190-193: `withHeating > 0` fails when no thermostat reports
+  `heating` — noted, not fixed: intended, the plan records it as going past design §5.7
 
 ## Summary
 

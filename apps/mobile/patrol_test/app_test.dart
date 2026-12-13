@@ -522,6 +522,33 @@ void main() {
     semantics.dispose();
   });
 
+  patrolTest('the heat-and-cool thermostat card shows cooling', ($) async {
+    // First thermostat test of the run: no 422 action has been sent yet.
+    await _launch($);
+    await _signIn($);
+
+    final semantics = $.tester.ensureSemantics();
+    final card = find.byWidgetPredicate(
+      (w) => w is ChannelCard,
+      description: 'ChannelCard',
+    );
+    final cooling = find.ancestor(
+      of: find.bySemanticsLabel(RegExp(r', cooling$')),
+      matching: card,
+    );
+    final label = find.bySemanticsLabel(RegExp(r', cooling$'));
+    await _reveal($, label);
+    expect(
+      find.descendant(
+        of: find.ancestor(of: label.first, matching: card).first,
+        matching: find.byIcon(Icons.ac_unit),
+      ),
+      findsOneWidget,
+    );
+    expect(cooling, findsWidgets);
+    semantics.dispose();
+  });
+
   patrolTest('switch a thermostat off from its card', ($) async {
     await _launch($);
     await _signIn($);

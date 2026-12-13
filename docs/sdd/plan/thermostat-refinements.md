@@ -184,7 +184,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
     5. Run `just goldens`, inspect the new images, and commit them.
   - Done when: the tests pass, the goldens show the icon and the border in both themes, and `just check` is green.
 
-- [ ] **T8: Patrol and live checks**
+- [x] **T8: Patrol and live checks**
   - Traces: design §8 (Patrol, Live rows); §5.7 Live check; G6; threats R8
   - Files: `apps/mobile/patrol_test/app_test.dart`; `apps/mobile/test/live/supla_cloud_live_test.dart`.
   - Test first:
