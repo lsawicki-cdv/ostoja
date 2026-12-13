@@ -318,6 +318,8 @@ Reads: docs/sdd/plan/live-updates.md
   earlier §11 notes under them say it, and ADR-0021 is linked
 - T24 code review 1 · Minor 1 — channel-writes.md:412-414 the note is nested inside the §10 list item rather than
   after the whole list — noted, not fixed: it sits directly under the bullet that holds the statement
+- T26 code review 1 · Minor 1 — threats/mobile-app-foundation.md:31-32 the note is a separate blockquote, unlike the
+  two earlier notes joined by a `>` line — noted, not fixed: both render the same
 
 ## Summary
 

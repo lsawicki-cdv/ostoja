@@ -582,7 +582,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     the repository is GPL-3.0-or-later (ADR-0019). Plan-task note form, 2026-12-10, Edit tool.
   - Done when: the note is in place.
 
-- [ ] **T26: Note in mobile-app-foundation threats T3**
+- [x] **T26: Note in mobile-app-foundation threats T3**
   - Traces: consistency review
   - Files: `docs/sdd/threats/mobile-app-foundation.md`.
   - Steps: under T3, "man-in-the-middle on the phone ↔ cloud link, covered by platform TLS validation": a second

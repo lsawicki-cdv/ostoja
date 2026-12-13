@@ -28,3 +28,7 @@ never expiring, which is inherent to Supla personal access tokens and is limited
 > Superseded by email-sign-in design §11 · 2026-12-06: the host confirmation still holds for a pasted token. For
 > e-mail sign-in the sign-in server is shown and confirmed before the password is sent; the account's cloud is
 > accepted only as described in email-sign-in design §7.
+
+> Superseded by live-updates plan T26 · 2026-12-10: T3's platform TLS validation covers the HTTPS link only. A second
+> link, TLS on port 2016, is verified against the bundled `SUPLA.ORG CA` only, with system roots not loaded and the
+> host name still checked (live-updates threats S1, ADR-0021).
