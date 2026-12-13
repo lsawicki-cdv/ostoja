@@ -324,6 +324,10 @@ Reads: docs/sdd/plan/live-updates.md
   review 1 Minor 1
 - Feature review 3 · Minor 2 — channel_list_controller.dart:196-198 the `applyLive` comment says a running poll
   "drops its result" — noted, not fixed: as feature review 2 Minor 3
+- Branch check 2 · Important 1 — missed annotation: mobile-app-foundation design §7 "no custom trust manager"; its
+  note predates revision 2's Supla-CA-only trust — added as T28
+- Branch check 2 · Minor 1 — design §10, threats S1/S8 and ADR-0021 say SRPC stays off "until the app restarts"; a
+  sign-out and new e-mail sign-in also restarts it — noted, not fixed: wording only, and the effect only helps
 
 ## Summary
 

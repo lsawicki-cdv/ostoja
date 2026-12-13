@@ -599,4 +599,12 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     run registers one client app on the account (one Supla e-mail) and keeps an identity in
     `~/.config/ostoja-live-srpc.json` (mode 600).
 
-Feature review: PASS — 0cc413d
+- [ ] **T28: Note in mobile-app-foundation design §7, port 2016 trust**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/mobile-app-foundation.md`.
+  - Steps: under §7 Trust boundaries, "phone ↔ Supla Cloud over HTTPS with the platform's default certificate and
+    hostname validation (no custom trust manager, …)", after the live-updates note already there: the HTTPS link
+    keeps platform validation; the SRPC link on port 2016 is verified against the bundled `SUPLA.ORG CA` only, with
+    system roots not loaded and the host name checked (live-updates threats S1, ADR-0021). Plan-task note form,
+    2026-12-10, Edit tool.
+  - Done when: the note is in place.
