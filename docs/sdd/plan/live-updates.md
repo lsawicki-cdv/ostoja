@@ -598,3 +598,5 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
   - What holds now: the opt-in live SRPC test also takes `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`; its first
     run registers one client app on the account (one Supla e-mail) and keeps an identity in
     `~/.config/ostoja-live-srpc.json` (mode 600).
+
+Feature review: PASS — 0cc413d

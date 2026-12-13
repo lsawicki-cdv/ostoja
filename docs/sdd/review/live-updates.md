@@ -320,6 +320,10 @@ Reads: docs/sdd/plan/live-updates.md
   after the whole list — noted, not fixed: it sits directly under the bullet that holds the statement
 - T26 code review 1 · Minor 1 — threats/mobile-app-foundation.md:31-32 the note is a separate blockquote, unlike the
   two earlier notes joined by a `>` line — noted, not fixed: both render the same
+- Feature review 3 · Minor 1 — CLAUDE.md:57 a 154-character line after T23's reflow — noted, not fixed: as T23 code
+  review 1 Minor 1
+- Feature review 3 · Minor 2 — channel_list_controller.dart:196-198 the `applyLive` comment says a running poll
+  "drops its result" — noted, not fixed: as feature review 2 Minor 3
 
 ## Summary
 
