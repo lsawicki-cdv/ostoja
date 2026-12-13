@@ -198,6 +198,7 @@ proxy cannot import the app package, which depends on Flutter. The package has n
 - **Secrets in transit.** The PAT (every request), the e-mail and password (`webapp-auth`), the 1200 s webapp token
   and the PAT it creates (`oauth-personal-tokens`), and all channel data, captions and states pass through the
   proxy's memory. None is stored or logged. Between browser and proxy they travel in clear over loopback only.
+  `Cache-Control: no-store` keeps them out of the browser's disk cache.
 - **Outbound.** HTTPS to `*.supla.org` only, verified against the system trust store; no redirect followed, so the
   allow-list holds for every connection. `--dev-upstream` reaches loopback only.
 - **Files.** Only files under `--web-dir`; traversal and symbolic links outside it are refused.
