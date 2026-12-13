@@ -62,8 +62,8 @@ Non-goals:
 ## 4. Options considered
 
 - **A. Raw flags in the state, one rule in the domain (chosen).**
-  - `ThermostatState` gets nullable `heating` and `cooling`, parsed under the existing strict rule. A domain getter `activity` applies
-    G3.
+  - `ThermostatState` gets nullable `heating` and `cooling`, parsed under the existing strict rule. A domain getter
+    `activity` applies G3.
   - The card and the screen read the getter, and the rule is unit-tested in one place.
   - This is the simplest option, and the state stays a plain copy of what the cloud said.
 - **B. The adapter computes the activity.**
@@ -279,13 +279,13 @@ None blocking. The device check in §8 answers the assumption in §12.
 | docs/sdd/design/ux-refresh.md | §5.3 Home screen | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" | stale | An active thermostat card's label adds ", heating" or ", cooling" after the value line (thermostat-refinements §5.3) |
 | docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Dragging the handle or tapping the arc moves the chosen target to the nearest 0.5 °C inside the range, like the stepper." | stale | Drag and tap still snap to 0.5 °C, but the stepper now steps 0.1 °C (thermostat-refinements §5.5) |
 | docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Semantics: the dial is a slider with value "Target T", increased and decreased values, and increase/decrease actions of 0.5 °C, so TalkBack users can set the target without dragging." | stale | The dial's semantics actions step 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key `target-confirm`), unchanged in behaviour" | stale | The − and + buttons step 0.1 °C, snapped to the 0.1 °C grid; Confirm's rule is unchanged (thermostat-refinements §5.5 Reported targets) |
 | docs/sdd/design/ux-refresh.md | §8 Widget | "semantics label is the caption, a comma and today's tile value line" | stale | Active thermostat cards add ", heating" or ", cooling" (thermostat-refinements §5.3, §8) |
 | docs/sdd/threats/ux-refresh.md | Accepted U3 | "the temperature tint is informational and can be mistaken for the thermostat's heating state, which the app does not read until M3" | stale | The app now reads the heating state and shows it with an icon, a border and a word; the tint stays informational (thermostat-refinements G1, G2) |
-| docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`ThermostatState` \| 420 \| `temperature` (`temperatureMain`), `targetTemperature` (`temperatureHeat`)" | stale | `ThermostatState` also carries `heating` (`heating`) and `cooling` (`cooling`), parsed under the same strict rule, and the derived `activity` (thermostat-refinements §5.1, §5.2) |
-| docs/sdd/design/thermostat-modes.md | §5.4 | "Each row steps 0.5 °C within `temperatureRange`" | stale | Each 422 row steps 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/thermostat-modes.md | §5.4 Thermostat screen | "Each row steps 0.5 °C within `temperatureRange`" | stale | Each 422 row steps 0.1 °C (thermostat-refinements §5.5) |
 | docs/sdd/design/thermostat-modes.md | §5.4 Thermostat screen | "Under the title, a state line: "Off" when `isOn` is false (mode off or not set, as the official app treats not set), else "Schedule", "Schedule, temporary change" or "Manual"; "unknown" when the mode or `scheduleRunning` is null. For 422 it is followed by the mode: "heat", "cool", "heat and cool"." | stale | The line also appends " · heating" or " · cooling" while `activity` is not null (thermostat-refinements §5.4) |
-| docs/sdd/design/ux-refresh.md | §5.4 Thermostat screen | "Below the dial: the − and + buttons (keys `target-down`, `target-up`, 48 dp) and the Confirm button (key `target-confirm`), unchanged in behaviour" | stale | The − and + buttons step 0.1 °C, snapped to the 0.1 °C grid (thermostat-refinements §5.5) |
 | docs/sdd/design/channel-writes.md | §5.6 Program list | "in `temperatureStep` (0.5 °C) inside the range" | stale | `temperatureStep` is 0.1 °C (thermostat-refinements §5.5) |
+| docs/sdd/design/sensors-meters-icons.md | §5.1 State kinds | "`ThermostatState` \| 420 \| `temperature` (`temperatureMain`), `targetTemperature` (`temperatureHeat`)" | stale | `ThermostatState` also carries `heating` (`heating`) and `cooling` (`cooling`), parsed under the same strict rule, and the derived `activity` (thermostat-refinements §5.1, §5.2) |
 
 ux-refresh §4's chosen card colour (tint by measured temperature) and §5.2 ("from the measured temperature. The
 target plays no part") still hold, since the tint is unchanged. So does the 0.5 °C snapping in the ux-refresh threats'
