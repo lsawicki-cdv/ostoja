@@ -486,6 +486,10 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > Superseded by live-updates design §11 · 2026-12-10: inputs also include SRPC frames; a second trust boundary is TLS
 > to the account's cloud on port 2016; secrets also include the stored AuthKey, GUID and e-mail (live-updates design
 > §7).
+>
+> Superseded by live-updates plan T28 · 2026-12-10: the HTTPS boundary keeps the platform's certificate and hostname
+> validation; the SRPC boundary on port 2016 is verified against the bundled `SUPLA.ORG CA` only, with system roots
+> not loaded and the host name still checked (live-updates threats S1, ADR-0021).
 
 ## 8. Testing approach
 

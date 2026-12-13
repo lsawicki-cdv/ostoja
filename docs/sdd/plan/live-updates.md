@@ -599,7 +599,7 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     run registers one client app on the account (one Supla e-mail) and keeps an identity in
     `~/.config/ostoja-live-srpc.json` (mode 600).
 
-- [ ] **T28: Note in mobile-app-foundation design §7, port 2016 trust**
+- [x] **T28: Note in mobile-app-foundation design §7, port 2016 trust**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`.
   - Steps: under §7 Trust boundaries, "phone ↔ Supla Cloud over HTTPS with the platform's default certificate and
