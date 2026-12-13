@@ -44,7 +44,7 @@ The design has no ADR. The threat model accepts R1 and R2, which a manual device
 
 ## Tasks
 
-- [ ] **T1: Domain: `heating`, `cooling` and `activity`**
+- [x] **T1: Domain: `heating`, `cooling` and `activity`**
   - Traces: design §5.1 Domain; G3; §10 (`ThermostatState` equality)
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`;
     `apps/mobile/test/unit/domain/channel_state_test.dart`.
