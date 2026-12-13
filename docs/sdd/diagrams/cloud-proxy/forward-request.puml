@@ -1,0 +1,22 @@
+@startuml
+title cloud-proxy: one forwarded request
+participant "Browser (Ostoja web build)" as app
+participant "ProxyServer\n(entry/adapters)" as srv
+participant "RouteRequest\n(use_cases)" as route
+participant "HttpClient\n(dart:io)" as client
+participant "Supla Cloud\n(<host>)" as cloud
+app -> srv : GET /cloud/<host>/api/3/channels\nAuthorization: Bearer <token>
+srv -> route : method, path, query, Host, Origin
+alt refused (Host or Origin not the proxy's own, host not allowed, path not /api/, bad segment)
+  route --> srv : Refusal(status)
+  srv --> app : 400 / 403 / 404 / 405, no upstream call
+else forward
+  route --> srv : Forward(https://<host>/api/3/channels?...)
+  srv -> client : request with allowed headers only\n(Authorization, Content-Type, Accept), body ≤ 1 MiB
+  client -> cloud : HTTPS, redirects not followed
+  cloud --> client : status, headers, body
+  client --> srv : response
+  srv --> app : status, allowed headers only\n(Content-Type, X-Total-Count, X-Count, X-Min-Timestamp, X-Max-Timestamp), body streamed
+end
+note over srv : nothing logged per request
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title cloud-proxy: containers
+Person(user, "User", "Browser on the same machine")
+System_Boundary(host, "User's machine") {
+  Container(web, "Ostoja web build", "Flutter web", "Built files of apps/mobile (web-build package)")
+  Container(proxy, "Ostoja proxy", "Dart, apps/proxy", "Listens on 127.0.0.1 only; serves the web files; forwards /cloud/<host>/api/* ")
+}
+System_Ext(cloud, "Supla Cloud", "cloud.supla.org and svrN.supla.org, REST API")
+Rel(user, web, "Uses")
+Rel(web, proxy, "Same origin: files and /cloud/<host>/api/*", "HTTP on 127.0.0.1")
+Rel(proxy, cloud, "Forwards to https://<host>/api/*", "HTTPS, system trust store")
+@enduml
