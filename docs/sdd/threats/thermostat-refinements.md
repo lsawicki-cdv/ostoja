@@ -1,6 +1,8 @@
 # Threats — thermostat-refinements
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-13
+Risk-accepted-by: Łukasz Sawicki · 2026-12-13
 Reads: docs/sdd/design/thermostat-refinements.md, docs/sdd/psp.md, docs/sdd/threats/mobile-app-foundation.md,
 docs/sdd/threats/ux-refresh.md, docs/sdd/threats/thermostat-modes.md, docs/sdd/threats/channel-writes.md,
 docs/sdd/research/2026-12-13-thermostat-refinements/research.md
