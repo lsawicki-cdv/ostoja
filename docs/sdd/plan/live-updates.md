@@ -608,3 +608,5 @@ Sizes and offsets in tests come from `proto.h` by hand, never from the code unde
     system roots not loaded and the host name checked (live-updates threats S1, ADR-0021). Plan-task note form,
     2026-12-10, Edit tool.
   - Done when: the note is in place.
+
+Feature review: PASS — 9ea9e69

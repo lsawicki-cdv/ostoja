@@ -328,6 +328,8 @@ Reads: docs/sdd/plan/live-updates.md
   note predates revision 2's Supla-CA-only trust — added as T28
 - Branch check 2 · Minor 1 — design §10, threats S1/S8 and ADR-0021 say SRPC stays off "until the app restarts"; a
   sign-out and new e-mail sign-in also restarts it — noted, not fixed: wording only, and the effect only helps
+- Feature review 4 · Minor 1 — mobile-app-foundation.md:490 the T28 note is dated 2026-12-10 but committed
+  2026-12-13 — noted, not fixed: the date the task gives, consistent with the feature's other notes
 
 ## Summary
 
