@@ -19,8 +19,8 @@ so the web UI comes before M8, and a public deployment later.
 - The proxy also serves the web build's files, so the page and the API share one origin and no CORS header is sent.
 - A request for `/cloud/<host>/api/<rest>` is forwarded to `https://<host>/api/<rest>`. The host must be
   `cloud.supla.org` or a `*.supla.org` name; no other host, scheme or port is reachable through it.
-- The proxy listens on `127.0.0.1` only, over plain HTTP, and keeps no state: it parses and stores no body, stores no token and
-  logs nothing per request.
+- The proxy listens on `127.0.0.1` only, over plain HTTP, and keeps no state: it parses and stores no body,
+  stores no token and logs nothing per request.
 - A public deployment (TLS, listening beyond loopback, abuse limits) is a later feature with its own design.
 
 ## Consequences
