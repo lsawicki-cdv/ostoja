@@ -9,7 +9,7 @@ Feature: web-build
 The web build runs today's app in a browser through the local proxy (ADR-0022). A browser has no Keystore and no
 app-private files: `flutter_secure_storage` on the web keeps its key next to the ciphertext and `path_provider` has no
 web support (research K9). Any script in the page's origin can read browser storage, and a default Flutter web build
-loads its engine and fonts from Google's CDN. The phone keeps the PAT in secure storage (ADR-0002) and history in
+loads its engine and fonts from Google's CDN. The phone keeps the PAT in secure storage (ADR-0021) and history in
 files (ADR-0009).
 
 ## Decision
@@ -21,11 +21,13 @@ files (ADR-0009).
 - The page loads nothing from another origin: CanvasKit is built in (`--no-web-resources-cdn`) and Roboto is bundled.
   `index.html` sets a Content-Security-Policy that allows only `'self'` (plus what CanvasKit needs:
   `'wasm-unsafe-eval'`, inline styles, `data:` and `blob:` images).
-- The phone build keeps ADR-0002 and ADR-0009 unchanged.
+- Live values over SRPC are not used: the web build does not register for SRPC and keeps no SRPC identity.
+- The Android build keeps ADR-0009 and ADR-0021 unchanged.
 
 ## Consequences
 
-- The user signs in again in each new browser session; reloads keep the session.
+- The user signs in again in each new browser session; reloads keep the session. An e-mail sign-in sends the
+  password once, only to the sign-in server, and the lists poll.
 - A PAT whose session ended without sign-out stays on the account until the next e-mail sign-in in that browser
   deletes it, or until the user revokes it in the Supla web UI.
 - A script that runs in the page can still read the token while the session lasts; the CSP limits which scripts run

@@ -3,11 +3,12 @@
 Status: draft
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md, docs/sdd/design/cloud-proxy.md,
-docs/sdd/design/email-sign-in.md, docs/sdd/design/sensor-history.md, docs/sdd/design/live-updates.md,
-docs/sdd/design/ux-refresh.md, docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md,
-docs/adr/0005-flutter-app-structure-and-rest-client.md, docs/adr/0009-on-device-history-store-file-per-channel.md,
-docs/adr/0010-ostoja-ui-kit-and-theme.md, docs/adr/0011-golden-tests-with-alchemist.md,
-docs/adr/0015-email-sign-in-creates-own-pat.md, docs/adr/0022-web-build-through-local-same-origin-proxy.md
+docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/email-sign-in.md, docs/sdd/design/sensor-history.md,
+docs/sdd/design/live-updates.md, docs/sdd/design/ux-refresh.md, docs/sdd/design/scenes-groups-schedules.md,
+docs/sdd/design/cloud-schedules.md, docs/adr/0005-flutter-app-structure-and-rest-client.md,
+docs/adr/0009-on-device-history-store-file-per-channel.md, docs/adr/0010-ostoja-ui-kit-and-theme.md,
+docs/adr/0011-golden-tests-with-alchemist.md, docs/adr/0015-email-sign-in-creates-own-pat.md,
+docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md, docs/adr/0022-web-build-through-local-same-origin-proxy.md
 
 ## 1. Problem
 
@@ -15,25 +16,25 @@ The engineer wants the web UI before the self-hosted cloud (M8): "first proxy th
 and I want the web UI earlier". `cloud-proxy` gives a same-origin route to the hosted cloud (ADR-0022), but the app
 has no web target. `apps/mobile/web/` does not exist, `main.dart` wires the SRPC client, a file history store and
 `flutter_secure_storage`, and the app calls `https://<host>/api/...` directly, which the browser blocks (research
-K1, K9). The layout is a phone layout: a bottom bar and one column of cards (GitHub #28).
+K1, K9). The layout is a phone layout: a bottom bar, and lists in a grid of two columns below 600 dp and three from
+600 dp, which leaves a desktop window mostly empty (GitHub #28).
 
 ## 2. Goals and non-goals
 
 Goals:
 
-- **G1: today's app in a browser.** `flutter build web` produces a build of today's app (channels, groups, scenes,
-  schedules, history, e-mail and token sign-in) that works when served by `just proxy` and opened at
-  `http://127.0.0.1:8080`.
+- **G1: today's app in a browser.** A web build of today's app (channels, groups, scenes, schedules, history, e-mail
+  and token sign-in) works when served by `just proxy` and opened at `http://127.0.0.1:8080`.
 - **G2: every request through the proxy.** Each cloud request goes to `<page origin>/cloud/<host>/api/...`; the app's
   domain and use cases still see the account's real cloud URL.
 - **G3: nothing beyond the session.** The token and the history live only as long as the browser session. The only
   thing kept longer is the install id, which is not secret.
 - **G4: one origin.** The page loads nothing from another origin and its Content-Security-Policy allows only
   `'self'`.
-- **G5: a wide layout.** From 840 px wide the app shows a navigation rail and a card grid; below that it looks as
-  today.
-- **G6: checked like the rest.** The web build and its browser-only adapters are built and tested by `just check` and
-  CI, and `just web-fake` runs the web build against the fake cloud.
+- **G5: a wide layout.** From 840 dp wide the app shows a navigation rail and wider card grids; below that it looks
+  as today.
+- **G6: checked in CI.** The web build and its browser-only adapters are built and tested by `just check-web`, which
+  CI runs; `just web-fake` runs the web build against the fake cloud.
 
 Non-goals:
 
@@ -56,24 +57,21 @@ Non-goals:
   answer.
 - Clean Architecture (approach B, ADR-0005); `architecture_test.dart` keeps Flutter, `package:http`, `dart:io` and
   `entry/` out of `domain/` and `use_cases/`.
+- `just check` stays as fast as today and needs no browser (mobile-app-foundation G5).
 - Licence GPL-3.0-or-later (ADR-0019); a bundled font must have a GPL-compatible licence.
 
 ## 4. Options considered
 
-Storage of the token (asked one by one; chosen in **bold**):
+Asked one by one; chosen in **bold**:
 
-- **Session storage** (survives reloads, gone with the browser session), memory only (sign in after every reload), or
-  `flutter_secure_storage` on the web (survives restarts; its encryption key sits next to the ciphertext).
-
-History store: **memory only**, IndexedDB (kept across sessions, new dependency), or local storage (about 5 MB).
-
-Wide layout: width cap only, **rail and card grid from 840 px**, or rail, grid and a detail pane.
-
-Browser-only code: build check and manual run, **plus `flutter test --platform chrome` tests**, or plus an end-to-end
-browser test with chromedriver.
-
-Third-party requests: **same origin only** (CanvasKit served locally, Roboto bundled, CSP `'self'`), allow Google's
-CDN in the CSP, or no CSP.
+- Token storage: **session storage** (survives reloads, gone with the browser session), memory only (sign in after
+  every reload), or `flutter_secure_storage` on the web (survives restarts; its key sits next to the ciphertext).
+- History store: **memory only**, IndexedDB (kept across sessions, new dependency), or local storage (about 5 MB).
+- Wide layout: width cap only, **rail and wider grid from 840 dp**, or rail, grid and a detail pane.
+- Browser-only code: build check and manual run, **plus `flutter test --platform chrome` tests**, or plus an
+  end-to-end browser test with chromedriver.
+- Third-party requests: **same origin only** (CanvasKit served locally, Roboto bundled, CSP `'self'`), allow Google's
+  CDN in the CSP, or no CSP.
 
 Wiring (chosen: **1**):
 
@@ -83,6 +81,9 @@ Wiring (chosen: **1**):
 2. One `main.dart` with conditional imports: one entry point, but stub files that are harder to read and test.
 3. A transport URL in `CloudAccount`: explicit, but changes the domain and every sign-in check for the web only.
 
+Where the browser checks run: in `just check` (every developer needs Chrome, and `just check` grows by about a
+minute) or **in a separate `just check-web`, run by CI and by tasks that touch web code**.
+
 ## 5. Chosen design
 
 ADRs: [ADR-0023](../../adr/0023-web-build-keeps-session-only-state-on-one-origin.md) (proposed).
@@ -90,36 +91,35 @@ Diagram: [web-wiring](../diagrams/web-build/web-wiring.svg) (C4 component, sourc
 
 ### 5.1 Web entry point (`lib/main_web.dart`)
 
-`flutter build web -t lib/main_web.dart --no-web-resources-cdn --release` builds it (`just web`). It runs
-`OstojaApp` with:
+A second composition root beside `main.dart`, built by `just web`
+(`flutter build web -t lib/main_web.dart --no-web-resources-cdn --release`). It runs `OstojaApp` with:
 
 - `store`: `SessionAccessTokenStore` (5.3);
-- `clientFactory`: `restClientFactory` with `httpClient: ProxyRoutingClient(...)` (5.2), one per account as now;
+- `clientFactory`: a factory like `restClientFactory` that passes `SuplaCloudRestClient` a `ProxyRoutingClient` (5.2)
+  as its `httpClient`, one per account as now;
 - `passwordSignInFactory`: `SuplaPasswordSignInClient(httpClient: ProxyRoutingClient(...), allowCleartext: false)`;
 - `historyStoreFactory`: `MemoryHistoryStore.new` (5.4);
-- no live-update factories and no live identity store (5.5);
+- `liveIdentityStore`: `NoLiveIdentityStore`, and no live factories (5.5);
 - `allowCleartext: false` and `allowOtherServer: false` (5.6).
 
-`main.dart` is unchanged apart from passing the live factories under their new optional names, so the Android build
-behaves as before.
+`main.dart` passes the same arguments as today under the same names, so the Android build wires exactly as before.
 
 ### 5.2 URL rewriting (`ProxyRoutingClient`)
 
 An `http.BaseClient` in `entry/adapters/web/proxy_routing_client.dart` wrapping an inner `http.Client` (the browser
 client in the web build). For each request:
 
-- An `https` URL whose host passes the proxy's `CloudHostRule` (the same class, imported from `ostoja_proxy`, so the
-  rule has one copy) and has no user info and no explicit port other than 443 becomes
-  `<origin>/cloud/<host><path>?<query>`, with path and query copied unchanged (still encoded). `<origin>` is
-  `Uri.base`'s origin, given at construction.
+- An `https` URL with no user info, no port other than 443, and a host that passes `CloudHostRule` becomes
+  `<origin>/cloud/<host><path>?<query>`, with path and query copied unchanged (still encoded). `CloudHostRule` is the
+  proxy's own class, imported from `ostoja_proxy` so the rule has one copy. `<origin>` is the page origin
+  (`Uri.base`), given at construction.
 - Any other URL is refused before a request with `http.ClientException`, which the adapters already map to
   `NotReachable` ("The cloud is not reachable.").
-- Method, headers and body are copied; `http_errors.dart` is unchanged (a browser network failure is an
-  `http.ClientException`, a timeout a `TimeoutException`).
+- Method, headers and body are copied. `http_errors.dart` is unchanged: a browser network failure is an
+  `http.ClientException`, a timeout a `TimeoutException`.
 
-Domain, use cases, `DecodeCloudAccount`, the "Sign in to <host>?" confirmation and `sameCloud` checks see the real
-`https://<host>` URL. `SuplaCloudRestClient` gains an optional `httpClient` in `restClientFactory`'s path (it already
-takes one in its constructor).
+Domain, use cases, `DecodeCloudAccount`, the "Sign in to <host>?" confirmation and the `sameCloud` checks see the real
+`https://<host>` URL.
 
 ### 5.3 Token and install id (`SessionAccessTokenStore`)
 
@@ -127,16 +127,16 @@ takes one in its constructor).
 interface (`read`, `write`, `delete`), with two implementations in `entry/adapters/web/browser_storage.dart` over
 `package:web`: `window.sessionStorage` and `window.localStorage`.
 
-- The base URL and token go to session storage under the same keys as the phone (`ostoja.baseUrl`,
-  `ostoja.token`); sign-out deletes them.
-- `installId()` reads or creates `ostoja.installId` in local storage (random, as on the phone), so it survives the
-  session and sign-out, and each e-mail sign-in in this browser still deletes the earlier `Ostoja · <install id>` PAT
-  (ADR-0015).
+- The base URL and token go to session storage under the phone's keys (`ostoja.baseUrl`, `ostoja.token`); `clear()`
+  deletes them.
+- `installId()` reads or creates `ostoja.installId` in local storage (8 hex characters from a secure random source,
+  as on the phone). `clear()` keeps it, so each e-mail sign-in in this browser still deletes the earlier
+  `Ostoja · <install id>` PAT (ADR-0015); clearing the site's data in the browser removes it.
 - A failing storage call (storage disabled, quota) becomes the store's existing failure, so `SaveAccessToken` deletes
   the new PAT as on the phone.
 
-A PAT whose session ended without sign-out stays on the account until the next e-mail sign-in in the same browser, or
-until the user revokes it in the Supla web UI.
+When the browser session ends the user is signed out. A PAT whose session ended without sign-out stays on the account
+until the next e-mail sign-in in the same browser deletes it, or until the user revokes it in the Supla web UI.
 
 ### 5.4 History (`MemoryHistoryStore`)
 
@@ -147,47 +147,58 @@ channels; `clear` empties the map and ignores later writes, as `FileHistoryStore
 
 ### 5.5 No live updates
 
-`OstojaApp`'s `liveIdentityStore`, `liveRegistrationFactory` and `liveSourceFactory` become optional together (an
-assertion refuses a partial set). Without them, the e-mail sign-in does not run `RegisterLiveUpdates`, no
-`LiveController` is created, `SignOut` has no live identity to clear, and every list polls at 10 s as it does today
-when SRPC is not connected.
+- `OstojaApp`'s `liveRegistrationFactory` and `liveSourceFactory` become optional, together (an assertion refuses one
+  without the other). `liveIdentityStore` stays required.
+- Without the factories, the e-mail sign-in does not run `RegisterLiveUpdates` (no client-app registration, no
+  second password send, no Supla e-mail), no `LiveController` is created, and every list polls at 10 s as it does
+  today while SRPC is not connected.
+- The web build passes `NoLiveIdentityStore` (`entry/adapters/web/no_live_identity_store.dart`): it reads no identity
+  and its `clearIdentity()` does nothing, so `SignOut` and its three steps are unchanged.
 
 ### 5.6 Sign-in on the web
 
-`OstojaApp` takes `allowOtherServer` (default true). With false, the sign-in screen shows no "Other server" choice:
-the e-mail form signs in at `cloud.supla.org` and the token form takes any token, whose cloud then has to pass 5.2.
-A token for a non-`supla.org` cloud ends in `NotReachable` on the verification step.
+`OstojaApp` takes `allowOtherServer` (default true) and passes it to the sign-in screen. With false, the screen shows
+"Server: cloud.supla.org" without the "Other server" button: the e-mail form signs in at `cloud.supla.org`, and the
+token form takes any token, whose cloud then has to pass 5.2; a token for a cloud outside `*.supla.org` ends in
+`NotReachable` at verification. The sign-in texts stay as they are, including the hint that mentions "this phone".
 
 ### 5.7 Same origin (`apps/mobile/web/`)
 
 - `flutter create --platforms web` adds `apps/mobile/web/` (index.html, manifest, icons); the manifest gets the app
-  name and colours, and the default service worker is not registered.
+  name and colours, and no service worker is registered.
 - `index.html` carries a CSP `<meta>`: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'
   'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none';
-  base-uri 'self'; form-action 'none'` (`frame-ancestors` cannot be set by `<meta>`; the proxy's
-  `X-Frame-Options: DENY` covers it). The exact list is fixed in the plan by running the build in Chrome with no CSP
-  violation in the console.
+  base-uri 'self'; form-action 'none'`. `frame-ancestors` cannot be set by `<meta>`; the proxy's
+  `X-Frame-Options: DENY` covers it. The plan fixes the exact list by running the build in Chrome until the console
+  shows no CSP violation.
 - `--no-web-resources-cdn` puts CanvasKit in the build. Roboto (regular, medium, bold) is bundled as the font family
   `Roboto` in `pubspec.yaml`, so the web engine does not fetch it; characters outside Roboto show as empty boxes
   instead of a download from `fonts.gstatic.com`.
 
 ### 5.8 Wide layout
 
-- `HomeScreen` uses a `LayoutBuilder`: from 840 px wide a `NavigationRail` on the left replaces the bottom
-  `NavigationBar`, with the same four destinations, order and `shown` handling.
-- The four list tabs lay their cards in a grid within each room section: columns of at least 320 px and at most
-  420 px, as many as fit; the room headers span the width. Below 840 px they stay one column.
-- Channel screens (cover, light, thermostat, schedule, meter, history) are centred at most 720 px wide.
-- The widths are constants in `entry/flutter/ui/layout.dart`.
+The rule takes the width the screen's `LayoutBuilder` gets, in logical pixels (dp).
+
+- **`HomeScreen`.** From 840 dp wide a `NavigationRail` on the left replaces the bottom `NavigationBar`, with the same
+  four destinations, order and `shown` handling. Below 840 dp the bar stays.
+- **Channels, Groups and Scenes.** The grid keeps its rules (a card with buttons takes a row of its own; a short last
+  row keeps the column width). Columns: 2 below 600 dp and 3 from 600 dp, as today, and from 840 dp as many as fit at
+  240 dp each, at least 3 and at most 6.
+- **Schedules.** Stays one column of cards, at most 720 dp wide and centred.
+- **Channel screens** (cover, light, thermostat, schedule, meter, history): at most 720 dp wide and centred.
+- The numbers are constants in `entry/flutter/ui/layout.dart`.
+
+The rule applies to every platform, so an Android tablet or a phone in landscape wider than 840 dp gets it too.
 
 ### 5.9 Commands
 
 - `just web`: `cd apps/mobile && flutter build web -t lib/main_web.dart --no-web-resources-cdn --release`.
+- `just check-web`: `just web`, then `cd apps/mobile && flutter test --platform chrome test/web`. CI runs it from
+  `just ci` (its JSON report joins the JUnit loop). A plan task that changes web code runs it besides `just check`.
 - `just web-fake`: builds the web app, starts the fake cloud with `--advertise-url https://fake.supla.org` and the
   proxy with `--web-dir apps/mobile/build/web --dev-upstream http://127.0.0.1:<fake port>`, prints the fake's e-mail,
   password and the proxy URL, and stops both on exit. The fake cloud is unchanged.
-- `just check` adds the web build (`just web`) and `flutter test --platform chrome test/web`; `just ci` adds the
-  Chrome tests to its JUnit reports.
+- `just check` is unchanged; the VM tests of the new adapters run in it as `test/unit` and `test/widget` tests.
 
 ## 6. Architecture
 
@@ -195,24 +206,29 @@ Approach B (clean), as ADR-0005.
 
 | Element | Layer and directory |
 | --- | --- |
-| `main_web.dart` | entry point, `apps/mobile/lib/` |
-| `ProxyRoutingClient`, `SessionAccessTokenStore`, `KeyValueStorage` and its browser implementations, `MemoryHistoryStore` | adapters, `lib/entry/adapters/web/` |
-| `OstojaApp` optional live wiring, `allowOtherServer` | config, `lib/entry/config/app.dart` |
+| `main_web.dart` | composition root for the web, `apps/mobile/lib/` |
+| `ProxyRoutingClient`, `SessionAccessTokenStore`, `KeyValueStorage` and its browser implementations, `MemoryHistoryStore`, `NoLiveIdentityStore` | adapters, `lib/entry/adapters/web/` |
+| `OstojaApp` optional live factories, `allowOtherServer` | config, `lib/entry/config/app.dart` |
 | "Other server" hidden | Flutter, `lib/entry/flutter/sign_in/` |
-| `HomeScreen` rail, list grids, `layout.dart` | Flutter, `lib/entry/flutter/home/`, the list screens, `lib/entry/flutter/ui/` |
+| `HomeScreen` rail, list grids, `layout.dart` | Flutter, `lib/entry/flutter/home/`, the list and channel screens, `lib/entry/flutter/ui/` |
 | `apps/mobile/web/` | web shell (index.html with CSP, manifest) |
-| `ostoja_proxy` dependency for `CloudHostRule` | `apps/mobile/pubspec.yaml` (path, workspace) |
+| `test/web/` | Chrome-only tests of `browser_storage.dart` |
+| `ostoja_proxy` and `web` dependencies | `apps/mobile/pubspec.yaml` (`ostoja_proxy` by path, in the workspace) |
 
-No domain entity, port or use case changes. `MemoryHistoryStore` uses no browser API and could be used anywhere;
-only `browser_storage.dart` imports `package:web`, and only `main_web.dart` imports it.
+No domain entity, port or use case changes. Only `browser_storage.dart` imports `package:web`, and only
+`main_web.dart` imports it; `MemoryHistoryStore`, `NoLiveIdentityStore` and `ProxyRoutingClient` use no browser API
+and are tested on the VM.
 
 ## 7. Security-relevant surface
 
-- **Token in the browser.** The PAT (ten scopes) sits in session storage of the `127.0.0.1:8080` origin. Any script
-  running in that origin can read it; the CSP (5.7) keeps scripts to the build's own files and `connect-src 'self'`
-  keeps a script from sending it anywhere but the proxy, which forwards only to `*.supla.org`.
+- **Trust boundaries (web build).** Browser ↔ proxy over loopback HTTP on the same origin; proxy ↔ Supla Cloud over
+  HTTPS with the proxy's system trust store (ADR-0022). The browser's storage for origin `127.0.0.1:8080` is a new
+  place where the token is kept.
+- **Token in the browser.** The PAT (ten scopes) sits in session storage. Any script running in that origin can read
+  it; the CSP (5.7) keeps scripts to the build's own files, and `connect-src 'self'` keeps a script from sending it
+  anywhere but the proxy, which forwards only to `*.supla.org`.
 - **Password.** Typed into the page, sent once to `/cloud/cloud.supla.org/api/webapp-auth` over loopback HTTP to the
-  proxy, and never stored, as on the phone.
+  proxy, and never stored. Unlike the phone, it is not sent a second time for SRPC.
 - **Session end.** Closing the browser drops the token but not the PAT on the account (5.3).
 - **Install id** in local storage: not secret; it names the PAT.
 - **History** in memory only; channel captions and values are not written to browser storage.
@@ -224,16 +240,16 @@ only `browser_storage.dart` imports `package:web`, and only `main_web.dart` impo
 
 | What | How |
 | --- | --- |
-| `ProxyRoutingClient` | Unit (VM) with `MockClient`: allowed host rewritten with path and encoded query kept; method, headers and body copied; `http`, another host, user info, port 444 refused before any request |
-| `MemoryHistoryStore` | Unit (VM): read, other function, retain, clear and late write, as `FileHistoryStore`'s tests |
-| `SessionAccessTokenStore` | Unit (VM) over an in-memory `KeyValueStorage`: save, read, delete, install id kept after delete, storage failure |
-| Browser storage | `flutter test --platform chrome test/web`: session and local storage round trip, sign-out deletes the token and keeps the install id |
-| Optional live wiring | Widget: `OstojaApp` without live factories signs in by e-mail without registration and polls at 10 s; a partial set fails the assertion |
+| `ProxyRoutingClient` | Unit (VM) with `MockClient`: allowed host rewritten with path and encoded query kept; method, headers and body copied; `http`, another host, user info and port 444 refused before any request |
+| `MemoryHistoryStore` | Unit (VM): read, other function, retain, clear and a late write, as `FileHistoryStore`'s tests |
+| `SessionAccessTokenStore` | Unit (VM) over an in-memory `KeyValueStorage`: save, read, clear, install id kept after clear, storage failure |
+| Browser storage | `flutter test --platform chrome test/web`: session and local storage round trip; `clear()` deletes the token and keeps the install id |
+| Optional live wiring | Widget: `OstojaApp` without live factories signs in by e-mail without registration, creates no `LiveController` and signs out; one factory without the other fails the assertion |
 | No "Other server" | Widget: hidden with `allowOtherServer: false`, shown by default |
-| Wide layout | Widget and golden: rail from 840 px, bottom bar below; grid columns at 900 and 1400 px; channel screen capped at 720 px |
-| Web build | `just web` in `just check` and CI; `architecture_test.dart` still passes |
+| Wide layout | Widget and golden: rail from 840 dp, bar below; channel grid columns at 599, 600, 900 and 1600 dp; Schedules and a channel screen capped at 720 dp |
+| Web build | `just check-web` in CI; `architecture_test.dart` still passes |
 | Same origin | Manual in the plan: `just web-fake`, open in Chrome, sign in by e-mail, open a channel and a chart; no CSP violation and no request to another origin in the network panel |
-| Android | `just check` and `just ux` unchanged |
+| Android | `just check` and `just ux` as today |
 
 ## 9. Open questions
 
@@ -241,26 +257,46 @@ None.
 
 ## 10. Behaviour changes and consequences
 
-- **Live-update wiring in `OstojaApp`.** Required before, optional as a set now. Relied on by `main.dart` and widget
-  tests; they pass the same three, so the Android build behaves as before.
-- **Layout from 840 px wide.** One column and a bottom bar before; a rail and a card grid now. Relied on by Android
-  tablets and phones in landscape wider than 840 px, which now get the wide layout too; golden tests add the wide
-  sizes.
-- **Font.** Material's `Roboto` came from the system on Android; the bundled `Roboto` is used now on all platforms.
+- **Live-update factories in `OstojaApp`.** Required before, optional together now. Relied on by `main.dart`,
+  `test/widget/app_test.dart` and `patrol_test/app_test.dart`, which pass both as today, so the Android build behaves
+  as before.
+- **Layout from 840 dp wide.** Before: a bottom bar and three columns from 600 dp; the Schedules list and channel
+  screens took the full width. Now: a rail, 3 to 6 columns, and Schedules and channel screens capped at 720 dp.
+  Relied on by Android tablets and landscape phones wider than 840 dp, which get the wide layout too; golden tests
+  add the wide sizes. Below 840 dp nothing changes.
+- **Font.** Material's `Roboto` came from the system on Android; the bundled `Roboto` is used on all platforms now.
   The typeface is the same; golden images are regenerated if they change.
-- **`just check` and CI.** They also build the web app and run the Chrome tests, adding about a minute, and need
-  Chrome on the machine (`CHROME_EXECUTABLE` if it is not found).
+- **CI.** `just ci` also runs `just check-web`, adding about a minute and needing Chrome on the runner
+  (`CHROME_EXECUTABLE` if it is not found). `just check` is unchanged.
 - **App package dependencies.** `apps/mobile` depends on `ostoja_proxy` (path) for `CloudHostRule` and on
   `package:web`; the root `pubspec.lock` changes.
+- **Web sign-in differs from the phone's.** On the web an e-mail sign-in does not register for SRPC, the session ends
+  with the browser session, and there is no "Other server". Relied on by nobody yet: the web build is new.
 
 ## 11. Effect on existing specs
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/adr/0002-mobile-app-uses-supla-cloud-rest-with-pat.md | Consequences | the PAT is a long-lived secret on the phone, stored in Keystore-backed secure storage | stale | On the web build the PAT is in session storage for the browser session (ADR-0023) (ADR, not annotated) |
-| docs/adr/0009-on-device-history-store-file-per-channel.md | Decision | history is stored by `FileHistoryStore`, one file per channel | stale | The web build keeps history in memory for the session (`MemoryHistoryStore`, ADR-0023) (ADR, not annotated) |
-| docs/sdd/design/live-updates.md | 5.5 Flutter: `LiveController` and polling | "`LiveController` …: one per signed-in session, created by `OstojaApp` next to the `ChannelListController`" | stale | Only when `OstojaApp` has the live wiring; the web build has none and creates no `LiveController` (web-build §5.5) |
-| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab screens." | stale | Below 840 px wide; from 840 px a `NavigationRail` with the same destinations replaces the bar (web-build §5.8) |
+| docs/adr/0005-flutter-app-structure-and-rest-client.md | Decision | "`main.dart` is the composition root." | stale | `main.dart` for Android and `main_web.dart` for the web are the two composition roots (web-build §5.1) (ADR, not annotated) |
+| docs/adr/0009-on-device-history-store-file-per-channel.md | Decision | "History is stored behind the `HistoryStore` port by `FileHistoryStore`: one JSON file per channel, `<app support directory>/history/<channelId>.json`, …" | stale | On Android; the web build keeps history in memory for the session (`MemoryHistoryStore`, ADR-0023) (ADR, not annotated) |
+| docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md | Decision, Session | "The PAT stays until the user signs out, revokes it, or the start check fails." | stale | On Android; on the web it also ends with the browser session (ADR-0023) (ADR, not annotated) |
+| docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md | Decision, E-mail sign-in flow | "Then it sends the password once more, to register the install over SRPC (variant D), …" | stale | On Android; the web build does not register and sends the password once (web-build §5.5) (ADR, not annotated) |
+| docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md | Decision, What the phone keeps | "The PAT; and, for registered installs, the SRPC host, the e-mail, a GUID and an AuthKey … in secure storage." | stale | On Android; the web build keeps the PAT in session storage and no SRPC identity (ADR-0023) (ADR, not annotated) |
+| docs/adr/0022-web-build-through-local-same-origin-proxy.md | Consequences | "The app maps each cloud URL to `<origin>/cloud/<host>` in one place (web-build package); the mobile build does not change." | stale | The mapping is in one place (`ProxyRoutingClient`), but the shared code changes too: optional live factories, `allowOtherServer`, the wide layout, the bundled Roboto and two dependencies (web-build §10) (ADR, not annotated) |
+| docs/sdd/design/mobile-app-foundation.md | 5.1 Repository layout | the tree and its `justfile` line (`check, ux, live, …`) | stale | `apps/mobile/web/` is added, and the justfile gains `web`, `check-web` and `web-fake` (web-build §5.7, §5.9) |
+| docs/sdd/design/mobile-app-foundation.md | 6. Architecture | "`main.dart` constructs the adapters and use cases and hands them to the controllers." and the Entry / Config row "composition root (`main.dart` wiring)" | stale | `main_web.dart` is a second composition root for the web build (web-build §5.1) |
+| docs/sdd/design/mobile-app-foundation.md | 7. Security-relevant surface | "**Trust boundaries:** phone ↔ Supla Cloud over HTTPS with the platform's default certificate and hostname validation …" | stale | For the web build: browser ↔ proxy over loopback HTTP, proxy ↔ Supla Cloud over HTTPS (web-build §7) |
+| docs/sdd/design/email-sign-in.md | 2. Goals and non-goals, G2 | "The user stays signed in until they sign out, revoke access in Supla Cloud, or the session-start check fails" | stale | On Android; on the web the session also ends with the browser session (web-build §5.3) |
+| docs/sdd/design/email-sign-in.md | 5.1 | "kept in secure storage under `ostoja.installId`. `clear()` does not remove it, so sign-out keeps it, and uninstalling removes it (`allowBackup="false"`)." | stale | On Android; the web build keeps it in local storage, sign-out keeps it, clearing the site's data removes it (web-build §5.3) |
+| docs/sdd/design/email-sign-in.md | 5.5 | "Server: the line "Server: cloud.supla.org" with an "Other server" button." | stale | The web build shows the line without the button (web-build §5.6) |
+| docs/sdd/design/email-sign-in.md | 7. Security-relevant surface | "phone ↔ the sign-in server over HTTPS, with platform certificate validation as today" | stale | For the web build: browser ↔ proxy over loopback HTTP, proxy ↔ sign-in server over HTTPS (web-build §7) |
+| docs/sdd/design/sensor-history.md | 5.3 | "`app.dart` creates one `FileHistoryStore` per signed-in session" and "`main.dart` resolves the directory with `path_provider`" | stale | On Android; the web build creates a `MemoryHistoryStore` per session and resolves no directory (web-build §5.4) |
+| docs/sdd/design/live-updates.md | 2. Goals and non-goals, G3 | "Each e-mail sign-in registers the install as a new Supla client app, with the password the user just typed" | stale | On Android; a web e-mail sign-in does not register (web-build §5.5) |
+| docs/sdd/design/live-updates.md | 5.2 | "`SignInController` calls it right after `SignInWithPassword` succeeds" | stale | Only when `OstojaApp` has the live factories; the web build has none (web-build §5.5) |
+| docs/sdd/design/live-updates.md | 5.5 Flutter: `LiveController` and polling | "`LiveController` …: one per signed-in session, created by `OstojaApp` next to the `ChannelListController`" | stale | Only when `OstojaApp` has the live factories (web-build §5.5) |
+| docs/sdd/design/ux-refresh.md | 2. Goals and non-goals, note | "the signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay" (with cloud-schedules' Schedules) | stale | Below 840 dp; from 840 dp a navigation rail with the same destinations replaces the bar (web-build §5.8) |
+| docs/sdd/design/ux-refresh.md | 5.3 | "a grid of `ChannelCard`s, two columns below 600 dp width and three from 600 dp" | contradiction | Two below 600 dp, three from 600 dp, and from 840 dp as many 240 dp columns as fit, 3 to 6 (web-build §5.8) |
+| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab screens." | stale | Below 840 dp; from 840 dp a `NavigationRail` with the same destinations replaces the bar (web-build §5.8) |
 
 ## 12. Assumptions
 
