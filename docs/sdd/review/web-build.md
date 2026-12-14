@@ -61,6 +61,12 @@ Reads: docs/sdd/plan/web-build.md
   - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
   - Files: apps/mobile/lib/entry/flutter/ui/layout.dart, apps/mobile/lib/entry/flutter/covers/cover_screen.dart, apps/mobile/lib/entry/flutter/lights/light_screen.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart, apps/mobile/lib/entry/flutter/meters/meter_screen.dart, apps/mobile/lib/entry/flutter/history/history_screen.dart, apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart, apps/mobile/lib/entry/flutter/groups/group_list_screen.dart, apps/mobile/lib/entry/flutter/scenes/scene_list_screen.dart, apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart, apps/mobile/test/widget/channel_list_screen_test.dart, apps/mobile/test/widget/group_list_screen_test.dart, apps/mobile/test/widget/scene_list_screen_test.dart, apps/mobile/test/widget/cloud_schedule_list_screen_test.dart, apps/mobile/test/widget/cover_screen_test.dart, apps/mobile/test/widget/light_screen_test.dart, apps/mobile/test/widget/thermostat_screen_test.dart, apps/mobile/test/widget/schedule_screen_test.dart, apps/mobile/test/widget/meter_screen_test.dart, apps/mobile/test/widget/history_screen_test.dart, apps/mobile/test/goldens/screens_golden_test.dart, apps/mobile/test/goldens/goldens/ci/home_wide.png
 
+- T10: Docs
+  - Planned: none
+  - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss some of them.
+  - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
+  - Files: docs/roadmap.md, docs/development-setup.md, CLAUDE.md
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `MemoryHistoryStore.read` returns the stored list itself, so a caller could mutate the store (`FileHistoryStore` returns a fresh list), apps/mobile/lib/entry/adapters/web/memory_history_store.dart:17 — noted, not fixed: no caller mutates the list
