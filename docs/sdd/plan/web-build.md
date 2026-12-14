@@ -33,7 +33,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
 
 ## Tasks
 
-- [ ] **T1: `MemoryHistoryStore` and `NoLiveIdentityStore`**
+- [x] **T1: `MemoryHistoryStore` and `NoLiveIdentityStore`**
   - Traces: design §5.4 History; §5.5 No live updates; G3
   - Files: `apps/mobile/lib/entry/adapters/web/memory_history_store.dart`,
     `apps/mobile/lib/entry/adapters/web/no_live_identity_store.dart`,
