@@ -118,6 +118,12 @@ Reads: docs/sdd/plan/web-build.md
 - T10 code review 1 · Minor 5 — a long line in docs/development-setup.md — fixed in T10
 - T10 code review 2 · Minor 1 — docs/roadmap.md M7b ends "the management features and open points above are Planned" while three open points are marked resolved; "the remaining open points" would be exact — noted, not fixed: wording only
 - T10 code review 2 · Minor 2 — two new CLAUDE.md lines run past 120 characters — noted, not fixed: cosmetic
+- feature review 1 · Important 1 — the `HomeScreen` doc comment still says the tabs sit behind a navigation bar; a wide window shows a rail since T7, apps/mobile/lib/entry/flutter/home/home_screen.dart:6 — added as T11
+- feature review 1 · Minor 1 — docs/roadmap.md M7b still says the manual browser check is pending, though T9 recorded it — added as T11
+- feature review 1 · Minor 2 — the `ci` recipe's "just check took N s" line now includes `just check-web` — added as T11
+- feature review 1 · Minor 3 — the 600 dp narrow-list breakpoint is a literal in `gridColumns`; design §5.8 asks for named constants in layout.dart, apps/mobile/lib/entry/flutter/ui/layout.dart:23 — added as T11
+- feature review 1 · Minor 4 — `"orientation": "portrait-primary"` left over from `flutter create` in apps/mobile/web/manifest.json:9 — added as T11
+- feature review 1 · Minor 5 — the no-live-factories test does not assert that the e-mail sign-in made no registration call; it holds by construction (no factory, no registration object) — noted, not fixed: nothing could register
 
 ## Summary
 

@@ -244,3 +244,15 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
        `just web-fake`), and Chrome for `just check-web`.
     3. **Roadmap:** the M7b web-build item marked done.
   - Done when: `just check` is green, and the docs name no host, token, e-mail, id or caption.
+
+- [ ] **T11: Feature-review clean-ups**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `docs/roadmap.md`, `justfile`, `apps/mobile/lib/entry/flutter/ui/layout.dart`, `apps/mobile/web/manifest.json`
+  - Test first: none for the comment, docs, recipe label and manifest; for the 600 dp constant, the existing `layout_test.dart` cases (599 → 2, 600 → 3) must stay green.
+  - Steps:
+    1. `home_screen.dart:6`: the doc comment says the tabs sit "behind a navigation bar"; make it say a navigation bar, or a rail in a wide window (feature review Important 1).
+    2. `docs/roadmap.md` M7b: the T9 browser check is done; only `just ux` and the merge are pending (Minor 1).
+    3. `justfile` `ci`: the "just check took N s" line now includes `just check-web`; take the time and print it before `just check-web` runs (Minor 2).
+    4. `layout.dart`: name the 600 dp narrow-list breakpoint as a constant beside the others (Minor 3).
+    5. `web/manifest.json`: drop `"orientation": "portrait-primary"` (Minor 4).
+  - Done when: `just check` and `just check-web` are green.
