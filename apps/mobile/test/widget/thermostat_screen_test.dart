@@ -7,6 +7,7 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -137,9 +138,10 @@ void main() {
     WidgetTester tester,
     Channel channel, {
     SetThermostatTemperature? setTemperature,
+    double width = 800,
   }) async {
     // Tall enough for the state line, switch, selector and dial.
-    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.physicalSize = Size(width, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     repo.channels = [channel];
@@ -185,6 +187,17 @@ void main() {
   final plus = find.byKey(const Key('target-up'));
   final minus = find.byKey(const Key('target-down'));
   final confirm = find.byKey(const Key('target-confirm'));
+
+  for (final (width, cap) in [(1600.0, 720.0), (839.0, 839.0)]) {
+    screenTest('content is $cap dp wide at $width dp', (tester) async {
+      await pump(tester, thermostat(), width: width);
+      final column = find
+          .descendant(of: find.byType(WideCap), matching: find.byType(Column))
+          .first;
+      expect(tester.getSize(column).width, cap);
+      expect(tester.getCenter(column).dx, width / 2);
+    });
+  }
 
   screenTest('shows current and target temperature', (tester) async {
     await pump(tester, thermostat());

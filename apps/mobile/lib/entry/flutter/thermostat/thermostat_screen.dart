@@ -11,6 +11,7 @@ import '../ui/channel_screen.dart';
 import '../ui/confirm_action.dart';
 import '../ui/temperature_dial.dart';
 import '../ui/temperature_tint.dart';
+import '../ui/layout.dart';
 import '../channel_texts.dart';
 import 'schedule_screen.dart';
 
@@ -60,15 +61,17 @@ class _ThermostatScreenState extends State<ThermostatScreen>
         final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Thermostat')),
-          body: Column(
-            children: [
-              if (banner != null) ErrorBanner(message: banner),
-              Expanded(
-                child: channel == null
-                    ? LoadingUnlessBanner(hasBanner: banner != null)
-                    : _content(channel),
-              ),
-            ],
+          body: WideCap(
+            child: Column(
+              children: [
+                if (banner != null) ErrorBanner(message: banner),
+                Expanded(
+                  child: channel == null
+                      ? LoadingUnlessBanner(hasBanner: banner != null)
+                      : _content(channel),
+                ),
+              ],
+            ),
           ),
         );
       },

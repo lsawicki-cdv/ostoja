@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/cloud_schedule.dart';
 import '../channel_texts.dart';
 import '../error_banner.dart';
+import '../ui/layout.dart';
 import '../ui/cloud_schedule_card.dart';
 import '../ui/confirm_action.dart';
 import 'cloud_schedule_list_controller.dart';
@@ -126,38 +127,42 @@ class _CloudScheduleListScreenState extends State<CloudScheduleListScreen> {
             : a.first.target.id.compareTo(b.first.target.id);
       });
     final now = widget.now();
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 16),
-      children: [
-        for (final group in ordered) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              children: [
-                ExcludeSemantics(child: Icon(_targetIcon(group.first.target))),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _targetName(group.first.target),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          for (final s in _sorted(group))
+    return WideCap(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 16),
+        children: [
+          for (final group in ordered) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: CloudScheduleCard(
-                schedule: s,
-                now: now,
-                busy: _c.busy(s.id),
-                actionError: _c.actionError(s.id),
-                onChanged: (on) => _change(s, on),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(_targetIcon(group.first.target)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _targetName(group.first.target),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
               ),
             ),
+            for (final s in _sorted(group))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: CloudScheduleCard(
+                  schedule: s,
+                  now: now,
+                  busy: _c.busy(s.id),
+                  actionError: _c.actionError(s.id),
+                  onChanged: (on) => _change(s, on),
+                ),
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

@@ -341,7 +341,15 @@ void main() {
     expect(y(find.text('Garage')).dy, lessThan(y(card(2)).dy));
   });
 
-  for (final (width, columns) in [(360.0, 2), (600.0, 3)]) {
+  for (final (width, columns) in [
+    (360.0, 2),
+    (599.0, 2),
+    (600.0, 3),
+    (839.0, 3),
+    (840.0, 3),
+    (900.0, 3),
+    (1600.0, 6),
+  ]) {
     screenTest('$columns columns at $width dp', (tester) async {
       await pump(tester, [
         for (var i = 1; i <= 6; i++)

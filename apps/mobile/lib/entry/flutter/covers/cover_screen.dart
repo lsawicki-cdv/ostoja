@@ -9,6 +9,7 @@ import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/confirm_action.dart';
 import '../ui/channel_screen.dart';
+import '../ui/layout.dart';
 
 /// Position and tilt sliders with Reveal, Shut, Stop and Set for one cover. It
 /// shares the list's [controller] (poll, pending tracker, action handling),
@@ -49,15 +50,17 @@ class _CoverScreenState extends State<CoverScreen>
         final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Cover')),
-          body: Column(
-            children: [
-              if (banner != null) ErrorBanner(message: banner),
-              Expanded(
-                child: channel == null
-                    ? LoadingUnlessBanner(hasBanner: banner != null)
-                    : _content(channel),
-              ),
-            ],
+          body: WideCap(
+            child: Column(
+              children: [
+                if (banner != null) ErrorBanner(message: banner),
+                Expanded(
+                  child: channel == null
+                      ? LoadingUnlessBanner(hasBanner: banner != null)
+                      : _content(channel),
+                ),
+              ],
+            ),
           ),
         );
       },

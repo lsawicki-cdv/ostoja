@@ -26,3 +26,19 @@ int gridColumns({required bool wide, required double width}) {
     6,
   );
 }
+
+/// In a wide window centres [child] at most [maxContent] wide; otherwise [child].
+class WideCap extends StatelessWidget {
+  const WideCap({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isWide(context)) return child;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(width: maxContent, child: child),
+    );
+  }
+}

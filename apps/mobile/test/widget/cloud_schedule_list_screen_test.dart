@@ -70,7 +70,16 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  Future<void> show(WidgetTester tester, List<CloudSchedule> items) async {
+  Future<void> show(
+    WidgetTester tester,
+    List<CloudSchedule> items, {
+    double? width,
+  }) async {
+    if (width != null) {
+      tester.view.physicalSize = Size(width, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     repo.schedules = items;
     await controller.poll.refreshNow();
     controller.poll.onCovered();
@@ -82,6 +91,23 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  testWidgets('cards are 720 dp wide and centred in a wide window', (
+    tester,
+  ) async {
+    await show(tester, [_s(1)], width: 1600);
+    final card = find.byKey(const Key('schedule-card-1'));
+    expect(tester.getSize(card).width, 720 - 32);
+    expect(tester.getCenter(card).dx, 800);
+  });
+
+  testWidgets('cards fill the width below 840 dp', (tester) async {
+    await show(tester, [_s(1)], width: 839);
+    expect(
+      tester.getSize(find.byKey(const Key('schedule-card-1'))).width,
+      839 - 32,
+    );
+  });
 
   double top(WidgetTester t, String text) => t.getTopLeft(find.text(text)).dy;
 

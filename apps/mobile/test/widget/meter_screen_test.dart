@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
@@ -133,6 +134,23 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
       tracker.dispose();
+    });
+  }
+
+  for (final (width, cap) in [(1600.0, 720.0), (839.0, 839.0)]) {
+    screenTest('content is $cap dp wide at $width dp', (tester) async {
+      tester.view.physicalSize = Size(width, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpScreen(
+        tester,
+        meter(ChannelFunction.electricityMeter, electricity),
+      );
+      final column = find
+          .descendant(of: find.byType(WideCap), matching: find.byType(Column))
+          .first;
+      expect(tester.getSize(column).width, cap);
+      expect(tester.getCenter(column).dx, width / 2);
     });
   }
 

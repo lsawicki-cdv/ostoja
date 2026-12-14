@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel_group.dart';
 import '../channel_texts.dart';
 import '../error_banner.dart';
+import '../ui/layout.dart';
 import '../ui/confirm_action.dart';
 import '../ui/group_card.dart';
 import 'group_list_controller.dart';
@@ -96,7 +97,7 @@ class _GroupListScreenState extends State<GroupListScreen> {
     }
     return LayoutBuilder(
       builder: (context, box) {
-        final columns = box.maxWidth >= 600 ? 3 : 2;
+        final columns = gridColumns(wide: isWide(context), width: box.maxWidth);
         return ListView(
           padding: const EdgeInsets.only(bottom: 16),
           children: [

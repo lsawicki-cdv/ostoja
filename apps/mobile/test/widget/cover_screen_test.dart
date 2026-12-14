@@ -11,6 +11,7 @@ import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
@@ -141,6 +142,20 @@ void main() {
   }
 
   Slider sliderOf(WidgetTester tester, Finder f) => tester.widget<Slider>(f);
+
+  for (final (width, cap) in [(1600.0, 720.0), (839.0, 839.0)]) {
+    screenTest('content is $cap dp wide at $width dp', (tester) async {
+      tester.view.physicalSize = Size(width, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester, cover(shut: 40));
+      final column = find
+          .descendant(of: find.byType(WideCap), matching: find.byType(Column))
+          .first;
+      expect(tester.getSize(column).width, cap);
+      expect(tester.getCenter(column).dx, width / 2);
+    });
+  }
 
   screenTest('position slider shows the reported value', (tester) async {
     await pump(tester, cover(shut: 40));
