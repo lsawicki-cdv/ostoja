@@ -1,6 +1,7 @@
 # Design — web-build
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-14
 Reads: docs/sdd/psp.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md, docs/sdd/design/cloud-proxy.md,
 docs/sdd/design/mobile-app-foundation.md, docs/sdd/design/email-sign-in.md, docs/sdd/design/sensor-history.md,
@@ -95,7 +96,7 @@ signs the user out with a misleading reason).
 
 ## 5. Chosen design
 
-ADRs: [ADR-0023](../../adr/0023-web-build-keeps-session-only-state-on-one-origin.md) (proposed).
+ADRs: [ADR-0023](../../adr/0023-web-build-keeps-session-only-state-on-one-origin.md) (accepted).
 ![web-wiring](../diagrams/web-build/web-wiring.svg)
 
 Source: [web-wiring.puml](../diagrams/web-build/web-wiring.puml) (C4 component).

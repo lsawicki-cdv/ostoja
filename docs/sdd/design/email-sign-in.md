@@ -42,6 +42,9 @@ Goals:
 > Superseded by live-updates design §11 · 2026-12-10: G3 — the password is never stored; the phone also keeps the
 > e-mail, SRPC host, GUID and AuthKey in secure storage while the install is registered for live updates, never
 > logged (live-updates design G4).
+>
+> Superseded by web-build design §11 · 2026-12-14: G2 — in the web build the sign-in also ends when the tab closes,
+> or when an e-mail sign-in in another tab revokes its PAT (web-build design §5.3).
 
 Non-goals:
 
@@ -135,6 +138,9 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 - **`AccessTokenStore` gains `installId() -> String`.** It returns a random 32-bit hex id, 8 characters, created on
   first use and kept in secure storage under `ostoja.installId`. `clear()` does not remove it, so sign-out keeps it,
   and uninstalling removes it (`allowBackup="false"`).
+
+> Superseded by web-build design §11 · 2026-12-14: the web build keeps the install id in the browser's local storage;
+> sign-out keeps it and clearing the site's data removes it (web-build design §5.3).
 
 ### 5.2 URLs
 
@@ -278,6 +284,9 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 >
 > Superseded by live-updates design §11 · 2026-12-10: the e-mail is stored for SRPC login when registration
 > succeeds; it is still not pre-filled at the next sign-in.
+>
+> Superseded by web-build design §11 · 2026-12-14: the web build shows "Server: cloud.supla.org" without the "Other
+> server" button (web-build design §5.6).
 
 ### 5.6 Fake cloud
 
@@ -393,6 +402,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the PAT has exactly the ten scopes of ADR-0018 and can also
 > change schedules; the app keeps only that PAT.
+>
+> Superseded by web-build design §11 · 2026-12-14: for the web build the boundaries are browser ↔ proxy over loopback
+> HTTP on the same origin and proxy ↔ the sign-in server and the account's cloud over HTTPS (web-build design §7).
 - **PSP §3 data:** the PSP §3 table is still empty. This feature adds the account's e-mail (personal data) and
   password (credential).
 - **PSP §2 context:** the engineer intends to share the app with other users later, which would change the security

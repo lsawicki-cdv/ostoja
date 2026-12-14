@@ -1,7 +1,7 @@
 # 0023. Web build keeps session-only state on one origin
 
 Date: 2026-12-13
-Status: proposed
+Status: accepted
 Feature: web-build
 
 ## Context

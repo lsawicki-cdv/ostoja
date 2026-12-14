@@ -39,6 +39,10 @@ Threats named:
 - (P5) **The browser keeping a token or channel data on disk.** The `webapp-auth` answer holds a token and its
   request carries no `Authorization`, so a browser could cache it. Covered by `Cache-Control: no-store` on every
   `/cloud/` answer (design revision 2, added in this discussion).
+
+  > Superseded by web-build design §11 · 2026-12-14: `no-store` covers the HTTP cache only; a browser that restores
+  > tabs keeps the web build's session storage, with the PAT, in the profile on disk (web-build design §5.3,
+  > ADR-0023). The web-build threat model takes this threat over.
 - (P6) **Files outside the web directory** read through path traversal or symbolic links. Covered by decoding and
   checking each segment, and by the real-path check against `--web-dir`.
 - Accepted: (P7) **The allow-list is wider than the account's cloud.** It covers any `*.supla.org` host, not only
