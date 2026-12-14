@@ -70,7 +70,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     2. Write the tests, then the client over `CloudHostRule` from `package:ostoja_proxy/domain/cloud_host_rule.dart`.
   - Done when: the tests pass; `apps/proxy`'s own tests still pass.
 
-- [ ] **T3: `SessionAccessTokenStore` over `KeyValueStorage`**
+- [x] **T3: `SessionAccessTokenStore` over `KeyValueStorage`**
   - Traces: design §5.3 Token and install id; G3; threats W5, W6
   - Files: `apps/mobile/lib/entry/adapters/web/key_value_storage.dart` (the interface: `read`, `write`, `delete`),
     `apps/mobile/lib/entry/adapters/web/session_access_token_store.dart`,

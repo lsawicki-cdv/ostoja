@@ -17,12 +17,20 @@ Reads: docs/sdd/plan/web-build.md
   - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
   - Files: apps/mobile/lib/entry/adapters/web/proxy_routing_client.dart, apps/mobile/test/unit/entry/proxy_routing_client_test.dart
 
+- T3: `SessionAccessTokenStore` over `KeyValueStorage`
+  - Planned: none
+  - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss two of them.
+  - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
+  - Files: apps/mobile/lib/entry/adapters/web/session_access_token_store.dart, apps/mobile/test/unit/entry/session_access_token_store_test.dart
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `MemoryHistoryStore.read` returns the stored list itself, so a caller could mutate the store (`FileHistoryStore` returns a fresh list), apps/mobile/lib/entry/adapters/web/memory_history_store.dart:17 — noted, not fixed: no caller mutates the list
 - T2 code review 1 · Minor 1 — the routed request does not copy `contentLength` (harmless in the browser, which buffers the body), apps/mobile/lib/entry/adapters/web/proxy_routing_client.dart:26 — noted, not fixed: no effect on the web
 - T2 code review 1 · Minor 2 — `send` is not `async`, so a direct `send()` with a refused URL throws synchronously; the `get`/`post`/`patch` helpers turn it into a failed Future, proxy_routing_client.dart:15 — noted, not fixed: adapters call through the helpers
 - T2 code review 1 · Minor 3 — no test of a streamed request body; streaming is covered only through a finalised PATCH `Request` — noted, not fixed: the adapters send only `Request`s
+- T3 code review 1 · Minor 1 — no Dart coding standard exists in the plugin references; style checked only by `dart format` and `flutter analyze` — noted, not fixed: nothing to check against
+- T3 code review 1 · Minor 2 — `save()` writes `ostoja.baseUrl` before `ostoja.token`, so a failing second write leaves a partial account that `load()` reads as null, apps/mobile/lib/entry/adapters/web/session_access_token_store.dart — noted, not fixed: same as `SecureAccessTokenStore`, and `SignInWithPassword` deletes the PAT when saving fails
 
 ## Summary
 
