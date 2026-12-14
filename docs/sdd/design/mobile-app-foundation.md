@@ -424,6 +424,9 @@ and the Gradle memory cap). Test output uses the expanded reporter locally and J
 test and the Dart file and line. The CI job log shows the duration of `just check`, which is how G5's one-minute
 target is checked. gitleaks and Trivy run even when the tests fail.
 
+> Superseded by web-build plan T13 · 2026-12-14: CI also runs `just check-web` (the web build and the Chrome tests in
+> `apps/mobile/test/web`, reported as `junit-web.xml`), as the cloud-proxy note on `just check` did.
+
 `docs/sdd/pipeline-review.md` is refreshed once these files exist.
 
 ## 6. Architecture

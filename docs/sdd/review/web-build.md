@@ -130,6 +130,7 @@ Reads: docs/sdd/plan/web-build.md
 - branch check 1 · Minor 1 — docs/sdd/pipeline-review.md is out of date (no `just check-web`, `just web` or `just web-fake`, no junit-web.xml, shifted justfile line numbers); not an approved artifact, so no note — noted, not fixed here: refresh it with the pipeline-review skill before merge
 - branch check 1 · Minor 2 — docs/sdd/design/mobile-app-foundation.md §5.5 says CI runs `just check`, gitleaks and `trivy fs`; CI now also runs `just check-web` (an addition; ADR-0006 is likewise out of date, and ADRs are not annotated) — added as T13
 - branch check 1 · Minor 3 — ADR-0019 says the whole repository is GPL-3.0-or-later; the bundled Roboto files are Apache-2.0, which is GPL-3.0-compatible, and third-party assets keep their own licences as the supla-android CA does — noted, not fixed: the ADR stands; mentioned in the Summary
+- T12 code review 1 · Minor 1 — the T12 note sits between two bullets of the email-sign-in §5.5 list, splitting the list when rendered; the template puts a note after the whole list, docs/sdd/design/email-sign-in.md:272 — noted, not fixed: placed where the T12 text asked
 
 ## Summary
 

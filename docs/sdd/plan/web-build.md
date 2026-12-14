@@ -257,7 +257,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     5. `web/manifest.json`: drop `"orientation": "portrait-primary"` (Minor 4).
   - Done when: `just check` and `just check-web` are green.
 
-- [ ] **T12: Superseded note in email-sign-in design (sign-in help text)**
+- [x] **T12: Superseded note in email-sign-in design (sign-in help text)**
   - Traces: consistency review
   - Files: `docs/sdd/design/email-sign-in.md`
   - Test first: none, because this is a spec note.
@@ -270,7 +270,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     stop and report it without retrying.
   - Done when: the note is in place and `just check` is green.
 
-- [ ] **T13: Superseded note in mobile-app-foundation design (CI runs check-web)**
+- [x] **T13: Superseded note in mobile-app-foundation design (CI runs check-web)**
   - Traces: consistency review
   - Files: `docs/sdd/design/mobile-app-foundation.md`
   - Test first: none, because this is a spec note.
