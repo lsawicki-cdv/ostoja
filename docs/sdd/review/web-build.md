@@ -1,6 +1,6 @@
 # Review — web-build
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/web-build.md
 
 ## Departures
@@ -131,7 +131,27 @@ Reads: docs/sdd/plan/web-build.md
 - branch check 1 · Minor 2 — docs/sdd/design/mobile-app-foundation.md §5.5 says CI runs `just check`, gitleaks and `trivy fs`; CI now also runs `just check-web` (an addition; ADR-0006 is likewise out of date, and ADRs are not annotated) — added as T13
 - branch check 1 · Minor 3 — ADR-0019 says the whole repository is GPL-3.0-or-later; the bundled Roboto files are Apache-2.0, which is GPL-3.0-compatible, and third-party assets keep their own licences as the supla-android CA does — noted, not fixed: the ADR stands; mentioned in the Summary
 - T12 code review 1 · Minor 1 — the T12 note sits between two bullets of the email-sign-in §5.5 list, splitting the list when rendered; the template puts a note after the whole list, docs/sdd/design/email-sign-in.md:272 — noted, not fixed: placed where the T12 text asked
+- feature review 3 · Minor 1–3 — repeats of T12 code review 1 Minor 1 (note placement), feature review 2 Minor 1 (long doc comment) and feature review 1 Minor 5 (no explicit no-registration assertion) — noted, as logged
+- branch check 2 · Minor 1 — the T12 note is a top-level blockquote that splits the email-sign-in §5.5 bullet list; elsewhere notes on a list item are indented into the item (threats/cloud-proxy.md P5, ux-refresh.md §5.3) — noted, not fixed: wording correct, placement as the T12 text asked
 
 ## Summary
 
-—
+The web build runs today's app in Chrome through the local proxy (cloud-proxy, ADR-0022), on one origin. The pieces:
+`main_web.dart`, the web adapters in `entry/adapters/web/` (`ProxyRoutingClient`, `SessionAccessTokenStore` over
+browser storage, `MemoryHistoryStore`, `NoLiveIdentityStore`), and `apps/mobile/web/`, whose CSP allows only `'self'`.
+There is no CDN, and Roboto is bundled. The shared app gained optional live factories, `allowOtherServer`,
+`restClientFactoryWith`, a navigation rail and a 3–6 column grid from 840 dp, and a 720 dp cap on Schedules and the
+channel screens. New recipes: `just web`, `just check-web` (Chrome tests, run by `just ci`, `junit-web.xml` uploaded)
+and `just web-fake`. The engineer's manual Chrome walk-through (T9) found no CSP violation and no request to another
+origin.
+
+A pull request reviewer should look first at:
+- `proxy_routing_client.dart` and `main_web.dart` (threat W2: no URL outside `CloudHostRule` reaches the network);
+- `web/index.html` and `web/flutter_bootstrap.js` (W1, W4);
+- `session_access_token_store.dart` (the token only in `sessionStorage`).
+
+Visible on Android too: the bundled Roboto (Apache-2.0; GPL-3.0-compatible, so ADR-0019 stands), the sign-in help text
+reading "Security > Personal access tokens", and the wide layout on tablets.
+
+Before merge: `just ux` on the emulator (T4 changed `OstojaApp`), and a refresh of `docs/sdd/pipeline-review.md`.
+Suggested, not done: `timeout-minutes` on the CI job, against a hung headless Chrome.

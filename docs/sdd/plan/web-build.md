@@ -280,3 +280,5 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     tool only; if the claim guard refuses, stop and report.
   - Done when: the note is in place and `just check` is green.
 
+Feature review: PASS — 98bd53f
+Consistency review: PASS — 98bd53f
