@@ -125,7 +125,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     2. Declare the family; run `just goldens` and commit the images only if they changed.
   - Done when: the test passes and `just check` is green.
 
-- [ ] **T6: Web target: `main_web.dart`, browser storage, `apps/mobile/web/`, `just web`, `just check-web`, CI**
+- [x] **T6: Web target: `main_web.dart`, browser storage, `apps/mobile/web/`, `just web`, `just check-web`, CI**
   - Traces: design §5.1 Web entry point; §5.3 Token and install id (browser storage); §5.7 Same origin; §5.9
     Commands; §8 Testing approach; G1, G4, G6; threats W1, W3, W4
   - Files: `apps/mobile/lib/main_web.dart`, `apps/mobile/lib/entry/adapters/web/browser_storage.dart`,

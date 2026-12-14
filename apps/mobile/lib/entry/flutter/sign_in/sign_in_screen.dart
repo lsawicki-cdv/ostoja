@@ -57,7 +57,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final id = _c.installId;
     return 'Signing in with e-mail adds an access token named '
         '${id == null ? 'Ostoja' : 'Ostoja · $id'} to your Supla Cloud '
-        'account (Security → Personal access tokens). Signing out keeps it '
+        'account (Security > Personal access tokens). Signing out keeps it '
         'there until you sign in with e-mail again on this phone, or revoke '
         'it.';
   }
@@ -264,7 +264,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             const SizedBox(height: 8),
                             const Text(
                               'To revoke a token, open the Supla Cloud web UI under '
-                              'Security → Personal access tokens.',
+                              'Security > Personal access tokens.',
                             ),
                           ],
                         ),

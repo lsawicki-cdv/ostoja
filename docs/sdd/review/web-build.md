@@ -40,8 +40,14 @@ Reads: docs/sdd/plan/web-build.md
   - Planned: none
   - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss some of them. `.metadata` keeps its android entry and gains a web one (`flutter create` replaced android with web).
   - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
-  - Files: apps/mobile/test/unit/font_asset_test.dart (T5's file, one line re-wrapped by `dart format`, which `just check` enforces), apps/mobile/lib/entry/adapters/web/browser_storage.dart, apps/mobile/test/web/browser_storage_test.dart, apps/mobile/test/web/send_mapped_test.dart, apps/mobile/web/index.html, apps/mobile/web/flutter_bootstrap.js, apps/mobile/web/manifest.json, apps/mobile/web/favicon.png, apps/mobile/web/icons/Icon-192.png, apps/mobile/web/icons/Icon-512.png, apps/mobile/web/icons/Icon-maskable-192.png, apps/mobile/web/icons/Icon-maskable-512.png, apps/mobile/pubspec.yaml, apps/mobile/.metadata, justfile, .github/workflows/ci.yml
-  - Smoke check (headless Chrome against the proxy serving `build/web`, screenshot and `--dump-dom`): the sign-in screen renders (Ostoja title, e-mail and password fields, "Sign in with an access token instead", no "Other server"); no CSP violation and no "Refused to" in the console, so the CSP of design 5.7 stands unchanged. The only console errors are the expected 404s for `/font-fallback/` (Noto Sans Symbols, Noto Sans SC). Side effect: the "→" in the sign-in help text shows as an empty box, as design 5.7 predicts.
+  - Files: apps/mobile/test/unit/font_asset_test.dart (T5's file, one line re-wrapped by `dart format`, which `just check` enforces), apps/mobile/lib/entry/adapters/web/browser_storage.dart, apps/mobile/test/web/browser_storage_test.dart, apps/mobile/test/web/send_mapped_test.dart, apps/mobile/web/index.html, apps/mobile/web/flutter_bootstrap.js, apps/mobile/web/manifest.json, apps/mobile/web/favicon.png, apps/mobile/web/icons/Icon-192.png, apps/mobile/web/icons/Icon-512.png, apps/mobile/web/icons/Icon-maskable-192.png, apps/mobile/web/icons/Icon-maskable-512.png, apps/mobile/pubspec.yaml, apps/mobile/.metadata, apps/mobile/analysis_options.yaml (`flutter build web` adds `- web/**` to `analyzer.exclude` on every run; committed so the tree stays clean), justfile, .github/workflows/ci.yml
+  - Smoke check (headless Chrome against the proxy serving `build/web`, screenshot and `--dump-dom`): the sign-in screen renders (Ostoja title, e-mail and password fields, "Sign in with an access token instead", no "Other server"); no CSP violation and no "Refused to" in the console, so the CSP of design 5.7 stands unchanged. The only console errors are the expected 404s for `/font-fallback/` (Noto Sans Symbols, Noto Sans SC). Side effect: the "→" in the sign-in help text showed as an empty box, as design 5.7 predicts; replaced by ">" in the T6 fix (see the next bullet), and the re-run smoke check shows ">" with no box.
+
+- T6 fix: sign-in help text arrow
+  - Planned: the sign-in help text unchanged
+  - Done: "→" replaced by ">" in both strings ("Security > Personal access tokens")
+  - Why: Roboto has no arrow glyph and the web's fallback-font fetch is same-origin and 404s (design §5.7), so the arrow rendered as an empty box; the wording also changes on Android.
+  - Files: apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart, apps/mobile/lib/entry/adapters/web/browser_storage.dart and apps/mobile/test/web/browser_storage_test.dart (only `dart format` changes that `just check` requires; T6 had committed them unformatted)
 
 ## Findings
 
@@ -57,6 +63,15 @@ Reads: docs/sdd/plan/web-build.md
 - T4 implementer note — the first implementer wrote the tests and the code in one pass and did not see the tests fail first; code review 1 confirmed that each new test fails to compile on the parent commit — noted
 - T5 code review 1 · Minor 1 — the licence test checks only for "Apache License" and "Version 2.0, January 2004", so it would not catch a truncated file, apps/mobile/test/unit/font_asset_test.dart:37 — noted, not fixed: the file's SHA-256 is recorded and matches the SDK's
 - T5 code review 1 · note — `Roboto_LICENSE.txt` is also listed as an app asset, which the task's steps do not say; the reviewer judged it within the task's intent (Apache-2.0 asks for the licence to travel with the binary) — noted
+- T6 code review 1 · Important 1 — `flutter build web` adds `- web/**` to `analyzer.exclude` in apps/mobile/analysis_options.yaml on every `just web`, `just check-web` or `just ci`, leaving the tree dirty — fixed in T6
+- T6 code review 1 · Important 2 — the "→" in the sign-in help text ("Security → Personal access tokens") renders as an empty box on the web (Roboto has no arrow, the same-origin fallback-font fetch 404s), apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart:60,267 — fixed in T6
+- T6 code review 1 · Minor 1 — `check-web` passes `--reporter expanded`; sound, as `check` already does, and it combines with `--file-reporter` in `ci` — noted, no change needed
+- T6 code review 1 · Minor 2 — T5's font_asset_test.dart re-wrapped by `dart format` inside the T6 commit, a drive-by to another task's file — noted, not fixed: format-only, declared in Departures
+- T6 code review 1 · Minor 3 — `.metadata` keeps the android entry and adds web — noted, no change needed
+- T6 code review 1 · Minor 4 — the `web` recipe does not clean `build/web` first — noted, not fixed: a rebuild overwrites it
+- T6 code review 2 · Minor 1 — `just check` formats only git-tracked Dart files (justfile:3), so a new untracked file escapes the format check until it is committed; this explains the unformatted T6 and T5 files — noted, not fixed: CI sees the files tracked; later implementers are told to `git add` or `dart format` new files before `just check`
+- T6 code review 2 · Minor 2 — one local `just check-web` run hung in headless Chrome (not reproduced); `.github/workflows/ci.yml` has no `timeout-minutes`, so a hang would hold the job for GitHub's 360-minute default — noted, not fixed: outside the plan; suggested `timeout-minutes: 20` on the CI job, left for the engineer
+- T6 code review 2 · Minor 3 — the format-only fixes in font_asset_test.dart and browser_storage are declared in review.md — noted
 
 ## Summary
 

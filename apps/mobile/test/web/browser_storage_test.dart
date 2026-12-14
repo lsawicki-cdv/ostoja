@@ -22,22 +22,27 @@ void main() {
     });
   }
 
-  test('install id stays in local storage after clear, token in session only',
-      () async {
-    final session = BrowserStorage.session();
-    final local = BrowserStorage.local();
-    final store = SessionAccessTokenStore(session, local);
-    await store.save(
-      CloudAccount(baseUrl: Uri.parse('https://example.supla.org'), token: 't'),
-    );
-    final id = await store.installId();
-    expect(session.read('ostoja.token'), 't');
-    expect(local.read('ostoja.token'), isNull);
-    expect(local.read('ostoja.installId'), id);
-    await store.clear();
-    expect(await store.load(), isNull);
-    expect(session.read('ostoja.installId'), isNull);
-    expect(await store.installId(), id);
-    local.delete('ostoja.installId');
-  });
+  test(
+    'install id stays in local storage after clear, token in session only',
+    () async {
+      final session = BrowserStorage.session();
+      final local = BrowserStorage.local();
+      final store = SessionAccessTokenStore(session, local);
+      await store.save(
+        CloudAccount(
+          baseUrl: Uri.parse('https://example.supla.org'),
+          token: 't',
+        ),
+      );
+      final id = await store.installId();
+      expect(session.read('ostoja.token'), 't');
+      expect(local.read('ostoja.token'), isNull);
+      expect(local.read('ostoja.installId'), id);
+      await store.clear();
+      expect(await store.load(), isNull);
+      expect(session.read('ostoja.installId'), isNull);
+      expect(await store.installId(), id);
+      local.delete('ostoja.installId');
+    },
+  );
 }

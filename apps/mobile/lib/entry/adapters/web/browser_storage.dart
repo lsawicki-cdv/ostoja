@@ -7,7 +7,8 @@ class BrowserStorage implements KeyValueStorage {
   BrowserStorage._(this._storage);
 
   /// Ends with the tab.
-  factory BrowserStorage.session() => BrowserStorage._(web.window.sessionStorage);
+  factory BrowserStorage.session() =>
+      BrowserStorage._(web.window.sessionStorage);
 
   /// Kept until the site's data is cleared.
   factory BrowserStorage.local() => BrowserStorage._(web.window.localStorage);
