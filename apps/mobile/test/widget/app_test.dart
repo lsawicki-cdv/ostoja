@@ -239,7 +239,7 @@ void main() {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
-        liveIdentityStore: live ? liveStore : NoLiveIdentityStore(),
+        liveIdentityStore: liveStore,
         liveRegistrationFactory: live ? FakeLiveRegistration.new : null,
         liveSourceFactory: live ? () => liveSource : null,
         historyStoreFactory: () {
@@ -299,35 +299,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  appTest('without live factories an e-mail sign-in registers nothing', (
-    tester,
-  ) async {
-    final cloudUrl = base64.encode(utf8.encode('https://cloud.supla.org'));
-    final suplaAccount = CloudAccount(
-      baseUrl: Uri.parse('https://cloud.supla.org'),
-      token: 'FAKE-TOKEN-NOT-REAL.$cloudUrl',
-    );
-    final fake = FakePasswordSignIn(
-      session: WebappSession(baseUrl: suplaAccount.baseUrl, token: 't'),
-      token: suplaAccount.token,
-    );
-    await pump(tester, live: false, signInFactory: () => fake);
-    await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
-    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
-    final before = client.lists;
-    await tester.pump(const Duration(seconds: 10));
-    expect(client.lists, greaterThan(before));
-    expect(store.account, isNotNull);
-    expect(fake.calls, contains('createPersonalToken'));
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
-    expect(store.account, isNull);
-    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
-  });
+  appTest(
+    'without live factories sign-in works, polls and loads no live identity',
+    (tester) async {
+      final cloudUrl = base64.encode(utf8.encode('https://cloud.supla.org'));
+      final suplaAccount = CloudAccount(
+        baseUrl: Uri.parse('https://cloud.supla.org'),
+        token: 'FAKE-TOKEN-NOT-REAL.$cloudUrl',
+      );
+      final fake = FakePasswordSignIn(
+        session: WebappSession(baseUrl: suplaAccount.baseUrl, token: 't'),
+        token: suplaAccount.token,
+      );
+      await pump(tester, live: false, signInFactory: () => fake);
+      await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
+      await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      final before = client.lists;
+      await tester.pump(const Duration(seconds: 10));
+      expect(client.lists, greaterThan(before));
+      // A LiveController would load the identity when the list loads.
+      expect(liveStore.loads, 0);
+      expect(store.account, isNotNull);
+      expect(fake.calls, contains('createPersonalToken'));
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      expect(store.account, isNull);
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+    },
+  );
 
   test('one live factory without the other fails an assertion', () {
     OstojaApp build({bool registration = false, bool source = false}) =>

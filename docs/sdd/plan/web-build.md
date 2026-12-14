@@ -85,7 +85,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
   - Steps: write the tests, then the interface and the store (random from `Random.secure()`, as on the phone).
   - Done when: the tests pass.
 
-- [ ] **T4: `OstojaApp` switches: optional live factories, `allowOtherServer`, `restClientFactoryWith`**
+- [x] **T4: `OstojaApp` switches: optional live factories, `allowOtherServer`, `restClientFactoryWith`**
   - Traces: design §5.1 Web entry point (`restClientFactoryWith`); §5.5 No live updates; §5.6 Sign-in on the web;
     §10 (live factories)
   - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`
