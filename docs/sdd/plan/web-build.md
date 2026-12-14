@@ -256,3 +256,5 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     4. `layout.dart`: name the 600 dp narrow-list breakpoint as a constant beside the others (Minor 3).
     5. `web/manifest.json`: drop `"orientation": "portrait-primary"` (Minor 4).
   - Done when: `just check` and `just check-web` are green.
+
+Feature review: PASS — 883e3bf

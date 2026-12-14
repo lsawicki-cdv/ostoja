@@ -124,6 +124,8 @@ Reads: docs/sdd/plan/web-build.md
 - feature review 1 · Minor 3 — the 600 dp narrow-list breakpoint is a literal in `gridColumns`; design §5.8 asks for named constants in layout.dart, apps/mobile/lib/entry/flutter/ui/layout.dart:23 — added as T11
 - feature review 1 · Minor 4 — `"orientation": "portrait-primary"` left over from `flutter create` in apps/mobile/web/manifest.json:9 — added as T11
 - feature review 1 · Minor 5 — the no-live-factories test does not assert that the e-mail sign-in made no registration call; it holds by construction (no factory, no registration object) — noted, not fixed: nothing could register
+- feature review 2 · Minor 1 — the corrected `HomeScreen` doc comment is one line of about 115 characters where the file wraps comments over two `///` lines, apps/mobile/lib/entry/flutter/home/home_screen.dart:6 — noted, not fixed: cosmetic, within the line limit
+- feature review 2 · Minor 2 — feature review 1 Minor 5 (no explicit assertion that no registration ran) stays as logged — noted, not fixed: holds by construction
 
 ## Summary
 
