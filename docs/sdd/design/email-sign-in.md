@@ -268,6 +268,10 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
   `Ostoja · <id>` to your Supla Cloud account (Security → Personal access tokens). Signing out keeps it there until
   you sign in with e-mail again on this phone, or revoke it." `<id>` is the install id, read from the store when the
   screen opens. The existing line about revoking a pasted token stays.
+
+> Superseded by web-build plan T12 · 2026-12-14: the footer says "Security > Personal access tokens" (ASCII ">"
+> instead of "→") on every platform, because Roboto has no arrow glyph and the web build's fallback-font fetch is
+> same-origin and 404s (web-build design §5.7).
 - **`OstojaApp` wiring:**
   - New parameters `passwordSignInFactory` (`PasswordSignIn Function()`, required, alongside `clientFactory`) and
     `defaultSignInServer` (`Uri`, default `suplaCloud`). Every place that builds `OstojaApp` passes the factory:
