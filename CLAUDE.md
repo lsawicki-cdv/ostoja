@@ -38,7 +38,7 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   own JSON report (`results-web.json`) converted to `junit-web.xml` and uploaded with the others; `just check` does not
   run it, so run both after a change to web code. `just web-fake`: builds the web app, starts the fake cloud
   (`--advertise-url` a made-up `*.supla.org` name) and the proxy on `127.0.0.1:8080` with `--dev-upstream`, prints the
-  fake's e-mail, password and the proxy URL, and stops both on exit.
+  fake's token, e-mail and password and the proxy URL, and stops both on exit.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
 
@@ -144,7 +144,8 @@ the HTTP client and rewrites `https://<host>/...` to `<page origin>/cloud/<host>
 `ClientException`, any URL the proxy would not forward (not https, user info, a port other than 443, or a host that
 `CloudHostRule` refuses; the app depends on `ostoja_proxy` by path for that rule). `SessionAccessTokenStore` keeps the
 account in the tab's `sessionStorage`, so it ends with the tab, and the install id in `localStorage`; a second tab's
-e-mail sign-in signs the first out. Both go through `KeyValueStorage`, and only `browser_storage.dart` imports
+e-mail sign-in signs the first out (the tabs share the install id, so the second sign-in deletes the install's
+earlier PAT and the first tab's next request gets `Unauthorized`). Both go through `KeyValueStorage`, and only `browser_storage.dart` imports
 `package:web`. `MemoryHistoryStore` keeps history in memory (no files), and `NoLiveIdentityStore` with no SRPC factories
 means no live updates: the web app polls. `allowOtherServer: false` hides "Other server" on the sign-in screen, and
 `allowCleartext` is false. `web/index.html` carries a Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`,
@@ -152,7 +153,8 @@ no inline script), so the page can reach only its own origin; the web build uses
 fallback-font fetch is same-origin and 404s, so a glyph Roboto lacks, such as an arrow, shows as an empty box: keep
 UI text to Roboto's glyphs). The layout is wide from `wideWindow` = 840 dp (`ui/layout.dart`): `HomeScreen` shows a
 navigation rail instead of the bottom bar, lists use 3 to 6 columns, and the Schedules list and channel screens are
-capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp nothing changed. `Roboto`
+capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every platform
+(Roboto has no arrow glyph). `Roboto`
 is bundled in three weights (regular, medium, bold; `fonts:` in `apps/mobile/pubspec.yaml`, files in
 `apps/mobile/assets/fonts/`, Apache-2.0, README credits Google) and used on Android too, so goldens and the web render
 the same typeface. Browser tests are in `test/web` (Chrome only); the other new adapters are tested on the VM.

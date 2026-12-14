@@ -231,7 +231,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
   - Done when: the result is in review.md with no CSP violation and no request to another origin; `just check` and
     `just check-web` are green.
 
-- [ ] **T10: Docs**
+- [x] **T10: Docs**
   - Traces: design §5.9 Commands; §10 Behaviour changes and consequences (CI, web sign-in); §1 Problem (GitHub #28)
   - Files: `CLAUDE.md`, `docs/development-setup.md`, `docs/roadmap.md`.
   - Test first: none, because these are docs.

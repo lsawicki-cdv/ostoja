@@ -196,17 +196,17 @@ A browser cannot call Supla Cloud directly (CORS), so the web build goes through
 just proxy                 # serves apps/mobile/build/web on http://127.0.0.1:8080
 ```
 
-Build the web app first with `just web` (output in `apps/mobile/build/web`); if `apps/mobile/build/web` does not exist the proxy stops with
-"web dir not found". Open `http://127.0.0.1:8080` (or `http://localhost:8080`; any other host name is refused).
+Build the web app first with `just web` (output in `apps/mobile/build/web`); if that directory does not exist the
+proxy stops with "web dir not found". Open `http://127.0.0.1:8080` (or `http://localhost:8080`; any other host name is refused).
 For another port or directory run `dart run apps/proxy/bin/proxy.dart --port <p> --web-dir <dir>`. To try the web
 build against the fake cloud, start `packages/supla_fake_cloud/bin/serve.dart` and add
 `--dev-upstream http://127.0.0.1:<fake port>`; no Supla host is contacted then. `just check` tests the proxy and
 `just live` adds one read-only live request through it.
 
-To build, serve and try the web app against the fake cloud in one step, run `just web-fake`: it prints an e-mail and
-a password for the fake and the URL to open (`http://127.0.0.1:8080`), and stops the fake and the proxy when you press
-Ctrl-C. The web app signs in with e-mail and password only (no "Other server"), keeps the session in the tab and does
-not use live updates.
+To build, serve and try the web app against the fake cloud in one step, run `just web-fake`: it prints the fake's
+token, e-mail and password and the URL to open (`http://127.0.0.1:8080`), and stops the fake and the proxy when you
+press Ctrl-C. The web app offers e-mail sign-in and the access-token form ("Sign in with an access token instead"),
+but no "Other server"; it keeps the session in the tab and does not use live updates.
 
 `just check-web` runs the web build and then the Chrome tests in `apps/mobile/test/web`, so it needs Chrome (set
 `CHROME_EXECUTABLE` if Flutter does not find it; `flutter doctor` shows whether it does). `just ci` runs it too.

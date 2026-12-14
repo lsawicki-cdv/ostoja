@@ -97,6 +97,18 @@ Reads: docs/sdd/plan/web-build.md
 - T8 code review 1 · Minor 2 — the new `ui/layout.dart` import was out of alphabetical order in the touched files — fixed in T8
 - T8 code review 1 · Minor 3 — `_phone` in apps/mobile/test/goldens/screens_golden_test.dart now builds a 1280 dp screen, and a shared `late` controller links `builder` and `pumpBeforeTest` — fixed in T8 (renamed `_screen`); the shared controller is kept, because `pumpBeforeTest` needs the one `builder` creates
 - T8 code review 1 · note — the six channel-screen tests were written after the `WideCap` wrap and passed at once; the reviewer confirmed they fail without `WideCap` (the finder on `WideCap` is empty) — noted
+- T9 code review 1 (recipe) · Minor 1 — the `web-fake` wait loops sleep the full 30 s even when the process has died, so a busy port 8080 reports after 30 s, justfile:93,100 — noted, not fixed: same pattern as `ux`
+- T9 code review 1 (recipe) · Minor 2 — `trap 'exit 0' INT TERM` also covers the build and the waits, so Ctrl-C there exits 0 with no message, justfile:90 — noted, not fixed: harmless
+- T9 code review 1 (recipe) · Minor 3 — the recipe prints only the fake cloud's values and never reads `~/.config/ostoja.env` — noted, no change needed
+- T10 code review 1 · Important 1 — docs/development-setup.md said the web app signs in with e-mail and password only; the access-token form is still offered, only "Other server" is hidden — fixed in T10
+- T10 code review 1 · Important 2 — docs/roadmap.md called the web build done while the T9 browser check and `just ux` were pending — fixed in T10
+- T10 code review 1 · Minor 1 — the docs did not say `just web-fake` also prints the fake's token — fixed in T10
+- T10 code review 1 · Minor 2 — CLAUDE.md did not say why a second tab's e-mail sign-in signs the first out (shared install id, earlier PAT deleted) — fixed in T10
+- T10 code review 1 · Minor 3 — CLAUDE.md "Below 840 dp nothing changed" missed the sign-in help-text change — fixed in T10
+- T10 code review 1 · Minor 4 — the roadmap M7b open points still listed browser token storage, file-free history and the CORS proxy as open — fixed in T10
+- T10 code review 1 · Minor 5 — a long line in docs/development-setup.md — fixed in T10
+- T10 code review 2 · Minor 1 — docs/roadmap.md M7b ends "the management features and open points above are Planned" while three open points are marked resolved; "the remaining open points" would be exact — noted, not fixed: wording only
+- T10 code review 2 · Minor 2 — two new CLAUDE.md lines run past 120 characters — noted, not fixed: cosmetic
 
 ## Summary
 
