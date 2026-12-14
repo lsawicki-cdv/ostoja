@@ -207,6 +207,11 @@ ADR-0002).
   the reload anyway. A dropped poll result changes nothing else: no banner change, no notify. A poll that ran
   `listChannels` because a reload was pending, and keeps its result, clears the pending flag; its errors are handled
   as a refresh error, as today.
+
+> Superseded by live-updates design §11 · 2026-12-10: a poll dropped because a pushed live value replaced the list
+> still does not overwrite `_channels`, but passes its fetched channels to `tracker.onRefresh` with its own
+> generation and handles its error as any failed poll. A poll dropped by a `reload()` is unchanged.
+
 - `rename(channel, caption)` and `saveSchedule(channel, edited)` call their use case, then `reload()`. A write that
   succeeded returns normally even if the reload fails (the write is done; the banner shows the reload error and the
   next poll loads the list). Errors from the use case are rethrown to the caller after `_handle` has run for
@@ -404,6 +409,9 @@ None.
   after a schedule conflict, and retried as a full load by the next poll when that reload fails; a poll whose list
   was replaced while it ran drops its result. Relied on by `possibleActions` (ADR-0012), `temperatureRange` and
   captions, which update then too; consequence: none breaks, they only refresh sooner.
+  > Superseded by live-updates plan T24 · 2026-12-10: a poll whose list `applyLive` replaced while it ran keeps the
+  > pushed list but still passes its fetched channels to `tracker.onRefresh` and handles its error as any failed poll;
+  > a poll dropped by `reload()` still drops its result.
 - Card long press: did nothing; now opens the rename sheet. Relied on by no test; consequence: none.
 - Fake cloud: answered `PUT` with 404 (no route); now serves rename and schedule writes. Relied on by no test.
 - `DomainError`: gains `Conflict`. Relied on by the exhaustive switches in `ChannelListController._handle` and

@@ -35,6 +35,9 @@ Threats named:
     disabled, while a typed address does not parse (threats T2; design §5.5).
 
   A user who deliberately types an attacker's address still sends the password there.
+
+  > Superseded by live-updates design §11 · 2026-12-10: the line also names the account's Supla server as a
+  > destination of the password; that destination must pass the sign-in host rule (live-updates design §5.2, §5.7).
 - **(E3) A hostile or compromised sign-in server sends the session token or the PAT elsewhere**, through
   `target_url`. Covered:
   - with `cloud.supla.org` the account's cloud must be a `*.supla.org` host;

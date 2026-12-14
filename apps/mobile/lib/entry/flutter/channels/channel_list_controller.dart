@@ -7,6 +7,8 @@ import '../../../domain/entities/channel_action.dart';
 import '../../../domain/entities/user_icon.dart';
 import '../../../domain/entities/weekly_schedule.dart';
 import '../../../domain/errors/errors.dart';
+import '../../../domain/entities/channel_state.dart';
+import '../../../use_cases/apply_live_values.dart';
 import '../../../use_cases/execute_channel_action.dart';
 import '../../../use_cases/list_channels.dart';
 import '../../../use_cases/load_user_icons.dart';
@@ -71,6 +73,10 @@ class ChannelListController extends ChangeNotifier {
   // A reload failed: the next poll runs a full load.
   bool _reloadPending = false;
   bool _pruned = false;
+  // The list the last `applyLive` produced; a reload or poll replaces it.
+  List<Channel>? _pushed;
+
+  bool get _replacedByPush => _pushed != null && identical(_channels, _pushed);
 
   /// Null until the first load succeeds.
   List<Channel>? get channels => _channels;
@@ -92,15 +98,20 @@ class ChannelListController extends ChangeNotifier {
     final reloads = _reloads;
     try {
       final fresh = full ? await _list() : await _refreshStates(current);
-      // A reload replaced the list while this poll ran: its result is stale.
-      if (!identical(_channels, current)) return;
+      if (!identical(_channels, current)) {
+        // A reload made this result stale. A push made only the list stale:
+        // the fetched states still confirm actions, as real cloud data.
+        if (_replacedByPush) tracker.onRefresh(fresh, startedAt: generation);
+        return;
+      }
       _channels = fresh;
       // Only a full poll that no reload outlived or followed clears the flag.
       if (full && reloads == _reloads) _reloadPending = false;
       if (!_reloadPending) _banner = null;
       tracker.onRefresh(fresh, startedAt: generation);
     } on DomainError catch (e) {
-      if (!identical(_channels, current)) return;
+      // A poll a reload outlived is stale; one a push outlived still failed.
+      if (!identical(_channels, current) && !_replacedByPush) return;
       _handle(e);
       _notify();
       rethrow;
@@ -181,6 +192,31 @@ class ChannelListController extends ChangeNotifier {
     _notify();
   }
 
+  /// Takes pushed values. Does nothing when no state or online flag changes;
+  /// otherwise replaces the list, so a poll already running drops its result,
+  /// and leaves the banner alone.
+  void applyLive(Map<int, ({ChannelState state, bool online})> values) {
+    final current = _channels;
+    if (current == null || _disposed) return;
+    final fresh = const ApplyLiveValues()(current, values);
+    var changed = false;
+    for (var i = 0; i < current.length; i++) {
+      if (current[i].state != fresh[i].state ||
+          current[i].online != fresh[i].online) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
+    _channels = _pushed = fresh;
+    // Only the channels the push carries hold fresh data.
+    tracker.onRefresh([
+      for (final c in fresh)
+        if (values.containsKey(c.id)) c,
+    ], startedAt: ++_generation);
+    _notify();
+  }
+
   Future<void> act(Channel channel, ChannelAction action) async {
     _actionErrors.remove(channel.id);
     try {
@@ -213,7 +249,10 @@ class ChannelListController extends ChangeNotifier {
         _banner = cannotReachBanner;
       case ServerError():
         _banner = serverErrorBanner;
-      case ActionRejected() || Conflict():
+      case ActionRejected() ||
+          Conflict() ||
+          LiveRefused() ||
+          LiveProtocolError():
         break; // Shown by the caller; the switch must be exhaustive.
     }
   }

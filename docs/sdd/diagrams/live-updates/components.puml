@@ -1,0 +1,31 @@
+@startuml
+title live-updates: components (approach B, ADR-0005; ADR-0021)
+!include <C4/C4_Component>
+Person(user, "User")
+System_Ext(rest, "Supla Cloud REST", "HTTPS /api/3/")
+System_Ext(srpcsrv, "Supla Cloud SRPC server", "TLS, port 2016")
+Container_Boundary(app, "Ostoja app (apps/mobile/lib)") {
+  Component(signin, "SignInController / screen", "entry/flutter", "E-mail sign-in, then RegisterLiveUpdates")
+  Component(live, "LiveController", "entry/flutter", "Lifecycle, reconnect back-off, list.poll.slow")
+  Component(list, "ChannelListController", "entry/flutter", "applyLive, PollController, PendingTracker")
+  Component(reg, "RegisterLiveUpdates", "UseCase", "Host rule, CSPRNG identity, save on success")
+  Component(watch, "WatchLiveValues", "UseCase", "Identity for this host, or empty stream")
+  Component(apply, "ApplyLiveValues", "UseCase", "Merge covered kinds into channels")
+  Component(ports, "LiveIdentityStore / LiveRegistration / LiveChannelSource", "Ports", "domain/repositories")
+  Component(srpc, "SuplaSrpcClient", "Adapter", "entry/adapters/srpc: frame, ported proto, value decoders")
+  Component(store, "SecureLiveIdentityStore", "Adapter", "flutter_secure_storage")
+  Component(restc, "SuplaCloudRestClient", "Adapter", "Unchanged REST client")
+}
+Rel(user, signin, "E-mail and password")
+Rel(signin, reg, "After SignInWithPassword")
+Rel(reg, ports, "Uses")
+Rel(live, watch, "Subscribes")
+Rel(watch, ports, "Uses")
+Rel(live, list, "applyLive, slow")
+Rel(list, apply, "Uses")
+Rel(srpc, ports, "Implements LiveRegistration, LiveChannelSource")
+Rel(store, ports, "Implements LiveIdentityStore")
+Rel(srpc, srpcsrv, "REGISTER_CLIENT_D, GET_NEXT, ping; value packs", "TLS 1.2+, verified against Supla CA only")
+Rel(list, restc, "Lists, states (10 s / 60 s), actions")
+Rel(restc, rest, "HTTPS")
+@enduml

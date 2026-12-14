@@ -19,7 +19,7 @@ Future<void> main(List<String> args) async {
   final advertise = option('advertise-url');
   final port = int.tryParse(option('port') ?? '');
   if (advertise == null || port == null) {
-    stderr.writeln('usage: serve --port <p> --advertise-url <url>');
+    stderr.writeln('usage: serve --port <p> --advertise-url <url> [--srpc]');
     exit(64);
   }
   final random = Random.secure();
@@ -37,9 +37,14 @@ Future<void> main(List<String> args) async {
     email: email,
     password: password,
     advertiseUrl: advertise,
+    srpc: args.contains('--srpc'),
   );
   stdout.writeln('token: $token');
   stdout.writeln('email: $email');
   stdout.writeln('password: $password');
+  if (cloud.srpcPort != null) {
+    stdout.writeln('srpc: ${cloud.srpcPort}');
+    stdout.writeln('srpc-ca: ${cloud.srpcCerts!.caCert}');
+  }
   stdout.writeln('listening: ${cloud.url}');
 }

@@ -8,6 +8,9 @@ import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/history_store.dart';
+import '../../domain/repositories/live_channel_source.dart';
+import '../../domain/repositories/live_identity_store.dart';
+import '../../domain/repositories/live_registration.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/password_sign_in.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
@@ -36,6 +39,8 @@ import '../../use_cases/save_access_token.dart';
 import '../../use_cases/save_schedule.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
+import '../../use_cases/register_live_updates.dart';
+import '../../use_cases/watch_live_values.dart';
 import '../adapters/supla_cloud_rest_client.dart';
 import '../flutter/channels/channel_list_controller.dart';
 import '../flutter/channels/channel_list_screen.dart';
@@ -44,6 +49,7 @@ import '../flutter/groups/group_list_screen.dart';
 import '../flutter/history/history_controller.dart';
 import '../flutter/history/history_screen.dart';
 import '../flutter/home/home_screen.dart';
+import '../flutter/live_controller.dart';
 import '../flutter/lights/light_screen.dart';
 import '../flutter/pending_tracker.dart';
 import '../flutter/cloud_schedules/cloud_schedule_list_controller.dart';
@@ -94,6 +100,9 @@ class OstojaApp extends StatefulWidget {
     required this.store,
     required this.clientFactory,
     required this.passwordSignInFactory,
+    required this.liveIdentityStore,
+    required this.liveRegistrationFactory,
+    required this.liveSourceFactory,
     Uri? defaultSignInServer,
     required this.historyStoreFactory,
     this.allowCleartext = false,
@@ -105,6 +114,15 @@ class OstojaApp extends StatefulWidget {
   /// Builds a client for one e-mail sign-in attempt.
   final PasswordSignIn Function() passwordSignInFactory;
   final Uri defaultSignInServer;
+
+  /// Keeps the identity for the live-data connection.
+  final LiveIdentityStore liveIdentityStore;
+
+  /// Builds a registration client for one sign-in attempt.
+  final LiveRegistration Function() liveRegistrationFactory;
+
+  /// Builds the source of one live-data subscription.
+  final LiveChannelSource Function() liveSourceFactory;
 
   /// Builds the history store; one per signed-in session.
   final HistoryStore Function() historyStoreFactory;
@@ -143,6 +161,11 @@ class _OstojaAppState extends State<OstojaApp> {
       } on Object {
         // Best effort.
       }
+      try {
+        await widget.liveIdentityStore.clearIdentity();
+      } on Object {
+        // Best effort.
+      }
     }
     // The navigator exists only after the first frame.
     if (_navigator.currentState == null) {
@@ -172,6 +195,11 @@ class _OstojaAppState extends State<OstojaApp> {
       store: widget.store,
       passwordSignInFactory: widget.passwordSignInFactory,
       defaultSignInServer: widget.defaultSignInServer,
+      registerLiveUpdates: () => RegisterLiveUpdates(
+        widget.liveRegistrationFactory(),
+        widget.liveIdentityStore,
+        widget.store,
+      ),
       onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(
@@ -211,6 +239,10 @@ class _OstojaAppState extends State<OstojaApp> {
     _replaceStack(
       _SignedIn(
         account: checkToken ? account : null,
+        liveAccount: account,
+        liveIdentityStore: widget.liveIdentityStore,
+        liveSource: widget.liveSourceFactory(),
+        tokens: widget.store,
         client: client,
         history: _history!,
         observer: _observer,
@@ -227,7 +259,7 @@ class _OstojaAppState extends State<OstojaApp> {
     final history = _history!;
     _history = null;
     try {
-      await SignOut(widget.store, history)();
+      await SignOut(widget.store, widget.liveIdentityStore, history)();
     } on Object {
       // Leave the list anyway; the token must not stay usable on screen.
     }
@@ -286,6 +318,10 @@ class _OwnerState extends State<_Owner> {
 class _SignedIn extends StatefulWidget {
   const _SignedIn({
     required this.account,
+    required this.liveAccount,
+    required this.liveIdentityStore,
+    required this.liveSource,
+    required this.tokens,
     required this.client,
     required this.history,
     required this.observer,
@@ -295,6 +331,10 @@ class _SignedIn extends StatefulWidget {
 
   /// The saved account to re-check at start; null after a fresh sign-in.
   final CloudAccount? account;
+  final CloudAccount liveAccount;
+  final LiveIdentityStore liveIdentityStore;
+  final LiveChannelSource liveSource;
+  final AccessTokenStore tokens;
   final CloudClient client;
   final HistoryStore history;
   final RouteObserver<ModalRoute<void>> observer;
@@ -344,9 +384,20 @@ class _SignedInState extends State<_SignedIn> {
     onUnauthorized: widget.onUnauthorized,
   );
 
+  late final LiveController _live = LiveController(
+    list: _controller,
+    account: widget.liveAccount,
+    watch: WatchLiveValues(
+      widget.liveIdentityStore,
+      widget.liveSource,
+      widget.tokens,
+    ).call,
+  );
+
   @override
   void initState() {
     super.initState();
+    _live.bindLifecycle();
     final account = widget.account;
     if (account != null) _checkToken(account);
   }
@@ -370,6 +421,7 @@ class _SignedInState extends State<_SignedIn> {
 
   @override
   void dispose() {
+    _live.dispose();
     _controller.dispose();
     _groups.dispose();
     _scenes.dispose();

@@ -51,6 +51,12 @@ bool sameCloud(Uri a, Uri b) =>
     a.host.toLowerCase() == b.host.toLowerCase() &&
     _port(a) == _port(b);
 
+/// True for `cloud.supla.org` and any `*.supla.org` host.
+bool isSuplaOrgHost(String host) {
+  final h = host.toLowerCase();
+  return h == 'cloud.supla.org' || h.endsWith('.supla.org');
+}
+
 /// Scheme, host and port only: no path, query or trailing slash.
 Uri origin(Uri u) =>
     Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null);

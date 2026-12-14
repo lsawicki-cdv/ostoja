@@ -1,0 +1,29 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [initialize, plan-and-gather, merge-and-verify, research-md]
+  failed_phases: []
+  created: 2026-12-10T00:00:00Z
+  updated: 2026-12-10T00:00:00Z
+  task_path: docs/sdd/research/2026-12-10-live-updates
+task:
+  title: live-updates (M5) SRPC research
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  research_type: mixed
+  research_question: "What does Ostoja need to receive live channel values and action results over Supla's SRPC client protocol, and may it implement it without becoming GPL-2.0?"
+  scope:
+    included: [client-side SRPC, local supla-core/android/ios/cloud, Ostoja code and docs, M1 research, public web sources]
+    excluded: [device-side SRPC, server side, push notifications, self-hosting, design decisions]
+    constraints: [no live SRPC connection, no secrets or ids recorded, no GPL code copied]
+  methodology: [code and document analysis, web research, verification of M1 findings]
+  sources: [planning/sources.md]
+  gathering_strategy:
+    categories: [srpc-wire, srpc-login, srpc-live-data, official-apps, licence, third-party-clients, testing-dart]
+    count: 7
+    source: planner
+  phase_summaries:
+    merge: "Summary, rejected (30 items), verification (18 cross-checks, 4 contradictions, C1 resolved) and research.md with K1-K13 and 10 open design questions."
+    gather: "7 gatherers wrote 12 findings files (official-apps saved by the orchestrator from its report). Key: a PAT cannot log in over SRPC; the C client does not verify TLS certificates; registering creates a client row and an e-mail; SRPC HVAC set-temperature 233/234 looks like a no-op; Supla code is GPL-2.0-or-later; no third-party Dart client exists."
+    plan: "Planner chose 7 categories (4 local-only, 3 web or mixed); plan in planning/research-plan.md, sources in planning/sources.md."
+    initialize: "Mixed research on client-side SRPC (transport, login, live data, lifecycle, testing, Dart fit) plus the GPL-2.0 question; brief in planning/research-brief.md."

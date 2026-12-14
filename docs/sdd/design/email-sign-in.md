@@ -38,6 +38,10 @@ Goals:
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: G3 — the phone keeps only a token with exactly the ten
 > scopes of ADR-0018.
+>
+> Superseded by live-updates design §11 · 2026-12-10: G3 — the password is never stored; the phone also keeps the
+> e-mail, SRPC host, GUID and AuthKey in secure storage while the install is registered for live updates, never
+> logged (live-updates design G4).
 
 Non-goals:
 
@@ -46,6 +50,9 @@ Non-goals:
 - **Revoking the PAT at sign-out**, because the app holds no token that may delete it.
 - **Account management:** two-factor authentication (Supla has none), account creation, password reset.
 - **Elsewhere on the roadmap:** several accounts (M7), iOS (M7), and publishing the app.
+
+> Superseded by live-updates design §11 · 2026-12-10: e-mail sign-in also registers the install over SRPC
+> (live-updates design G3); OAuth stays for later.
 
 ## 3. Constraints
 
@@ -266,6 +273,12 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
     `--dart-define`s `FAKE_CLOUD_EMAIL` and `FAKE_CLOUD_PASSWORD` next to `FAKE_CLOUD_TOKEN`. The `just ux` recipe
     reads them from `serve.dart`'s output.
 
+> Superseded by live-updates design §11 · 2026-12-10: the line before sending also says the password is sent once to
+> the account's Supla server for live updates (live-updates design §5.7).
+>
+> Superseded by live-updates design §11 · 2026-12-10: the e-mail is stored for SRPC login when registration
+> succeeds; it is still not pre-filled at the next sign-in.
+
 ### 5.6 Fake cloud
 
 - **Start parameters:** `FakeSuplaCloud.start` gains:
@@ -385,6 +398,15 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 - **PSP §2 context:** the engineer intends to share the app with other users later, which would change the security
   context from personal use. This feature does not publish the app, and the tier stays L1 unless the PSP owner
   changes it.
+
+> Superseded by live-updates design §11 · 2026-12-10: the password is also sent once in `REGISTER_CLIENT_D` to the
+> account's cloud host on port 2016 when that host passes the host rule; it is never stored (live-updates design §7).
+>
+> Superseded by live-updates design §11 · 2026-12-10: the e-mail is stored in secure storage for installs registered
+> for live updates, and deleted at sign-out (live-updates design §7).
+>
+> Superseded by live-updates design §11 · 2026-12-10: the app keeps the PAT and, when registered, the live identity
+> (live-updates design G4).
 
 ## 8. Testing approach
 

@@ -1,0 +1,43 @@
+@startuml
+title live-updates: live values while the app is in the foreground (ADR-0021)
+participant "App lifecycle" as life
+participant "LiveController" as live
+participant "WatchLiveValues" as watch
+participant "SuplaSrpcClient\n(LiveChannelSource)" as srpc
+participant "Supla Cloud\nSRPC :2016" as cloud
+participant "ChannelListController\n(ApplyLiveValues)" as list
+participant "list.poll\n(PollController)" as poll
+
+life -> live : first list load, or resumed
+live -> watch : call(account, functions of list.channels)
+watch -> watch : identity.host == account host? (else clear, empty stream)
+watch -> srpc : watch(identity, name, functions)
+srpc -> cloud : TLS connect, REGISTER_CLIENT_D (email, authKey, guid)
+cloud --> srpc : REGISTER_CLIENT_RESULT_D (activity timeout)
+srpc --> live : LiveConnected
+live -> poll : list.poll.slow = true only if every listed channel is covered (60 s)
+loop list pushes
+  cloud --> srpc : location / channel / value packs
+  srpc -> cloud : GET_NEXT
+end
+srpc --> live : LiveValues(initial values)
+live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh(pushed channels)
+loop while connected
+  cloud --> srpc : CHANNELVALUE_PACK_UPDATE_B
+  srpc --> live : LiveValues(changed)
+  live -> list : applyLive(values): merge covered kinds, keep REST-kept fields, tracker.onRefresh(pushed channels)
+  srpc -> cloud : PING_SERVER (after half the activity timeout idle)
+end
+alt socket error, timeout, or TLS error other than certificate verification
+  srpc --> live : LiveStopped(NotReachable, retry: true)
+  live -> poll : slow = false (refresh now, 10 s)
+  live -> live : resubscribe after 2 s .. 60 s back-off
+else refused, protocol error or certificate not verified
+  srpc --> live : LiveStopped(LiveRefused / LiveProtocolError, retry: false)
+  live -> poll : slow = false
+  live -> live : stop until next app start
+end
+life -> live : paused
+live -> srpc : cancel subscription and reconnect timer (socket closed)
+live -> poll : slow = false
+@enduml

@@ -5,6 +5,7 @@ import '../../../domain/errors/errors.dart';
 import '../../../domain/repositories/access_token_store.dart';
 import '../../../domain/repositories/password_sign_in.dart';
 import '../../../use_cases/decode_cloud_account.dart';
+import '../../../use_cases/register_live_updates.dart';
 import '../../../use_cases/save_access_token.dart';
 import '../../../use_cases/sign_in_with_password.dart';
 
@@ -19,6 +20,7 @@ class SignInController extends ChangeNotifier {
     required this.saveAccessToken,
     required this.store,
     required this.passwordSignInFactory,
+    this.registerLiveUpdates,
     Uri? defaultSignInServer,
     required this.onSignedIn,
   }) : defaultSignInServer = defaultSignInServer ?? suplaCloud {
@@ -32,6 +34,9 @@ class SignInController extends ChangeNotifier {
   /// Builds a fresh client for each e-mail sign-in attempt.
   final PasswordSignIn Function() passwordSignInFactory;
   final Uri defaultSignInServer;
+
+  /// Builds the live-updates registration for one e-mail sign-in; null skips it.
+  final RegisterLiveUpdates Function()? registerLiveUpdates;
   final void Function(CloudAccount account) onSignedIn;
 
   SignInMode mode = SignInMode.email;
@@ -113,7 +118,18 @@ class SignInController extends ChangeNotifier {
         decodeCloudAccount,
         saveAccessToken,
       )(_serverUri()!, _email, _password);
-      _password = '';
+      try {
+        await registerLiveUpdates?.call()(
+          account,
+          _serverUri()!,
+          _email,
+          _password,
+        );
+      } on Object {
+        // Sign-in stays successful; the app polls.
+      } finally {
+        _password = '';
+      }
       busy = false;
       notifyListeners();
       onSignedIn(account);

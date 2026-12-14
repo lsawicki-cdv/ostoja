@@ -103,7 +103,10 @@ class HistoryController extends ChangeNotifier {
         _banner = cannotReachBanner;
       case ServerError():
         _banner = serverErrorBanner;
-      case ActionRejected() || Conflict():
+      case ActionRejected() ||
+          Conflict() ||
+          LiveRefused() ||
+          LiveProtocolError():
         break; // Not raised by reads; the switch must be exhaustive.
     }
   }

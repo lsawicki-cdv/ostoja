@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 /// Runs [refresh] every 10 s while the app is resumed and the screen is the
-/// top route. After 3 consecutive errors it slows to 60 s until one succeeds.
+/// top route. After 3 consecutive errors, or while [slow], it runs every 60 s.
 ///
 /// Register it as a `RouteAware` with the app's `RouteObserver`, and call
 /// [bindLifecycle] once; tests call the `on*` methods directly. Polling starts
@@ -27,8 +27,18 @@ class PollController implements RouteAware {
   bool _disposed = false;
   int _failures = 0;
 
+  bool _slow = false;
+
+  /// True while pushed values keep the screen fresh: the cadence is 60 s.
+  /// Setting it false refreshes at once, if the poll is active.
+  set slow(bool value) {
+    if (_slow == value) return;
+    _slow = value;
+    if (!value) _startIfActive();
+  }
+
   Duration get interval =>
-      _failures >= _failuresBeforeBackoff ? _backoff : _normal;
+      _slow || _failures >= _failuresBeforeBackoff ? _backoff : _normal;
 
   bool get _active => _resumed && _top && _shown && !_disposed;
 

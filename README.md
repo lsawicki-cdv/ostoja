@@ -127,4 +127,15 @@ code, and decisions are recorded as ADRs in `docs/adr/`.
 
 ## License
 
-See [LICENSE](LICENSE).
+Ostoja is licensed under the GNU General Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later); the full text is in [LICENSE](LICENSE). The reasoning is in
+[ADR-0019](docs/adr/0019-gpl-3-licence-and-ported-supla-protocol.md).
+
+Credits to Supla (AC SOFTWARE SP. Z O.O.):
+
+- the protocol definitions ported for the live-updates codec come from `supla-core` (GPL-2.0-or-later), used here
+  under GPL-3.0-or-later;
+- `assets/certs/supla_org_ca.crt`, Supla's CA certificate, comes from `supla-android` (GPL-2.0-or-later).
+
+Dependencies (direct and transitive, checked in the pub cache) are under BSD-3-Clause, MIT or Apache-2.0 licences,
+and the Flutter SDK is BSD-3-Clause. All dependencies are under licences compatible with GPL-3.0.

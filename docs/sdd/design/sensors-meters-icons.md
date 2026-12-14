@@ -71,6 +71,9 @@ Non-goals:
 > `channelgroups_ea`.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018.
+>
+> Superseded by live-updates design §11 · 2026-12-10: REST v3 plus SRPC live values; the channel list polls every
+> 10 s, or 60 s while SRPC is connected and every listed channel is covered (live-updates design §5.5).
 
 ## 4. Options considered
 

@@ -27,7 +27,7 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
   `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
-  minutes).
+  minutes). They also enable the live SRPC test (see Safety rules).
 - `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a ten-scope token.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
@@ -52,9 +52,9 @@ The app (`apps/mobile/lib`) follows Clean Architecture (approach B, ADR-0005), w
 library beyond `ChangeNotifier`:
 
 - `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
-  by the channel's function, ADR-0007), the five domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
-  `ActionRejected`, `Conflict`) and the ports (`ChannelRepository`, whose `channelStates` takes the channels' functions,
-  `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
+  by the channel's function, ADR-0007), the seven domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
+  `ActionRejected`, `Conflict`, `LiveRefused`, `LiveProtocolError`) and the ports (`ChannelRepository`, whose
+  `channelStates` takes the channels' functions, `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token
   into a `CloudAccount` before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
   unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password. It checks
@@ -109,6 +109,22 @@ library beyond `ChangeNotifier`:
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
   random id kept in secure storage under `ostoja.installId`, which survives sign-out.
 
+Live updates (SRPC, ADR-0020 and ADR-0021): `SuplaSrpcClient` (`entry/adapters/srpc/`, with `srpc_frame.dart`,
+`srpc_values.dart` and `srpc_proto.dart`, a port of `supla-core`'s `proto.h`) implements `LiveRegistration` and
+`LiveChannelSource` over TLS on the account's cloud host, port 2016, trusting only the bundled `SUPLA.ORG CA`
+(`assets/certs/supla_org_ca.crt`; system roots are not loaded, the host name is still checked). The use cases are
+`RegisterLiveUpdates` (run once by the e-mail sign-in; a failure does not fail sign-in), `WatchLiveValues` and
+`ApplyLiveValues`. `SecureLiveIdentityStore` keeps the identity (host, e-mail, GUID, AuthKey) in secure storage under
+`ostoja.live.host`, `.email`, `.guid` and `.authKey`; `SignOut` clears it. `LiveController`
+(`entry/flutter/live_controller.dart`) keeps one subscription while the app is resumed and calls
+`ChannelListController.applyLive`; it reconnects with a back-off from 2 s, doubling to a 60 s cap. While SRPC is
+connected and every listed channel is covered it sets `PollController.slow`, so the list polls every 60 s instead of
+10 s. The covered functions are 130, 140, 300, 110, 950, 40, 42, 45 and 180; thermostats are not covered and keep
+polling. `OstojaApp` requires `liveIdentityStore`, `liveRegistrationFactory` and `liveSourceFactory`; `main.dart` loads
+the CA asset and builds both with one `SuplaSrpcClient.suplaContext`. A refused login (`LiveRefused`, e.g. the client
+app was deleted in the web UI) keeps SRPC off until sign-out and a new e-mail sign-in; only TLS and protocol failures
+retry after an app restart. `architecture_test.dart` also forbids `dart:io` in `domain/` and `use_cases/`.
+
 `test/unit/architecture_test.dart` enforces the layer rule: `domain/` and `use_cases/` may not import Flutter,
 `package:http` or `entry/`, and `domain/` may not import `use_cases/`.
 
@@ -137,6 +153,15 @@ It also serves the schedules: `GET /api/3/schedules` and `/schedules/{id}` (`inc
 The fixture `schedules.json` is hand-made, with fake-only keys `_past`, `_noFutureRun`, `_deviceDisabled` and
 `_putRejected`.
 `/_control/actions` also returns `{subject: 'schedule', id, action: 'ENABLE' or 'DISABLE'}`.
+
+With `srpc: true` (`bin/serve.dart --srpc`) the fake also serves SRPC over TLS on a free port, with certificates that
+`openssl` generates at start (`srpcCerts`; `openssl` is needed for the tests). `serve.dart` then prints `srpc: <port>`
+and `srpc-ca: <path>` lines. It registers clients (e-mail and password as for sign-in), accepts a login by GUID and
+AuthKey, sends the channel list, and pushes value changes as call 171; the real server pushes call 401 (value pack B)
+at protocol 23, and the client handles both. `start` also takes `srpcActivityTimeout`, `srpcUnregisteredTimeout` and
+`srpcRefusalHold`. Controls: `POST /_control/srpc/value` with `{channelId, state}` (merges the state and pushes it),
+`drop`, `refuse` with `{code}`, `registration` with `{open}` and `GET clients`; hooks `sendRawSrpc(callId)` and
+`srpcPingsReceived`. `just ux` starts the fake without `--srpc`, so the app polls there.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
@@ -169,6 +194,10 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `offline_access`, `state_webhook` and `mqtt_broker`; the app uses it only for `/api/3/oauth-personal-tokens` (GET,
   `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
   fake cloud refuses it elsewhere.
+- SRPC (native protocol): TLS on port 2016 of the account's cloud host, verified against Supla's own CA only. The
+  app registers as a client app with e-mail and password (register D) and then logs in by GUID and AuthKey; Supla sends
+  one e-mail per new client app, and client apps are not cleaned up (the user removes them in the web UI). The server
+  pushes value changes as call 401 at protocol 23.
 - Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
   `channelgroups_r`, `channelgroups_ea`, `schedules_r` and `schedules_rw` (ADR-0018, which supersedes ADR-0016). A token
   with eight scopes or fewer fails the start check.
@@ -209,6 +238,10 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 
 - The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
 - The live suite only lists scenes, groups and schedules: it never runs a scene, acts on a group or turns a schedule on or off.
+- The live SRPC test (`apps/mobile/test/live/supla_srpc_live_test.dart`) only reads: it sends no action and no
+  SET_VALUE. It needs `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` and keeps its identity in
+  `~/.config/ostoja-live-srpc.json` (mode 600); its first run registers one client app on the account, so Supla sends
+  one e-mail.
 - Never print or commit the token, the cloud host, channel captions or ids. Fixtures go through the sanitiser, and
   the token lives only in `~/.config/ostoja.env` (mode 600).
 - Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as
@@ -216,6 +249,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 
 ## Process and commits
 
+- Licence: GPL-3.0-or-later (ADR-0019), because `srpc_proto.dart` is ported from `supla-core`'s `proto.h` and the CA
+  asset comes from `supla-android`; `README.md` credits Supla.
 - Work follows the WizzDev SDD process (tier L1, `docs/sdd/psp.md`). Each feature's design, threats, plan and review
   are under `docs/sdd/<kind>/<feature>.md`, and ADRs are in `docs/adr/`. Approved artifacts and accepted ADRs are not
   rewritten; changes go through a new design revision, superseded notes or a new ADR.

@@ -20,6 +20,8 @@ The feature adds:
 
 There is no new trust boundary. The app still talks only to the account's cloud over HTTPS.
 
+> Superseded by live-updates design §11 · 2026-12-10: live-updates adds TLS to the account's cloud on port 2016.
+
 Threats named:
 
 - **(G1) A leaked token can do more.** A token taken from the phone, or from `~/.config/ostoja.env`, can now run any

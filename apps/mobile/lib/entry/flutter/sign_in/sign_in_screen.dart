@@ -127,7 +127,11 @@ class _SignInScreenState extends State<SignInScreen> {
           onChanged: _c.setServer,
         ),
       const SizedBox(height: 12),
-      if (host != null) Text('Your e-mail and password will be sent to $host.'),
+      if (host != null)
+        Text(
+          'Your e-mail and password will be sent to $host. For live updates, '
+          "your password is also sent once to your account's Supla server.",
+        ),
       const SizedBox(height: 8),
       FilledButton(
         onPressed: _c.canSignIn ? _signInWithPassword : null,

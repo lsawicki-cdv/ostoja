@@ -143,6 +143,221 @@ void main() {
 
   tearDown(() => controller.dispose());
 
+  group('applyLive', () {
+    Map<int, ({ChannelState state, bool online})> pushed(
+      bool on, {
+      bool online = true,
+    }) => {1: (state: SwitchState(on: on), online: online)};
+
+    test('with no change does not notify or bump the generation', () async {
+      await refresh();
+      var notified = 0;
+      controller.addListener(() => notified++);
+      final before = controller.channels;
+      controller.applyLive(pushed(true));
+      expect(notified, 0);
+      expect(identical(controller.channels, before), isTrue);
+    });
+
+    test(
+      'with a change replaces channels, keeps the banner, confirms',
+      () async {
+        await refresh();
+        repo.error = const NotReachable('x');
+        await refresh();
+        expect(controller.banner, isNotNull);
+        final banner = controller.banner;
+        var notified = 0;
+        controller.addListener(() => notified++);
+        controller.applyLive(pushed(false));
+        expect(notified, 1);
+        expect((controller.channels!.single.state as SwitchState).on, isFalse);
+        expect(controller.banner, banner);
+      },
+    );
+
+    test('an online change alone counts', () async {
+      await refresh();
+      controller.applyLive(pushed(true, online: false));
+      expect(controller.channels!.single.online, isFalse);
+    });
+
+    test('a poll that started before it drops its result', () async {
+      await refresh();
+      repo.gateRefreshes = true;
+      repo.states = {1: (state: const SwitchState(on: true), online: true)};
+      final polling = controller.poll.refreshNow();
+      await settle();
+      controller.applyLive(pushed(false));
+      repo.refreshes.single.complete();
+      await polling;
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    // Starts a poll, lets a push replace the list, then fails the poll.
+    Future<void> failedPollDroppedBy(
+      void Function() replace,
+      Object error,
+    ) async {
+      repo.gateRefreshes = true;
+      final polling = controller.poll.refreshNow();
+      await settle();
+      replace();
+      repo.error = error;
+      repo.refreshes.last.complete();
+      await polling;
+      await settle();
+    }
+
+    test('a poll dropped by a push still signs out on Unauthorized', () async {
+      await refresh();
+      await failedPollDroppedBy(
+        () => controller.applyLive(pushed(false)),
+        const Unauthorized('revoked'),
+      );
+      expect(unauthorized, ['revoked']);
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    test('a poll dropped by a push still counts NotReachable', () async {
+      await refresh();
+      var on = false;
+      for (var i = 0; i < 3; i++) {
+        expect(controller.poll.interval, const Duration(seconds: 10));
+        await failedPollDroppedBy(
+          () => controller.applyLive(pushed(on)),
+          const NotReachable('x'),
+        );
+        on = !on;
+      }
+      expect(controller.poll.interval, const Duration(seconds: 60));
+      expect(controller.banner, isNotNull);
+      // The last push (false) is kept.
+      expect((controller.channels!.single.state as SwitchState).on, isFalse);
+    });
+
+    test('a poll dropped by a reload with an error changes nothing', () async {
+      await refresh();
+      repo.gateLists = true;
+      repo.gateRefreshes = true;
+      final polling = controller.poll.refreshNow();
+      await settle();
+      final reloading = controller.reload();
+      await settle();
+      repo.lists.single.complete([channel(1, 5)]);
+      await reloading;
+      final kept = controller.channels;
+      repo.error = const Unauthorized('revoked');
+      repo.refreshes.single.complete();
+      await polling;
+      await settle();
+      expect(unauthorized, isEmpty);
+      expect(controller.banner, isNull);
+      expect(identical(controller.channels, kept), isTrue);
+      expect(controller.poll.interval, const Duration(seconds: 10));
+    });
+
+    test('a pushed state confirms a pending action', () async {
+      await refresh();
+      await controller.act(repo.channels.single, const TurnOff());
+      expect(controller.tracker.statusOf(1), PendingStatus.pending);
+      controller.applyLive(pushed(false));
+      expect(controller.tracker.statusOf(1), isNull);
+    });
+  });
+
+  group('pending after a push', () {
+    Channel of(int id, ChannelFunction f, ChannelState s) => Channel(
+      id: id,
+      caption: 'c$id',
+      location: const Location(id: 1, caption: 'Home'),
+      function: f,
+      state: s,
+      online: true,
+      actions: actionsFor(f),
+    );
+
+    const thermo = 4;
+    Map<int, ({ChannelState state, bool online})> climate(double t) => {
+      thermo: (state: ClimateState(temperature: t), online: true),
+    };
+
+    setUp(() async {
+      repo.channels = [
+        of(1, ChannelFunction.powerSwitch, const SwitchState(on: true)),
+        of(2, ChannelFunction.gate, const BinaryState(hi: true)),
+        of(
+          3,
+          ChannelFunction.rollerShutter,
+          const ShutterState(shutPercent: 0),
+        ),
+        of(
+          thermo,
+          ChannelFunction.thermometer,
+          const ClimateState(temperature: 20),
+        ),
+      ];
+      await refresh();
+      repo.gateRefreshes = true;
+    });
+
+    // Acts without waiting for the gated refresh that follows the 202.
+    Future<void> actOn(int id, ChannelAction action) async {
+      final channel = repo.channels.firstWhere((c) => c.id == id);
+      unawaited(controller.act(channel, action));
+      await settle();
+    }
+
+    test('a push without the channel leaves its pending action', () async {
+      await actOn(2, const Open());
+      await actOn(3, const Shut());
+      controller.applyLive(climate(21));
+      expect(controller.tracker.statusOf(2), PendingStatus.pending);
+      expect(controller.tracker.statusOf(3), PendingStatus.pending);
+    });
+
+    test('a push that carries the shutter confirms its Shut', () async {
+      await actOn(3, const Shut());
+      controller.applyLive({
+        3: (state: const ShutterState(shutPercent: 100), online: true),
+      });
+      expect(controller.tracker.statusOf(3), isNull);
+    });
+
+    test('an unchanged channel in a changed pack confirms itself', () async {
+      await actOn(3, const Shut());
+      controller.applyLive({
+        ...climate(21),
+        3: (state: const ShutterState(shutPercent: 0), online: true),
+      });
+      expect(controller.tracker.statusOf(3), isNull);
+    });
+
+    test('a poll dropped by a push still confirms, keeps the list', () async {
+      await actOn(3, const Shut());
+      controller.applyLive(climate(21));
+      final pushedList = controller.channels;
+      expect(controller.tracker.statusOf(3), PendingStatus.pending);
+      repo.refreshes.single.complete();
+      await settle();
+      expect(controller.tracker.statusOf(3), isNull);
+      expect(identical(controller.channels, pushedList), isTrue);
+    });
+
+    test('a poll dropped by a reload leaves the tracker alone', () async {
+      await actOn(1, const TurnOff());
+      repo.gateLists = true;
+      final reloading = controller.reload();
+      await settle();
+      repo.states = {1: (state: const SwitchState(on: false), online: true)};
+      repo.lists.single.complete([...repo.channels]);
+      await reloading;
+      repo.refreshes.single.complete();
+      await settle();
+      expect(controller.tracker.statusOf(1), PendingStatus.pending);
+    });
+  });
+
   test('a Conflict from an action sets no banner', () async {
     await refresh();
     repo.error = const Conflict('changed');
@@ -358,7 +573,7 @@ void main() {
         final poll = controller.poll.refreshNow();
         await settle();
         repo.channels = renamed('New');
-        repo.lists.single.complete(repo.channels);
+        repo.lists.single.complete([...repo.channels]);
         await write;
         final replaced = controller.channels;
         controller.tracker.start(1, const TurnOn(), afterGeneration: 0);
@@ -378,7 +593,7 @@ void main() {
       await settle();
       await refresh();
       repo.channels = renamed('New');
-      repo.lists.single.complete(repo.channels);
+      repo.lists.single.complete([...repo.channels]);
       await write;
       expect(controller.channels!.single.caption, 'New');
     });
