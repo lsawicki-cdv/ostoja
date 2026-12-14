@@ -48,7 +48,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
   - Steps: write the tests, then both classes (no `dart:io`, no `package:web`).
   - Done when: the tests pass and `architecture_test.dart` still passes.
 
-- [ ] **T2: `ProxyRoutingClient` and the `ostoja_proxy` dependency**
+- [x] **T2: `ProxyRoutingClient` and the `ostoja_proxy` dependency**
   - Traces: design §5.2 URL rewriting; §6 Architecture (dependency row); G2; threats W2
   - Files: `apps/mobile/pubspec.yaml` (`ostoja_proxy: {path: ../proxy}`), `pubspec.lock`,
     `apps/mobile/lib/entry/adapters/web/proxy_routing_client.dart`,

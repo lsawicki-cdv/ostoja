@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
   http: ^1.2.0
+  ostoja_proxy:
+    path: ../proxy
   path_provider: ^2.1.6
 
 dev_dependencies:
