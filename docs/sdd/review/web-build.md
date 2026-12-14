@@ -61,6 +61,15 @@ Reads: docs/sdd/plan/web-build.md
   - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
   - Files: apps/mobile/lib/entry/flutter/ui/layout.dart, apps/mobile/lib/entry/flutter/covers/cover_screen.dart, apps/mobile/lib/entry/flutter/lights/light_screen.dart, apps/mobile/lib/entry/flutter/thermostat/thermostat_screen.dart, apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart, apps/mobile/lib/entry/flutter/meters/meter_screen.dart, apps/mobile/lib/entry/flutter/history/history_screen.dart, apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart, apps/mobile/lib/entry/flutter/groups/group_list_screen.dart, apps/mobile/lib/entry/flutter/scenes/scene_list_screen.dart, apps/mobile/lib/entry/flutter/cloud_schedules/cloud_schedule_list_screen.dart, apps/mobile/test/widget/channel_list_screen_test.dart, apps/mobile/test/widget/group_list_screen_test.dart, apps/mobile/test/widget/scene_list_screen_test.dart, apps/mobile/test/widget/cloud_schedule_list_screen_test.dart, apps/mobile/test/widget/cover_screen_test.dart, apps/mobile/test/widget/light_screen_test.dart, apps/mobile/test/widget/thermostat_screen_test.dart, apps/mobile/test/widget/schedule_screen_test.dart, apps/mobile/test/widget/meter_screen_test.dart, apps/mobile/test/widget/history_screen_test.dart, apps/mobile/test/goldens/screens_golden_test.dart, apps/mobile/test/goldens/goldens/ci/home_wide.png
 
+- T9: `just web-fake` and the same-origin check
+  - Planned: step 2, a manual walk-through in Chrome with DevTools (e-mail sign-in, the four tabs, a channel screen, a
+    history chart, an emoji rename, sign-out, token sign-in, reload, a new tab, a window across 840 dp).
+  - Done: the engineer ran the walk-through on 2026-12-14 against `just web-fake` and reported "all look fine": no
+    CSP violation, no request to another origin. The CSP of design §5.7 and `index.html` stay unchanged. Step 1 (the
+    recipe) was checked by running it: the printed lines, `GET /` with the CSP, and a token request through the proxy
+    answered 200 by the fake cloud.
+  - Why: the walk-through is manual by design §8; no browser automation is available here.
+  - Files: `justfile`
 - T10: Docs
   - Planned: none
   - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss some of them.

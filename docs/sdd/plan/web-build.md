@@ -209,7 +209,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     the Schedules list and the six screens' bodies in `WideCap`; run `just goldens`.
   - Done when: `just check` is green; existing golden images are unchanged and only the new wide ones are added.
 
-- [ ] **T9: `just web-fake` and the same-origin check**
+- [x] **T9: `just web-fake` and the same-origin check**
   - Traces: design §5.9 Commands (`web-fake`); §8 Testing approach (same origin); §12 Assumptions; G1, G4; threats
     W1, W3, W4
   - Files: `justfile` (`web-fake`), `apps/mobile/web/index.html` (only if the check needs a CSP change),
