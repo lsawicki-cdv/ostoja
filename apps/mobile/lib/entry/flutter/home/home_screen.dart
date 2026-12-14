@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../poll_controller.dart';
+import '../ui/layout.dart';
 
 /// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar.
 /// Only the selected tab's poll runs. The caller owns the tabs and polls.
@@ -47,46 +48,63 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _selected = index);
   }
 
+  static const _destinations = [
+    (Icons.dashboard_outlined, Icons.dashboard, 'Channels'),
+    (Icons.workspaces_outlined, Icons.workspaces, 'Groups'),
+    (Icons.play_circle_outline, Icons.play_circle, 'Scenes'),
+    (Icons.schedule_outlined, Icons.schedule, 'Schedules'),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final wide = isWide(context);
+    final tabs = IndexedStack(
+      index: _selected,
+      // IndexedStack keeps hidden tabs' tickers (spinners) running.
+      children: [
+        for (final (i, tab) in [
+          widget.channels,
+          widget.groups,
+          widget.scenes,
+          widget.schedules,
+        ].indexed)
+          TickerMode(enabled: i == _selected, child: tab),
+      ],
+    );
+    if (wide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _selected,
+              onDestinationSelected: _select,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final (icon, selectedIcon, label) in _destinations)
+                  NavigationRailDestination(
+                    icon: Icon(icon),
+                    selectedIcon: Icon(selectedIcon),
+                    label: Text(label),
+                  ),
+              ],
+            ),
+            Expanded(child: tabs),
+          ],
+        ),
+      );
+    }
     return Scaffold(
-      body: IndexedStack(
-        index: _selected,
-        // IndexedStack keeps hidden tabs' tickers (spinners) running.
-        children: [
-          for (final (i, tab) in [
-            widget.channels,
-            widget.groups,
-            widget.scenes,
-            widget.schedules,
-          ].indexed)
-            TickerMode(enabled: i == _selected, child: tab),
-        ],
-      ),
+      body: tabs,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,
         onDestinationSelected: _select,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Channels',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.workspaces_outlined),
-            selectedIcon: Icon(Icons.workspaces),
-            label: 'Groups',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.play_circle_outline),
-            selectedIcon: Icon(Icons.play_circle),
-            label: 'Scenes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.schedule_outlined),
-            selectedIcon: Icon(Icons.schedule),
-            label: 'Schedules',
-          ),
+        destinations: [
+          for (final (icon, selectedIcon, label) in _destinations)
+            NavigationDestination(
+              icon: Icon(icon),
+              selectedIcon: Icon(selectedIcon),
+              label: label,
+            ),
         ],
       ),
     );

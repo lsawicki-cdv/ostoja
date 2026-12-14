@@ -167,7 +167,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     it is not expected to fail first.
   - Done when: `just check` and `just check-web` are green, and `just lint-ci` passes.
 
-- [ ] **T7: Wide layout: rail and column rule**
+- [x] **T7: Wide layout: rail and column rule**
   - Traces: design §5.8 Wide layout (`HomeScreen`, the column formula, `layout.dart`); G5; §10 (layout)
   - Files: `apps/mobile/lib/entry/flutter/ui/layout.dart` (`wideWindow = 840`, `minColumn = 240`, `sidePadding =
     16`, `gap = 8`, `maxContent = 720`, `isWide(BuildContext)`, `gridColumns({required bool wide, required double

@@ -49,6 +49,12 @@ Reads: docs/sdd/plan/web-build.md
   - Why: Roboto has no arrow glyph and the web's fallback-font fetch is same-origin and 404s (design §5.7), so the arrow rendered as an empty box; the wording also changes on Android.
   - Files: apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart, apps/mobile/lib/entry/adapters/web/browser_storage.dart and apps/mobile/test/web/browser_storage_test.dart (only `dart format` changes that `just check` requires; T6 had committed them unformatted)
 
+- T7: Wide layout (`layout.dart`, rail in `HomeScreen`)
+  - Planned: none
+  - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss all of them.
+  - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
+  - Files: apps/mobile/lib/entry/flutter/ui/layout.dart, apps/mobile/lib/entry/flutter/home/home_screen.dart, apps/mobile/test/unit/entry/layout_test.dart, apps/mobile/test/widget/home_screen_test.dart
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `MemoryHistoryStore.read` returns the stored list itself, so a caller could mutate the store (`FileHistoryStore` returns a fresh list), apps/mobile/lib/entry/adapters/web/memory_history_store.dart:17 — noted, not fixed: no caller mutates the list
@@ -72,6 +78,8 @@ Reads: docs/sdd/plan/web-build.md
 - T6 code review 2 · Minor 1 — `just check` formats only git-tracked Dart files (justfile:3), so a new untracked file escapes the format check until it is committed; this explains the unformatted T6 and T5 files — noted, not fixed: CI sees the files tracked; later implementers are told to `git add` or `dart format` new files before `just check`
 - T6 code review 2 · Minor 2 — one local `just check-web` run hung in headless Chrome (not reproduced); `.github/workflows/ci.yml` has no `timeout-minutes`, so a hang would hold the job for GitHub's 360-minute default — noted, not fixed: outside the plan; suggested `timeout-minutes: 20` on the CI job, left for the engineer
 - T6 code review 2 · Minor 3 — the format-only fixes in font_asset_test.dart and browser_storage are declared in review.md — noted
+- T7 code review 1 · Minor 1 — no test asserts that the rail shows its labels (`NavigationRailLabelType.all`), apps/mobile/test/widget/home_screen_test.dart — noted, not fixed: the setting is in home_screen.dart and `NavigationRail` supplies its own semantics
+- T7 code review 1 · Minor 2 — `gridColumns`, `minColumn`, `sidePadding`, `gap` and `maxContent` in apps/mobile/lib/entry/flutter/ui/layout.dart are used only by tests so far — noted, not fixed: T8 wires them into the lists, Schedules and channel screens
 
 ## Summary
 
