@@ -89,6 +89,7 @@ void main() {
     WidgetTester tester, {
     Uri? server,
     bool disposeController = true,
+    bool allowOtherServer = true,
   }) async {
     fakeSignIn = _fakeSignIn();
     controller = SignInController(
@@ -101,7 +102,12 @@ void main() {
     );
     if (disposeController) addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: SignInScreen(controller: controller)),
+      MaterialApp(
+        home: SignInScreen(
+          controller: controller,
+          allowOtherServer: allowOtherServer,
+        ),
+      ),
     );
   }
 
@@ -113,6 +119,19 @@ void main() {
   }
 
   Finder field(String label) => find.widgetWithText(TextField, label);
+
+  testWidgets('allowOtherServer false hides the "Other server" button', (
+    tester,
+  ) async {
+    await pumpEmail(tester, allowOtherServer: false);
+    expect(find.text('Server: cloud.supla.org'), findsOneWidget);
+    expect(find.text('Other server'), findsNothing);
+  });
+
+  testWidgets('"Other server" is offered by default', (tester) async {
+    await pumpEmail(tester);
+    expect(find.text('Other server'), findsOneWidget);
+  });
 
   testWidgets('the content sits in one card under the app name', (
     tester,

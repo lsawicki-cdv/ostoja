@@ -5,9 +5,16 @@ import '../../../use_cases/decode_cloud_account.dart';
 import 'sign_in_controller.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.controller});
+  const SignInScreen({
+    super.key,
+    required this.controller,
+    this.allowOtherServer = true,
+  });
 
   final SignInController controller;
+
+  /// False hides the "Other server" button.
+  final bool allowOtherServer;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -108,13 +115,14 @@ class _SignInScreenState extends State<SignInScreen> {
       const SizedBox(height: 12),
       if (!_c.otherServer) ...[
         Text('Server: ${_c.defaultSignInServer.host}'),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: _c.showOtherServer,
-            child: const Text('Other server'),
+        if (widget.allowOtherServer)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _c.showOtherServer,
+              child: const Text('Other server'),
+            ),
           ),
-        ),
       ] else
         TextField(
           controller: _server,

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
 import 'package:ostoja_mobile/domain/entities/channel_function.dart';
@@ -18,6 +20,7 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/access_token_store.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
+import 'package:ostoja_mobile/domain/repositories/password_sign_in.dart';
 import 'package:ostoja_mobile/domain/entities/live_event.dart';
 import 'package:ostoja_mobile/domain/entities/live_identity.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
@@ -25,6 +28,7 @@ import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
 import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
+import 'package:ostoja_mobile/entry/adapters/web/no_live_identity_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart'
     show requiredScopes;
@@ -227,25 +231,31 @@ void main() {
     liveSource = FakeLiveChannelSource();
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    bool live = true,
+    PasswordSignIn Function()? signInFactory,
+  }) async {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
-        liveIdentityStore: liveStore,
-        liveRegistrationFactory: FakeLiveRegistration.new,
-        liveSourceFactory: () => liveSource,
+        liveIdentityStore: live ? liveStore : NoLiveIdentityStore(),
+        liveRegistrationFactory: live ? FakeLiveRegistration.new : null,
+        liveSourceFactory: live ? () => liveSource : null,
         historyStoreFactory: () {
           final h = FakeHistoryStore();
           histories.add(h);
           return h;
         },
-        passwordSignInFactory: () => FakePasswordSignIn(
-          session: WebappSession(
-            baseUrl: Uri.parse('https://x.test'),
-            token: 't',
-          ),
-          token: 'unused',
-        ),
+        passwordSignInFactory:
+            signInFactory ??
+            () => FakePasswordSignIn(
+              session: WebappSession(
+                baseUrl: Uri.parse('https://x.test'),
+                token: 't',
+              ),
+              token: 'unused',
+            ),
         clientFactory: (a) {
           created.add(a);
           return (
@@ -288,6 +298,69 @@ void main() {
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
   }
+
+  appTest('without live factories an e-mail sign-in registers nothing', (
+    tester,
+  ) async {
+    final cloudUrl = base64.encode(utf8.encode('https://cloud.supla.org'));
+    final suplaAccount = CloudAccount(
+      baseUrl: Uri.parse('https://cloud.supla.org'),
+      token: 'FAKE-TOKEN-NOT-REAL.$cloudUrl',
+    );
+    final fake = FakePasswordSignIn(
+      session: WebappSession(baseUrl: suplaAccount.baseUrl, token: 't'),
+      token: suplaAccount.token,
+    );
+    await pump(tester, live: false, signInFactory: () => fake);
+    await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    final before = client.lists;
+    await tester.pump(const Duration(seconds: 10));
+    expect(client.lists, greaterThan(before));
+    expect(store.account, isNotNull);
+    expect(fake.calls, contains('createPersonalToken'));
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(store.account, isNull);
+    expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+  });
+
+  test('one live factory without the other fails an assertion', () {
+    OstojaApp build({bool registration = false, bool source = false}) =>
+        OstojaApp(
+          store: MemoryStore(),
+          liveIdentityStore: NoLiveIdentityStore(),
+          liveRegistrationFactory: registration
+              ? FakeLiveRegistration.new
+              : null,
+          liveSourceFactory: source ? FakeLiveChannelSource.new : null,
+          historyStoreFactory: FakeHistoryStore.new,
+          passwordSignInFactory: () => throw UnimplementedError(),
+          clientFactory: (_) => throw UnimplementedError(),
+        );
+    expect(() => build(registration: true), throwsAssertionError);
+    expect(() => build(source: true), throwsAssertionError);
+    expect(build, returnsNormally);
+  });
+
+  test(
+    'restClientFactoryWith sends requests through the given client',
+    () async {
+      final seen = <Uri>[];
+      final mock = MockClient((request) async {
+        seen.add(request.url);
+        return http.Response('{"scope":"channels_r"}', 200);
+      });
+      final built = restClientFactoryWith(() => mock)(account);
+      expect(await built.verifier.verify(account), {'channels_r'});
+      expect(seen.single.path, endsWith('/token-info'));
+      built.close();
+    },
+  );
 
   appTest('empty store opens sign-in', (tester) async {
     await pump(tester);
