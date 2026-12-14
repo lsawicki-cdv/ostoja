@@ -27,7 +27,7 @@ Goals:
   and token sign-in) works when served by `just proxy` and opened at `http://127.0.0.1:8080`.
 - **G2: every request through the proxy.** Each cloud request goes to `<page origin>/cloud/<host>/api/...`; the app's
   domain and use cases still see the account's real cloud URL.
-- **G3: nothing beyond the tab.** The token lives in the tab's session storage and the history in the page's
+- **G3: the token lasts as long as the tab.** The token lives in the tab's session storage and the history in the page's
   memory, so closing the tab ends both (a browser that restores tabs after a restart may bring the token back,
   5.3). The only thing kept longer is the install id, which is not secret.
 - **G4: one origin.** The page loads nothing from another origin and its Content-Security-Policy allows only
@@ -167,8 +167,9 @@ Lifetime, as browsers implement session storage:
 
 `entry/adapters/web/memory_history_store.dart` implements `HistoryStore` with a map per channel id, keeping the
 function with the samples. `read` returns null for an unknown channel or another function; `write` with an empty
-list deletes the channel's entry; `retain` drops other channels; `clear` empties the map and ignores later writes, as `FileHistoryStore` does. Sync, pruning and the
-30-day window stay in the use cases, so a chart opened in a new session downloads that channel's logs again.
+list deletes the channel's entry; `retain` drops other channels; `clear` empties the map and ignores later writes,
+as `FileHistoryStore` does. Sync, pruning and the 30-day window stay in the use cases, so a chart opened in a new
+session downloads that channel's logs again.
 
 ### 5.5 No live updates
 
@@ -198,10 +199,12 @@ token form takes any token, whose cloud then has to pass 5.2; a token for a clou
   shows no CSP violation.
 - `--no-web-resources-cdn` puts CanvasKit in the build. Roboto (regular, medium, bold) is bundled as the font family
   `Roboto` in `pubspec.yaml`, so the web engine does not fetch it.
-- For a character outside Roboto (an emoji in a caption) the engine looks for a fallback font. the engine configuration in
-  `index.html` sets `fontFallbackBaseUrl` to `/font-fallback/` on the page's own origin, which
-  the proxy answers with 404: the character shows as an empty box, and no request leaves the origin or breaks the
-  CSP.
+- For a character outside Roboto (an emoji in a caption) the engine looks for a fallback font. A custom
+  `web/flutter_bootstrap.js` template (Flutter's `{{flutter_js}}` and `{{flutter_build_config}}` placeholders, then
+  `_flutter.loader.load({config: {fontFallbackBaseUrl: '/font-fallback/'}})`) is built into a same-origin file, so
+  the setting needs no inline script and fits `script-src 'self'`. The proxy answers `/font-fallback/...` with 404:
+  the character shows as an empty box, and no request leaves the origin or breaks the CSP. `index.html` only loads
+  `flutter_bootstrap.js` with `<script src>`.
 
 ### 5.8 Wide layout
 
@@ -227,7 +230,8 @@ The rule applies to every platform, so an Android tablet or a phone in landscape
 - `just web`: `cd apps/mobile && flutter build web -t lib/main_web.dart --no-web-resources-cdn --release`.
 - `just check-web`: `just web`, then `cd apps/mobile && flutter test --platform chrome test/web`. CI runs it from
   `just ci`, with the JSON report in `apps/mobile/build/test-results/results-web.json` (so it does not overwrite
-  `just check`'s) converted to `junit-web.xml` and uploaded with the others. A plan task that changes web code runs it besides `just check`.
+  `just check`'s) converted to `junit-web.xml` and uploaded with the others. A plan task that changes web code runs
+  it besides `just check`.
 - `just web-fake`: builds the web app, starts the fake cloud with `--advertise-url https://fake.supla.org` and the
   proxy with `--web-dir apps/mobile/build/web --dev-upstream http://127.0.0.1:<fake port>`, prints the fake's e-mail,
   password and the proxy URL, and stops both on exit. The fake cloud is unchanged.
@@ -334,9 +338,10 @@ None.
 | docs/sdd/design/live-updates.md | 2. Goals and non-goals, G3 | "Each e-mail sign-in registers the install as a new Supla client app, with the password the user just typed" | stale | On Android; a web e-mail sign-in does not register (web-build §5.5) |
 | docs/sdd/design/live-updates.md | 5.2 | "`SignInController` calls it right after `SignInWithPassword` succeeds" | stale | Only when `OstojaApp` has the live factories; the web build has none (web-build §5.5) |
 | docs/sdd/design/live-updates.md | 5.5 Flutter: `LiveController` and polling | "`LiveController` …: one per signed-in session, created by `OstojaApp` next to the `ChannelListController`" | stale | Only when `OstojaApp` has the live factories (web-build §5.5) |
-| docs/sdd/design/ux-refresh.md | 2. Goals and non-goals, note | "the signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay" (with cloud-schedules' Schedules) | stale | Below 840 dp; from 840 dp a navigation rail with the same destinations replaces the bar (web-build §5.8) |
-| docs/sdd/design/ux-refresh.md | 5.3 | "a grid of `ChannelCard`s, two columns below 600 dp width and three from 600 dp" | contradiction | Two below 600 dp, three from 600 dp, and from 840 dp as many 240 dp columns as fit, 3 to 6 (web-build §5.8) |
-| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab screens." | stale | Below 840 dp; from 840 dp a `NavigationRail` with the same destinations replaces the bar (web-build §5.8) |
+| docs/sdd/threats/cloud-proxy.md | P5 | "**The browser keeping a token or channel data on disk.** … Covered by `Cache-Control: no-store` on every `/cloud/` answer" | stale | `no-store` covers the HTTP cache only; a browser that restores tabs keeps the web build's session storage, with the PAT, in the profile on disk (web-build §5.3, ADR-0023); the web-build threat model takes this over |
+| docs/sdd/design/ux-refresh.md | 2. Goals and non-goals, note | "the signed-in home has a navigation bar with Channels, Groups and Scenes; the push routes stay" (with cloud-schedules' Schedules) | stale | In a window narrower than 840 dp; in a window at least 840 dp wide a navigation rail with the same destinations replaces the bar (web-build §5.8) |
+| docs/sdd/design/ux-refresh.md | 5.3 | "a grid of `ChannelCard`s, two columns below 600 dp width and three from 600 dp" | contradiction | Two below 600 dp and three from 600 dp of list width, as today; in a window at least 840 dp wide, as many 240 dp columns as fit, 3 to 6 (web-build §5.8) |
+| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "It has a Material 3 `NavigationBar` with Channels, Groups and Scenes, and an `IndexedStack` of the three tab screens." | stale | In a window narrower than 840 dp; in a window at least 840 dp wide a `NavigationRail` with the same destinations replaces the bar (web-build §5.8) |
 
 ## 12. Assumptions
 
@@ -347,5 +352,5 @@ None.
 - `flutter test --platform chrome` runs on the CI runner's preinstalled Chrome.
 - Under dart2js the `on SocketException` and `on HandshakeException` clauses in `http_errors.dart` never match a
   browser error and do not throw (checked by the Chrome test in §8).
-- The engine's `fontFallbackBaseUrl` setting of Flutter 3.47.9 makes every fallback-font fetch go to the given
-  same-origin path.
+- The engine's `fontFallbackBaseUrl` setting of Flutter 3.47.9, passed by the custom `flutter_bootstrap.js`, makes
+  every fallback-font fetch go to the given same-origin path.

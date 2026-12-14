@@ -20,7 +20,8 @@ files (ADR-0009).
 - History is kept in memory only, behind the `HistoryStore` port; a new session downloads it again.
 - The page loads nothing from another origin: CanvasKit is built in (`--no-web-resources-cdn`) and Roboto is bundled.
   `index.html` sets a Content-Security-Policy that allows only `'self'` (plus what CanvasKit needs:
-  `'wasm-unsafe-eval'`, inline styles, `data:` and `blob:` images).
+  `'wasm-unsafe-eval'`, inline styles, `data:` and `blob:` images). No inline script: engine settings, such as a
+  same-origin font-fallback path, go in a custom `flutter_bootstrap.js`.
 - Live values over SRPC are not used: the web build does not register for SRPC and keeps no SRPC identity.
 - The Android build keeps ADR-0009 and ADR-0021 unchanged.
 
@@ -28,8 +29,8 @@ files (ADR-0009).
 
 - The user signs in again in each new tab; reloads keep the sign-in. An e-mail sign-in in a second tab deletes the
   first tab's PAT, which then signs out. A browser that restores tabs after a restart keeps session storage on disk
-  and restores the tab signed in. An e-mail sign-in sends the
-  password once, only to the sign-in server, and the lists poll.
+  and restores the tab signed in. An e-mail sign-in sends the password once, only to the sign-in server, and the
+  lists poll.
 - A PAT whose tab closed without sign-out stays on the account until the next e-mail sign-in in that browser
   deletes it, or until the user revokes it in the Supla web UI.
 - A script that runs in the page can still read the token while the session lasts; the CSP limits which scripts run
