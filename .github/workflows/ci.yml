@@ -28,6 +28,7 @@ jobs:
           path: |
             apps/mobile/build/test-results/junit.xml
             packages/supla_fake_cloud/build/test-results/junit.xml
+            apps/proxy/build/test-results/junit.xml
           if-no-files-found: warn
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         if: ${{ !cancelled() }}

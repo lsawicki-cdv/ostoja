@@ -1,0 +1,23 @@
+@startuml
+title cloud-proxy: one served file
+participant "Browser" as app
+participant "ProxyServer\n(entry/adapters)" as srv
+participant "RouteRequest\n(use_cases)" as route
+participant "StaticFiles\n(entry/adapters)" as files
+app -> srv : GET /main.dart.js
+srv -> route : method, raw path, Host, Origin
+alt Refuse(status, reason): Host or Origin, bad segment, method not GET or HEAD
+  route --> srv : Refuse(status, reason)
+  srv --> app : 400 / 403 / 405
+else ServeFile(relativePath)
+  route --> srv : ServeFile("main.dart.js")
+  srv -> files : read(relativePath)
+  alt no --web-dir, missing, or real path outside --web-dir
+    files --> srv : not found
+    srv --> app : 404
+  else
+    files --> srv : bytes, Content-Type by extension
+    srv --> app : 200, nosniff, no-referrer, X-Frame-Options DENY\n(index.html: Cache-Control no-cache)
+  end
+end
+@enduml

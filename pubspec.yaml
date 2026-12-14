@@ -6,4 +6,5 @@ environment:
 
 workspace:
   - apps/mobile
+  - apps/proxy
   - packages/supla_fake_cloud

@@ -9,15 +9,17 @@ integration (`docs/roadmap.md`). Environment setup is in `docs/development-setup
 ## Commands
 
 All entry points are in the root `justfile` (ADR-0001). Flutter's version is pinned in `.flutter-version`; the root
-`pubspec.yaml` is a Dart workspace over `apps/mobile` and `packages/supla_fake_cloud`, with a single root
+`pubspec.yaml` is a Dart workspace over `apps/mobile`, `apps/proxy` and `packages/supla_fake_cloud`, with a single root
 `pubspec.lock` (committed).
 
 - `just check`: format check of git-tracked Dart files, `flutter analyze`, `just lint-ci`, then the app's unit, widget,
-  golden and integration tests and the fake-cloud package tests. Run it before every commit; CI runs the same via
-  `just ci`.
+  golden and integration tests, the fake-cloud package tests and the proxy's (format, analyse and test). Run it before
+  every commit; CI runs the same via `just ci`.
 - `just goldens`: regenerates the golden images in `apps/mobile/test/goldens/` (alchemist, ADR-0011); commit them with
   the change. `just check` runs them too, with `TZ=Europe/Warsaw`. Goldens use only in-memory fakes with made-up data,
   never the fake cloud or its fixtures (`golden_fixture_guard_test.dart` enforces it).
+- `just proxy`: runs the local web proxy (`apps/proxy`) on `127.0.0.1:8080`, serving `apps/mobile/build/web`. Extra
+  flags: `dart run apps/proxy/bin/proxy.dart --port <p> --web-dir <dir> --dev-upstream <url>`.
 - `just ux`: Patrol suite on a running emulator against a freshly started fake cloud. Needs `just setup-patrol` once.
   CI does not run it (`ux.yml` is manual only, ADR-0006); run it before merging and put the result in the PR. It
   parses the e-mail and password that `serve.dart` prints and passes them as `FAKE_CLOUD_EMAIL` and
@@ -27,7 +29,8 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
   `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
-  minutes). They also enable the live SRPC test (see Safety rules).
+  minutes). They also enable the live SRPC test (see Safety rules). `just live` also runs the proxy's live test
+  (`apps/proxy/test/live`), one read-only `GET /api/3/token-info` through the proxy.
 - `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a ten-scope token.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
@@ -110,6 +113,22 @@ library beyond `ChangeNotifier`:
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
   random id kept in secure storage under `ostoja.installId`, which survives sign-out.
+
+Web proxy (`apps/proxy`, ADR-0022; design `docs/sdd/design/cloud-proxy.md`): a plain Dart program (no dependencies
+beyond the SDK) that lets the web build talk to Supla Cloud, whose hosted cloud sends CORS headers only to its own web
+hosts. It listens on `127.0.0.1` only and refuses a `Host` or `Origin` that is not loopback. `/cloud/<host>/api/...`
+is forwarded to `https://<host>/api/...` when `<host>` is `cloud.supla.org` or a valid `*.supla.org` name (the
+allow-list, `CloudHostRule`); only GET, POST, PUT, PATCH and DELETE pass, only `Authorization`, `Content-Type` and
+`Accept` go upstream, redirects are not followed (3xx becomes 502) and bodies are capped at 1 MiB. Every `/cloud/`
+answer carries `Cache-Control: no-store`, and nothing is logged per request. Any other path is a static file from
+`--web-dir` (GET and HEAD, symbolic links may not leave the directory; `just proxy` passes the web build's directory).
+`--dev-upstream http://127.0.0.1:<port>` (or `localhost`) sends every forwarded request to the fake cloud instead and
+prints `dev-upstream:`. Start lines: `listening: http://127.0.0.1:<port>`, `serving: <dir>`. Exit codes: 64 for a
+refused argument, 1 when `--web-dir` does not exist ("web dir not found") or the port cannot be bound. Layers as in
+the app: `domain/` (`CloudHostRule`, `ProxyRoute`) and `use_cases/` (`RouteRequest`) import no `dart:io`
+(`architecture_test.dart`). `ProxyServer` gets `req.uri.path` already normalised by `dart:io` (dot segments removed,
+`%2e` decoded), writes `/cloud/` answers on the detached socket with a hand-written head, and ends bodies by closing
+the connection (no chunk framing), so a cut answer looks complete to the client.
 
 Live updates (SRPC, ADR-0020 and ADR-0021): `SuplaSrpcClient` (`entry/adapters/srpc/`, with `srpc_frame.dart`,
 `srpc_values.dart` and `srpc_proto.dart`, a port of `supla-core`'s `proto.h`) implements `LiveRegistration` and

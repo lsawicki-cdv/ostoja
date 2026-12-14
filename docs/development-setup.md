@@ -187,7 +187,23 @@ need no token.
    The file then holds your account password, so keep it at mode 600. Three wrong passwords lock e-mail sign-in for
    20 minutes.
 
-## 9. Verify
+## 9. Web proxy
+
+A browser cannot call Supla Cloud directly (CORS), so the web build goes through the local proxy in `apps/proxy`
+(ADR-0022). It needs only the Dart SDK that Flutter brings.
+
+```bash
+just proxy                 # serves apps/mobile/build/web on http://127.0.0.1:8080
+```
+
+Build the web app first (the `web-build` package); if `apps/mobile/build/web` does not exist the proxy stops with
+"web dir not found". Open `http://127.0.0.1:8080` (or `http://localhost:8080`; any other host name is refused).
+For another port or directory run `dart run apps/proxy/bin/proxy.dart --port <p> --web-dir <dir>`. To try the web
+build against the fake cloud, start `packages/supla_fake_cloud/bin/serve.dart` and add
+`--dev-upstream http://127.0.0.1:<fake port>`; no Supla host is contacted then. `just check` tests the proxy and
+`just live` adds one read-only live request through it.
+
+## 10. Verify
 
 ```bash
 groups | grep -qw kvm && echo "kvm ok"
