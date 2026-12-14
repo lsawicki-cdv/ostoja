@@ -82,6 +82,7 @@ Channel thermostat({
   ThermostatMode? mode = ThermostatMode.heat,
   bool? scheduleRunning = false,
   bool temporaryChange = false,
+  bool? heating,
   Set<ActionKind>? actions,
   WeeklySchedule? schedule,
 }) => Channel(
@@ -95,6 +96,7 @@ Channel thermostat({
     mode: mode,
     scheduleRunning: scheduleRunning,
     temporaryChange: temporaryChange,
+    heating: heating,
   ),
   online: online,
   actions: actions ?? actionsFor(ChannelFunction.thermostat),
@@ -196,8 +198,8 @@ void main() {
     expect(find.text('Current —'), findsOneWidget);
   });
 
-  screenTest('stepper moves by 0.5 within the range', (tester) async {
-    await pump(tester, thermostat(target: 24.5));
+  screenTest('stepper moves by 0.1 within the range', (tester) async {
+    await pump(tester, thermostat(target: 24.9));
     await tester.tap(plus);
     await tester.pump();
     expect(find.text('Target 25.0 °C'), findsOneWidget);
@@ -205,7 +207,7 @@ void main() {
     expect(tester.widget<IconButton>(plus).onPressed, isNull);
     await tester.tap(minus);
     await tester.pump();
-    expect(find.text('Target 24.5 °C'), findsOneWidget);
+    expect(find.text('Target 24.9 °C'), findsOneWidget);
   });
 
   screenTest('stepper stops at the range minimum', (tester) async {
@@ -216,7 +218,7 @@ void main() {
   screenTest('stepper uses 5 to 30 °C without a range', (tester) async {
     await pump(tester, thermostat(target: 5.0, range: null));
     expect(tester.widget<IconButton>(minus).onPressed, isNull);
-    for (var i = 0; i < 50; i++) {
+    for (var i = 0; i < 250; i++) {
       await tester.tap(plus);
       await tester.pump();
     }
@@ -235,7 +237,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     final sent = repo.executed.single;
     expect(sent.$1, 7);
-    expect((sent.$2 as SetTemperature).celsius, 21.5);
+    expect((sent.$2 as SetTemperature).celsius, 21.1);
     expect(tracker.statusOf(7), PendingStatus.pending);
     expect(find.text('pending'), findsOneWidget);
   });
@@ -294,13 +296,22 @@ void main() {
     await tester.pump();
     await tester.tap(confirm);
     await tester.pump();
-    expect(spy.calls, [(7, 21.5)]);
+    expect(spy.calls, [(7, 21.1)]);
     expect(repo.executed, isEmpty);
   });
 
-  screenTest('snaps the starting value to the 0.5 grid', (tester) async {
+  screenTest('a reported target on the 0.1 grid shows as is', (tester) async {
     await pump(tester, thermostat(target: 21.3));
-    expect(find.text('Target 21.5 °C'), findsOneWidget);
+    expect(find.text('Target 21.3 °C'), findsOneWidget);
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+  });
+
+  screenTest('a reported target off the 0.1 grid rounds and enables confirm', (
+    tester,
+  ) async {
+    await pump(tester, thermostat(target: 21.37));
+    expect(find.text('Target 21.4 °C'), findsOneWidget);
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
   });
 
   screenTest('a start beyond the range snaps inside it', (tester) async {
@@ -310,7 +321,7 @@ void main() {
   });
 
   screenTest('the last step clamps to an off-grid maximum', (tester) async {
-    await pump(tester, thermostat(target: 24.5, range: (min: 10.0, max: 24.8)));
+    await pump(tester, thermostat(target: 24.7, range: (min: 10.0, max: 24.8)));
     await tester.tap(plus);
     await tester.pump();
     expect(find.text('Target 24.8 °C'), findsOneWidget);
@@ -318,7 +329,7 @@ void main() {
   });
 
   screenTest('the last step clamps to an off-grid minimum', (tester) async {
-    await pump(tester, thermostat(target: 10.5, range: (min: 10.2, max: 25.0)));
+    await pump(tester, thermostat(target: 10.3, range: (min: 10.2, max: 25.0)));
     await tester.tap(minus);
     await tester.pump();
     expect(find.text('Target 10.2 °C'), findsOneWidget);
@@ -331,7 +342,7 @@ void main() {
     await pump(tester, thermostat());
     await tester.tap(plus);
     await tester.pump();
-    expect(find.text('Target 21.5 °C'), findsOneWidget);
+    expect(find.text('Target 21.1 °C'), findsOneWidget);
     repo.channels = [thermostat(target: 18.0)];
     await tester.pump(const Duration(seconds: 10));
     await tester.pump();
@@ -402,6 +413,16 @@ void main() {
 
   screenTest('shows the state line', (tester) async {
     await pump(tester, thermostat());
+    expect(stateLine(tester), 'Manual');
+  });
+
+  screenTest('the state line adds the word while online', (tester) async {
+    await pump(tester, thermostat(heating: true));
+    expect(stateLine(tester), 'Manual · heating');
+  });
+
+  screenTest('the state line has no word while offline', (tester) async {
+    await pump(tester, thermostat(heating: true, online: false));
     expect(stateLine(tester), 'Manual');
   });
 
@@ -528,7 +549,7 @@ void main() {
     await tester.pump();
     await tester.tap(confirm);
     await tester.pump();
-    expect((repo.executed.single.$2 as SetTemperature).celsius, 21.5);
+    expect((repo.executed.single.$2 as SetTemperature).celsius, 21.1);
   });
 
   screenTest('an action error shows for the switch', (tester) async {
@@ -653,15 +674,15 @@ void main() {
       expect(tester.widget<FilledButton>(targets).onPressed, isNull);
     });
 
-    screenTest('rows step by 0.5 within the range', (tester) async {
+    screenTest('rows step by 0.1 within the range', (tester) async {
       await pump(tester, heatCool(heat: 10.0, cool: 25.0));
       expect(enabled(tester, 'heat-down'), isFalse);
       expect(enabled(tester, 'cool-up'), isFalse);
       await tester.tap(k('heat-up'));
       await tester.tap(k('cool-down'));
       await tester.pump();
-      expect(find.text('Heat 10.5 °C'), findsOneWidget);
-      expect(find.text('Cool 24.5 °C'), findsOneWidget);
+      expect(find.text('Heat 10.1 °C'), findsOneWidget);
+      expect(find.text('Cool 24.9 °C'), findsOneWidget);
     });
 
     screenTest('a null target shows no target set and cannot step', (
@@ -683,7 +704,7 @@ void main() {
       await tester.pump();
       final sent = repo.executed.single.$2 as SetTemperatures;
       expect(sent.heat, isNull);
-      expect(sent.cool, 24.5);
+      expect(sent.cool, 24.1);
       expect(tracker.statusOf(8), PendingStatus.pending);
     });
 
@@ -695,8 +716,8 @@ void main() {
       await tester.tap(targets);
       await tester.pump();
       final sent = repo.executed.single.$2 as SetTemperatures;
-      expect(sent.heat, 19.5);
-      expect(sent.cool, 24.5);
+      expect(sent.heat, 19.9);
+      expect(sent.cool, 24.1);
     });
 
     screenTest('confirm is disabled while offline', (tester) async {
@@ -712,13 +733,16 @@ void main() {
       expect(find.textContaining('Heat must be at least'), findsNothing);
       await tester.tap(k('heat-up'));
       await tester.pump();
-      expect(find.text('Heat 20.5 °C'), findsOneWidget);
+      expect(find.text('Heat 20.1 °C'), findsOneWidget);
+      for (var i = 0; i < 9; i++) {
+        await tester.tap(k('heat-up'));
+        await tester.pump();
+      }
+      expect(find.text('Heat 21.0 °C'), findsOneWidget);
       expect(
         find.text('Heat must be at least 2.0 °C below cool'),
         findsNothing,
       );
-      await tester.tap(k('heat-up'));
-      await tester.pump();
       await tester.tap(k('heat-up'));
       await tester.pump();
       expect(
@@ -755,7 +779,7 @@ void main() {
       repo.channels = [heatCool(heat: 20.0, cool: 22.0)];
       await controller.poll.refreshNow();
       await tester.pump();
-      expect(find.text('Heat 20.5 °C'), findsOneWidget);
+      expect(find.text('Heat 20.1 °C'), findsOneWidget);
       expect(find.text('Cool 22.0 °C'), findsOneWidget);
     });
   });

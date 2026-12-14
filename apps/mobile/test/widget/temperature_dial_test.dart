@@ -84,7 +84,7 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  testWidgets('is a slider with value and 0.5 degree actions', (tester) async {
+  testWidgets('is a slider with value and 0.1 degree actions', (tester) async {
     final handle = tester.ensureSemantics();
     final calls = <double>[];
     await tester.pumpWidget(_dial(calls: calls));
@@ -92,8 +92,8 @@ void main() {
     final data = node.getSemanticsData();
     expect(data.flagsCollection.isSlider, isTrue);
     expect(data.value, 'Target 21.0 °C');
-    expect(data.increasedValue, 'Target 21.5 °C');
-    expect(data.decreasedValue, 'Target 20.5 °C');
+    expect(data.increasedValue, 'Target 21.1 °C');
+    expect(data.decreasedValue, 'Target 20.9 °C');
     tester.semantics.performAction(
       find.semantics.byValue('Target 21.0 °C'),
       SemanticsAction.increase,
@@ -102,7 +102,7 @@ void main() {
       find.semantics.byValue('Target 21.0 °C'),
       SemanticsAction.decrease,
     );
-    expect(calls, [21.5, 20.5]);
+    expect(calls, [21.1, 20.9]);
     handle.dispose();
   });
 

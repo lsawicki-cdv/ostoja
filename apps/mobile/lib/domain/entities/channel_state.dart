@@ -99,6 +99,8 @@ final class ThermostatState extends ChannelState {
     this.scheduleRunning,
     this.temporaryChange = false,
     this.targetCool,
+    this.heating,
+    this.cooling,
     super.batteryLevel,
   });
 
@@ -108,6 +110,18 @@ final class ThermostatState extends ChannelState {
   final bool? scheduleRunning;
   final bool temporaryChange;
   final double? targetCool;
+
+  /// The cloud's flags; null when the key is missing.
+  final bool? heating;
+  final bool? cooling;
+
+  /// What the device is doing now; heating wins, null when off or unknown.
+  ThermostatActivity? get activity {
+    if (isOn != true) return null;
+    if (heating == true) return ThermostatActivity.heating;
+    if (cooling == true) return ThermostatActivity.cooling;
+    return null;
+  }
 
   /// Null when [mode] is unknown; false for off and not set.
   bool? get isOn => switch (mode) {
@@ -124,9 +138,13 @@ final class ThermostatState extends ChannelState {
     scheduleRunning,
     temporaryChange,
     targetCool,
+    heating,
+    cooling,
     batteryLevel,
   ];
 }
+
+enum ThermostatActivity { heating, cooling }
 
 final class ClimateState extends ChannelState {
   const ClimateState({this.temperature, this.humidity, super.batteryLevel});

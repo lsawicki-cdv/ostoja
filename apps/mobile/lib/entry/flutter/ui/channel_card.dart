@@ -148,11 +148,28 @@ class ChannelCard extends StatelessWidget {
     };
     final valueColor = c.online ? onColor : scheme.onSurfaceVariant;
     final secondary = cardSecondary(c);
+    final activity = c.online && c.state is ThermostatState
+        ? (c.state as ThermostatState).activity
+        : null;
+    final valueStyle = theme.textTheme.headlineSmall?.copyWith(
+      color: valueColor,
+    );
     final onTap = _onTap;
     return Card(
       key: Key('channel-card-${c.id}'),
       color: color,
       margin: EdgeInsets.zero,
+      shape: activity == null
+          ? null
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                width: 2,
+                color: activity == ThermostatActivity.heating
+                    ? heatingAccent
+                    : coolingAccent,
+              ),
+            ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -191,7 +208,9 @@ class ChannelCard extends StatelessWidget {
                   onTap: onTap,
                   onLongPress: onLongPress,
                   hint: onLongPress == null ? null : 'Rename',
-                  label: '${c.caption}, ${tileValueText(c)}',
+                  label:
+                      '${c.caption}, ${tileValueText(c)}'
+                      '${activity == null ? '' : ', ${thermostatActivityWord(activity)}'}',
                   excludeSemantics: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,12 +220,21 @@ class ChannelCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Text(
-                        cardPrimary(c),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: valueColor,
+                      if (activity == null)
+                        Text(cardPrimary(c), style: valueStyle)
+                      else
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(cardPrimary(c), style: valueStyle),
+                            Icon(
+                              activity == ThermostatActivity.heating
+                                  ? Icons.local_fire_department
+                                  : Icons.ac_unit,
+                              color: valueColor,
+                            ),
+                          ],
                         ),
-                      ),
                       if (secondary != null)
                         Text(
                           secondary,

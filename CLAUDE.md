@@ -95,8 +95,10 @@ library beyond `ChangeNotifier`:
   away. The user confirms the sign-in server, not the account's cloud.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
   colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
-  humidity-and-temperature and thermostat cards by the measured temperature. `ChannelCard` is the list's card,
-  `TemperatureDial` is the thermostat's target dial,
+  humidity-and-temperature and thermostat cards by the measured temperature; a thermostat card also shows a flame or snowflake icon and a red or blue border while
+  `ThermostatState.activity` (`heating` or `cooling`, from the flags and the mode; heating wins) is set.
+  `ChannelCard` is the list's card, `TemperatureDial` is the thermostat's target dial (`stepTemperature` steps 0.1 °C,
+  `dialSnapStep` is the 0.5 °C drag snap),
   and the `ChannelScreenState` mixin gives a channel screen its `channel` and the `onTopRoute` call.
 - History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate cards and from
   the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support
@@ -219,7 +221,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   (nullable) target. Thermostats (420, 422) also take `TURN_ON`/`TURN_OFF`, `SWITCH_TO_PROGRAM_MODE` and
   `SWITCH_TO_MANUAL_MODE`; the 422 takes `HVAC_SET_TEMPERATURES` (`temperatureHeat`,
   `temperatureCool`; heat at most cool minus `config.temperatureConstraints.heatCoolOffsetMin`). State keys: `mode`,
-  `manual`, `weeklyScheduleTemporalOverride`, `temperatureCool`.
+  `manual`, `weeklyScheduleTemporalOverride`, `temperatureCool`, `heating` and `cooling` (HVAC flags, raw, absent
+  offline). The cloud rounds setpoints to 0.01 °C with no step check; the app steps 0.1 °C and the dial drags 0.5 °C.
   `config.weeklySchedule` has 672 quarters from Monday (0 off, else a `programSettings` key).
 - `GET /channels/{id}/measurement-logs?afterTimestamp=&order=ASC&limit=10000` returns rows with `date_timestamp`.
   Temperature and humidity rows carry `temperature`/`humidity`; electricity meters give `phase1_fae`..`phase3_fae` in

@@ -1454,11 +1454,50 @@ void main() {
         );
       });
 
+      test('thermostat heating and cooling flags', () async {
+        for (final f in [
+          ChannelFunction.thermostat,
+          ChannelFunction.thermostatHeatCool,
+        ]) {
+          expect(
+            await parsed(f, '{"heating":true,"cooling":false}'),
+            isA<ThermostatState>()
+                .having((s) => s.heating, 'heating', isTrue)
+                .having((s) => s.cooling, 'cooling', isFalse),
+          );
+          expect(
+            await parsed(f, '{"heating":false,"cooling":true}'),
+            isA<ThermostatState>()
+                .having((s) => s.heating, 'heating', isFalse)
+                .having((s) => s.cooling, 'cooling', isTrue),
+          );
+          for (final body in ['{}', '{"heating":null,"cooling":null}']) {
+            expect(
+              await parsed(f, body),
+              isA<ThermostatState>()
+                  .having((s) => s.heating, 'heating', isNull)
+                  .having((s) => s.cooling, 'cooling', isNull),
+              reason: body,
+            );
+          }
+        }
+        expect(
+          await parsed(ChannelFunction.thermostat, '{"connected":false}'),
+          isA<ThermostatState>()
+              .having((s) => s.heating, 'heating', isNull)
+              .having((s) => s.cooling, 'cooling', isNull),
+        );
+      });
+
       test('thermostat wrong types are ServerError', () {
         for (final body in [
           '{"mode":1}',
           '{"manual":"yes"}',
           '{"weeklyScheduleTemporalOverride":"yes"}',
+          '{"heating":"true"}',
+          '{"heating":1}',
+          '{"cooling":"true"}',
+          '{"cooling":1}',
           '{"temperatureMain":"a"}',
         ]) {
           expect(

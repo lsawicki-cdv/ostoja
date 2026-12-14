@@ -198,23 +198,32 @@ Future<Map<int, ({ChannelState state, bool online})>> _firstFullSet(
 
 const _temperatureEpsilon = 0.002;
 
-/// Names of the §5.4 fields where [live] and [rest] differ.
+/// The §5.4 fields where [live] and [rest] differ, each with both values
+/// (`temperature rest=null srpc=18.9`). Only values: no id or caption.
 List<String> _differences(ChannelState live, ChannelState rest) {
   bool near(double? a, double? b) =>
       a == null || b == null ? a == b : (a - b).abs() <= _temperatureEpsilon;
+  String diff(String field, Object? srpc, Object? restValue) =>
+      '$field rest=$restValue srpc=$srpc';
   return switch ((live, rest)) {
-    (final SwitchState a, final SwitchState b) => [if (a.on != b.on) 'on'],
+    (final SwitchState a, final SwitchState b) => [
+      if (a.on != b.on) diff('on', a.on, b.on),
+    ],
     (final ShutterState a, final ShutterState b) => [
-      if (a.shutPercent != b.shutPercent) 'shutPercent',
+      if (a.shutPercent != b.shutPercent)
+        diff('shutPercent', a.shutPercent, b.shutPercent),
     ],
     (final ClimateState a, final ClimateState b) => [
-      if (!near(a.temperature, b.temperature)) 'temperature',
-      if (!near(a.humidity, b.humidity)) 'humidity',
+      if (!near(a.temperature, b.temperature))
+        diff('temperature', a.temperature, b.temperature),
+      if (!near(a.humidity, b.humidity))
+        diff('humidity', a.humidity, b.humidity),
     ],
     (final LightState a, final LightState b) => [
-      if (a.on != b.on) 'on',
-      if (a.brightness != b.brightness) 'brightness',
+      if (a.on != b.on) diff('on', a.on, b.on),
+      if (a.brightness != b.brightness)
+        diff('brightness', a.brightness, b.brightness),
     ],
-    _ => ['kind'],
+    _ => ['kind rest=${rest.runtimeType} srpc=${live.runtimeType}'],
   };
 }

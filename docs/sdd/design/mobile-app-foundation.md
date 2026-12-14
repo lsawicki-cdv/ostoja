@@ -337,6 +337,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 >
 > Superseded by live-updates plan T23 · 2026-12-10: after an action the cadence returns to 10 s, or 60 s while SRPC is
 > connected and every channel is covered.
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: the − and + buttons step 0.1 °C and dragging the
+> dial snaps to 0.5 °C, within the same range (thermostat-refinements design §5.5).
 
 ### 5.4 Fake Supla Cloud (`packages/supla_fake_cloud`)
 

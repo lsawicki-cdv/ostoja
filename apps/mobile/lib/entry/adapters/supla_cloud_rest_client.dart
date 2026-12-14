@@ -784,6 +784,8 @@ class SuplaCloudRestClient
       mode: _modes[s['mode'] as String?],
       scheduleRunning: manual == null ? null : !manual,
       temporaryChange: s['weeklyScheduleTemporalOverride'] as bool? ?? false,
+      heating: s['heating'] as bool?,
+      cooling: s['cooling'] as bool?,
       targetCool: function == ChannelFunction.thermostatHeatCool
           ? (s['temperatureCool'] as num?)?.toDouble()
           : null,

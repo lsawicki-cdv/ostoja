@@ -414,7 +414,7 @@ class _Stepper extends StatelessWidget {
 
   double _step(double delta) {
     final hi = math.max(min, max);
-    return (value + delta).clamp(min, hi);
+    return stepTemperature(value, delta, min, hi);
   }
 
   @override

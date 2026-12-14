@@ -44,7 +44,7 @@ void main() {
   test('snapTemperature clamps to the range', () {
     expect(snapTemperature(2, range), 5);
     expect(snapTemperature(40, range), 30);
-    expect(snapTemperature(20.26, range), 20.5);
+    expect(snapTemperature(20.26, range), 20.3);
   });
 
   test('an empty range maps to its start without NaN', () {
@@ -54,13 +54,52 @@ void main() {
     expect(dialTemperature(start + sweep / 2, flat), 20);
   });
 
-  test('a range off the 0.5 grid snaps and clamps at both ends', () {
-    const odd = (min: 10.5, max: 24.0);
-    expect(snapTemperature(10.2, odd), 10.5);
-    expect(snapTemperature(10.8, odd), 11);
-    expect(snapTemperature(23.8, odd), 24);
-    expect(snapTemperature(24.3, odd), 24);
-    expect(dialTemperature(start, odd), 10.5);
-    expect(dialTemperature(start + sweep, odd), 24);
+  test(
+    'a range off the 0.5 grid snaps with the drag step and clamps at both ends',
+    () {
+      const odd = (min: 10.5, max: 24.0);
+      expect(snapTemperature(10.2, odd, step: 0.5), 10.5);
+      expect(snapTemperature(10.8, odd, step: 0.5), 11);
+      expect(snapTemperature(23.8, odd, step: 0.5), 24);
+      expect(snapTemperature(24.3, odd), 24);
+      expect(dialTemperature(start, odd), 10.5);
+      expect(dialTemperature(start + sweep, odd), 24);
+    },
+  );
+
+  test('snapTemperature with 0.1 rounds to tenths without binary noise', () {
+    for (var i = 0; i <= 2500; i++) {
+      final v = snapTemperature(5 + i * 0.01, range, step: 0.1);
+      final text = v.toString();
+      expect(text.contains('.') ? text.split('.')[1].length : 0, lessThan(2));
+      expect(v, inInclusiveRange(5, 30));
+    }
+    expect(snapTemperature(21.37, range, step: 0.1), 21.4);
+    expect(snapTemperature(2, range, step: 0.1), 5);
+    expect(snapTemperature(40, range, step: 0.1), 30);
+  });
+
+  test('snapTemperature with 0.5 rounds to halves', () {
+    expect(snapTemperature(20.26, range, step: 0.5), 20.5);
+    expect(snapTemperature(20.24, range, step: 0.5), 20);
+  });
+
+  test('temperatureStep is 0.1', () {
+    expect(temperatureStep, 0.1);
+  });
+
+  test('stepTemperature moves by delta onto the 0.1 grid', () {
+    expect(stepTemperature(21.0, 0.1, 5, 30), 21.1);
+    expect(stepTemperature(21.37, 0.1, 5, 30), 21.5);
+    expect(stepTemperature(35.0, -0.1, 5, 30), 30);
+    expect(stepTemperature(2.0, 0.1, 5, 30), 5);
+    expect(stepTemperature(30.0, 0.1, 5, 30), 30);
+    expect(stepTemperature(5.0, -0.1, 5, 30), 5);
+  });
+
+  test('dialTemperature still snaps to 0.5', () {
+    expect(dialSnapStep, 0.5);
+    expect(dialTemperature(start + sweep * 0.3, range), 12.5);
+    expect(dialTemperature(start + sweep * 0.32, range), 13);
   });
 }

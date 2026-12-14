@@ -321,6 +321,28 @@ void main() {
   });
 
   group('thermostats', () {
+    test('the hand-made 422 is cooling and TURN_OFF keeps the flags', () async {
+      final id =
+          (await channelByFunction(
+                'HVAC_THERMOSTAT_HEAT_COOL',
+                handmade: true,
+              ))['id']
+              as int;
+      var state = await stateOf(id);
+      expect(state['heating'], false);
+      expect(state['cooling'], true);
+      final (status, _) = await call(
+        'PATCH',
+        '/api/3/channels/$id',
+        body: {'action': 'TURN_OFF'},
+      );
+      expect(status, 202);
+      state = await stateOf(id);
+      expect(state['mode'], 'OFF');
+      expect(state['heating'], false);
+      expect(state['cooling'], true);
+    });
+
     // The hand-made 422 and a recorded 420.
     final cases = {'HVAC_THERMOSTAT_HEAT_COOL': true, 'HVAC_THERMOSTAT': false};
 

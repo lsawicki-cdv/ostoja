@@ -147,6 +147,10 @@ still gets its kind with null values. Every subtype carries `batteryLevel` (int 
 > Superseded by open-close-controls design §11 · 2026-12-03: `BinaryState` also serves 10, 20, 30, 90 with the paired
 > sensor's `hi`; a new `ValveState` serves 500 (`closed`, `manuallyClosed`, `flooding`, `motorProblem`);
 > `ShutterState` also serves 950 (open-close-controls design §5.1).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: `ThermostatState` also carries `heating` (`heating`)
+> and `cooling` (`cooling`), parsed under the same strict rule, and the derived `activity` (thermostat-refinements
+> design §5.1, §5.2).
 
 Parsing rules:
 

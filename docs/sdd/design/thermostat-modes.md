@@ -195,6 +195,12 @@ Channel          + schedule: WeeklySchedule?   // from config.weeklySchedule
 - A "Schedule" button (key `thermostat-schedule`) opens the schedule screen when `channel.schedule` is not null.
 - Pending, "Not confirmed by the device", the action error and `ErrorBanner` as today.
 
+> Superseded by thermostat-refinements design §11 · 2026-12-13: the state line also appends " · heating" or
+> " · cooling" while `activity` is not null (thermostat-refinements design §5.4).
+>
+> Superseded by thermostat-refinements design §11 · 2026-12-13: each 422 row steps 0.1 °C (thermostat-refinements
+> design §5.5).
+
 ### 5.5 Schedule screen
 
 `ScheduleScreen` (`entry/flutter/thermostat/schedule_screen.dart`), read-only, from `channel.schedule`: one section per

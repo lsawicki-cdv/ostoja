@@ -291,6 +291,9 @@ ADR-0002).
   - `Unauthorized`: signs out as today.
 - A thermostat whose schedule is null (none, or not parsable) shows no Schedule button, as today.
 
+> Superseded by thermostat-refinements design §11 · 2026-12-13: `temperatureStep` is 0.1 °C; a step rounds to the
+> 0.1 °C grid, then clamps (thermostat-refinements design §5.5).
+
 ### 5.7 Fake cloud
 
 - `token-info` scope (the sanitiser's `_scope` constant and `fixtures/token_info.json`) gains `channels_rw`.

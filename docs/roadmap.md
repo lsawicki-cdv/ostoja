@@ -33,8 +33,10 @@ under Backlog below; the next milestone is not chosen yet.
 
 Small changes to existing features, not milestones of their own:
 
-- #25 Thermostat tiles change colour while the device is heating (needs the HVAC heating flag from the cloud state).
-- #26 Thermostat target in 0.1 °C steps instead of 0.5 °C (`temperatureStep`; check what the cloud accepts).
+- ~~#25 Thermostat tiles change colour while the device is heating (needs the HVAC heating flag from the cloud state).~~
+  Done on branch `thermostat-refinements`: the card shows an icon and border while heating or cooling.
+- ~~#26 Thermostat target in 0.1 °C steps instead of 0.5 °C (`temperatureStep`; check what the cloud accepts).~~
+  Done on branch `thermostat-refinements`: buttons step 0.1 °C, the dial drag still snaps to 0.5 °C.
 
 ## Open questions
 

@@ -321,7 +321,10 @@ void main() {
         if (after[id] != before[id]) id,
     ];
     expect(changed, hasLength(1));
-    expect(after[changed.single]! - before[changed.single]!, 0.5);
+    expect(
+      after[changed.single]! - before[changed.single]!,
+      closeTo(0.1, 1e-9),
+    );
   });
 
   patrolTest('set a thermostat target on the dial', ($) async {
@@ -516,6 +519,28 @@ void main() {
     expect(_dayValue($, 'Tue'), isNot(tuesday));
     expect(_dayValue($, 'Thu'), startsWith('00:00–01:00  off; 01:00–06:00'));
     expect(_dayValue($, 'Thu'), isNot(thursday));
+    semantics.dispose();
+  });
+
+  patrolTest('the heat-and-cool thermostat card shows cooling', ($) async {
+    // patrolSetUp resets the fake before every test, so the 422 is unchanged.
+    await _launch($);
+    await _signIn($);
+
+    final semantics = $.tester.ensureSemantics();
+    final card = find.byWidgetPredicate(
+      (w) => w is ChannelCard,
+      description: 'ChannelCard',
+    );
+    final label = find.bySemanticsLabel(RegExp(r', cooling$'));
+    await _reveal($, label);
+    expect(
+      find.descendant(
+        of: find.ancestor(of: label.first, matching: card).first,
+        matching: find.byIcon(Icons.ac_unit),
+      ),
+      findsOneWidget,
+    );
     semantics.dispose();
   });
 

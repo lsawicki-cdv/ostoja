@@ -118,8 +118,9 @@ class _ThermostatScreenState extends State<ThermostatScreen>
     final pendingLabel = pendingText(list.tracker.statusOf(channel.id));
     final error = list.actionError(channel.id);
 
-    void stepBy(double delta) =>
-        setState(() => _chosen = (target! + delta).clamp(range.min, range.max));
+    void stepBy(double delta) => setState(
+      () => _chosen = stepTemperature(target!, delta, range.min, range.max),
+    );
 
     final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
@@ -130,7 +131,11 @@ class _ThermostatScreenState extends State<ThermostatScreen>
           if (state is ThermostatState)
             Text(
               key: const Key('thermostat-state'),
-              thermostatStateLine(channel.function, state),
+              thermostatStateLine(
+                channel.function,
+                state,
+                online: channel.online,
+              ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           if (channel.offers(ActionKind.turnOn) &&
@@ -343,7 +348,7 @@ class _TargetRow extends StatelessWidget {
             tooltip: 'Lower ${label.toLowerCase()} target',
             onPressed: canStep && v > range.min
                 ? () => onChanged(
-                    (v - temperatureStep).clamp(range.min, range.max),
+                    stepTemperature(v, -temperatureStep, range.min, range.max),
                   )
                 : null,
           ),
@@ -353,7 +358,7 @@ class _TargetRow extends StatelessWidget {
             tooltip: 'Raise ${label.toLowerCase()} target',
             onPressed: canStep && v < range.max
                 ? () => onChanged(
-                    (v + temperatureStep).clamp(range.min, range.max),
+                    stepTemperature(v, temperatureStep, range.min, range.max),
                   )
                 : null,
           ),

@@ -36,6 +36,7 @@ import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/confirm_action.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/group_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/rename_dialog.dart';
@@ -449,6 +450,34 @@ final _thermostats = [
     schedule: _schedule,
     heatCoolOffset: 2,
   ),
+  _ch(
+    6,
+    'Kitchen',
+    ChannelFunction.thermostat,
+    const ThermostatState(
+      mode: ThermostatMode.heat,
+      scheduleRunning: false,
+      temperature: 19.5,
+      targetTemperature: 22,
+      heating: true,
+    ),
+    range: _range,
+  ),
+  _ch(
+    7,
+    'Studio',
+    ChannelFunction.thermostatHeatCool,
+    const ThermostatState(
+      mode: ThermostatMode.heatCool,
+      scheduleRunning: false,
+      temperature: 26,
+      targetTemperature: 20,
+      targetCool: 24,
+      cooling: true,
+    ),
+    range: _range,
+    heatCoolOffset: 2,
+  ),
 ];
 
 final _meters = [
@@ -677,6 +706,38 @@ final _groups = [
 ];
 
 void main() {
+  // Thermostat cards that are heating and cooling now (icon and border).
+  goldenTest(
+    'thermostat card',
+    fileName: 'thermostat_card',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final channel in [_thermostats[5], _thermostats[6]])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '${channel.caption}, ${b.name}',
+              child: _phone(
+                b,
+                200,
+                Center(
+                  child: SizedBox(
+                    width: 170,
+                    child: ChannelCard(
+                      channel: channel,
+                      onAction: (_) {},
+                      onOpenThermostat: () {},
+                      onOpenMeter: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
   goldenTest(
     'scene card',
     fileName: 'scene_card',
@@ -1118,6 +1179,7 @@ void main() {
     'offline': (c) => ThermostatScreen(controller: c, channelId: 3),
     'schedule mode': (c) => ThermostatScreen(controller: c, channelId: 4),
     'heat and cool': (c) => ThermostatScreen(controller: c, channelId: 5),
+    'heating': (c) => ThermostatScreen(controller: c, channelId: 6),
   });
 
   _screens('schedule', _thermostats, 900, {

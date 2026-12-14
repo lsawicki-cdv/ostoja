@@ -23,6 +23,66 @@ void main() {
       );
     });
 
+    test('states differing only in heating or cooling are not equal', () {
+      expect(
+        const ThermostatState(heating: true),
+        isNot(const ThermostatState(heating: false)),
+      );
+      expect(
+        const ThermostatState(cooling: true),
+        isNot(const ThermostatState()),
+      );
+    });
+
+    test('activity needs the flag and an on mode', () {
+      for (final schedule in [true, false]) {
+        expect(
+          ThermostatState(
+            mode: ThermostatMode.heat,
+            heating: true,
+            scheduleRunning: schedule,
+          ).activity,
+          ThermostatActivity.heating,
+        );
+      }
+      expect(
+        const ThermostatState(
+          mode: ThermostatMode.cool,
+          cooling: true,
+        ).activity,
+        ThermostatActivity.cooling,
+      );
+      expect(
+        const ThermostatState(
+          mode: ThermostatMode.heatCool,
+          heating: true,
+          cooling: true,
+        ).activity,
+        ThermostatActivity.heating,
+      );
+      for (final mode in [ThermostatMode.off, ThermostatMode.notSet, null]) {
+        expect(
+          ThermostatState(mode: mode, heating: true).activity,
+          isNull,
+          reason: '$mode',
+        );
+        expect(
+          ThermostatState(mode: mode, cooling: true).activity,
+          isNull,
+          reason: '$mode',
+        );
+      }
+      expect(const ThermostatState(mode: ThermostatMode.heat).activity, isNull);
+      expect(
+        const ThermostatState(
+          mode: ThermostatMode.heat,
+          heating: false,
+          cooling: false,
+        ).activity,
+        isNull,
+      );
+    });
+
     test('isOn follows the mode', () {
       expect(const ThermostatState().isOn, isNull);
       expect(const ThermostatState(mode: ThermostatMode.off).isOn, isFalse);
