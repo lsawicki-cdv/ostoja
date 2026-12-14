@@ -107,7 +107,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     `restClientFactoryWith`. `main.dart` and `patrol_test/app_test.dart` keep passing the same arguments.
   - Done when: `just check` is green; `main.dart` is unchanged.
 
-- [ ] **T5: Bundled Roboto**
+- [x] **T5: Bundled Roboto**
   - Traces: design §5.7 Same origin (Roboto); §10 Font; §12 Assumptions (licence); G4; threats W4
   - Files: `apps/mobile/assets/fonts/Roboto-Regular.ttf`, `Roboto-Medium.ttf`, `Roboto-Bold.ttf`,
     `apps/mobile/assets/fonts/Roboto_LICENSE.txt`, `apps/mobile/pubspec.yaml` (`fonts:` family `Roboto` with weights

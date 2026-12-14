@@ -137,5 +137,8 @@ Credits to Supla (AC SOFTWARE SP. Z O.O.):
   under GPL-3.0-or-later;
 - `assets/certs/supla_org_ca.crt`, Supla's CA certificate, comes from `supla-android` (GPL-2.0-or-later).
 
+Credits to Google: `apps/mobile/assets/fonts/` holds Roboto (regular, medium, bold) under Apache-2.0, with its
+licence text, compatible with GPL-3.0-or-later.
+
 Dependencies (direct and transitive, checked in the pub cache) are under BSD-3-Clause, MIT or Apache-2.0 licences,
 and the Flutter SDK is BSD-3-Clause. All dependencies are under licences compatible with GPL-3.0.
