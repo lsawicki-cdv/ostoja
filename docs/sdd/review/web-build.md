@@ -36,6 +36,13 @@ Reads: docs/sdd/plan/web-build.md
   - Files: apps/mobile/assets/fonts/Roboto-Regular.ttf, apps/mobile/assets/fonts/Roboto-Medium.ttf, apps/mobile/assets/fonts/Roboto-Bold.ttf, apps/mobile/assets/fonts/Roboto_LICENSE.txt, apps/mobile/pubspec.yaml, README.md, apps/mobile/test/unit/font_asset_test.dart (the plan's wrapped `Files:` line made the hook miss some of them)
   - SHA-256 (Flutter 3.47.9): Roboto-Regular.ttf 79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95; Roboto-Medium.ttf f205cc511821ea56078a105557fcea6253129404d411c997e1866fbd006abb68; Roboto-Bold.ttf 7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86
 
+- T6: Web target (`main_web.dart`, browser storage, `apps/mobile/web/`, `just web`, `just check-web`, CI)
+  - Planned: none
+  - Done: the files in the task, as written; the plan's wrapped `Files:` line made the hook miss some of them. `.metadata` keeps its android entry and gains a web one (`flutter create` replaced android with web).
+  - Why: the hook reads a wrapped `Files:` line as listing only some of the files; nothing differs from the task.
+  - Files: apps/mobile/test/unit/font_asset_test.dart (T5's file, one line re-wrapped by `dart format`, which `just check` enforces), apps/mobile/lib/entry/adapters/web/browser_storage.dart, apps/mobile/test/web/browser_storage_test.dart, apps/mobile/test/web/send_mapped_test.dart, apps/mobile/web/index.html, apps/mobile/web/flutter_bootstrap.js, apps/mobile/web/manifest.json, apps/mobile/web/favicon.png, apps/mobile/web/icons/Icon-192.png, apps/mobile/web/icons/Icon-512.png, apps/mobile/web/icons/Icon-maskable-192.png, apps/mobile/web/icons/Icon-maskable-512.png, apps/mobile/pubspec.yaml, apps/mobile/.metadata, justfile, .github/workflows/ci.yml
+  - Smoke check (headless Chrome against the proxy serving `build/web`, screenshot and `--dump-dom`): the sign-in screen renders (Ostoja title, e-mail and password fields, "Sign in with an access token instead", no "Other server"); no CSP violation and no "Refused to" in the console, so the CSP of design 5.7 stands unchanged. The only console errors are the expected 404s for `/font-fallback/` (Noto Sans Symbols, Noto Sans SC). Side effect: the "→" in the sign-in help text shows as an empty box, as design 5.7 predicts.
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `MemoryHistoryStore.read` returns the stored list itself, so a caller could mutate the store (`FileHistoryStore` returns a fresh list), apps/mobile/lib/entry/adapters/web/memory_history_store.dart:17 — noted, not fixed: no caller mutates the list

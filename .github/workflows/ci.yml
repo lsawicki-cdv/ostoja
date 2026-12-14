@@ -27,6 +27,7 @@ jobs:
           name: junit
           path: |
             apps/mobile/build/test-results/junit.xml
+            apps/mobile/build/test-results/junit-web.xml
             packages/supla_fake_cloud/build/test-results/junit.xml
             apps/proxy/build/test-results/junit.xml
           if-no-files-found: warn

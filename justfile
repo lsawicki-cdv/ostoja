@@ -6,6 +6,14 @@ check *test_args="": lint-ci
     cd packages/supla_fake_cloud && dart test --reporter expanded {{test_args}}
     cd apps/proxy && dart test --reporter expanded {{test_args}}
 
+# Build the web app (CanvasKit bundled, one origin).
+web:
+    cd apps/mobile && flutter build web -t lib/main_web.dart --no-web-resources-cdn --release
+
+# Build the web app, then run its Chrome tests; test_args go to flutter test.
+check-web *test_args="": web
+    cd apps/mobile && flutter test --platform chrome --reporter expanded {{test_args}} test/web
+
 # Run the local proxy for the web build, serving apps/mobile/build/web.
 proxy:
     dart run apps/proxy/bin/proxy.dart --web-dir apps/mobile/build/web
@@ -81,8 +89,10 @@ ci:
     start=$(date +%s)
     status=0
     just check --file-reporter json:build/test-results/results.json || status=$?
+    just check-web --file-reporter json:build/test-results/results-web.json || { s=$?; [ "$status" -ne 0 ] || status=$s; }
     echo "just check took $(( $(date +%s) - start )) s"
     for d in apps/mobile packages/supla_fake_cloud apps/proxy; do
         [ -f "$d/build/test-results/results.json" ] && tojunit --input "$d/build/test-results/results.json" --output "$d/build/test-results/junit.xml"
     done
+    [ -f apps/mobile/build/test-results/results-web.json ] && tojunit --input apps/mobile/build/test-results/results-web.json --output apps/mobile/build/test-results/junit-web.xml
     exit $status

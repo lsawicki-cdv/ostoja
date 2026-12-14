@@ -15,7 +15,9 @@ void main() {
   test('pubspec declares the Roboto family with three weights', () {
     final start = lines.indexWhere((l) => l.trim() == '- family: Roboto');
     expect(start, isNonNegative, reason: 'no Roboto family');
-    final block = lines.skip(start + 1).takeWhile((l) => l.startsWith('      '));
+    final block = lines
+        .skip(start + 1)
+        .takeWhile((l) => l.startsWith('      '));
     final text = block.join('\n');
     for (final e in _fonts.entries) {
       expect(

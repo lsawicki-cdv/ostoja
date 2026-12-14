@@ -17,6 +17,7 @@ dependencies:
   ostoja_proxy:
     path: ../proxy
   path_provider: ^2.1.6
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:
