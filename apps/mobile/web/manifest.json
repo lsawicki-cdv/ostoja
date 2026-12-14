@@ -6,7 +6,6 @@
     "background_color": "#2E7D74",
     "theme_color": "#2E7D74",
     "description": "A client for Supla Cloud.",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {

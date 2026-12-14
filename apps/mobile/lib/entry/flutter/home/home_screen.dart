@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../poll_controller.dart';
 import '../ui/layout.dart';
 
-/// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar.
+/// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar, or a rail in a wide window.
 /// Only the selected tab's poll runs. The caller owns the tabs and polls.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({

@@ -118,8 +118,8 @@ ci:
     start=$(date +%s)
     status=0
     just check --file-reporter json:build/test-results/results.json || status=$?
-    just check-web --file-reporter json:build/test-results/results-web.json || { s=$?; [ "$status" -ne 0 ] || status=$s; }
     echo "just check took $(( $(date +%s) - start )) s"
+    just check-web --file-reporter json:build/test-results/results-web.json || { s=$?; [ "$status" -ne 0 ] || status=$s; }
     for d in apps/mobile packages/supla_fake_cloud apps/proxy; do
         [ -f "$d/build/test-results/results.json" ] && tojunit --input "$d/build/test-results/results.json" --output "$d/build/test-results/junit.xml"
     done

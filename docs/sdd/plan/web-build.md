@@ -245,7 +245,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     3. **Roadmap:** the M7b web-build item marked done.
   - Done when: `just check` is green, and the docs name no host, token, e-mail, id or caption.
 
-- [ ] **T11: Feature-review clean-ups**
+- [x] **T11: Feature-review clean-ups**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `docs/roadmap.md`, `justfile`, `apps/mobile/lib/entry/flutter/ui/layout.dart`, `apps/mobile/web/manifest.json`
   - Test first: none for the comment, docs, recipe label and manifest; for the 600 dp constant, the existing `layout_test.dart` cases (599 → 2, 600 → 3) must stay green.
