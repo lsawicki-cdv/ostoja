@@ -5,6 +5,7 @@ import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
+import '../ui/layout.dart';
 
 /// Per-phase values of an electricity meter, or the details of an impulse
 /// counter. It shares the list's [controller], which the caller owns.
@@ -43,26 +44,28 @@ class _MeterScreenState extends State<MeterScreen>
         final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Meter')),
-          body: Column(
-            children: [
-              if (banner != null) ErrorBanner(message: banner),
-              Expanded(
-                child: channel == null
-                    ? LoadingUnlessBanner(hasBanner: banner != null)
-                    : ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          if (!channel.online) const Text('offline'),
-                          ..._lines(channel.state),
-                          if (widget.onOpenHistory != null)
-                            FilledButton.tonal(
-                              onPressed: widget.onOpenHistory,
-                              child: const Text('History'),
-                            ),
-                        ],
-                      ),
-              ),
-            ],
+          body: WideCap(
+            child: Column(
+              children: [
+                if (banner != null) ErrorBanner(message: banner),
+                Expanded(
+                  child: channel == null
+                      ? LoadingUnlessBanner(hasBanner: banner != null)
+                      : ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            if (!channel.online) const Text('offline'),
+                            ..._lines(channel.state),
+                            if (widget.onOpenHistory != null)
+                              FilledButton.tonal(
+                                onPressed: widget.onOpenHistory,
+                                child: const Text('History'),
+                              ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         );
       },

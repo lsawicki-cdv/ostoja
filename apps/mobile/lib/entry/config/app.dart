@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
@@ -78,20 +79,26 @@ typedef CloudClient = ({
 /// Builds the client for an account; one per signed-in account.
 typedef ClientFactory = CloudClient Function(CloudAccount account);
 
-/// The production factory: one [SuplaCloudRestClient] per account.
-CloudClient restClientFactory(CloudAccount account) {
-  final client = SuplaCloudRestClient(account);
-  return (
-    repository: client,
-    verifier: client,
-    icons: client,
-    logs: client,
-    scenes: client.scenes,
-    groups: client.groups,
-    cloudSchedules: client.cloudSchedules,
-    close: client.close,
-  );
+/// A [ClientFactory] whose [SuplaCloudRestClient]s use the client that
+/// [newHttpClient] returns, one per account.
+ClientFactory restClientFactoryWith(http.Client Function() newHttpClient) {
+  return (account) {
+    final client = SuplaCloudRestClient(account, httpClient: newHttpClient());
+    return (
+      repository: client,
+      verifier: client,
+      icons: client,
+      logs: client,
+      scenes: client.scenes,
+      groups: client.groups,
+      cloudSchedules: client.cloudSchedules,
+      close: client.close,
+    );
+  };
 }
+
+/// The production factory: one [SuplaCloudRestClient] per account.
+final ClientFactory restClientFactory = restClientFactoryWith(http.Client.new);
 
 /// The composition root: wires adapters, use cases and controllers by hand.
 class OstojaApp extends StatefulWidget {
@@ -101,12 +108,17 @@ class OstojaApp extends StatefulWidget {
     required this.clientFactory,
     required this.passwordSignInFactory,
     required this.liveIdentityStore,
-    required this.liveRegistrationFactory,
-    required this.liveSourceFactory,
+    this.liveRegistrationFactory,
+    this.liveSourceFactory,
     Uri? defaultSignInServer,
     required this.historyStoreFactory,
     this.allowCleartext = false,
-  }) : defaultSignInServer = defaultSignInServer ?? suplaCloud;
+    this.allowOtherServer = true,
+  }) : assert(
+         (liveRegistrationFactory == null) == (liveSourceFactory == null),
+         'live factories come together',
+       ),
+       defaultSignInServer = defaultSignInServer ?? suplaCloud;
 
   final AccessTokenStore store;
   final ClientFactory clientFactory;
@@ -118,15 +130,18 @@ class OstojaApp extends StatefulWidget {
   /// Keeps the identity for the live-data connection.
   final LiveIdentityStore liveIdentityStore;
 
-  /// Builds a registration client for one sign-in attempt.
-  final LiveRegistration Function() liveRegistrationFactory;
+  /// Builds a registration client for one sign-in attempt; null: no live data.
+  final LiveRegistration Function()? liveRegistrationFactory;
 
-  /// Builds the source of one live-data subscription.
-  final LiveChannelSource Function() liveSourceFactory;
+  /// Builds the source of one live-data subscription; null: no live data.
+  final LiveChannelSource Function()? liveSourceFactory;
 
   /// Builds the history store; one per signed-in session.
   final HistoryStore Function() historyStoreFactory;
   final bool allowCleartext;
+
+  /// False hides the sign-in screen's "Other server" button.
+  final bool allowOtherServer;
 
   @override
   State<OstojaApp> createState() => _OstojaAppState();
@@ -189,17 +204,20 @@ class _OstojaAppState extends State<OstojaApp> {
     _inList = false;
     final verifier = _PerAccountVerifier((a) => _pendingClient(a).verifier);
     final decode = DecodeCloudAccount(allowCleartext: widget.allowCleartext);
+    final registration = widget.liveRegistrationFactory;
     final controller = SignInController(
       decodeCloudAccount: decode,
       saveAccessToken: SaveAccessToken(verifier, widget.store),
       store: widget.store,
       passwordSignInFactory: widget.passwordSignInFactory,
       defaultSignInServer: widget.defaultSignInServer,
-      registerLiveUpdates: () => RegisterLiveUpdates(
-        widget.liveRegistrationFactory(),
-        widget.liveIdentityStore,
-        widget.store,
-      ),
+      registerLiveUpdates: registration == null
+          ? null
+          : () => RegisterLiveUpdates(
+              registration(),
+              widget.liveIdentityStore,
+              widget.store,
+            ),
       onSignedIn: (account) => _showList(account, checkToken: false),
     )..error = reason;
     _replaceStack(
@@ -208,7 +226,10 @@ class _OstojaAppState extends State<OstojaApp> {
           controller.dispose();
           _dropPending();
         },
-        child: SignInScreen(controller: controller),
+        child: SignInScreen(
+          controller: controller,
+          allowOtherServer: widget.allowOtherServer,
+        ),
       ),
     );
   }
@@ -241,7 +262,7 @@ class _OstojaAppState extends State<OstojaApp> {
         account: checkToken ? account : null,
         liveAccount: account,
         liveIdentityStore: widget.liveIdentityStore,
-        liveSource: widget.liveSourceFactory(),
+        liveSource: widget.liveSourceFactory?.call(),
         tokens: widget.store,
         client: client,
         history: _history!,
@@ -333,7 +354,7 @@ class _SignedIn extends StatefulWidget {
   final CloudAccount? account;
   final CloudAccount liveAccount;
   final LiveIdentityStore liveIdentityStore;
-  final LiveChannelSource liveSource;
+  final LiveChannelSource? liveSource;
   final AccessTokenStore tokens;
   final CloudClient client;
   final HistoryStore history;
@@ -384,20 +405,22 @@ class _SignedInState extends State<_SignedIn> {
     onUnauthorized: widget.onUnauthorized,
   );
 
-  late final LiveController _live = LiveController(
-    list: _controller,
-    account: widget.liveAccount,
-    watch: WatchLiveValues(
-      widget.liveIdentityStore,
-      widget.liveSource,
-      widget.tokens,
-    ).call,
-  );
+  late final LiveController? _live = widget.liveSource == null
+      ? null
+      : LiveController(
+          list: _controller,
+          account: widget.liveAccount,
+          watch: WatchLiveValues(
+            widget.liveIdentityStore,
+            widget.liveSource!,
+            widget.tokens,
+          ).call,
+        );
 
   @override
   void initState() {
     super.initState();
-    _live.bindLifecycle();
+    _live?.bindLifecycle();
     final account = widget.account;
     if (account != null) _checkToken(account);
   }
@@ -421,7 +444,7 @@ class _SignedInState extends State<_SignedIn> {
 
   @override
   void dispose() {
-    _live.dispose();
+    _live?.dispose();
     _controller.dispose();
     _groups.dispose();
     _scenes.dispose();

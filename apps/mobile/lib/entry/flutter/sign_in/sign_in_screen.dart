@@ -5,9 +5,16 @@ import '../../../use_cases/decode_cloud_account.dart';
 import 'sign_in_controller.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.controller});
+  const SignInScreen({
+    super.key,
+    required this.controller,
+    this.allowOtherServer = true,
+  });
 
   final SignInController controller;
+
+  /// False hides the "Other server" button.
+  final bool allowOtherServer;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -50,7 +57,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final id = _c.installId;
     return 'Signing in with e-mail adds an access token named '
         '${id == null ? 'Ostoja' : 'Ostoja · $id'} to your Supla Cloud '
-        'account (Security → Personal access tokens). Signing out keeps it '
+        'account (Security > Personal access tokens). Signing out keeps it '
         'there until you sign in with e-mail again on this phone, or revoke '
         'it.';
   }
@@ -108,13 +115,14 @@ class _SignInScreenState extends State<SignInScreen> {
       const SizedBox(height: 12),
       if (!_c.otherServer) ...[
         Text('Server: ${_c.defaultSignInServer.host}'),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: _c.showOtherServer,
-            child: const Text('Other server'),
+        if (widget.allowOtherServer)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _c.showOtherServer,
+              child: const Text('Other server'),
+            ),
           ),
-        ),
       ] else
         TextField(
           controller: _server,
@@ -256,7 +264,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             const SizedBox(height: 8),
                             const Text(
                               'To revoke a token, open the Supla Cloud web UI under '
-                              'Security → Personal access tokens.',
+                              'Security > Personal access tokens.',
                             ),
                           ],
                         ),

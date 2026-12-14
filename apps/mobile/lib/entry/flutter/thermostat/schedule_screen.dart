@@ -11,6 +11,7 @@ import '../../../use_cases/save_schedule.dart';
 import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/layout.dart';
 import '../ui/theme.dart';
 import '../ui/temperature_dial.dart';
 import 'schedule_grid.dart';
@@ -200,59 +201,61 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
           ],
         ),
-        body: Column(
-          children: [
-            if (error != null) ErrorBanner(message: error),
-            _Palette(
-              programs: _programs.keys.toList()..sort(),
-              selected: _brush,
-              enabled: !_saving,
-              onSelected: (p) => setState(() => _brush = p),
-            ),
-            Expanded(
-              child: IgnorePointer(
-                ignoring: _saving,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: ScheduleGrid(
-                    quarters: _quarters,
-                    programs: _programs,
-                    onPaint: _paint,
-                    onSetHours: (d) => _setHours({d}),
+        body: WideCap(
+          child: Column(
+            children: [
+              if (error != null) ErrorBanner(message: error),
+              _Palette(
+                programs: _programs.keys.toList()..sort(),
+                selected: _brush,
+                enabled: !_saving,
+                onSelected: (p) => setState(() => _brush = p),
+              ),
+              Expanded(
+                child: IgnorePointer(
+                  ignoring: _saving,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: ScheduleGrid(
+                      quarters: _quarters,
+                      programs: _programs,
+                      onPaint: _paint,
+                      onSetHours: (d) => _setHours({d}),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  key: const Key('schedule-set-hours'),
-                  onPressed: _saving ? null : () => _setHours({}),
-                  child: const Text('Set hours…'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    key: const Key('schedule-set-hours'),
+                    onPressed: _saving ? null : () => _setHours({}),
+                    child: const Text('Set hours…'),
+                  ),
                 ),
               ),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 168),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (final p in _programs.keys.toList()..sort())
-                      ListTile(
-                        key: Key('program-$p'),
-                        title: Text(programText(p, _programs[p])),
-                        onTap: _editable(_programs[p]!) && !_saving
-                            ? () => _editProgram(p)
-                            : null,
-                      ),
-                  ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 168),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final p in _programs.keys.toList()..sort())
+                        ListTile(
+                          key: Key('program-$p'),
+                          title: Text(programText(p, _programs[p])),
+                          onTap: _editable(_programs[p]!) && !_saving
+                              ? () => _editProgram(p)
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

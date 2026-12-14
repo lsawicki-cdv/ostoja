@@ -20,6 +20,7 @@ import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dar
 import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/use_cases/build_history_chart.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
@@ -179,6 +180,24 @@ void main() {
       history.dispose();
       list.dispose();
       tracker.dispose();
+    });
+  }
+
+  for (final (width, cap) in [
+    (1600.0, 720.0),
+    (840.0, 720.0),
+    (839.0, 839.0),
+  ]) {
+    screenTest('content is $cap dp wide at $width dp', (tester) async {
+      tester.view.physicalSize = Size(width, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpScreen(tester, ChannelFunction.thermometer);
+      final column = find
+          .descendant(of: find.byType(WideCap), matching: find.byType(Column))
+          .first;
+      expect(tester.getSize(column).width, cap);
+      expect(tester.getCenter(column).dx, width / 2);
     });
   }
 

@@ -259,6 +259,9 @@ filled by the same client.
 > Superseded by cloud-schedules design §11 · 2026-12-08: the `NavigationBar` and the `IndexedStack` also hold
 > Schedules; all four tabs are built at once and subscribe to the route, so a pushed channel screen pauses all of them
 > (cloud-schedules §5.3).
+>
+> Superseded by web-build design §11 · 2026-12-14: in a window at least 840 dp wide a `NavigationRail` with the same
+> destinations replaces the `NavigationBar` (web-build design §5.8).
 
 ### 5.4 Scenes tab
 

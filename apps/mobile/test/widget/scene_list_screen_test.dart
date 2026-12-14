@@ -63,7 +63,16 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  Future<void> show(WidgetTester tester, List<Scene> scenes) async {
+  Future<void> show(
+    WidgetTester tester,
+    List<Scene> scenes, {
+    double? width,
+  }) async {
+    if (width != null) {
+      tester.view.physicalSize = Size(width, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     repo.scenes = scenes;
     await controller.poll.refreshNow();
     controller.poll.onCovered();
@@ -72,6 +81,27 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+  }
+
+  for (final (width, columns) in [
+    (359.0, 2),
+    (599.0, 2),
+    (600.0, 3),
+    (839.0, 3),
+    (840.0, 3),
+    (900.0, 3),
+    (1600.0, 6),
+  ]) {
+    testWidgets('$columns columns at $width dp', (tester) async {
+      await show(tester, [
+        for (var i = 1; i <= 6; i++) _scene(i, 'Scene$i'),
+      ], width: width);
+      final tops = {
+        for (var i = 1; i <= 6; i++)
+          tester.getTopLeft(find.byKey(Key('scene-card-$i'))).dy,
+      };
+      expect(tops.length, 6 ~/ columns);
+    });
   }
 
   testWidgets('scenes are in sections by location', (tester) async {

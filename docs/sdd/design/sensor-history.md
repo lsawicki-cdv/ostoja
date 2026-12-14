@@ -173,6 +173,9 @@ was written for another function. `retain(ids)` deletes the files of other chann
   deleting it when nothing is left. So no file outlives its channel or holds rows older than 30 days for longer than
   until the next app start.
 
+> Superseded by web-build design §11 · 2026-12-14: the web build creates a `MemoryHistoryStore` per session instead
+> of a `FileHistoryStore`, and `main_web.dart` resolves no directory (web-build design §5.4).
+
 ### 5.4 Display
 
 - **Entry points.** Tapping a tile whose channel has a history kind and a `ClimateState` (40, 42, 45) opens

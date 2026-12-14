@@ -52,6 +52,9 @@ Non-goals:
   >
   > Superseded by cloud-schedules design §11 · 2026-12-08: the bar also holds Schedules (cloud-schedules design
   > §5.3); the push routes stay.
+  >
+  > Superseded by web-build design §11 · 2026-12-14: in a window at least 840 dp wide a navigation rail with the
+  > same destinations replaces the bar (web-build design §5.8).
 - Wallpaper-based dynamic colour, custom fonts, illustrations, and animation beyond Flutter's defaults.
 - The `material_ui` migration (research K14); it waits until the Flutter upgrade that deprecates the old import.
 - Anything of tado's: name, logo, orange colouring, its green / yellow-orange / grey mapping, "Skills", Quick Actions
@@ -146,6 +149,10 @@ ADRs:
 
 - Each location is a section: its caption as a header (`titleMedium`), then a grid of `ChannelCard`s, two columns below
   600 dp width and three from 600 dp. Order of locations and channels is unchanged.
+
+  > Superseded by web-build design §11 · 2026-12-14: in a window at least 840 dp wide the grid has as many 240 dp
+  > columns as fit, 3 to 6; in a narrower window two below 600 dp and three from 600 dp of list width, as before
+  > (web-build design §5.8).
 - `ChannelCard` (replaces `ChannelTile`'s `ListTile`) shows, top to bottom: the icon (`ChannelIcon`, unchanged in
   light mode; §5.1 for dark) and the battery level when present; the caption (two lines at most); a primary value
   in `headlineSmall`; a secondary line in `bodySmall`; then the state lines "offline", "pending" or "Not confirmed

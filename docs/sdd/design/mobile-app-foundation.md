@@ -154,6 +154,9 @@ ostoja/
 > Superseded by cloud-proxy design §11 · 2026-12-13: the justfile also has `proxy` (and `goldens`, `lint-ci`, `ci`,
 > `setup-patrol` from earlier features).
 
+> Superseded by web-build design §11 · 2026-12-14: the tree also has `apps/mobile/web/`, and the justfile also has
+> `web`, `check-web` and `web-fake` (web-build design §5.7, §5.9).
+
 ### 5.2 Ports and domain types
 
 ```text
@@ -421,6 +424,9 @@ and the Gradle memory cap). Test output uses the expanded reporter locally and J
 test and the Dart file and line. The CI job log shows the duration of `just check`, which is how G5's one-minute
 target is checked. gitleaks and Trivy run even when the tests fail.
 
+> Superseded by web-build plan T13 · 2026-12-14: CI also runs `just check-web` (the web build and the Chrome tests in
+> `apps/mobile/test/web`, reported as `junit-web.xml`), as the cloud-proxy note on `just check` did.
+
 `docs/sdd/pipeline-review.md` is refreshed once these files exist.
 
 ## 6. Architecture
@@ -459,6 +465,9 @@ Approach B (Clean Architecture), mapped onto the Flutter package `apps/mobile/li
 
 Domain and use cases import no Flutter or HTTP packages. The project uses no dependency-injection or
 state-management library: `main.dart` constructs the adapters and use cases and hands them to the controllers.
+
+> Superseded by web-build design §11 · 2026-12-14: `main_web.dart` is a second composition root, for the web build;
+> the Entry / Config row's "composition root (`main.dart` wiring)" covers both (web-build design §5.1).
 
 ## 7. Security-relevant surface
 
@@ -501,6 +510,9 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > Superseded by live-updates plan T28 · 2026-12-10: the HTTPS boundary keeps the platform's certificate and hostname
 > validation; the SRPC boundary on port 2016 is verified against the bundled `SUPLA.ORG CA` only, with system roots
 > not loaded and the host name still checked (live-updates threats S1, ADR-0021).
+>
+> Superseded by web-build design §11 · 2026-12-14: for the web build the boundaries are browser ↔ proxy over loopback
+> HTTP on the same origin and proxy ↔ Supla Cloud over HTTPS (web-build design §7).
 
 ## 8. Testing approach
 

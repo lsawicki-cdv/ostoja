@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1263px" preserveAspectRatio="none" style="width:1252px;height:1263px;" version="1.1" viewBox="0 0 1252 1263" width="1252px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="341" x="458.5" y="19.2419">web-build: wiring of the web entry point</text><!--MD5=[cd63cf6c2564a46046769a96021f8e93]
+cluster webbuild--><rect fill="#FFFFFF" height="990" style="stroke: #444444; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="1014" x="22" y="48.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="75" x="491.5" y="65.4818">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="374" x="342" y="86.6878">Ostoja web build: apps/mobile, main_web.dart</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="67" x="495.5" y="104.2039">[Container]</text><!--MD5=[5ece372c710ec97a1805d224e6c8429f]
+entity entrypoint--><rect fill="#85BBF0" height="150.7519" style="stroke: #78A8D8; stroke-width: 1.5;" width="214" x="445" y="124.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="515.5" y="147.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="121" x="491.5" y="167.964">main_web.dart</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="65" x="519.5" y="185.4801">[entry point]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="554" y="203.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="190" x="455" y="223.03">Wires the web adapters into</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="175" x="462.5" y="242.0979">OstojaApp, no live-update</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="43" x="530.5" y="261.1658">wiring</text><!--MD5=[8a5402d58bf20c2c8c559ef144ebc2fd]
+entity ostojaapp--><rect fill="#85BBF0" height="150.7519" style="stroke: #78A8D8; stroke-width: 1.5;" width="203" x="450.5" y="372.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="515.5" y="395.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="84" x="510" y="415.964">OstojaApp</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="71" x="516.5" y="433.4801">[entry/config]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="554" y="451.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="155" x="472.5" y="471.03">Composition root as on</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="179" x="460.5" y="490.0979">Android, allowOtherServer</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="32" x="536" y="509.1658">false</text><!--MD5=[52232588f08d2bc859cb4ca6ad82bcc6]
+entity restclients--><rect fill="#85BBF0" height="153.4761" style="stroke: #78A8D8; stroke-width: 1.5;" width="241" x="38.5" y="620.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="122.5" y="643.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="178" x="68" y="663.964">SuplaCloudRestClient,</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="221" x="48.5" y="685.756">SuplaPasswordSignInClient</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="54" x="132" y="703.2721">[adapters]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="161" y="721.7541"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="176" x="69" y="740.822">Build https://&lt;host&gt;/api/...</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="115" x="101.5" y="759.8899">from the account</text><!--MD5=[54409d5519d7646972cabb5538a3d297]
+entity routing--><rect fill="#85BBF0" height="169.8199" style="stroke: #78A8D8; stroke-width: 1.5;" width="214" x="52" y="852.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="122.5" y="875.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="157" x="80.5" y="895.964">ProxyRoutingClient</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="80" x="119" y="913.4801">[adapters/web]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="161" y="931.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="190" x="62" y="951.03">Rewrites https://&lt;host&gt;/... to</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="169" x="72.5" y="970.0979">&lt;origin&gt;/cloud/&lt;host&gt;/...,</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="144" x="85" y="989.1658">refuses hosts outside</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="99" x="109.5" y="1008.2337">CloudHostRule</text><!--MD5=[7819a75735c7b9a8481f42b6304b7eac]
+entity tokenstore--><rect fill="#85BBF0" height="150.7519" style="stroke: #78A8D8; stroke-width: 1.5;" width="223" x="314.5" y="621.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="389.5" y="644.3439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="203" x="324.5" y="664.964">SessionAccessTokenStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="80" x="386" y="682.4801">[adapters/web]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="428" y="700.9621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="163" x="342.5" y="720.03">Token in the tab session</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="169" x="339.5" y="739.0979">storage, install id in local</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="51" x="400.5" y="758.1658">storage</text><!--MD5=[c6891788226bbc1fd054c33f34009d00]
+entity historystore--><rect fill="#85BBF0" height="131.684" style="stroke: #78A8D8; stroke-width: 1.5;" width="213" x="572.5" y="631.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="642.5" y="653.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="166" x="596" y="674.464">MemoryHistoryStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="80" x="639" y="691.9801">[adapters/web]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="681" y="710.4621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="189" x="582.5" y="729.53">History in memory while the</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="87" x="635.5" y="748.5979">page is open</text><!--MD5=[f671ed116a7336e9597aed69b0e571a9]
+entity noidentity--><rect fill="#85BBF0" height="131.684" style="stroke: #78A8D8; stroke-width: 1.5;" width="199" x="820.5" y="631.0158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="73" x="883.5" y="653.8439">«component»</text><text fill="#000000" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="161" x="839.5" y="674.464">NoLiveIdentityStore</text><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="80" x="880" y="691.9801">[adapters/web]</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="922" y="710.4621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="175" x="830.5" y="729.53">No SRPC identity, clearing</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="89" x="875.5" y="748.5979">does nothing</text><!--MD5=[e937783d151d78c9e87fd4c0d99f7485]
+entity proxy--><rect fill="#438DD5" height="131.684" style="stroke: #3C7FC0; stroke-width: 1.5;" width="220" x="49" y="1120.5158"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="63" x="127.5" y="1143.3439">«container»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="102" x="108" y="1163.964">Ostoja proxy</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="97" x="110.5" y="1181.4801">[Dart, apps/proxy]</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="161" y="1199.9621"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="172" x="71" y="1219.03">Loopback only, serves the</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="200" x="59" y="1238.0979">build and /cloud/&lt;host&gt;/api/*</text><!--MD5=[a5a6ae0ba01c8a4589ab26bd33e87aad]
+entity storage--><path d="M1052,876.0158 C1052,866.0158 1146,866.0158 1146,866.0158 C1146,866.0158 1240,866.0158 1240,876.0158 L1240,999.4237 C1240,1009.4237 1146,1009.4237 1146,1009.4237 C1146,1009.4237 1052,1009.4237 1052,999.4237 L1052,876.0158 " fill="#999999" style="stroke: #8A8A8A; stroke-width: 1.5;"/><path d="M1052,876.0158 C1052,886.0158 1146,886.0158 1146,886.0158 C1146,886.0158 1240,886.0158 1240,876.0158 " fill="none" style="stroke: #8A8A8A; stroke-width: 1.5;"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="98" x="1097" y="902.8439">«external_system»</text><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="131" x="1080.5" y="923.464">Browser storage</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="1148" y="943.1179"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="132" x="1078" y="962.1859">sessionStorage and</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="164" x="1062" y="981.2538">localStorage of the page</text><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="40" x="1126" y="1000.3217">origin</text><!--MD5=[7eaf2488ce58aa59c3c06e7b7a5064dd]
+link entrypoint to ostojaapp--><path d="M552,275.8258 C552,304.6858 552,337.7558 552,367.0858 " fill="none" id="entrypoint-&gt;ostojaapp" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="552,372.1358,556,363.1358,552,367.1358,548,363.1358,552,372.1358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="103" x="553" y="320.4129">Builds with web</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="58" x="577" y="338.1189">adapters</text><!--MD5=[d5d925d4fdf2dba13d19f92e57a7eb3e]
+link ostojaapp to restclients--><path d="M450.27,489.9958 C411.16,507.4458 366.85,529.3658 329,553.5158 C299.91,572.0758 270.36,595.0958 244.24,617.1858 " fill="none" id="ostojaapp-&gt;restclients" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="240.41,620.4358,249.8638,617.6743,244.2264,617.2055,244.6952,611.5681,240.41,620.4358" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="132" x="330" y="568.4129">Per account and per</text><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="102" x="346.5" y="586.1189">sign-in attempt</text><!--MD5=[cf3d8376ef8543af23b36a95cc76ea8c]
+link restclients to routing--><path d="M159,773.8058 C159,797.1058 159,822.9758 159,847.1058 " fill="none" id="restclients-&gt;routing" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="159,852.2258,163,843.2258,159,847.2258,155,843.2258,159,852.2258" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="72" x="160" y="818.4129">http.Client</text><!--MD5=[8dffa6b00c49649eeba0918cf3e7df49]
+link routing to proxy--><path d="M159,1022.8258 C159,1052.8258 159,1086.2658 159,1114.9858 " fill="none" id="routing-&gt;proxy" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="159,1120.2958,163,1111.2958,159,1115.2958,155,1111.2958,159,1120.2958" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="78" x="172" y="1069.4129">Same origin</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="102" x="160" y="1086.05">[HTTP on loopback]</text><!--MD5=[716904b59e3c46d4e58eb11d67b5fb17]
+link ostojaapp to tokenstore--><path d="M508.1,523.6458 C502.55,533.6158 497.05,543.7658 492,553.5158 C481.52,573.7758 470.84,596.0158 461.21,616.7758 " fill="none" id="ostojaapp-&gt;tokenstore" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="459.04,621.4558,466.4472,614.9649,461.138,616.9173,459.1856,611.6081,459.04,621.4558" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="119" x="493" y="577.4129">AccessTokenStore</text><!--MD5=[ed5bc5954b912af445c0cc55f9a0e81c]
+link ostojaapp to historystore--><path d="M600.21,523.5958 C606.09,533.5258 611.84,543.6758 617,553.5158 C629.17,576.6958 641.02,602.7758 651.05,626.2258 " fill="none" id="ostojaapp-&gt;historystore" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="653.03,630.8758,653.1872,621.0282,651.0725,626.275,645.8258,624.1603,653.03,630.8758" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="82" x="634" y="577.4129">HistoryStore</text><!--MD5=[6d6e01b5615937ab064f2db5ab21785f]
+link tokenstore to storage--><path d="M537.74,766.6058 C543.49,769.1258 549.26,771.4458 555,773.5158 C758.79,847.0158 837.1,766.6658 1036,852.5158 C1043.22,855.6258 1050.38,859.3258 1057.4,863.3858 " fill="none" id="tokenstore-&gt;storage" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="1061.75,865.9658,1056.059,857.9276,1057.4525,863.4102,1051.97,864.8037,1061.75,865.9658" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="111" x="939" y="818.4129">Reads and writes</text><!--MD5=[177011dca3b9e447470bcfa83e02f884]
+link ostojaapp to noidentity--><path d="M653.56,508.3258 C677.26,522.7258 702.22,538.3558 725,553.5158 C759.91,576.7458 797.3,603.5758 829.91,627.6458 " fill="none" id="ostojaapp-&gt;noidentity" style="stroke: #666666; stroke-width: 1.0;"/><polygon fill="#666666" points="834.28,630.8758,829.426,622.3062,830.2612,627.9011,824.6663,628.7363,834.28,630.8758" style="stroke: #666666; stroke-width: 1.0;"/><text fill="#666666" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="114" x="775" y="577.4129">LiveIdentityStore</text><!--MD5=[0452f1c62038a211bfc94bd628beab3a]
+@startuml
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam Arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 0
+    FontColor #444444
+    BorderColor #444444
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+skinparam database<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+skinparam database<<component>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+
+
+
+
+title web-build: wiring of the web entry point
+rectangle "==Ostoja proxy\n//<size:12>[Dart, apps/proxy]</size>//\n\n Loopback only, serves the build and /cloud/<host>/api/*" <<container>> as proxy
+rectangle "==Ostoja web build: apps/mobile, main_web.dart\n<size:12>[Container]</size>" <<boundary>> as webbuild {
+  rectangle "==main_web.dart\n//<size:12>[entry point]</size>//\n\n Wires the web adapters into OstojaApp, no live-update wiring" <<component>> as entrypoint
+  rectangle "==OstojaApp\n//<size:12>[entry/config]</size>//\n\n Composition root as on Android, allowOtherServer false" <<component>> as ostojaapp
+  rectangle "==SuplaCloudRestClient, SuplaPasswordSignInClient\n//<size:12>[adapters]</size>//\n\n Build https://<host>/api/... from the account" <<component>> as restclients
+  rectangle "==ProxyRoutingClient\n//<size:12>[adapters/web]</size>//\n\n Rewrites https://<host>/... to <origin>/cloud/<host>/..., refuses hosts outside CloudHostRule" <<component>> as routing
+  rectangle "==SessionAccessTokenStore\n//<size:12>[adapters/web]</size>//\n\n Token in the tab session storage, install id in local storage" <<component>> as tokenstore
+  rectangle "==MemoryHistoryStore\n//<size:12>[adapters/web]</size>//\n\n History in memory while the page is open" <<component>> as historystore
+  rectangle "==NoLiveIdentityStore\n//<size:12>[adapters/web]</size>//\n\n No SRPC identity, clearing does nothing" <<component>> as noidentity
+}
+database "==Browser storage\n\n sessionStorage and localStorage of the page origin" <<external_system>> as storage
+entrypoint - -> ostojaapp : "===Builds with web adapters"
+ostojaapp - -> restclients : "===Per account and per sign-in attempt"
+restclients - -> routing : "===http.Client"
+routing - -> proxy : "===Same origin\n//<size:12>[HTTP on loopback]</size>//"
+ostojaapp - -> tokenstore : "===AccessTokenStore"
+ostojaapp - -> historystore : "===HistoryStore"
+tokenstore - -> storage : "===Reads and writes"
+ostojaapp - -> noidentity : "===LiveIdentityStore"
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

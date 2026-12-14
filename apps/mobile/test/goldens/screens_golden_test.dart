@@ -549,15 +549,20 @@ HistoryController _newHistory(Channel channel, List<HistorySample> samples) {
   );
 }
 
-/// One phone-sized screen in the light or dark Ostoja theme.
-Widget _phone(Brightness brightness, double height, Widget home) => SizedBox(
-  width: _width,
+/// One screen of the given size in the light or dark Ostoja theme.
+Widget _screen(
+  Brightness brightness,
+  double height,
+  Widget home, {
+  double width = _width,
+}) => SizedBox(
+  width: width,
   height: height,
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ostojaTheme(brightness),
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(size: Size(_width, height)),
+      data: MediaQuery.of(context).copyWith(size: Size(width, height)),
       child: child!,
     ),
     home: home,
@@ -594,7 +599,7 @@ void _screens(
             for (final b in Brightness.values)
               GoldenTestScenario(
                 name: '$key, ${b.name}',
-                child: _phone(b, height, value(c)),
+                child: _screen(b, height, value(c)),
               ),
         ],
       );
@@ -706,6 +711,7 @@ final _groups = [
 ];
 
 void main() {
+  late ChannelListController wideChannels;
   // Thermostat cards that are heating and cooling now (icon and border).
   goldenTest(
     'thermostat card',
@@ -718,7 +724,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '${channel.caption}, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 200,
                 Center(
@@ -758,7 +764,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 200,
                 Center(
@@ -800,7 +806,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 520, SceneListScreen(controller: c)),
+              child: _screen(b, 520, SceneListScreen(controller: c)),
             ),
         ],
       );
@@ -827,7 +833,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 130,
                 Center(
@@ -871,7 +877,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(
+              child: _screen(
                 b,
                 640,
                 CloudScheduleListScreen(controller: c, now: () => _scheduleNow),
@@ -898,7 +904,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 260,
                 Center(
@@ -948,7 +954,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, GroupListScreen(controller: c)),
+              child: _screen(b, 640, GroupListScreen(controller: c)),
             ),
         ],
       );
@@ -1030,7 +1036,7 @@ void main() {
             for (final b in Brightness.values)
               GoldenTestScenario(
                 name: b.name,
-                child: _phone(
+                child: _screen(
                   b,
                   640,
                   HomeScreen(
@@ -1065,6 +1071,87 @@ void main() {
       },
     );
   }
+
+  // A wide window: rail and channel grid.
+  goldenTest(
+    'home, wide',
+    fileName: 'home_wide',
+    pumpBeforeTest: (tester) async {
+      await wideChannels.poll.refreshNow();
+      wideChannels.poll.onCovered();
+      await tester.pump();
+      await tester.pump();
+    },
+    builder: () {
+      final tracker = PendingTracker();
+      final groupRepo = FakeChannelGroupRepository()..groups = _groups;
+      final groups = GroupListController(
+        listGroups: ListChannelGroups(groupRepo),
+        executeAction: ExecuteGroupAction(groupRepo),
+        loadUserIcons: LoadUserIcons(_Repo([])),
+        tracker: tracker,
+        onUnauthorized: (_) {},
+      );
+      final sceneRepo = FakeSceneRepository()..scenes = _scenes;
+      final scenes = SceneListController(
+        listScenes: ListScenes(sceneRepo),
+        runScene: RunScene(sceneRepo),
+        interruptScene: InterruptScene(sceneRepo),
+        loadUserIcons: LoadUserIcons(_Repo([])),
+        onUnauthorized: (_) {},
+      );
+      final scheduleRepo = FakeCloudScheduleRepository()
+        ..schedules = _cloudSchedules;
+      final schedules = CloudScheduleListController(
+        listCloudSchedules: ListCloudSchedules(scheduleRepo),
+        enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
+        disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
+        onUnauthorized: (_) {},
+      );
+      wideChannels = _newList(_listChannels.take(8).toList());
+      addTearDown(() {
+        wideChannels.dispose();
+        groups.dispose();
+        scenes.dispose();
+        schedules.dispose();
+        tracker.dispose();
+      });
+      return GoldenTestGroup(
+        columns: 1,
+        columnWidthBuilder: (_) => const FixedColumnWidth(1280),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _screen(
+                b,
+                800,
+                width: 1280,
+                HomeScreen(
+                  channelsPoll: wideChannels.poll,
+                  groupsPoll: groups.poll,
+                  scenesPoll: scenes.poll,
+                  schedulesPoll: schedules.poll,
+                  channels: ChannelListScreen(
+                    controller: wideChannels,
+                    onOpenThermostat: (_) {},
+                    onOpenMeter: (_) {},
+                    onSignOut: () {},
+                  ),
+                  groups: GroupListScreen(controller: groups, onSignOut: () {}),
+                  scenes: SceneListScreen(controller: scenes, onSignOut: () {}),
+                  schedules: CloudScheduleListScreen(
+                    controller: schedules,
+                    now: () => _scheduleNow,
+                    onSignOut: () {},
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 
   _screens('list', _listChannels, 1950, {
     'channels': (c) => ChannelListScreen(
@@ -1103,7 +1190,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 260,
                 Center(
@@ -1125,7 +1212,7 @@ void main() {
         for (final b in Brightness.values)
           GoldenTestScenario(
             name: b.name,
-            child: _phone(
+            child: _screen(
               b,
               360,
               Center(
@@ -1147,7 +1234,7 @@ void main() {
         for (final b in Brightness.values)
           GoldenTestScenario(
             name: b.name,
-            child: _phone(
+            child: _screen(
               b,
               480,
               const Center(
@@ -1269,7 +1356,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, SignInScreen(controller: controller)),
+              child: _screen(b, 640, SignInScreen(controller: controller)),
             ),
         ],
       );
@@ -1296,7 +1383,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, SignInScreen(controller: controller)),
+              child: _screen(b, 640, SignInScreen(controller: controller)),
             ),
         ],
       );

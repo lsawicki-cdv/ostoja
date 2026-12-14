@@ -114,7 +114,16 @@ void main() {
     tracker.dispose();
   });
 
-  Future<void> show(WidgetTester tester, List<ChannelGroup> groups) async {
+  Future<void> show(
+    WidgetTester tester,
+    List<ChannelGroup> groups, {
+    double? width,
+  }) async {
+    if (width != null) {
+      tester.view.physicalSize = Size(width, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
     repo.groups = groups;
     await controller.poll.refreshNow();
     controller.poll.onCovered();
@@ -123,6 +132,27 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+  }
+
+  for (final (width, columns) in [
+    (359.0, 2),
+    (599.0, 2),
+    (600.0, 3),
+    (839.0, 3),
+    (840.0, 3),
+    (900.0, 3),
+    (1600.0, 6),
+  ]) {
+    testWidgets('$columns columns at $width dp', (tester) async {
+      await show(tester, [
+        for (var i = 1; i <= 6; i++) _group(i, 'Group$i'),
+      ], width: width);
+      final tops = {
+        for (var i = 1; i <= 6; i++)
+          tester.getTopLeft(find.byKey(Key('group-card-$i'))).dy,
+      };
+      expect(tops.length, 6 ~/ columns);
+    });
   }
 
   bool enabled(WidgetTester tester, String label) =>

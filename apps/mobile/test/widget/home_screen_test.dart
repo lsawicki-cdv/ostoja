@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/poll_controller.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 
 void main() {
   late List<int> rounds;
@@ -82,6 +83,44 @@ void main() {
     await tester.tap(find.text('Channels'));
     await tester.pump();
     expect(rounds, [1, 0, 0, 0]);
+    await finish(tester);
+  });
+
+  Future<void> pumpAt(WidgetTester tester, double width) async {
+    tester.view.physicalSize = Size(width, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+  }
+
+  testWidgets('839 dp shows the bar and no rail', (tester) async {
+    await pumpAt(tester, wideWindow - 1);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('840 dp shows the rail with four destinations, no bar', (
+    tester,
+  ) async {
+    await pumpAt(tester, wideWindow);
+    expect(find.byType(NavigationBar), findsNothing);
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(
+      [for (final d in rail.destinations) (d.label as Text).data],
+      ['Channels', 'Groups', 'Scenes', 'Schedules'],
+    );
+    await finish(tester);
+  });
+
+  testWidgets('rail selection hides and shows polls', (tester) async {
+    await pumpAt(tester, wideWindow);
+    expect(rounds, [1, 0, 0, 0]);
+    await tester.tap(find.text('Groups'));
+    await tester.pump();
+    expect(rounds, [1, 1, 0, 0]);
+    expect(find.text('group tab'), findsOneWidget);
+    expect(find.text('channel tab'), findsNothing);
     await finish(tester);
   });
 }

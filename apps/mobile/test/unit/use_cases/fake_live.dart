@@ -33,9 +33,14 @@ class FakeLiveIdentityStore implements LiveIdentityStore {
   Object? saveError;
   int saves = 0;
   int clears = 0;
+  int loads = 0;
 
   @override
-  Future<LiveIdentity?> loadIdentity() async => identity;
+  Future<LiveIdentity?> loadIdentity() async {
+    loads++;
+    return identity;
+  }
+
   @override
   Future<void> saveIdentity(LiveIdentity i) async {
     saves++;

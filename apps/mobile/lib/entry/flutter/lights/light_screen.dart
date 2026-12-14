@@ -10,6 +10,7 @@ import '../error_banner.dart';
 import '../ui/channel_screen.dart';
 import '../ui/confirm_action.dart';
 import '../ui/hue_track.dart';
+import '../ui/layout.dart';
 
 /// Switch and the sliders of a light's parts (brightness, white temperature,
 /// colour). It shares the list's [controller] (poll, pending tracker, action
@@ -54,15 +55,17 @@ class _LightScreenState extends State<LightScreen>
         final banner = list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'Light')),
-          body: Column(
-            children: [
-              if (banner != null) ErrorBanner(message: banner),
-              Expanded(
-                child: channel == null
-                    ? LoadingUnlessBanner(hasBanner: banner != null)
-                    : _content(channel),
-              ),
-            ],
+          body: WideCap(
+            child: Column(
+              children: [
+                if (banner != null) ErrorBanner(message: banner),
+                Expanded(
+                  child: channel == null
+                      ? LoadingUnlessBanner(hasBanner: banner != null)
+                      : _content(channel),
+                ),
+              ],
+            ),
           ),
         );
       },

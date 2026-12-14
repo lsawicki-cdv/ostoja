@@ -7,6 +7,7 @@ import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
+import '../ui/layout.dart';
 import 'history_chart.dart';
 import 'history_controller.dart';
 
@@ -53,11 +54,13 @@ class _HistoryScreenState extends State<HistoryScreen>
         final banner = _h.banner ?? list.banner;
         return Scaffold(
           appBar: AppBar(title: Text(channel?.caption ?? 'History')),
-          body: Column(
-            children: [
-              if (banner != null) ErrorBanner(message: banner),
-              Expanded(child: _body(channel)),
-            ],
+          body: WideCap(
+            child: Column(
+              children: [
+                if (banner != null) ErrorBanner(message: banner),
+                Expanded(child: _body(channel)),
+              ],
+            ),
           ),
         );
       },

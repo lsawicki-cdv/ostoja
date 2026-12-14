@@ -341,7 +341,15 @@ void main() {
     expect(y(find.text('Garage')).dy, lessThan(y(card(2)).dy));
   });
 
-  for (final (width, columns) in [(360.0, 2), (600.0, 3)]) {
+  for (final (width, columns) in [
+    (360.0, 2),
+    (599.0, 2),
+    (600.0, 3),
+    (839.0, 3),
+    (840.0, 3),
+    (900.0, 3),
+    (1600.0, 6),
+  ]) {
     screenTest('$columns columns at $width dp', (tester) async {
       await pump(tester, [
         for (var i = 1; i <= 6; i++)
@@ -376,6 +384,26 @@ void main() {
       lessThan(y(find.byKey(const Key('channel-card-3'))).dy),
     );
     expect(tester.getSize(blind).width, 360 - 2 * 16);
+  });
+
+  screenTest('a shutter card spans the row in a wide window', (tester) async {
+    await pump(tester, [
+      ch(1, 'Lamp1', ChannelFunction.powerSwitch),
+      ch(2, 'Lamp2', ChannelFunction.powerSwitch),
+      ch(3, 'Blind', ChannelFunction.rollerShutter),
+      ch(4, 'Lamp4', ChannelFunction.powerSwitch),
+    ], width: 1600);
+    final y = tester.getTopLeft;
+    final blind = find.byKey(const Key('channel-card-3'));
+    expect(
+      y(find.byKey(const Key('channel-card-2'))).dy,
+      lessThan(y(blind).dy),
+    );
+    expect(
+      y(blind).dy,
+      lessThan(y(find.byKey(const Key('channel-card-4'))).dy),
+    );
+    expect(tester.getSize(blind).width, 1600 - 2 * 16);
   });
 
   screenTest('a shutter without stop is row-wide too', (tester) async {

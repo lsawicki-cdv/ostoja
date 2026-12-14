@@ -44,6 +44,9 @@ Goals:
 - **G6: licence.** The repository becomes GPL-3.0-or-later and the SRPC codec is a close port of Supla's protocol
   structures, with attribution (ADR-0019).
 
+> Superseded by web-build design §11 · 2026-12-14: G3 holds for the Android build; an e-mail sign-in in the web build
+> does not register the install (web-build design §5.5).
+
 Non-goals:
 
 - Actions, captions, lists, icons, `possibleActions`, battery level, history, schedules, scenes and groups over SRPC:
@@ -178,6 +181,9 @@ and live values, and trusts only Supla's CA on port 2016).
   failure of the token or the identity is rethrown (the history stays best effort), so an identity never outlives a
   sign-out silently.
 
+> Superseded by web-build design §11 · 2026-12-14: `SignInController` calls `RegisterLiveUpdates` only when
+> `OstojaApp` has the live factories; the web build has none (web-build design §5.5).
+
 ### 5.3 Adapter `SuplaSrpcClient` (`entry/adapters/srpc/`)
 
 Implements `LiveRegistration` and `LiveChannelSource` (their method names differ). Files: `srpc_frame.dart` (frame
@@ -265,6 +271,9 @@ before the list grows in later work.
     `LiveConnected`. After `retry: false` it stays off until the app process starts again (resume does not retry).
     On pause it cancels the subscription and any pending reconnect timer.
 - The Groups, Scenes and Schedules tabs and the history screen are unchanged.
+
+> Superseded by web-build design §11 · 2026-12-14: `OstojaApp` creates the `LiveController` only when it has the live
+> factories; the web build creates none and polls (web-build design §5.5).
 
 ### 5.6 Storage
 

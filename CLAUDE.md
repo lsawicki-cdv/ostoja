@@ -32,6 +32,13 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   minutes). They also enable the live SRPC test (see Safety rules). `just live` also runs the proxy's live test
   (`apps/proxy/test/live`), one read-only `GET /api/3/token-info` through the proxy.
 - `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a ten-scope token.
+- `just web`: builds the web app (`flutter build web -t lib/main_web.dart --no-web-resources-cdn --release`) into
+  `apps/mobile/build/web`. `just check-web`: `just web`, then the Chrome-only tests in `apps/mobile/test/web`
+  (`flutter test --platform chrome`; needs Chrome, or `CHROME_EXECUTABLE`). `just ci` runs it after `just check`, with its
+  own JSON report (`results-web.json`) converted to `junit-web.xml` and uploaded with the others; `just check` does not
+  run it, so run both after a change to web code. `just web-fake`: builds the web app, starts the fake cloud
+  (`--advertise-url` a made-up `*.supla.org` name) and the proxy on `127.0.0.1:8080` with `--dev-upstream`, prints the
+  fake's token, e-mail and password and the proxy URL, and stops both on exit.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
 
@@ -130,6 +137,28 @@ the app: `domain/` (`CloudHostRule`, `ProxyRoute`) and `use_cases/` (`RouteReque
 `%2e` decoded), writes `/cloud/` answers on the detached socket with a hand-written head, and ends bodies by closing
 the connection (no chunk framing), so a cut answer looks complete to the client.
 
+Web build (`apps/mobile/lib/main_web.dart`, `apps/mobile/web/`, ADR-0023; design `docs/sdd/design/web-build.md`): the
+same app built for the browser, served by the web proxy so that every request is same-origin. `main_web.dart` is its
+composition root, and the adapters in `entry/adapters/web/` are the only web-specific code. `ProxyRoutingClient` wraps
+the HTTP client and rewrites `https://<host>/...` to `<page origin>/cloud/<host>/...`; it refuses, with a
+`ClientException`, any URL the proxy would not forward (not https, user info, a port other than 443, or a host that
+`CloudHostRule` refuses; the app depends on `ostoja_proxy` by path for that rule). `SessionAccessTokenStore` keeps the
+account in the tab's `sessionStorage`, so it ends with the tab, and the install id in `localStorage`; a second tab's
+e-mail sign-in signs the first out (the tabs share the install id, so the second sign-in deletes the install's
+earlier PAT and the first tab's next request gets `Unauthorized`). Both go through `KeyValueStorage`, and only `browser_storage.dart` imports
+`package:web`. `MemoryHistoryStore` keeps history in memory (no files), and `NoLiveIdentityStore` with no SRPC factories
+means no live updates: the web app polls. `allowOtherServer: false` hides "Other server" on the sign-in screen, and
+`allowCleartext` is false. `web/index.html` carries a Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`,
+no inline script), so the page can reach only its own origin; the web build uses no CDN and no fallback fonts (the
+fallback-font fetch is same-origin and 404s, so a glyph Roboto lacks, such as an arrow, shows as an empty box: keep
+UI text to Roboto's glyphs). The layout is wide from `wideWindow` = 840 dp (`ui/layout.dart`): `HomeScreen` shows a
+navigation rail instead of the bottom bar, lists use 3 to 6 columns, and the Schedules list and channel screens are
+capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every platform
+(Roboto has no arrow glyph). `Roboto`
+is bundled in three weights (regular, medium, bold; `fonts:` in `apps/mobile/pubspec.yaml`, files in
+`apps/mobile/assets/fonts/`, Apache-2.0, README credits Google) and used on Android too, so goldens and the web render
+the same typeface. Browser tests are in `test/web` (Chrome only); the other new adapters are tested on the VM.
+
 Live updates (SRPC, ADR-0020 and ADR-0021): `SuplaSrpcClient` (`entry/adapters/srpc/`, with `srpc_frame.dart`,
 `srpc_values.dart` and `srpc_proto.dart`, a port of `supla-core`'s `proto.h`) implements `LiveRegistration` and
 `LiveChannelSource` over TLS on the account's cloud host, port 2016, trusting only the bundled `SUPLA.ORG CA`
@@ -141,7 +170,8 @@ Live updates (SRPC, ADR-0020 and ADR-0021): `SuplaSrpcClient` (`entry/adapters/s
 `ChannelListController.applyLive`; it reconnects with a back-off from 2 s, doubling to a 60 s cap. While SRPC is
 connected and every listed channel is covered it sets `PollController.slow`, so the list polls every 60 s instead of
 10 s. The covered functions are 130, 140, 300, 110, 950, 40, 42, 45 and 180; thermostats are not covered and keep
-polling. `OstojaApp` requires `liveIdentityStore`, `liveRegistrationFactory` and `liveSourceFactory`; `main.dart` loads
+polling. `OstojaApp` requires `liveIdentityStore`; `liveRegistrationFactory` and `liveSourceFactory` are optional, both or
+neither (without them no sign-in registers and no `LiveController` runs); `main.dart` loads
 the CA asset and builds both with one `SuplaSrpcClient.suplaContext`. A refused login (`LiveRefused`, e.g. the client
 app was deleted in the web UI) keeps SRPC off until sign-out and a new e-mail sign-in; only TLS and protocol failures
 retry after an app restart. `architecture_test.dart` also forbids `dart:io` in `domain/` and `use_cases/`.
