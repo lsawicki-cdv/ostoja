@@ -1,6 +1,8 @@
 # Threats — web-build
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-14
+Risk-accepted-by: Łukasz Sawicki · 2026-12-14
 Reads: docs/sdd/design/web-build.md, docs/adr/0023-web-build-keeps-session-only-state-on-one-origin.md,
 docs/adr/0022-web-build-through-local-same-origin-proxy.md, docs/sdd/psp.md, docs/sdd/threats/cloud-proxy.md,
 docs/sdd/threats/email-sign-in.md, docs/sdd/threats/mobile-app-foundation.md
