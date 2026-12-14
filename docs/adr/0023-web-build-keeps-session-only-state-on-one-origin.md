@@ -14,9 +14,9 @@ files (ADR-0009).
 
 ## Decision
 
-- The PAT and the account's cloud URL are kept in the browser's session storage, so they last for the browser session
-  and are gone when it ends. The install id, which is not secret, is kept in local storage so each e-mail sign-in in
-  the same browser still deletes the install's earlier PAT (ADR-0015).
+- The PAT and the account's cloud URL are kept in the tab's session storage, so they last while the tab is open and
+  survive reloads. The install id, which is not secret, is kept in local storage so each e-mail sign-in in the same
+  browser still deletes the install's earlier PATs (ADR-0021, E-mail sign-in flow).
 - History is kept in memory only, behind the `HistoryStore` port; a new session downloads it again.
 - The page loads nothing from another origin: CanvasKit is built in (`--no-web-resources-cdn`) and Roboto is bundled.
   `index.html` sets a Content-Security-Policy that allows only `'self'` (plus what CanvasKit needs:
@@ -26,9 +26,11 @@ files (ADR-0009).
 
 ## Consequences
 
-- The user signs in again in each new browser session; reloads keep the session. An e-mail sign-in sends the
+- The user signs in again in each new tab; reloads keep the sign-in. An e-mail sign-in in a second tab deletes the
+  first tab's PAT, which then signs out. A browser that restores tabs after a restart keeps session storage on disk
+  and restores the tab signed in. An e-mail sign-in sends the
   password once, only to the sign-in server, and the lists poll.
-- A PAT whose session ended without sign-out stays on the account until the next e-mail sign-in in that browser
+- A PAT whose tab closed without sign-out stays on the account until the next e-mail sign-in in that browser
   deletes it, or until the user revokes it in the Supla web UI.
 - A script that runs in the page can still read the token while the session lasts; the CSP limits which scripts run
   and where they can send it (only the proxy, which forwards only to `*.supla.org`).
