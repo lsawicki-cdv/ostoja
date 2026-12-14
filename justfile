@@ -76,6 +76,35 @@ ux:
         --dart-define=FAKE_CLOUD_PASSWORD="$password" \
         --dart-define=FAKE_CLOUD_CONTROL_URL="http://10.0.2.2:$port"
 
+# Build the web app and run it through the proxy against the fake cloud (fake token, e-mail and
+# password are printed); runs until Ctrl-C, then stops both.
+web-fake: web
+    #!/usr/bin/env bash
+    set -euo pipefail
+    port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    fake_log=$(mktemp)
+    proxy_log=$(mktemp)
+    fake_pid=""
+    proxy_pid=""
+    trap 'for p in $proxy_pid $fake_pid; do [ -n "$p" ] && { kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; } || true; done; rm -f "$fake_log" "$proxy_log"' EXIT
+    trap 'exit 0' INT TERM
+    dart run packages/supla_fake_cloud/bin/serve.dart --port "$port" --advertise-url https://fake.supla.org > "$fake_log" &
+    fake_pid=$!
+    for _ in $(seq 60); do grep -q '^listening:' "$fake_log" && break; sleep 0.5; done
+    token=$(sed -n 's/^token: //p' "$fake_log")
+    email=$(sed -n 's/^email: //p' "$fake_log")
+    password=$(sed -n 's/^password: //p' "$fake_log")
+    [ -n "$token" ] && [ -n "$email" ] && [ -n "$password" ] || { echo "fake cloud did not start" >&2; cat "$fake_log" >&2; exit 1; }
+    dart run apps/proxy/bin/proxy.dart --port 8080 --web-dir apps/mobile/build/web --dev-upstream "http://127.0.0.1:$port" > "$proxy_log" &
+    proxy_pid=$!
+    for _ in $(seq 60); do grep -q '^listening:' "$proxy_log" && break; sleep 0.5; done
+    grep -q '^listening:' "$proxy_log" || { echo "proxy did not start" >&2; cat "$proxy_log" >&2; exit 1; }
+    echo "token: $token"
+    echo "email: $email"
+    echo "password: $password"
+    echo "open: http://127.0.0.1:8080"
+    wait "$proxy_pid"
+
 # Install the gitleaks pre-commit hook.
 setup-hooks:
     pre-commit install
