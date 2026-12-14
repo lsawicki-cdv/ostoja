@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/scene.dart';
 import '../error_banner.dart';
-import '../ui/layout.dart';
 import '../ui/confirm_action.dart';
+import '../ui/layout.dart';
 import '../ui/scene_card.dart';
 import 'scene_list_controller.dart';
 

@@ -7,7 +7,6 @@ import 'package:ostoja_mobile/domain/entities/channel_function.dart';
 import 'package:ostoja_mobile/domain/entities/channel_state.dart';
 import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
-import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
@@ -17,6 +16,7 @@ import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dar
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/thermostat_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
@@ -188,7 +188,11 @@ void main() {
   final minus = find.byKey(const Key('target-down'));
   final confirm = find.byKey(const Key('target-confirm'));
 
-  for (final (width, cap) in [(1600.0, 720.0), (839.0, 839.0)]) {
+  for (final (width, cap) in [
+    (1600.0, 720.0),
+    (840.0, 720.0),
+    (839.0, 839.0),
+  ]) {
     screenTest('content is $cap dp wide at $width dp', (tester) async {
       await pump(tester, thermostat(), width: width);
       final column = find

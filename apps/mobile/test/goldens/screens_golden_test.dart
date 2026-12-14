@@ -549,8 +549,8 @@ HistoryController _newHistory(Channel channel, List<HistorySample> samples) {
   );
 }
 
-/// One phone-sized screen in the light or dark Ostoja theme.
-Widget _phone(
+/// One screen of the given size in the light or dark Ostoja theme.
+Widget _screen(
   Brightness brightness,
   double height,
   Widget home, {
@@ -599,7 +599,7 @@ void _screens(
             for (final b in Brightness.values)
               GoldenTestScenario(
                 name: '$key, ${b.name}',
-                child: _phone(b, height, value(c)),
+                child: _screen(b, height, value(c)),
               ),
         ],
       );
@@ -724,7 +724,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '${channel.caption}, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 200,
                 Center(
@@ -764,7 +764,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 200,
                 Center(
@@ -806,7 +806,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 520, SceneListScreen(controller: c)),
+              child: _screen(b, 520, SceneListScreen(controller: c)),
             ),
         ],
       );
@@ -833,7 +833,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 130,
                 Center(
@@ -877,7 +877,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(
+              child: _screen(
                 b,
                 640,
                 CloudScheduleListScreen(controller: c, now: () => _scheduleNow),
@@ -904,7 +904,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 260,
                 Center(
@@ -954,7 +954,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, GroupListScreen(controller: c)),
+              child: _screen(b, 640, GroupListScreen(controller: c)),
             ),
         ],
       );
@@ -1036,7 +1036,7 @@ void main() {
             for (final b in Brightness.values)
               GoldenTestScenario(
                 name: b.name,
-                child: _phone(
+                child: _screen(
                   b,
                   640,
                   HomeScreen(
@@ -1123,7 +1123,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(
+              child: _screen(
                 b,
                 800,
                 width: 1280,
@@ -1190,7 +1190,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: '$name, ${b.name}',
-              child: _phone(
+              child: _screen(
                 b,
                 260,
                 Center(
@@ -1212,7 +1212,7 @@ void main() {
         for (final b in Brightness.values)
           GoldenTestScenario(
             name: b.name,
-            child: _phone(
+            child: _screen(
               b,
               360,
               Center(
@@ -1234,7 +1234,7 @@ void main() {
         for (final b in Brightness.values)
           GoldenTestScenario(
             name: b.name,
-            child: _phone(
+            child: _screen(
               b,
               480,
               const Center(
@@ -1356,7 +1356,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, SignInScreen(controller: controller)),
+              child: _screen(b, 640, SignInScreen(controller: controller)),
             ),
         ],
       );
@@ -1383,7 +1383,7 @@ void main() {
           for (final b in Brightness.values)
             GoldenTestScenario(
               name: b.name,
-              child: _phone(b, 640, SignInScreen(controller: controller)),
+              child: _screen(b, 640, SignInScreen(controller: controller)),
             ),
         ],
       );

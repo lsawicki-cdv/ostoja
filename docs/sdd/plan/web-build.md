@@ -182,7 +182,7 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
   - Steps: write the tests, then `layout.dart` and the rail in `HomeScreen` (same `_select`, same `IndexedStack`).
   - Done when: the tests pass; existing `home_screen_test.dart` cases pass unchanged.
 
-- [ ] **T8: Wide layout: grids, Schedules and channel screens**
+- [x] **T8: Wide layout: grids, Schedules and channel screens**
   - Traces: design §5.8 Wide layout (Channels, Groups and Scenes; Schedules; channel screens); §8 Testing approach
     (wide layout); G5; §10 (layout)
   - Files: `apps/mobile/lib/entry/flutter/channels/channel_list_screen.dart`,

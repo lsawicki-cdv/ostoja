@@ -9,9 +9,9 @@ import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
 import '../ui/channel_screen.dart';
 import '../ui/confirm_action.dart';
+import '../ui/layout.dart';
 import '../ui/temperature_dial.dart';
 import '../ui/temperature_tint.dart';
-import '../ui/layout.dart';
 import '../channel_texts.dart';
 import 'schedule_screen.dart';
 

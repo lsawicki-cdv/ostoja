@@ -86,6 +86,11 @@ Reads: docs/sdd/plan/web-build.md
 - T6 code review 2 · Minor 3 — the format-only fixes in font_asset_test.dart and browser_storage are declared in review.md — noted
 - T7 code review 1 · Minor 1 — no test asserts that the rail shows its labels (`NavigationRailLabelType.all`), apps/mobile/test/widget/home_screen_test.dart — noted, not fixed: the setting is in home_screen.dart and `NavigationRail` supplies its own semantics
 - T7 code review 1 · Minor 2 — `gridColumns`, `minColumn`, `sidePadding`, `gap` and `maxContent` in apps/mobile/lib/entry/flutter/ui/layout.dart are used only by tests so far — noted, not fixed: T8 wires them into the lists, Schedules and channel screens
+- T8 code review 1 · Important 1 — the rule that a card with buttons takes its own row was tested only at 360 dp, not in a wide window, apps/mobile/test/widget/channel_list_screen_test.dart — fixed in T8
+- T8 code review 1 · Minor 1 — Schedules and the six channel screens were not tested at exactly 840 dp — fixed in T8
+- T8 code review 1 · Minor 2 — the new `ui/layout.dart` import was out of alphabetical order in the touched files — fixed in T8
+- T8 code review 1 · Minor 3 — `_phone` in apps/mobile/test/goldens/screens_golden_test.dart now builds a 1280 dp screen, and a shared `late` controller links `builder` and `pumpBeforeTest` — fixed in T8 (renamed `_screen`); the shared controller is kept, because `pumpBeforeTest` needs the one `builder` creates
+- T8 code review 1 · note — the six channel-screen tests were written after the `WideCap` wrap and passed at once; the reviewer confirmed they fail without `WideCap` (the finder on `WideCap` is empty) — noted
 
 ## Summary
 

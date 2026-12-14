@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/channel_group.dart';
 import '../channel_texts.dart';
 import '../error_banner.dart';
-import '../ui/layout.dart';
 import '../ui/confirm_action.dart';
 import '../ui/group_card.dart';
+import '../ui/layout.dart';
 import 'group_list_controller.dart';
 
 /// Groups grouped by location. Polls while it is the top route and shown.

@@ -11,9 +11,9 @@ import '../../../use_cases/save_schedule.dart';
 import '../channel_texts.dart';
 import '../channels/channel_list_controller.dart';
 import '../error_banner.dart';
+import '../ui/layout.dart';
 import '../ui/theme.dart';
 import '../ui/temperature_dial.dart';
-import '../ui/layout.dart';
 import 'schedule_grid.dart';
 import 'set_hours_dialog.dart';
 

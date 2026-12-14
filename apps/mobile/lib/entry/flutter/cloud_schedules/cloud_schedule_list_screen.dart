@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../domain/entities/cloud_schedule.dart';
 import '../channel_texts.dart';
 import '../error_banner.dart';
-import '../ui/layout.dart';
 import '../ui/cloud_schedule_card.dart';
 import '../ui/confirm_action.dart';
+import '../ui/layout.dart';
 import 'cloud_schedule_list_controller.dart';
 
 /// Schedules in sections per target. Polls while it is the top route and

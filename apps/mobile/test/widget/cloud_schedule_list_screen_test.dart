@@ -101,6 +101,13 @@ void main() {
     expect(tester.getCenter(card).dx, 800);
   });
 
+  testWidgets('cards are 720 dp wide at 840 dp', (tester) async {
+    await show(tester, [_s(1)], width: 840);
+    final card = find.byKey(const Key('schedule-card-1'));
+    expect(tester.getSize(card).width, 720 - 32);
+    expect(tester.getCenter(card).dx, 420);
+  });
+
   testWidgets('cards fill the width below 840 dp', (tester) async {
     await show(tester, [_s(1)], width: 839);
     expect(

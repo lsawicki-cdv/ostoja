@@ -13,13 +13,13 @@ import 'package:ostoja_mobile/domain/entities/weekly_schedule.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
-import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 import 'package:ostoja_mobile/entry/flutter/channels/channel_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_grid.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/execute_channel_action.dart';
 import 'package:ostoja_mobile/use_cases/list_channels.dart';
@@ -185,7 +185,11 @@ void main() {
   Finder runNumber(String n) =>
       find.descendant(of: find.byType(ScheduleGrid), matching: find.text(n));
 
-  for (final (width, cap) in [(1600.0, 720.0), (839.0, 839.0)]) {
+  for (final (width, cap) in [
+    (1600.0, 720.0),
+    (840.0, 720.0),
+    (839.0, 839.0),
+  ]) {
     testWidgets('content is $cap dp wide at $width dp', (tester) async {
       await pump(tester, size: Size(width, 900));
       final column = find

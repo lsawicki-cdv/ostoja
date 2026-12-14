@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/channel.dart';
 import '../error_banner.dart';
-import '../ui/layout.dart';
 import '../ui/channel_card.dart';
 import '../ui/confirm_action.dart';
+import '../ui/layout.dart';
 import '../ui/rename_dialog.dart';
 import 'channel_list_controller.dart';
 
