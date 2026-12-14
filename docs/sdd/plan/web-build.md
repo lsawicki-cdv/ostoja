@@ -257,4 +257,26 @@ ADR-0023 (accepted); the threat model accepts W5–W9, and W1–W4 are covered b
     5. `web/manifest.json`: drop `"orientation": "portrait-primary"` (Minor 4).
   - Done when: `just check` and `just check-web` are green.
 
-Feature review: PASS — 883e3bf
+- [ ] **T12: Superseded note in email-sign-in design (sign-in help text)**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/email-sign-in.md`
+  - Test first: none, because this is a spec note.
+  - Steps: after the "Revoke hint" bullet of §5.5 (around line 267), whose statement reads "the footer, shown in both
+    modes, becomes: "Signing in with e-mail adds an access token named `Ostoja · <id>` to your Supla Cloud account
+    (Security → Personal access tokens). ..."", add the plan-task note (references/templates/common.md, "Superseded
+    statements"): what holds now is "Security > Personal access tokens" (ASCII ">" instead of "→") on every platform,
+    because Roboto has no arrow glyph and the web build's fallback-font fetch is same-origin and 404s (web-build design
+    §5.7; review.md T6 fix). Write it with the Edit tool, never a shell command; if the claim guard refuses the write,
+    stop and report it without retrying.
+  - Done when: the note is in place and `just check` is green.
+
+- [ ] **T13: Superseded note in mobile-app-foundation design (CI runs check-web)**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/mobile-app-foundation.md`
+  - Test first: none, because this is a spec note.
+  - Steps: after the §5.5 statement "CI (`.github/workflows/`): on every push run `just check`, gitleaks and `trivy fs`"
+    (and its feedback-loop table), add the plan-task note: CI also runs `just check-web` (the web build and the Chrome
+    tests in `apps/mobile/test/web`, reported as `junit-web.xml`), as the cloud-proxy note on `just check` did. Edit
+    tool only; if the claim guard refuses, stop and report.
+  - Done when: the note is in place and `just check` is green.
+

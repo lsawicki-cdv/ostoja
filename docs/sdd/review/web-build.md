@@ -126,6 +126,10 @@ Reads: docs/sdd/plan/web-build.md
 - feature review 1 · Minor 5 — the no-live-factories test does not assert that the e-mail sign-in made no registration call; it holds by construction (no factory, no registration object) — noted, not fixed: nothing could register
 - feature review 2 · Minor 1 — the corrected `HomeScreen` doc comment is one line of about 115 characters where the file wraps comments over two `///` lines, apps/mobile/lib/entry/flutter/home/home_screen.dart:6 — noted, not fixed: cosmetic, within the line limit
 - feature review 2 · Minor 2 — feature review 1 Minor 5 (no explicit assertion that no registration ran) stays as logged — noted, not fixed: holds by construction
+- branch check 1 · Important 1 — missed annotation: docs/sdd/design/email-sign-in.md §5.5 "Revoke hint" quotes the footer as "(Security → Personal access tokens)"; since the T6 fix it reads "Security > Personal access tokens" on every platform — added as T12
+- branch check 1 · Minor 1 — docs/sdd/pipeline-review.md is out of date (no `just check-web`, `just web` or `just web-fake`, no junit-web.xml, shifted justfile line numbers); not an approved artifact, so no note — noted, not fixed here: refresh it with the pipeline-review skill before merge
+- branch check 1 · Minor 2 — docs/sdd/design/mobile-app-foundation.md §5.5 says CI runs `just check`, gitleaks and `trivy fs`; CI now also runs `just check-web` (an addition; ADR-0006 is likewise out of date, and ADRs are not annotated) — added as T13
+- branch check 1 · Minor 3 — ADR-0019 says the whole repository is GPL-3.0-or-later; the bundled Roboto files are Apache-2.0, which is GPL-3.0-compatible, and third-party assets keep their own licences as the supla-android CA does — noted, not fixed: the ADR stands; mentioned in the Summary
 
 ## Summary
 
