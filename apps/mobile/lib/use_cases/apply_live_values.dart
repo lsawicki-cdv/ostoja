@@ -6,8 +6,8 @@ class ApplyLiveValues {
   const ApplyLiveValues();
 
   /// Returns [channels] with the pushed state and online flag taken for
-  /// covered functions. Fields the push does not carry (battery, tilt, colour)
-  /// stay as the channel has them; other channels stay as they are.
+  /// covered functions. Fields the push does not carry (battery, signal, tilt,
+  /// colour) stay as the channel has them; other channels stay as they are.
   List<Channel> call(
     List<Channel> channels,
     Map<int, ({ChannelState state, bool online})> values,
@@ -43,12 +43,14 @@ class ApplyLiveValues {
         (final SwitchState c, final SwitchState p) => SwitchState(
           on: p.on,
           batteryLevel: c.batteryLevel,
+          signalStrength: c.signalStrength,
         ),
         (final ShutterState c, final ShutterState p) => ShutterState(
           shutPercent: p.shutPercent ?? c.shutPercent,
           tiltPercent: c.tiltPercent,
           notCalibrated: c.notCalibrated,
           batteryLevel: c.batteryLevel,
+          signalStrength: c.signalStrength,
         ),
         (final LightState c, final LightState p) => LightState(
           on: p.on,
@@ -57,11 +59,13 @@ class ApplyLiveValues {
           hue: c.hue,
           colorBrightness: c.colorBrightness,
           batteryLevel: c.batteryLevel,
+          signalStrength: c.signalStrength,
         ),
         (final ClimateState c, final ClimateState p) => ClimateState(
           temperature: p.temperature,
           humidity: p.humidity,
           batteryLevel: c.batteryLevel,
+          signalStrength: c.signalStrength,
         ),
         _ => null,
       };

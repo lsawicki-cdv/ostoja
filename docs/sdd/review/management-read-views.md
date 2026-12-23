@@ -11,6 +11,8 @@ none
 
 - T1 code review 1 · Minor 1 — the rule that a device with `lastConnected: null` is not connected has no test, and device 3's channel state still says connected (packages/supla_fake_cloud/lib/src/state.dart:397) — noted, not fixed: a device that never connected must not show as connected, and no planned test reads that channel's state with it
 - T1 code review 1 · Minor 2 — device 1's `locationId` in the fixture equals the fallback, so no test proves that the override is used (packages/supla_fake_cloud/fixtures/management.json:5) — noted, not fixed: the fallback is tested and the shipped answer is the same either way
+- T3 code review 1 · Minor 1 — the adapter test reads the signal only through a power switch, so losing it for another state kind would fail no test (apps/mobile/test/integration/supla_cloud_rest_client_test.dart:1554) — noted, not fixed: the code passes it for every kind today
+- T3 code review 1 · Minor 2 — `_signal` repeats the "integer 0-100, else null" rule of `_battery` (apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart:834) — noted, not fixed: T6 shares this helper and can merge the two there
 
 ## Summary
 

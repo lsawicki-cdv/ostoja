@@ -147,6 +147,34 @@ void main() {
     expect((states[8] as ImpulseCounterState).unit, 'm3');
   });
 
+  test(
+    'states of every kind differing only in signalStrength are not equal',
+    () {
+      final kinds = <ChannelState Function(int?)>[
+        (s) => SwitchState(signalStrength: s),
+        (s) => LightState(signalStrength: s),
+        (s) => ShutterState(signalStrength: s),
+        (s) => ThermostatState(signalStrength: s),
+        (s) => ClimateState(signalStrength: s),
+        (s) => ScalarState(signalStrength: s),
+        (s) => BinaryState(signalStrength: s),
+        (s) => ValveState(signalStrength: s),
+        (s) => TankState(signalStrength: s),
+        (s) => ElectricityMeterState(signalStrength: s),
+        (s) => ImpulseCounterState(signalStrength: s),
+        (s) => UnsupportedState(signalStrength: s),
+      ];
+      for (final kind in kinds) {
+        final state = kind(40);
+        final reason = '${state.runtimeType}';
+        expect(state.signalStrength, 40, reason: reason);
+        expect(state, kind(40), reason: reason);
+        expect(state, isNot(kind(41)), reason: reason);
+        expect(state, isNot(kind(null)), reason: reason);
+      }
+    },
+  );
+
   test('shutter states differing in tilt or calibration are not equal', () {
     expect(
       const ShutterState(shutPercent: 1, tiltPercent: 2),

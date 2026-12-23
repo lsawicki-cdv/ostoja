@@ -79,7 +79,7 @@ notes of design §11 were written when the design was approved.
     switch is in the files twice, because the user-icon channel is made from the same entry; both get the keys.
   - Done when: `just check` is green and the fixture diff holds only these keys. `just record-fixtures` is not run.
 
-- [ ] **T3: Channel signal strength in the domain and the adapter**
+- [x] **T3: Channel signal strength in the domain and the adapter**
   - Traces: design §5.1 Domain (`ChannelState.signalStrength`); §5.3 Adapter (signal of a channel); §8 Testing approach (Unit, Adapter); §10 (state's equality); G5
   - Files: `apps/mobile/lib/domain/entities/channel_state.dart`, `apps/mobile/lib/use_cases/apply_live_values.dart`, `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/test/unit/domain/channel_state_test.dart`, `apps/mobile/test/unit/use_cases/apply_live_values_test.dart`, `apps/mobile/test/integration/supla_cloud_rest_client_test.dart`
   - Test first:

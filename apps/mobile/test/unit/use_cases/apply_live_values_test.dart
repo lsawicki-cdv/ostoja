@@ -131,6 +131,39 @@ void main() {
     );
   });
 
+  for (final (function, current, pushed)
+      in <(ChannelFunction, ChannelState, ChannelState)>[
+        (
+          ChannelFunction.powerSwitch,
+          const SwitchState(on: false, signalStrength: 60),
+          const SwitchState(on: true),
+        ),
+        (
+          ChannelFunction.rollerShutter,
+          const ShutterState(shutPercent: 10, signalStrength: 60),
+          const ShutterState(shutPercent: 80),
+        ),
+        (
+          ChannelFunction.dimmer,
+          const LightState(on: false, signalStrength: 60),
+          const LightState(on: true),
+        ),
+        (
+          ChannelFunction.humidityAndTemperature,
+          const ClimateState(temperature: 20, signalStrength: 60),
+          const ClimateState(temperature: 21),
+        ),
+      ]) {
+    test('a ${function.name} keeps the signal', () {
+      final result = apply(
+        [_channel(1, function, current)],
+        {1: (state: pushed, online: true)},
+      );
+      expect(result.single.state, isNot(current));
+      expect(result.single.state.signalStrength, 60);
+    });
+  }
+
   test('an uncovered channel is returned unchanged', () {
     final thermostat = _channel(
       1,

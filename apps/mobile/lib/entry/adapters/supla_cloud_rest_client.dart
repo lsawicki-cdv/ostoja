@@ -669,18 +669,21 @@ class SuplaCloudRestClient
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
     final battery = _battery(s['extendedState']);
+    final signal = _signal(s['extendedState']);
     return switch (function.kind) {
       StateKind.switchKind => SwitchState(
         on: s['on'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
-      StateKind.light => _light(function, s, battery),
-      StateKind.shutter => _shutter(function, s, battery),
-      StateKind.thermostat => _thermostat(function, s, battery),
+      StateKind.light => _light(function, s, battery, signal),
+      StateKind.shutter => _shutter(function, s, battery, signal),
+      StateKind.thermostat => _thermostat(function, s, battery, signal),
       StateKind.climate => ClimateState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         humidity: _humidity(s['humidityMain'] ?? s['humidity']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.scalar => ScalarState(
         value:
@@ -692,10 +695,12 @@ class SuplaCloudRestClient
                     as num?)
                 ?.toDouble(),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.binary => BinaryState(
         hi: s['hi'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.valve => ValveState(
         closed: s['closed'] as bool?,
@@ -703,6 +708,7 @@ class SuplaCloudRestClient
         flooding: s['flooding'] as bool?,
         motorProblem: s['motorProblem'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.tank => TankState(
         fillLevel: (s['fillLevel'] as num?)?.toInt(),
@@ -710,6 +716,7 @@ class SuplaCloudRestClient
         alarm: s['alarmLevel'] as bool?,
         invalidSensor: s['invalidSensorState'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.electricityMeter => ElectricityMeterState(
         phases: _phases(s['phases'], kilowatts: _inKilowatts(s['support'])),
@@ -717,6 +724,7 @@ class SuplaCloudRestClient
         pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
         currency: _currency(s['currency']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.impulseCounter => ImpulseCounterState(
         calculatedValue: (s['calculatedValue'] as num?)?.toDouble(),
@@ -726,8 +734,12 @@ class SuplaCloudRestClient
         pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
         currency: _currency(s['currency']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
-      StateKind.unsupported => UnsupportedState(batteryLevel: battery),
+      StateKind.unsupported => UnsupportedState(
+        batteryLevel: battery,
+        signalStrength: signal,
+      ),
     };
   }
 
@@ -746,6 +758,7 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     int? level(String key, int max) {
       final v = (s[key] as num?)?.toInt();
@@ -761,6 +774,7 @@ class SuplaCloudRestClient
       hue: function.hasRgb ? level('hue', 359) : null,
       colorBrightness: function.hasRgb ? level('color_brightness', 100) : null,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
@@ -776,6 +790,7 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     final manual = s['manual'] as bool?;
     return ThermostatState(
@@ -790,6 +805,7 @@ class SuplaCloudRestClient
           ? (s['temperatureCool'] as num?)?.toDouble()
           : null,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
@@ -797,6 +813,7 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     final notCalibrated = s['notCalibrated'] as bool? ?? false;
     final shut = (s['shut'] as num?)?.toInt();
@@ -806,6 +823,7 @@ class SuplaCloudRestClient
       tiltPercent: _percent(tilt),
       notCalibrated: notCalibrated,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
@@ -817,6 +835,17 @@ class SuplaCloudRestClient
     if (extendedState is! Map) return null;
     final level = extendedState['batteryLevel'];
     return level is int && level >= 0 && level <= 100 ? level : null;
+  }
+
+  /// Wi-Fi, else the radio link to a bridge; free-form like [_battery].
+  int? _signal(Object? extendedState) {
+    if (extendedState is! Map) return null;
+    int? read(String key) {
+      final v = extendedState[key];
+      return v is int ? _percent(v) : null;
+    }
+
+    return read('wifiSignalStrength') ?? read('bridgeNodeSignalStrength');
   }
 
   static const _powerActiveKw = 0x100000;

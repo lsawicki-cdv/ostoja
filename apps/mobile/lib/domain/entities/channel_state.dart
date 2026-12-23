@@ -1,11 +1,13 @@
 /// What a channel reports, by the kind of its function. Null fields mean the
-/// cloud reported no value. [batteryLevel] is 0–100 or null.
+/// cloud reported no value. [batteryLevel] and [signalStrength] are 0–100 or
+/// null.
 sealed class ChannelState {
-  const ChannelState({this.batteryLevel});
+  const ChannelState({this.batteryLevel, this.signalStrength});
 
   final int? batteryLevel;
+  final int? signalStrength;
 
-  /// The fields that make two states equal, [batteryLevel] included.
+  /// The fields that make two states equal, the base class's included.
   List<Object?> get _fields;
 
   @override
@@ -28,12 +30,12 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
 
 /// `on` null is "unknown".
 final class SwitchState extends ChannelState {
-  const SwitchState({this.on, super.batteryLevel});
+  const SwitchState({this.on, super.batteryLevel, super.signalStrength});
 
   final bool? on;
 
   @override
-  List<Object?> get _fields => [on, batteryLevel];
+  List<Object?> get _fields => [on, batteryLevel, signalStrength];
 }
 
 /// `on` null is "unknown". A level the function lacks, or the cloud did not
@@ -47,6 +49,7 @@ final class LightState extends ChannelState {
     this.hue,
     this.colorBrightness,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final bool? on;
@@ -63,6 +66,7 @@ final class LightState extends ChannelState {
     hue,
     colorBrightness,
     batteryLevel,
+    signalStrength,
   ];
 }
 
@@ -72,6 +76,7 @@ final class ShutterState extends ChannelState {
     this.tiltPercent,
     this.notCalibrated = false,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final int? shutPercent;
@@ -84,6 +89,7 @@ final class ShutterState extends ChannelState {
     tiltPercent,
     notCalibrated,
     batteryLevel,
+    signalStrength,
   ];
 }
 
@@ -102,6 +108,7 @@ final class ThermostatState extends ChannelState {
     this.heating,
     this.cooling,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final double? temperature;
@@ -141,37 +148,48 @@ final class ThermostatState extends ChannelState {
     heating,
     cooling,
     batteryLevel,
+    signalStrength,
   ];
 }
 
 enum ThermostatActivity { heating, cooling }
 
 final class ClimateState extends ChannelState {
-  const ClimateState({this.temperature, this.humidity, super.batteryLevel});
+  const ClimateState({
+    this.temperature,
+    this.humidity,
+    super.batteryLevel,
+    super.signalStrength,
+  });
 
   final double? temperature;
   final double? humidity;
 
   @override
-  List<Object?> get _fields => [temperature, humidity, batteryLevel];
+  List<Object?> get _fields => [
+    temperature,
+    humidity,
+    batteryLevel,
+    signalStrength,
+  ];
 }
 
 final class ScalarState extends ChannelState {
-  const ScalarState({this.value, super.batteryLevel});
+  const ScalarState({this.value, super.batteryLevel, super.signalStrength});
 
   final double? value;
 
   @override
-  List<Object?> get _fields => [value, batteryLevel];
+  List<Object?> get _fields => [value, batteryLevel, signalStrength];
 }
 
 final class BinaryState extends ChannelState {
-  const BinaryState({this.hi, super.batteryLevel});
+  const BinaryState({this.hi, super.batteryLevel, super.signalStrength});
 
   final bool? hi;
 
   @override
-  List<Object?> get _fields => [hi, batteryLevel];
+  List<Object?> get _fields => [hi, batteryLevel, signalStrength];
 }
 
 /// A water valve. A flag the cloud did not report is null.
@@ -182,6 +200,7 @@ final class ValveState extends ChannelState {
     this.flooding,
     this.motorProblem,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final bool? closed;
@@ -200,6 +219,7 @@ final class ValveState extends ChannelState {
     flooding,
     motorProblem,
     batteryLevel,
+    signalStrength,
   ];
 }
 
@@ -210,6 +230,7 @@ final class TankState extends ChannelState {
     this.alarm,
     this.invalidSensor,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final int? fillLevel;
@@ -224,6 +245,7 @@ final class TankState extends ChannelState {
     alarm,
     invalidSensor,
     batteryLevel,
+    signalStrength,
   ];
 }
 
@@ -268,6 +290,7 @@ final class ElectricityMeterState extends ChannelState {
     this.pricePerUnit,
     this.currency,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final List<ElectricityMeterPhase> phases;
@@ -290,6 +313,7 @@ final class ElectricityMeterState extends ChannelState {
     pricePerUnit,
     currency,
     batteryLevel,
+    signalStrength,
   ];
 }
 
@@ -307,6 +331,7 @@ final class ImpulseCounterState extends ChannelState {
     this.pricePerUnit,
     this.currency,
     super.batteryLevel,
+    super.signalStrength,
   });
 
   final double? calculatedValue;
@@ -325,13 +350,14 @@ final class ImpulseCounterState extends ChannelState {
     pricePerUnit,
     currency,
     batteryLevel,
+    signalStrength,
   ];
 }
 
 /// A function this version does not read; carries no values.
 final class UnsupportedState extends ChannelState {
-  const UnsupportedState({super.batteryLevel});
+  const UnsupportedState({super.batteryLevel, super.signalStrength});
 
   @override
-  List<Object?> get _fields => [batteryLevel];
+  List<Object?> get _fields => [batteryLevel, signalStrength];
 }
