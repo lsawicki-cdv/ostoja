@@ -277,7 +277,8 @@ not a task. The superseded notes of design §11 were written when the design was
        around it.
   - Done when: the note is there, the approved text is unchanged, and no line is over 120 characters.
 
-Feature review: PASS — 1f0e5a9bee595229931c16b052a471d99d4f00b7
+Feature review: PASS — e53df26bd7e2b1d0f670c346ffba104f62ef9c6b
+Consistency review: PASS — e53df26bd7e2b1d0f670c346ffba104f62ef9c6b
 
 ## Verification
 

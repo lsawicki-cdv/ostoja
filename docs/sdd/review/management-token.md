@@ -1,6 +1,6 @@
 # Review — management-token
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/management-token.md
 
 ## Departures
@@ -80,4 +80,13 @@ Reads: docs/sdd/plan/management-token.md
 
 ## Summary
 
-—
+The stored token now needs fourteen scopes, four of them new and read-only, so every user signs in once more. Management
+writes get a password unlock: `UnlockManagement` checks the stored token, signs in on the account's own cloud and
+accepts the session only for the same account; `ManagementLock` keeps it in memory for about 20 minutes and revokes it;
+the home screen shows a banner with "Lock". No screen opens the prompt yet.
+
+Look first at `use_cases/unlock_management.dart` (the order of calls and what is revoked when), then at
+`entry/flutter/management/management_lock.dart` (deadline, late results, dispose) and `unlock_dialog.dart`.
+
+Not run yet, and needed before merging: `just ux`, and `just live` with a fourteen-scope token. The live unlock test is
+the only check of the design §12 assumptions about the real cloud.
