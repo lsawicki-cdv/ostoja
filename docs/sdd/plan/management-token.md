@@ -189,7 +189,7 @@ not a task. The superseded notes of design §11 were written when the design was
     3. Run `just goldens`.
   - Done when: the tests pass; `just check` and `just check-web` are green; no existing image changed.
 
-- [ ] **T7: Banner on the home screen and wiring**
+- [x] **T7: Banner on the home screen and wiring**
   - Traces: design §5.6 Prompt and banner (`HomeScreen`); §5.7 Wiring; §8 Testing approach (Widget, Golden); §10
     (`HomeScreen`, ending a session); G4, G5; threats T5, T8
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart` (a required `management` parameter),

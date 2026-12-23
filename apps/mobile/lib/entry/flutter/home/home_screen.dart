@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
     // Always in the tree, so that the tabs keep their place and state.
-    final banner = ManagementBanner(lock: widget.management);
+    final banner = ManagementBanner(lock: widget.management, wide: wide);
     if (wide) {
       return Scaffold(
         body: Row(
@@ -97,8 +97,19 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: Column(
                 children: [
-                  Expanded(child: tabs),
-                  SafeArea(top: false, child: banner),
+                  Expanded(
+                    // The unlocked banner takes the bottom inset over from the tabs.
+                    child: ListenableBuilder(
+                      listenable: widget.management,
+                      builder: (context, child) => MediaQuery.removePadding(
+                        context: context,
+                        removeBottom: widget.management.session != null,
+                        child: child!,
+                      ),
+                      child: tabs,
+                    ),
+                  ),
+                  banner,
                 ],
               ),
             ),

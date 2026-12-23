@@ -840,16 +840,14 @@ void main() {
       token: 'FAKE-TOKEN-NOT-REAL.${base64.encode(utf8.encode('$svr'))}',
     );
 
-    FakePasswordSignIn fakeSignIn([FakePasswordSignIn? fake]) =>
-        fake ??
-        FakePasswordSignIn(
-          session: WebappSession(
-            baseUrl: svr,
-            token: 'webapp',
-            expiresIn: const Duration(minutes: 20),
-          ),
-          token: svrAccount.token,
-        );
+    FakePasswordSignIn fakeSignIn() => FakePasswordSignIn(
+      session: WebappSession(
+        baseUrl: svr,
+        token: 'webapp',
+        expiresIn: const Duration(minutes: 20),
+      ),
+      token: svrAccount.token,
+    );
 
     ManagementLock lockOf(WidgetTester tester) =>
         tester.widget<HomeScreen>(find.byType(HomeScreen)).management;

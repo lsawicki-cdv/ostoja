@@ -211,9 +211,109 @@ void main() {
     await finish(tester);
   });
 
+  // A device with a system bar or cutout; the view is 1 px per dp.
+  void inset(WidgetTester tester) {
+    const padding = FakeViewPadding(left: 40, right: 40, bottom: 48);
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
+  }
+
+  final bannerSurface = find
+      .ancestor(of: banner, matching: find.byType(Material))
+      .first;
+
+  testWidgets('a locked wide screen leaves the bottom inset to the tabs', (
+    tester,
+  ) async {
+    inset(tester);
+    late double seen;
+    await pumpAt(
+      tester,
+      wideWindow,
+      channels: Builder(
+        builder: (context) {
+          seen = MediaQuery.paddingOf(context).bottom;
+          return const SizedBox.expand();
+        },
+      ),
+    );
+    expect(tester.getRect(find.byType(IndexedStack)).bottom, 800);
+    expect(seen, 48);
+    await finish(tester);
+  });
+
+  testWidgets('an unlocked wide banner takes over the bottom inset', (
+    tester,
+  ) async {
+    inset(tester);
+    late double seen;
+    await pumpAt(
+      tester,
+      wideWindow,
+      channels: Builder(
+        builder: (context) {
+          seen = MediaQuery.paddingOf(context).bottom;
+          return const SizedBox.expand();
+        },
+      ),
+    );
+    await unlock(tester);
+    final surface = tester.getRect(bannerSurface);
+    expect(tester.getRect(find.byType(IndexedStack)).bottom, surface.top);
+    expect(surface.bottom, 800);
+    expect(seen, 0);
+    expect(tester.getRect(lockButton).bottom, lessThanOrEqualTo(800 - 48));
+    await tester.tap(lockButton);
+    await tester.pump();
+    expect(tester.getRect(find.byType(IndexedStack)).bottom, 800);
+    expect(seen, 48);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'a wide banner clears the right inset, not the rail\'s left one',
+    (tester) async {
+      inset(tester);
+      await pumpAt(tester, wideWindow);
+      await unlock(tester);
+      final rail = tester.getRect(find.byType(NavigationRail));
+      expect(
+        tester.getRect(find.byIcon(Icons.lock_open)).left,
+        rail.right + 16,
+      );
+      expect(
+        tester.getRect(lockButton).right,
+        lessThanOrEqualTo(wideWindow - 40),
+      );
+      await finish(tester);
+    },
+  );
+
+  testWidgets('a narrow banner clears the side insets only', (tester) async {
+    inset(tester);
+    await pumpAt(tester, wideWindow - 1);
+    await unlock(tester);
+    final surface = tester.getRect(bannerSurface);
+    expect(surface.left, 0);
+    expect(surface.right, wideWindow - 1);
+    expect(
+      tester.getRect(find.byIcon(Icons.lock_open)).left,
+      greaterThanOrEqualTo(40),
+    );
+    expect(
+      tester.getRect(lockButton).right,
+      lessThanOrEqualTo(wideWindow - 1 - 40),
+    );
+    // The bar below handles the bottom inset.
+    expect(surface.bottom, tester.getRect(find.byType(NavigationBar)).top);
+    expect(surface.bottom, tester.getRect(lockButton).bottom + 4);
+    await finish(tester);
+  });
+
   for (final width in [wideWindow - 1, wideWindow]) {
     testWidgets('a tab keeps its scroll position at $width dp', (tester) async {
       const list = Key('list');
+      inset(tester);
       await pumpAt(
         tester,
         width,
