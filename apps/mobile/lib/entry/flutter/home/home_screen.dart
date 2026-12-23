@@ -89,6 +89,8 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Row(
           children: [
             NavigationRail(
+              // Five destinations are taller than a landscape phone.
+              scrollable: true,
               selectedIndex: _selected,
               onDestinationSelected: _select,
               labelType: NavigationRailLabelType.all,

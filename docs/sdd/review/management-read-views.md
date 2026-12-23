@@ -66,6 +66,7 @@ Reads: docs/sdd/plan/management-read-views.md
 - Feature review 1 · Minor 2 — the setup guide does not say that the live suite also reads the management views (docs/development-setup.md:159) — added as T18
 - Feature review 1 · Minor 3 — the schedule card builds "HH:mm" itself although `clockText` does it (apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart:21) — noted, not fixed: it predates this feature
 - Feature review 1 · Minor 4 — the three `_linked*` helpers differ only in their keys (apps/mobile/lib/entry/adapters/management_parsing.dart:161) — noted, not fixed: as T6 code review 1, Minor 1
+- T17 code review 1 · Minor 1 — on a landscape phone with text scale 2 nothing shows that "Manage" is below the rail's visible part (apps/mobile/lib/entry/flutter/home/home_screen.dart:93) — noted, not fixed: a drag, the keyboard and a screen reader reach it
 
 ## Summary
 

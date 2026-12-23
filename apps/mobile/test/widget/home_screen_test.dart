@@ -42,9 +42,14 @@ void main() {
     );
   });
 
-  Future<void> pump(WidgetTester tester, {Widget? channels}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Widget? channels,
+    ThemeData? theme,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         home: HomeScreen(
           management: lock,
           channels: channels ?? const Text('channel tab'),
@@ -397,7 +402,7 @@ void main() {
   }
 
   // Last: the loaded font stays for the rest of the file.
-  group('labels', () {
+  group('with Roboto', () {
     // The test font is about twice as wide as Roboto.
     setUpAll(() async {
       final loader = FontLoader('Roboto');
@@ -464,6 +469,46 @@ void main() {
             reason: label,
           );
         }
+        await finish(tester);
+      });
+    }
+
+    // Landscape phones: five destinations are taller than the window.
+    for (final (size, scale) in const [
+      (Size(880, 360), 1.0),
+      (Size(880, 360), 2.0),
+      (Size(854, 384), 1.3),
+      (Size(854, 384), 2.0),
+    ]) {
+      testWidgets('the rail reaches Manage at '
+          '${size.width.toInt()}x${size.height.toInt()}, text scale $scale', (
+        tester,
+      ) async {
+        const padding = FakeViewPadding(top: 24, bottom: 24);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, theme: ostojaTheme(Brightness.light));
+
+        Future<void> open(String label) async {
+          await tester.ensureVisible(find.text(label));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+
+        await open('Manage');
+        expect(find.text('manage tab'), findsOneWidget);
+        // Again with the unlock banner beside the rail.
+        await unlock(tester);
+        await open('Channels');
+        await open('Manage');
+        expect(banner, findsOneWidget);
+        expect(find.text('manage tab'), findsOneWidget);
         await finish(tester);
       });
     }

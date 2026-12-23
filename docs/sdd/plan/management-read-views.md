@@ -318,7 +318,7 @@ notes of design §11 were written when the design was approved.
   - Done when: both greps give the results above, `just check` is green, and the docs hold no real host, id or
     credential.
 
-- [ ] **T17: The navigation rail scrolls when it does not fit**
+- [x] **T17: The navigation rail scrolls when it does not fit**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/test/widget/home_screen_test.dart`
   - Test first: with the bundled Roboto and the insets of a phone (24 dp top and bottom), windows of 880x360 at text
