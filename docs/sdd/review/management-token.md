@@ -62,7 +62,7 @@ Reads: docs/sdd/plan/management-token.md
 - T1 code review 1 · Minor 1 — the `logout` row of the fake cloud's README says other routes give a webapp token 401 and does not name `token-info` as an exception (packages/supla_fake_cloud/README.md:34) — noted, not fixed: the row above states the exception
 - T2 code review 1 · Minor 1 — two test names, "an eight-scope token misses the schedule scopes", are only partly true now that the four new scopes are missing too (apps/mobile/test/unit/use_cases/save_access_token_test.dart:85, check_saved_token_test.dart:70) — noted, not fixed: the assertions are right, only the names lag
 - T4 code review 1 · Minor 1 — `_unexpected` duplicates the private constant of sign_in_with_password.dart:8 (apps/mobile/lib/use_cases/unlock_management.dart:7) — noted, not fixed: one line, and sharing it would touch a file outside T4
-- T4 code review 1 · Minor 2 — the comment says "less left than this is of no use", but exactly 60 s is refused too (apps/mobile/lib/use_cases/unlock_management.dart:9) — noted, not fixed: the code follows design §5.3, only the comment is loose
+- T4 code review 1 · Minor 2 — the comment says "less left than this is of no use", but exactly 60 s is refused too (apps/mobile/lib/use_cases/unlock_management.dart:9) — added as T10
 - T5 code review 1 · Important 1 — the test for "the old timer cannot end the new session" stopped before the old timer was due, so it passed even without the cancel (apps/mobile/test/unit/entry/management_lock_test.dart:142) — fixed in T5
 - T6 code review 1 · Important 1 — the comment "As the app ends a session: it replaces the whole stack." stood over a callback that does nothing (apps/mobile/test/widget/unlock_dialog_test.dart:56) — fixed in T6
 - T7 code review 1 · Important 1 — design change: in the wide layout the `SafeArea` around the banner also pads while locked, so a locked home screen loses the bottom system inset, and the tabs apply it a second time; design §5.6 says the locked screen is unchanged and §10 does not declare it (apps/mobile/lib/entry/flutter/home/home_screen.dart:101) — old behaviour kept, fixed in T7
@@ -72,7 +72,9 @@ Reads: docs/sdd/plan/management-token.md
 - T9 code review 1 · Minor 1 — the "Scenes" and "Channel groups" bullets of §8 give labels but not the four scope names (docs/development-setup.md:151) — noted, not fixed: README.md names all fourteen
 - T9 code review 1 · Minor 2 — "Live updates (SRPC, ADR-0020 and ADR-0021)" cites an ADR that ADR-0024 supersedes (CLAUDE.md:183) — noted, not fixed: ADR-0021 links to its successor
 - T9 code review 1 · Minor 3 — the wrong-password warning repeats "lock sign-in for 20 minutes" (CLAUDE.md:32, docs/development-setup.md:192) — noted, not fixed: true, only wordy
-- T9 code review 1 · Minor 4 — the class comment still says one instance serves one sign-in attempt, but it now also serves an unlock or a revoke (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11) — noted, not fixed: outside T9, left to the feature review
+- T9 code review 1 · Minor 4 — the class comment still says one instance serves one sign-in attempt, but it now also serves an unlock or a revoke (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11) — added as T10
+- feature review 1 · Important 1 — two comments say the password client serves one e-mail sign-in attempt, but each unlock and revoke uses one too (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11, apps/mobile/lib/entry/config/app.dart:127) — added as T10
+- feature review 1 · Minor 1 — the same 60 s limit is defined twice with nothing linking the two (apps/mobile/lib/use_cases/unlock_management.dart:10, apps/mobile/lib/entry/flutter/management/management_lock.dart:22) — added as T10
 
 ## Summary
 

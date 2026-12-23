@@ -250,6 +250,18 @@ not a task. The superseded notes of design §11 were written when the design was
   - Done when: both greps give the results above, `just check` is green, and the docs hold no real host, id or
     credential.
 
+- [ ] **T10: True comments on the password client, one 60 s limit**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/use_cases/unlock_management.dart`, `apps/mobile/lib/entry/flutter/management/management_lock.dart`
+  - Test first: none new, as the behaviour does not change. `unlock_management_test.dart` (60 s refused, 61 s accepted)
+    and `management_lock_test.dart` (gone at 1140 s of 1200 s) already hold both uses of the limit and must stay green.
+  - Steps:
+    1. `supla_password_sign_in_client.dart:11`: "One instance serves one sign-in, unlock or revoke."
+       `app.dart:127`: "Builds a client for one e-mail sign-in, management unlock or revoke."
+    2. Make the 60 s limit one public constant in `unlock_management.dart`, with a comment that says a session with
+       that much time left or less is refused; `ManagementLock` uses it for its deadline in place of `_margin`.
+  - Done when: `just check` is green, and no test or image changed.
+
 ## Verification
 
 1. `just check` and `just check-web` are green on the branch, and CI is green after the last push.
