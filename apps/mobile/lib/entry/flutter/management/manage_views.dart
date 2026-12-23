@@ -316,7 +316,9 @@ int _notificationId(CloudNotification n) => n.id;
 String _notificationName(CloudNotification n) =>
     n.shownName ?? 'Unnamed notification';
 
-String? _notificationStatus(CloudNotification n) => firstNonBlank(n.body);
+/// Without a title the body is already the name.
+String? _notificationStatus(CloudNotification n) =>
+    firstNonBlank(n.title) == null ? null : firstNonBlank(n.body);
 
 List<ManageRow> _notificationRows(CloudNotification n) => [
   ..._row('Title', n.title),

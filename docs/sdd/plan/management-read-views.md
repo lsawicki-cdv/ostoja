@@ -215,7 +215,7 @@ notes of design §11 were written when the design was approved.
   - Steps: write the tests; write the class like `CloudScheduleListController`, with `poll.slow = true` from the start.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T11: Texts, rows and links of each view**
+- [x] **T11: Texts, rows and links of each view**
   - Traces: design §5.5 Lists and details (`manage_views.dart`, Texts); §5.6 Signal strength (Device screen); §8 Testing approach (Widget); G2, G4, G5; threat M4
   - Files: `apps/mobile/lib/entry/flutter/management/manage_views.dart`, `apps/mobile/lib/entry/flutter/ui/date_texts.dart`, `apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart`, `apps/mobile/test/unit/entry/manage_views_test.dart`, `apps/mobile/test/unit/entry/date_texts_test.dart`
   - Interface: `ManageView<T>` with `title`, `emptyText`, `icon`, `id(T)`, `name(T)`, `status(T)` (nullable), `rows(T)`

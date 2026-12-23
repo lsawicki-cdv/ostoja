@@ -195,6 +195,22 @@ void main() {
       );
       expect(accountView.status(const AccountDetails()), isNull);
     });
+
+    test('notification without a title: the body shows once, as name', () {
+      for (final title in [null, ' ']) {
+        final notification = CloudNotification(
+          id: 1,
+          title: title,
+          body: 'Opened',
+        );
+
+        expect(notificationsView.name(notification), 'Opened');
+        expect(notificationsView.status(notification), isNull);
+        expect(notificationsView.rows(notification), [
+          _row('Message', 'Opened'),
+        ]);
+      }
+    });
   });
 
   group('device rows', () {
