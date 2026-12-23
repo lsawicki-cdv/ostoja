@@ -258,15 +258,15 @@ selectable text, and "Open-source licences", which opens Flutter's `showLicenseP
 
 - The fake cloud serves the six routes with the scope checks of §3 and answers 400 for an unknown `include`. It also
   answers 400 for `password`, so a test fails if the app ever asks for it.
-- Devices and locations are built from the ids in `channels.json`, so links between them hold. As in the cloud,
-  `locations?include=channels` leaves out channels that inherit their device's location, and some fixture channels do. A
-  hand-made fixture (`management.json`) adds their details, the client apps, the access identifiers, the notifications
-  and the account, all made up. `just record-fixtures` does not record these routes, because they return IP addresses
-  and an e-mail.
+- Devices and locations are built from the ids in `channels.json`, so links between them hold. Some fixture channels
+  inherit their device's location. As in the cloud, `locations?include=channels` leaves those out, so a test fails if
+  the app ever goes back to that include. A hand-made fixture (`management.json`) adds their details, the client apps,
+  the access identifiers, the notifications and the account, all made up. `just record-fixtures` does not record these
+  routes, because they return IP addresses and an e-mail.
 - `extendedState` keeps the three signal keys in the sanitiser, and hand-made channels carry them.
-- **Live, read-only:** the six reads parse, every linked id in one list exists in the other, and
-  each location has the channels that the channel list puts there. A failure names the
-  view and the error's type only.
+- **Live, read-only:** the six new reads parse (Locations also reads `GET channels`), every linked id in one list exists
+  in the other, and every channel in the devices answer appears under the location that its `locationId` names there. A
+  failure names the view and the error's type only.
 
 ### 5.10 Documentation
 
@@ -367,7 +367,7 @@ None. Settled with the engineer on 2026-12-23: the choices in §4.
 | docs/sdd/design/ux-refresh.md | 5.1 Theme | "`OstojaApp` sets `theme`, `darkTheme` and `themeMode: ThemeMode.system`." | stale | `themeMode` comes from the user's stored choice, by default `system` |
 | docs/sdd/design/ux-refresh.md | 10 Behaviour changes, Theme and dark mode | "follows the system light/dark setting" | stale | By default; the user can choose light or dark |
 | docs/sdd/design/ux-refresh.md | 5.3 Home screen | "the icon (…) and the battery level when present" | stale | Also the signal strength of an online channel that has one (management-read-views §5.6) |
-| docs/sdd/design/ux-refresh.md | 5.3 Home screen; 8 Testing approach, Widget row | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" | stale | The label then ends with the signal, when the card shows one (management-read-views §5.6) |
+| docs/sdd/design/ux-refresh.md | 5.3 Home screen; 8 Testing approach, Widget row | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" (§5.3); "semantics label is the caption, a comma and today's tile value line" (§8) | stale | The label then ends with the signal, when the card shows one (management-read-views §5.6) |
 | docs/sdd/design/thermostat-refinements.md | 5.3 | The label is "the caption, a comma, the tile value line, then ", heating" or ", cooling"" | stale | The signal follows that, when the card shows one |
 | docs/sdd/design/sensors-meters-icons.md | 5.1, Parsing rules | "This is the one exception to the wrong-type rule above" (`batteryLevel`) | stale | The signal keys of `extendedState` are read the same way (management-read-views §5.3) |
 | docs/sdd/design/thermostat-modes.md | 10 Behaviour changes | "the battery level stays the exception: an odd value gives null" | stale | So does the signal |
