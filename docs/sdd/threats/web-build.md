@@ -44,6 +44,9 @@ Threats named:
   form; that is the user's choice in the browser. The app never stores it and, unlike the phone, sends it only once,
   to the sign-in server through the proxy.
 
+> Superseded by management-token design §11 · 2026-12-23: W9 — sent only once is true for the sign-in. Each management
+> unlock sends the password once more, to the account's own cloud through the proxy; it is still never stored.
+
 Not threats, recorded so they are not read as gaps: an e-mail sign-in in a second tab signs the first tab out (an
 availability cost of deleting the install's earlier PATs), and the install id in local storage is not secret.
 

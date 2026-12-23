@@ -54,6 +54,9 @@ garage doors (research K14: high risk for gates, doors and locks, medium-high fo
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the token holds the ten scopes of ADR-0018; through scenes,
 > groups and schedules it can also reach locks, gates and valves (cloud-schedules threats).
+>
+> Superseded by management-token design §11 · 2026-12-23: the token holds the fourteen scopes of ADR-0024; the four new
+> ones only read.
 
 The engineer added no threats. The design does not change.
 

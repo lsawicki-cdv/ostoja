@@ -1,7 +1,7 @@
 # 0024. Read scopes in the stored token, password unlock for management writes
 
 Date: 2026-12-23
-Status: proposed, supersedes ADR-0021
+Status: accepted, supersedes ADR-0021
 Feature: management-token
 
 ## Context

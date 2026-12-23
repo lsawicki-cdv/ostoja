@@ -1,6 +1,7 @@
 # Design — management-token
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-23
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/auth-scopes.md,
@@ -80,7 +81,7 @@ app goes to the background, or after each change.
 
 ## 5. Chosen design
 
-ADRs: [ADR-0024](../../adr/0024-read-scopes-in-pat-password-unlock-for-management-writes.md) (proposed, supersedes
+ADRs: [ADR-0024](../../adr/0024-read-scopes-in-pat-password-unlock-for-management-writes.md) (supersedes
 ADR-0021).
 
 ![Unlock management](../diagrams/management-token/unlock-management.svg)

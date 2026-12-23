@@ -16,6 +16,8 @@ it off reads a fresh copy and sends it back with a PUT, so nothing but `enabled`
 (ADR-0018), so every existing user signs in again once. The threat model changes nothing in the design (S1, S3, S4
 and S9 accepted).
 
+> Superseded by management-token design §11 · 2026-12-23: the token needs the fourteen scopes of ADR-0024.
+
 **Local checks** come from `docs/sdd/pipeline-review.md` §2. Every task runs `just check` before its commit: format,
 `flutter analyze`, `just lint-ci`, the unit, widget, integration, golden and fake-cloud tests, and
 `architecture_test.dart`. Beyond that:

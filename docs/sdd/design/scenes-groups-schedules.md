@@ -41,6 +41,9 @@ Goals:
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: G4 — the token needs the ten scopes of ADR-0018, and e-mail
 > sign-in creates the PAT with all ten.
+>
+> Superseded by management-token design §11 · 2026-12-23: G4 — the token needs, and e-mail sign-in creates the PAT with,
+> the fourteen scopes of ADR-0024.
 
 Non-goals:
 
@@ -192,6 +195,8 @@ ADRs:
   `SaveAccessToken`, `CheckSavedToken` and `SignInWithPassword` are unchanged in code and take the new set.
 
 > Superseded by cloud-schedules design §11 · 2026-12-08: `requiredScopes` is the ten names of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: `requiredScopes` is the fourteen names of ADR-0024.
 
 ### 5.2 Adapter (`SuplaCloudRestClient`)
 
@@ -329,6 +334,9 @@ filled by the same client.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: e-mail sign-in creates the PAT with the ten scopes of
 > ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: the hint names, and e-mail sign-in creates the PAT with, the
+> fourteen scopes of ADR-0024.
 
 ### 5.8 Fake cloud
 
@@ -364,6 +372,8 @@ filled by the same client.
 
 > Superseded by cloud-schedules design §11 · 2026-12-08: `token_info.json` carries the ten scopes (cloud-schedules
 > §5.6).
+>
+> Superseded by management-token design §11 · 2026-12-23: `token_info.json` carries the fourteen scopes of ADR-0024.
 
 ### 5.9 Recorder and sanitiser
 
@@ -394,6 +404,9 @@ scopes before the next `just live`.
 
 > Superseded by cloud-schedules plan T20 · 2026-12-09: the live token must have the ten scopes of ADR-0018; one made
 > with eight fails the live `token-info` test.
+>
+> Superseded by management-token design §11 · 2026-12-23: `token-info` grants, and the live token needs, the fourteen
+> scopes of ADR-0024.
 
 ### 5.11 Docs
 
@@ -413,6 +426,8 @@ scopes before the next `just live`.
 > Superseded by cloud-schedules plan T20 · 2026-12-09: the scopes line in CLAUDE.md ("the scopes line (eight)"), the
 > `README.md` token section and the `docs/development-setup.md` §8 live token (both "the eight scopes") now name the
 > ten scopes; `apps/mobile/README.md` names them too.
+>
+> Superseded by management-token design §11 · 2026-12-23: these documents name the fourteen scopes of ADR-0024.
 
 ## 6. Architecture
 
@@ -431,6 +446,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 > Superseded by cloud-schedules design §11 · 2026-12-08: the UseCases row's `requiredScopes` holds ten names
 > (ADR-0018).
+>
+> Superseded by management-token design §11 · 2026-12-23: the UseCases row's `requiredScopes` holds fourteen names
+> (ADR-0024).
 
 ## 7. Security-relevant surface
 
@@ -477,6 +495,8 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 > Superseded by cloud-schedules design §11 · 2026-12-08: the Unit, Integration, Widget and Live rows hold for the ten
 > scopes of ADR-0018 (cloud-schedules §8).
+>
+> Superseded by management-token design §11 · 2026-12-23: these rows hold for the fourteen scopes of ADR-0024.
 
 ## 9. Open questions
 
@@ -495,6 +515,8 @@ None. Settled during the design (2026-12-06):
 
 > Superseded by cloud-schedules design §11 · 2026-12-08: schedules are cloud-schedules (M4b); all ten scopes are
 > required (ADR-0018); the app has four tabs.
+>
+> Superseded by management-token design §11 · 2026-12-23: all fourteen scopes of ADR-0024 are required.
 
 ## 10. Behaviour changes and consequences
 
@@ -510,6 +532,8 @@ None. Settled during the design (2026-12-06):
 
   > Superseded by cloud-schedules plan T20 · 2026-12-09: the start check needs the ten scopes of ADR-0018, in
   > `requiredScopes`, and the live `token-info` test checks ten.
+  >
+  > Superseded by management-token design §11 · 2026-12-23: both check the fourteen scopes of ADR-0024.
 - **E-mail sign-in creates a PAT with eight scopes.**
   - Before: four.
   - Now: eight, as `requiredScopes`.
@@ -520,6 +544,8 @@ None. Settled during the design (2026-12-06):
 
   > Superseded by cloud-schedules plan T20 · 2026-12-09: e-mail sign-in creates the PAT with the ten scopes of
   > ADR-0018, as `requiredScopes`.
+  >
+  > Superseded by management-token design §11 · 2026-12-23: the PAT has the fourteen scopes of ADR-0024.
 - **The signed-in home has three tabs.**
   - Before: the channel list was the whole screen.
   - Now: `HomeScreen` holds Channels, Groups and Scenes, with Channels first.
@@ -538,6 +564,8 @@ None. Settled during the design (2026-12-06):
 
   > Superseded by cloud-schedules plan T20 · 2026-12-09: the sign-in hint names the ten scopes (ADR-0018), adding
   > "Schedules: Read, Modification".
+  >
+  > Superseded by management-token design §11 · 2026-12-23: the hint names the fourteen scopes of ADR-0024.
 - **`LoadUserIcons` takes ids.**
   - Before: `LoadUserIcons(channels)`, called by the channel list once after its first load, with one retry.
   - Now: it takes icon ids. The channel list keeps its rule, and the scene and group controllers each follow the
@@ -579,6 +607,8 @@ None. Settled during the design (2026-12-06):
 
   > Superseded by cloud-schedules design §11 · 2026-12-08: `start(token:)` without `scopes:` reports the ten scopes
   > (cloud-schedules §10).
+  >
+  > Superseded by management-token design §11 · 2026-12-23: it reports the fourteen scopes of ADR-0024.
 
 - **The recorder writes two more files.**
   - Before: three GETs and three files.
@@ -590,6 +620,8 @@ None. Settled during the design (2026-12-06):
   > Superseded by cloud-schedules plan T20 · 2026-12-09: the recorder writes six files, `token_info.json`,
   > `channels.json`, `states.json`, `scenes.json`, `channel_groups.json` and `schedules.json` (hand-made entries
   > only, no new GET), and a recording needs the ten scopes of ADR-0018.
+  >
+  > Superseded by management-token design §11 · 2026-12-23: a recording needs the fourteen scopes of ADR-0024.
 - **The live suite reads scenes and groups.**
   - Before: it read channels only.
   - Now: it also makes two list GETs.

@@ -56,6 +56,9 @@ Non-goals:
 - Deleting the client app from the account at sign-out (the ten-scope token cannot).
 - Access ID login, autodiscover, iOS.
 
+> Superseded by management-token design §11 · 2026-12-23: the fourteen-scope token cannot delete the client app either;
+> a management unlock's token could, but sign-out does not use it (ADR-0024).
+
 ## 3. Constraints
 
 - **Protocol.** SRPC over TLS on port 2016 of the account's cloud host (research K1, K6). Frame: `SUPLA` tag,

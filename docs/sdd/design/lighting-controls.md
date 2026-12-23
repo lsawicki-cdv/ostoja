@@ -64,6 +64,8 @@ Non-goals:
 > `channelgroups_ea`.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: the token needs the fourteen scopes of ADR-0024.
 
 ## 4. Options considered
 

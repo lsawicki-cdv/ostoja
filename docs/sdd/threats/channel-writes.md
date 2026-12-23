@@ -53,6 +53,9 @@ other than actions: a channel's caption and a thermostat's weekly schedule (`PUT
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: W6 — the sign-in hint names the ten scopes of ADR-0018; an
 > over-scoped token still works.
+>
+> Superseded by management-token design §11 · 2026-12-23: W6 — the sign-in hint names the fourteen scopes of ADR-0024;
+> an over-scoped token still works.
 
 The engineer added no threats. The design does not change.
 
@@ -67,4 +70,7 @@ mismatch shows as a save error.
 > required is accepted without a warning; the acceptance stands.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: W6 — a token with more scopes than the ten required is
+> accepted without a warning; the acceptance stands.
+>
+> Superseded by management-token design §11 · 2026-12-23: W6 — a token with more scopes than the fourteen required is
 > accepted without a warning; the acceptance stands.
