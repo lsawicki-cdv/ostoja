@@ -66,7 +66,7 @@ notes of design §11 were written when the design was approved.
     5. Describe the routes and the fixture in the README, and that `management.json` is checked after a recording.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T2: Fake cloud: signal values in the sanitiser and the fixtures**
+- [x] **T2: Fake cloud: signal values in the sanitiser and the fixtures**
   - Traces: design §3 Constraints (signal keys); §5.9 Fake cloud and live suite; §8 Testing approach (Fake cloud package); §10 (fixtures carry signal values); threat M5
   - Files: `packages/supla_fake_cloud/lib/src/sanitiser.dart`, `packages/supla_fake_cloud/fixtures/channels.json`, `packages/supla_fake_cloud/fixtures/states.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/README.md`
   - Test first:

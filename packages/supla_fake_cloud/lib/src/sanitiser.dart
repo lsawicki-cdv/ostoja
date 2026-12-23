@@ -638,7 +638,16 @@ class Sanitiser {
     _Handmade scalar(int id, String name, Map<String, Object?> state) =>
         _Handmade(id, name, sensor, none, on(state));
     return [
-      _Handmade(130, 'POWERSWITCH', relay, switchActions, on({'on': false})),
+      _Handmade(
+        130,
+        'POWERSWITCH',
+        relay,
+        switchActions,
+        on({
+          'on': false,
+          'extendedState': {'wifiSignalStrength': 70, 'wifiRSSI': -62},
+        }),
+      ),
       _Handmade(140, 'LIGHTSWITCH', relay, switchActions, on({'on': false})),
       scalar(42, 'HUMIDITY', {'humidity': 42}),
       scalar(45, 'HUMIDITYANDTEMPERATURE', {
@@ -655,7 +664,11 @@ class Sanitiser {
         'OPENINGSENSOR_DOOR',
         hi: false,
         extra: {
-          'extendedState': {'batteryLevel': 80, 'batteryPowered': true},
+          'extendedState': {
+            'batteryLevel': 80,
+            'batteryPowered': true,
+            'bridgeNodeSignalStrength': 55,
+          },
         },
       ),
       binary(80, 'NOLIQUIDSENSOR'),
@@ -871,7 +884,14 @@ class Sanitiser {
 
   Map<String, Object?> _extendedState(Map raw) {
     final out = <String, Object?>{};
-    if (raw['batteryLevel'] is int) out['batteryLevel'] = raw['batteryLevel'];
+    for (final key in const [
+      'batteryLevel',
+      'wifiSignalStrength',
+      'wifiRSSI',
+      'bridgeNodeSignalStrength',
+    ]) {
+      if (raw[key] is int) out[key] = raw[key];
+    }
     if (raw['batteryPowered'] is bool) {
       out['batteryPowered'] = raw['batteryPowered'];
     }

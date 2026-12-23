@@ -73,6 +73,10 @@ tokens become placeholders, and ids are renumbered consistently across the files
 `"_handmade": true` add functions the recorded account lacks. Review the diff before committing a new recording.
 Tests should find channels by function, never by id.
 
+Of a channel's `extendedState` only the battery and signal keys are kept (`batteryLevel`, `batteryPowered`,
+`wifiSignalStrength`, `wifiRSSI`, `bridgeNodeSignalStrength`). The hand-made switch and user-icon switch carry the
+Wi-Fi keys, the hand-made door sensor (100) the bridge one.
+
 `scenes.json` and `channel_groups.json` hold recorded entries and hand-made ones (found by their captions, such as
 "Hand-made running scene" or "Hand-made valve group"). Fake-only keys: `_members` (a group's channel ids; a recorded
 group gets the hand-made channels of its function) and `_runningMs` (the scene runs for that long at start and after
