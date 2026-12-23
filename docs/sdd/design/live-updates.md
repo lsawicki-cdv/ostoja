@@ -186,6 +186,9 @@ and live values, and trusts only Supla's CA on port 2016).
 
 > Superseded by web-build design §11 · 2026-12-14: `SignInController` calls `RegisterLiveUpdates` only when
 > `OstojaApp` has the live factories; the web build has none (web-build design §5.5).
+>
+> Superseded by management-read-views design §11 · 2026-12-23: `ApplyLiveValues` also keeps `signalStrength`
+> (management-read-views design §5.1).
 
 ### 5.3 Adapter `SuplaSrpcClient` (`entry/adapters/srpc/`)
 
@@ -237,6 +240,9 @@ a row that disagrees is dropped from the covered list, not adjusted to fit.
 | `ShutterState` | 110 (roller shutter), 950 (roller garage door) | `shutPercent` = position when 0–100, else unchanged | `batteryLevel`, `tiltPercent`, `notCalibrated` | medium (open/closed sense) |
 | `ClimateState` | 40, 42, 45 | temperature and humidity by channel type; "no reading" values (-273, -1) become null | `batteryLevel` | high |
 | `LightState` | 180 (dimmer) | `on` = onOff byte ≠ 0; `brightness` = brightness byte (0–100) | `batteryLevel`, `whiteTemperature`, `hue`, `colorBrightness` | medium (`on`) |
+
+> Superseded by management-read-views design §11 · 2026-12-23: every covered kind also keeps `signalStrength` from REST
+> (management-read-views design §5.1).
 
 Everything else is not covered and keeps REST values: pump and heat-or-cold-source switches (960, 970: REST may
 leave `on` unknown, SRPC cannot), thermostats, colour and white-temperature lights, facade blinds and other covers,

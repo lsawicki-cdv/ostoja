@@ -22,6 +22,8 @@ and G10 accepted).
 > the ten scopes of ADR-0018 (cloud-schedules).
 >
 > Superseded by management-token design §11 · 2026-12-23: the token needs the fourteen scopes of ADR-0024.
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the home has five tabs, with Manage last.
 
 **Local checks** come from `docs/sdd/pipeline-review.md` §2. Every task runs `just check` before its commit: format,
 `flutter analyze`, `just lint-ci`, the unit, widget, integration, golden and fake-cloud tests, and

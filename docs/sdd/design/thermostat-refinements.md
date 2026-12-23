@@ -124,6 +124,9 @@ No diagrams: no new component or data flow. One more pair of keys is read in the
 - **When it does not.** Offline cards keep today's offline style with no icon or border. Thermostat cards have no
   attention state (`_attention` has no thermostat case), so nothing else competes.
 
+> Superseded by management-read-views design §11 · 2026-12-23: in the card's semantics label the signal follows
+> ", heating" or ", cooling" when the card shows one (management-read-views design §5.6).
+
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`)
 
 - `thermostatStateLine` (`channel_texts.dart`) appends " · heating" or " · cooling" when `activity` is not null. Its

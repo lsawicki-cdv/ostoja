@@ -17,6 +17,9 @@ model (P1–P11), whose P5 this model takes over for restored tabs. The web buil
 - the browser's session storage (the PAT and its cloud URL) and local storage (the install id) for that origin;
 - the page's own code and fonts, served by the proxy from the build.
 
+> Superseded by management-read-views design §11 · 2026-12-23: local storage also holds the theme choice, which is not
+> secret (management-read-views design §5.7).
+
 Threats named:
 
 - (W1) **A script in the page reads the token.** Covered by the CSP in `index.html` (`script-src 'self'

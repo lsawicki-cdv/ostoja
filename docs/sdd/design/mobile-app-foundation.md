@@ -347,6 +347,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
 > `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
 >
+> Superseded by management-read-views design §11 · 2026-12-23: the Manage tab has no `PollController`; each management
+> view it opens has its own, at 60 s (management-read-views design §5.4).
+>
 > Superseded by live-updates design §11 · 2026-12-10: the channel list polls every 10 s, or every 60 s while SRPC is
 > connected and every listed channel is covered (live-updates design §5.5).
 >

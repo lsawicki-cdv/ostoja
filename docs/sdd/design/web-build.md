@@ -38,6 +38,9 @@ Goals:
 - **G6: checked in CI.** The web build and its browser-only adapters are built and tested by `just check-web`, which
   CI runs; `just web-fake` runs the web build against the fake cloud.
 
+> Superseded by management-read-views design §11 · 2026-12-23: G3 — the theme choice is kept longer too, in local
+> storage; it is not secret either (management-read-views design §5.7).
+
 Non-goals:
 
 - Live updates in the browser: SRPC has no browser transport (research K9); the web build polls as the app does
@@ -224,6 +227,9 @@ gets. All widths are logical pixels (dp).
   centred. Otherwise as today.
 - The numbers are constants in `entry/flutter/ui/layout.dart`.
 
+> Superseded by management-read-views design §11 · 2026-12-23: the rail and the bar have five destinations; the fifth,
+> Manage, has no poll, so no `shown` handling (management-read-views design §5.4).
+
 The rule applies to every platform, so an Android tablet or a phone in landscape wider than 840 dp gets it too.
 
 ### 5.9 Commands
@@ -298,6 +304,8 @@ and are tested on the VM.
 | Web build | `just check-web` in CI; `architecture_test.dart` still passes |
 | Same origin | Manual in the plan: `just web-fake`, open in Chrome, sign in by e-mail, go through the four tabs, open a channel and a chart, sign out, sign in with a token; no CSP violation and no request to another origin in the network panel |
 | Android | `just check` and `just ux` as today |
+
+> Superseded by management-read-views design §11 · 2026-12-23: the Same origin row goes through five tabs.
 
 ## 9. Open questions
 

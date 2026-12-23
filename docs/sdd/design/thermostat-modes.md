@@ -332,6 +332,9 @@ None.
   keys were never checked; now a wrongly typed `temperatureMain`, `temperature` or `temperatureHeat` on a 422 also does
   (the battery level stays the exception: an odd value gives null). Relied on by the first load and the
   poll backoff; consequence: such a reply shows the banner instead of a wrong state.
+
+  > Superseded by management-read-views design §11 · 2026-12-23: the signal strength is an exception too: an odd value
+  > gives null (management-read-views design §5.3).
 - Sanitiser and fixtures: a recorded `weeklySchedule` was dropped; now replaced with a made-up schedule, and a
   hand-made 422 is appended (by hand in the fixture files, as before). Relied on by the fake-cloud tests and Patrol;
   consequence: the next recording adds the made-up schedule to the recorded thermostats.

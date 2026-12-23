@@ -1,6 +1,7 @@
 # Design — management-read-views
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-23
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/inv-organisation.md,
