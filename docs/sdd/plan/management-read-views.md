@@ -107,7 +107,7 @@ notes of design §11 were written when the design was approved.
   - Steps: write the tests; add the icon row and the label part; run `just goldens`.
   - Done when: `just check` is green and only `signal_card.png` is new; existing images are unchanged.
 
-- [ ] **T5: Entities, port and use cases of the views**
+- [x] **T5: Entities, port and use cases of the views**
   - Traces: design §5.1 Domain; §5.2 Use cases; §6 Architecture; §8 Testing approach (Unit); G2, G4; threats M2, M6
   - Files: `apps/mobile/lib/domain/entities/linked_item.dart`, `apps/mobile/lib/domain/entities/device.dart`, `apps/mobile/lib/domain/entities/managed_location.dart`, `apps/mobile/lib/domain/entities/client_app.dart`, `apps/mobile/lib/domain/entities/access_id.dart`, `apps/mobile/lib/domain/entities/cloud_notification.dart`, `apps/mobile/lib/domain/entities/account_details.dart`, `apps/mobile/lib/domain/repositories/management_repository.dart`, `apps/mobile/lib/use_cases/list_devices.dart`, `apps/mobile/lib/use_cases/list_locations.dart`, `apps/mobile/lib/use_cases/list_client_apps.dart`, `apps/mobile/lib/use_cases/list_access_ids.dart`, `apps/mobile/lib/use_cases/list_notifications.dart`, `apps/mobile/lib/use_cases/read_account_details.dart`, `apps/mobile/lib/use_cases/sort_by_shown_name.dart`, `apps/mobile/test/unit/use_cases/fake_management_repository.dart`, `apps/mobile/test/unit/use_cases/management_lists_test.dart`, `apps/mobile/test/unit/domain/management_entities_test.dart`
   - Test first:
