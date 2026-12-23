@@ -47,9 +47,9 @@ Reads: docs/sdd/plan/management-read-views.md
 - T9 code review 1 · Minor 2 — the new import is out of order (apps/mobile/test/goldens/screens_golden_test.dart:7) — noted, not fixed: order only
 - T10 code review 1 · Minor 1 — `refresh()` after `Unauthorized` loads again and can call `onUnauthorized` a second time (apps/mobile/lib/entry/flutter/management/manage_list_controller.dart:39) — noted, not fixed: the app's callback ignores a second call, and the schedule list behaves the same way
 - T10 code review 1 · Minor 2 — `notifyListeners()` after `onUnauthorized` does not check for a dispose inside the callback (apps/mobile/lib/entry/flutter/management/manage_list_controller.dart:50) — noted, not fixed: the app's callback disposes nothing before its first await
-- T11 code review 1 · Minor 1 — design change: a notification without a title shows its body twice, as its name and as its status line; §5.5 asks for both and names no exception (apps/mobile/lib/entry/flutter/management/manage_views.dart:316) — accepted: design revision 2 (§5.5), code changed in T11
+- T11 code review 1 · Minor 1 — design change: a notification without a title shows its body twice, as its name and as its status line; §5.5 asks for both and names no exception (apps/mobile/lib/entry/flutter/management/manage_views.dart:316) — accepted, design revision 2
 - T12 code review 1 · Minor 1 — the detail's heading is hidden when the first row repeats the name, so for a device or client app known only by its name it appears once the connection state is known (apps/mobile/lib/entry/flutter/management/manage_detail_screen.dart:69) — noted, not fixed: the name shows either way, and the connection state is rarely unknown
-- T13 code review 1 · Important 1 — design change: with large text the bar's labels are now smaller on phones narrower than 416 dp; §10 says only that they are narrower (apps/mobile/lib/entry/flutter/home/home_screen.dart:134) — accepted: design revision 3 (§10), the code stays
+- T13 code review 1 · Important 1 — design change: with large text the bar's labels are now smaller on phones narrower than 416 dp; §10 says only that they are narrower (apps/mobile/lib/entry/flutter/home/home_screen.dart:134) — accepted, design revision 3
 - T13 code review 1 · Important 2 — no test fails when the Manage screens get no route observer, and then a covered list keeps polling (apps/mobile/lib/entry/config/app.dart:581) — fixed in T13
 - T13 code review 1 · Important 3 — the app tests check a detail's type and title only, so a wrong link id or account id would pass (apps/mobile/test/widget/app_test.dart:596) — fixed in T13
 - T13 code review 1 · Minor 1 — no test checks that wider phones keep large labels (apps/mobile/test/widget/home_screen_test.dart:854) — fixed in T13
@@ -63,33 +63,33 @@ Reads: docs/sdd/plan/management-read-views.md
 - T14 code review 1 · Minor 2 — "Last connected" and "Settings" must be on screen without scrolling, which a short screen or large text could break (apps/mobile/patrol_test/app_test.dart:945) — noted, not fixed: the suite has one emulator, where both are on screen
 - T14 code review 1 · Minor 3 — the comment of `_reveal` says "home list", but the new test uses it on other screens too (apps/mobile/patrol_test/app_test.dart:59) — noted, not fixed: wording only
 - T15 code review 1 · Minor 1 — the six "read parses" tests pass also when the adapter drops every entry (apps/mobile/test/live/supla_cloud_live_test.dart:295) — fixed in T18
-- T15 code review 1 · note — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — fixed in T18
+- T15 code review 1 · Minor 2 — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — fixed in T18
 - T16 code review 1 · Minor 1 — the roadmap's header still says "progress updated 2026-12-10" (docs/roadmap.md:3) — noted, not fixed: the M7b row itself is current
 - T16 code review 1 · Minor 2 — "only read, through the six reads" leaves out the extra `GET /channels` and the raw devices read (CLAUDE.md:355) — noted, not fixed: all are GETs, so the rule holds
 - T16 code review 1 · Minor 3 — the reworded safety line forbids the same things but reads less naturally (CLAUDE.md:353) — noted, not fixed: its meaning is unchanged
-- T16 code review 1 · note — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — fixed in T18
-- Feature review 1 · Important 1 — on landscape phones the rail with five destinations overflows, and with large text "Manage" cannot be tapped (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — added as T17
-- Feature review 1 · Minor 1 — the live tests would pass if the cloud named a key differently or every entry were dropped (apps/mobile/test/live/supla_cloud_live_test.dart:295) — added as T18
-- Feature review 1 · Minor 2 — the setup guide does not say that the live suite also reads the management views (docs/development-setup.md:159) — added as T18
-- Feature review 1 · Minor 3 — the schedule card builds "HH:mm" itself although `clockText` does it (apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart:21) — noted, not fixed: it predates this feature
-- Feature review 1 · Minor 4 — the three `_linked*` helpers differ only in their keys (apps/mobile/lib/entry/adapters/management_parsing.dart:161) — noted, not fixed: as T6 code review 1, Minor 1
+- T16 code review 1 · Minor 4 — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — fixed in T18
+- feature review 1 · Important 1 — on landscape phones the rail with five destinations overflows, and with large text "Manage" cannot be tapped (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — added as T17
+- feature review 1 · Minor 1 — the live tests would pass if the cloud named a key differently or every entry were dropped (apps/mobile/test/live/supla_cloud_live_test.dart:295) — added as T18
+- feature review 1 · Minor 2 — the setup guide does not say that the live suite also reads the management views (docs/development-setup.md:159) — added as T18
+- feature review 1 · Minor 3 — the schedule card builds "HH:mm" itself although `clockText` does it (apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart:21) — noted, not fixed: it predates this feature
+- feature review 1 · Minor 4 — the three `_linked*` helpers differ only in their keys (apps/mobile/lib/entry/adapters/management_parsing.dart:161) — noted, not fixed: as T6 code review 1, Minor 1
 - T17 code review 1 · Minor 1 — on a landscape phone with text scale 2 nothing shows that "Manage" is below the rail's visible part (apps/mobile/lib/entry/flutter/home/home_screen.dart:93) — noted, not fixed: a drag, the keyboard and a screen reader reach it
 - T18 code review 1 · Minor 1 — an empty list on the real account passes with nothing checked and no skip says so (apps/mobile/test/live/supla_cloud_live_test.dart:348) — noted, not fixed: an empty list is a valid answer
 - T18 code review 1 · Minor 2 — the comment says the keys are those of design §3, but `connected` is not in its key table (apps/mobile/test/live/supla_cloud_live_test.dart:290) — noted, not fixed: §3 names it as an include
 - T18 code review 1 · Minor 3 — the safety rule does not say that a failure can also show our own key names (CLAUDE.md:355) — noted, not fixed: the rule that no value is shown still holds
 - T18 code review 1 · Minor 4 — the T15 departure contradicts itself, and a T15 finding is still "noted, not fixed" although this task fixes it (docs/sdd/review/management-read-views.md:420) — fixed in T18
 - T18 code review 1 · Minor 5 — the added sentence leaves an overlong line (docs/development-setup.md:160) — noted, not fixed: wrapping only
-- Feature review 2 · Minor 1 — the M7b row reads as if the stronger live checks had not run on the real cloud (docs/roadmap.md:26) — fixed with this record; the row's `management-token` part, also out of date, was corrected too
-- Consistency review 1 · Important 1 — missed annotation: the thermostat card's label also names the signal now (docs/sdd/design/thermostat-refinements.md:252) — added as T19
-- Consistency review 1 · Minor 1 — design §10 does not say that in a short wide window "Manage" may need a scroll to reach (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — noted, not fixed: scrolling only makes the declared fifth destination reachable
-- Consistency review 1 · note — design web-build §12 assumes that Roboto's licence is SIL OFL 1.1, but the bundled one is Apache 2.0 (docs/sdd/design/web-build.md:366) — noted, not fixed: it predates this feature, and the app shows the right licence
+- feature review 2 · Minor 1 — the M7b row reads as if the stronger live checks had not run on the real cloud (docs/roadmap.md:26) — fixed in b085e82
+- branch check 1 · Important 1 — missed annotation: the thermostat card's label also names the signal now (docs/sdd/design/thermostat-refinements.md:252) — added as T19
+- branch check 1 · Minor 1 — design §10 does not say that in a short wide window "Manage" may need a scroll to reach (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — noted, not fixed: scrolling only makes the declared fifth destination reachable
+- branch check 1 · Minor 2 — design web-build §12 assumes that Roboto's licence is SIL OFL 1.1, but the bundled one is Apache 2.0 (docs/sdd/design/web-build.md:366) — noted, not fixed: it predates this feature, and the app shows the right licence
 - T19 code review 1 · Minor 1 — the note at column 0 splits the §10 list in two (docs/sdd/design/thermostat-refinements.md:257) — noted, not fixed: it stays readable and follows the task
 - T19 code review 1 · Minor 2 — the note names only the active card, but an idle card with a signal gets the same suffix (docs/sdd/design/thermostat-refinements.md:258) — noted, not fixed: the note is not false, and design §5.6 gives the whole rule
-- Feature review 3 · Minor 1 — no committed record says that `just ux` passed, and the management-token summary still calls both suites "Not run yet" (docs/roadmap.md:26) — noted, not fixed: this file's Summary records the results, and the management-token pull request carries its own
-- Feature review 3 · Minor 2 — T18 code review 1, Minor 4 names a line that this file does not have (docs/sdd/review/management-read-views.md:81) — noted, not fixed: the T15 departure is meant
-- Consistency review 2 · Important 1 — missed annotation: the Patrol thermometer finder's label can now end in the signal (docs/sdd/design/ux-refresh.md:313) — added as T20
-- Consistency review 2 · Minor 1 — the comment above that finder has the same gap (apps/mobile/patrol_test/app_test.dart:674) — added as T20
-- Consistency review 3 · Minor 1 — the notes under "New navigation" name four of the bar's five tabs (docs/sdd/design/ux-refresh.md:53) — noted, not fixed: they give no count and are still true
+- feature review 3 · Minor 1 — no committed record says that `just ux` passed, and the management-token summary still calls both suites "Not run yet" (docs/roadmap.md:26) — noted, not fixed: this file's Summary records the results, and the management-token pull request carries its own
+- feature review 3 · Minor 2 — T18 code review 1, Minor 4 names a line that this file does not have (docs/sdd/review/management-read-views.md:81) — noted, not fixed: the T15 departure is meant
+- branch check 2 · Important 1 — missed annotation: the Patrol thermometer finder's label can now end in the signal (docs/sdd/design/ux-refresh.md:313) — added as T20
+- branch check 2 · Minor 1 — the comment above that finder has the same gap (apps/mobile/patrol_test/app_test.dart:674) — added as T20
+- branch check 3 · Minor 1 — the notes under "New navigation" name four of the bar's five tabs (docs/sdd/design/ux-refresh.md:53) — noted, not fixed: they give no count and are still true
 
 ## Summary
 
