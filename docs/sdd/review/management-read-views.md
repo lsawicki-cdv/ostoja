@@ -83,6 +83,8 @@ Reads: docs/sdd/plan/management-read-views.md
 - Consistency review 1 · Important 1 — missed annotation: the thermostat card's label also names the signal now (docs/sdd/design/thermostat-refinements.md:252) — added as T19
 - Consistency review 1 · Minor 1 — design §10 does not say that in a short wide window "Manage" may need a scroll to reach (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — noted, not fixed: scrolling only makes the declared fifth destination reachable
 - Consistency review 1 · note — design web-build §12 assumes that Roboto's licence is SIL OFL 1.1, but the bundled one is Apache 2.0 (docs/sdd/design/web-build.md:366) — noted, not fixed: it predates this feature, and the app shows the right licence
+- T19 code review 1 · Minor 1 — the note at column 0 splits the §10 list in two (docs/sdd/design/thermostat-refinements.md:257) — noted, not fixed: it stays readable and follows the task
+- T19 code review 1 · Minor 2 — the note names only the active card, but an idle card with a signal gets the same suffix (docs/sdd/design/thermostat-refinements.md:258) — noted, not fixed: the note is not false, and design §5.6 gives the whole rule
 
 ## Summary
 

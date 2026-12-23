@@ -254,6 +254,10 @@ None blocking. The device check in §8 answers the assumption in §12.
   - Now: the same, then ", heating" or ", cooling" while active.
   - Relied on by: TalkBack users, and the card widget tests that match the label.
   - Consequence: tests for active thermostats match the longer label.
+
+> Superseded by management-read-views plan T19 · 2026-12-23: when the card shows a signal, the thermostat card's
+> semantics label continues with ", signal NN %" after ", heating" or ", cooling".
+
 - **Dial screen-reader actions.**
   - Before: 0.5 °C.
   - Now: 0.1 °C.

@@ -338,7 +338,7 @@ notes of design §11 were written when the design was approved.
     with their IP addresses and the e-mail, and prints none of them.
   - Done when: `just check` is green. The `just live` run itself stays a before-merge check.
 
-- [ ] **T19: Note the longer card label in thermostat-refinements §10**
+- [x] **T19: Note the longer card label in thermostat-refinements §10**
   - Traces: consistency review
   - Files: `docs/sdd/design/thermostat-refinements.md`
   - Statement: §10, "Thermostat card semantics label": "Now: the same, then ", heating" or ", cooling" while active."
