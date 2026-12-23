@@ -1,6 +1,7 @@
 # Design — management-read-views
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-23
 Revision: 2 (revision 1 approved 2026-12-23 by Łukasz Sawicki; revision 2 leaves out a notification's status line when
 its title is missing, from the review of T11)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
