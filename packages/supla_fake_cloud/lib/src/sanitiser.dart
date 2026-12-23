@@ -5,7 +5,7 @@
 library;
 
 const _scope =
-    'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw';
+    'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw iodevices_r clientapps_r accessids_r account_r';
 
 // State fields the app and the fake cloud read.
 const _stateKeys = {

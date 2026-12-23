@@ -35,7 +35,7 @@ not a task. The superseded notes of design §11 were written when the design was
 
 ## Tasks
 
-- [ ] **T1: Fake cloud: fourteen scopes, `token-info` and `logout` for webapp tokens**
+- [x] **T1: Fake cloud: fourteen scopes, `token-info` and `logout` for webapp tokens**
   - Traces: design §5.8 Fake cloud; §8 Testing approach (Proxy, Fake cloud package); §10 (fake cloud's defaults)
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/sanitiser.dart`,
     `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/test/server_test.dart`,

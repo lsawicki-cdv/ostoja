@@ -92,7 +92,7 @@ class FakeSuplaCloud {
     );
   }
 
-  // The cloud's scope names a personal token may carry.
+  // The cloud's scope names a token may carry.
   static const _scopeNames = {
     'account_r',
     'channels_r',
@@ -112,6 +112,8 @@ class FakeSuplaCloud {
     'channelgroups_ea',
     'schedules_r',
     'schedules_rw',
+    'clientapps_r',
+    'accessids_r',
   };
 
   /// The package's own `fixtures/`, independent of the working directory.
@@ -390,6 +392,21 @@ class FakeSuplaCloud {
     final parts = route.split('/');
     if (parts.first == 'oauth-personal-tokens') {
       return _personalTokens(req, parts.sublist(1), webapp);
+    }
+    switch ((req.method, parts)) {
+      case ('POST', ['logout']):
+        if (!webapp) throw Rejected(403);
+        _state.webappTokens.remove(given);
+        req.response.statusCode = 204;
+        return;
+      case ('GET', ['token-info']) when webapp:
+        // The cloud's webapp token has every scope but a few, offline_access
+        // among them.
+        _send(req, 200, {
+          ..._state.tokenInfo,
+          'scope': _scopeNames.where((s) => s != 'offline_access').join(' '),
+        });
+        return;
     }
     if (webapp) throw Rejected(401);
     final scopes = pat?.scope.split(' ') ?? _scopes;

@@ -1186,12 +1186,13 @@ void main() {
       }
     });
 
-    test('a PAT may carry the ten required scopes', () async {
+    test('a PAT may carry the fourteen required scopes', () async {
       await startWith();
       final t = await webapp();
       final scope =
           'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea '
-          'channelgroups_r channelgroups_ea schedules_r schedules_rw';
+          'channelgroups_r channelgroups_ea schedules_r schedules_rw '
+          'iodevices_r clientapps_r accessids_r account_r';
       final (status, _) = await call(
         'POST',
         pats,
@@ -1201,14 +1202,15 @@ void main() {
       expect(status, 200);
     });
 
-    test('start(token:) reports the fixture\'s ten scopes', () async {
+    test('start(token:) reports the fixture\'s fourteen scopes', () async {
       await cloud.close();
       cloud = await FakeSuplaCloud.start(token: _token);
       final (_, info) = await call('GET', '/api/3/token-info');
       expect(
         (info as Map)['scope'],
         'channels_r channels_rw channels_ea locations_r scenes_r scenes_ea '
-        'channelgroups_r channelgroups_ea schedules_r schedules_rw',
+        'channelgroups_r channelgroups_ea schedules_r schedules_rw '
+        'iodevices_r clientapps_r accessids_r account_r',
       );
     });
 
@@ -1227,6 +1229,61 @@ void main() {
       expect((info as Map)['scope'], 'channels_r locations_r');
       await call('DELETE', '$pats/${created['id']}', token: t);
       expect((await call('GET', '/api/3/token-info', token: pat)).$1, 401);
+    });
+
+    const info = '/api/3/token-info';
+    const logout = '/api/3/logout';
+
+    test('token-info of a webapp token lists its own scopes', () async {
+      await startWith();
+      final (_, own) = await call('GET', info);
+      final (status, body) = await call('GET', info, token: await webapp());
+      expect(status, 200);
+      final scopes = ((body as Map)['scope'] as String).split(' ');
+      expect(
+        scopes,
+        containsAll([
+          ...((own as Map)['scope'] as String).split(' '),
+          'iodevices_rw',
+        ]),
+      );
+      expect(scopes, isNot(contains('offline_access')));
+      expect(body['userShortUniqueId'], own['userShortUniqueId']);
+    });
+
+    test('logout revokes only the webapp token that asks', () async {
+      await startWith();
+      final t = await webapp();
+      final other = await webapp();
+      final (status, body) = await call('POST', logout, token: t);
+      expect(status, 204);
+      expect(body, isNull);
+      expect((await call('GET', info, token: t)).$1, 401);
+      expect((await call('GET', pats, token: t)).$1, 401);
+      expect((await call('GET', info, token: other)).$1, 200);
+      expect((await call('GET', pats, token: other)).$1, 200);
+    });
+
+    test('logout is 403 for the start token and a PAT', () async {
+      await startWith();
+      final (_, created) = await call(
+        'POST',
+        pats,
+        body: {'name': 'n', 'scope': 'channels_r'},
+        token: await webapp(),
+      );
+      final pat = (created as Map)['token'] as String;
+      for (final token in [_token, pat]) {
+        expect((await call('POST', logout, token: token)).$1, 403);
+        expect((await call('GET', info, token: token)).$1, 200);
+      }
+      expect((await call('POST', logout, token: 'nope')).$1, 401);
+    });
+
+    test('a webapp token is refused on other routes', () async {
+      await startWith();
+      final t = await webapp();
+      expect((await call('GET', '/api/3/channels', token: t)).$1, 401);
     });
   });
 
