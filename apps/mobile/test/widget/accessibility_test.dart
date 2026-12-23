@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -553,10 +554,24 @@ void main() {
       tracker: groupTracker,
       onUnauthorized: (_) {},
     );
+    final cloud = Uri.parse('https://svr1.supla.org');
+    final lock = ManagementLock(
+      account: CloudAccount(baseUrl: cloud, token: 'pat'),
+      signInFactory: () => FakePasswordSignIn(
+        session: WebappSession(
+          baseUrl: cloud,
+          token: 'webapp',
+          expiresIn: const Duration(minutes: 20),
+        ),
+        token: 'unused',
+      ),
+      onUnauthorized: (_) {},
+    );
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
         home: HomeScreen(
+          management: lock,
           channelsPoll: list!.poll,
           groupsPoll: groups.poll,
           scenesPoll: scenes.poll,
@@ -579,12 +594,17 @@ void main() {
     await tester.pump();
     await tester.pump();
     await guidelines(tester);
+    await lock.unlock('a@example.test', 'pw');
+    await tester.pump();
+    expect(find.text('Management unlocked'), findsOneWidget);
+    await guidelines(tester);
     // The screen test disposes the list; these polls must stop first.
     await tester.pumpWidget(const SizedBox());
     scenes.dispose();
     schedules.dispose();
     groups.dispose();
     groupTracker.dispose();
+    lock.dispose();
   });
 
   screenTest('schedule screen', (tester, theme) async {

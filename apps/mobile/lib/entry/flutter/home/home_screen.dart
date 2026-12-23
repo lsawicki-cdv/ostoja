@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../management/management_banner.dart';
+import '../management/management_lock.dart';
 import '../poll_controller.dart';
 import '../ui/layout.dart';
 
 /// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar, or a rail in a wide window.
-/// Only the selected tab's poll runs. The caller owns the tabs and polls.
+/// Only the selected tab's poll runs. The caller owns the tabs, polls and lock.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -16,6 +18,7 @@ class HomeScreen extends StatefulWidget {
     required this.groupsPoll,
     required this.scenesPoll,
     required this.schedulesPoll,
+    required this.management,
   });
 
   final Widget channels;
@@ -26,6 +29,7 @@ class HomeScreen extends StatefulWidget {
   final PollController groupsPoll;
   final PollController scenesPoll;
   final PollController schedulesPoll;
+  final ManagementLock management;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -71,6 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
           TickerMode(enabled: i == _selected, child: tab),
       ],
     );
+    // Always in the tree, so that the tabs keep their place and state.
+    final banner = ManagementBanner(lock: widget.management);
     if (wide) {
       return Scaffold(
         body: Row(
@@ -88,23 +94,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
               ],
             ),
-            Expanded(child: tabs),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(child: tabs),
+                  SafeArea(top: false, child: banner),
+                ],
+              ),
+            ),
           ],
         ),
       );
     }
     return Scaffold(
       body: tabs,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selected,
-        onDestinationSelected: _select,
-        destinations: [
-          for (final (icon, selectedIcon, label) in _destinations)
-            NavigationDestination(
-              icon: Icon(icon),
-              selectedIcon: Icon(selectedIcon),
-              label: label,
-            ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          banner,
+          NavigationBar(
+            selectedIndex: _selected,
+            onDestinationSelected: _select,
+            destinations: [
+              for (final (icon, selectedIcon, label) in _destinations)
+                NavigationDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(selectedIcon),
+                  label: label,
+                ),
+            ],
+          ),
         ],
       ),
     );

@@ -45,6 +45,12 @@ Reads: docs/sdd/plan/management-token.md
     list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_texts.dart`, `apps/mobile/test/goldens/goldens/ci/unlock_dialog.png`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/widget/unlock_dialog_test.dart`
+- T7
+  - Planned: "Files:" as listed in T7; the list wraps over several lines.
+  - Done: the same files, plus the two golden images the task names only as "its images". The rest below are in T7's
+    list, after its first line.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/management/management_banner.dart`, `apps/mobile/test/goldens/goldens/ci/home_unlocked.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked_wide.png`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`
 
 ## Findings
 

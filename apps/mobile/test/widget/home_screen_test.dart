@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
 import 'package:ostoja_mobile/entry/flutter/poll_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
+
+import '../unit/use_cases/fake_password_sign_in.dart';
 
 void main() {
   late List<int> rounds;
   late List<PollController> polls;
+  late FakePasswordSignIn signIn;
+  late ManagementLock lock;
 
   setUp(() {
     rounds = [0, 0, 0, 0];
@@ -14,13 +21,28 @@ void main() {
       for (var i = 0; i < 4; i++)
         PollController(() async => rounds[i]++, shown: i == 0)..onTopRoute(),
     ];
+    final cloud = Uri.parse('https://svr1.supla.org');
+    signIn = FakePasswordSignIn(
+      session: WebappSession(
+        baseUrl: cloud,
+        token: 'webapp',
+        expiresIn: const Duration(minutes: 20),
+      ),
+      token: 'unused',
+    );
+    lock = ManagementLock(
+      account: CloudAccount(baseUrl: cloud, token: 'pat'),
+      signInFactory: () => signIn,
+      onUnauthorized: (_) {},
+    );
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {Widget? channels}) async {
     await tester.pumpWidget(
       MaterialApp(
         home: HomeScreen(
-          channels: const Text('channel tab'),
+          management: lock,
+          channels: channels ?? const Text('channel tab'),
           groups: const Text('group tab'),
           scenes: const Text('scene tab'),
           schedules: const Text('schedule tab'),
@@ -39,6 +61,8 @@ void main() {
       p.dispose();
     }
     await tester.pumpWidget(const SizedBox());
+    // Cancels the expiry timer of an unlocked lock.
+    lock.dispose();
   }
 
   testWidgets('shows Channels first, with the four destinations', (
@@ -86,11 +110,15 @@ void main() {
     await finish(tester);
   });
 
-  Future<void> pumpAt(WidgetTester tester, double width) async {
+  Future<void> pumpAt(
+    WidgetTester tester,
+    double width, {
+    Widget? channels,
+  }) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pump(tester);
+    await pump(tester, channels: channels);
   }
 
   testWidgets('839 dp shows the bar and no rail', (tester) async {
@@ -123,4 +151,101 @@ void main() {
     expect(find.text('channel tab'), findsNothing);
     await finish(tester);
   });
+
+  Future<void> unlock(WidgetTester tester) async {
+    await lock.unlock('a@example.test', 'pw');
+    await tester.pump();
+  }
+
+  final banner = find.text('Management unlocked');
+  final lockButton = find.widgetWithText(TextButton, 'Lock');
+
+  testWidgets('no banner while locked', (tester) async {
+    await pump(tester);
+    expect(banner, findsNothing);
+    expect(lockButton, findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('839 dp shows the banner above the bar', (tester) async {
+    await pumpAt(tester, wideWindow - 1);
+    await unlock(tester);
+    expect(lockButton, findsOneWidget);
+    final bar = tester.getRect(find.byType(NavigationBar));
+    expect(tester.getRect(banner).bottom, lessThanOrEqualTo(bar.top));
+    expect(tester.getRect(lockButton).bottom, lessThanOrEqualTo(bar.top));
+    await finish(tester);
+  });
+
+  testWidgets('840 dp shows the banner under the tabs, beside the rail', (
+    tester,
+  ) async {
+    await pumpAt(tester, wideWindow);
+    await unlock(tester);
+    expect(lockButton, findsOneWidget);
+    final rail = tester.getRect(find.byType(NavigationRail));
+    expect(tester.getRect(banner).left, greaterThanOrEqualTo(rail.right));
+    final tabs = tester.getRect(find.byType(IndexedStack));
+    expect(tester.getRect(banner).top, greaterThanOrEqualTo(tabs.bottom));
+    expect(tester.getRect(lockButton).top, greaterThanOrEqualTo(tabs.bottom));
+    await finish(tester);
+  });
+
+  testWidgets('Lock removes the banner and revokes', (tester) async {
+    await pump(tester);
+    await unlock(tester);
+    await tester.tap(lockButton);
+    await tester.pump();
+    expect(banner, findsNothing);
+    expect(lock.session, isNull);
+    expect(signIn.revoked, ['webapp']);
+    await finish(tester);
+  });
+
+  testWidgets('the banner goes away when the unlock expires', (tester) async {
+    await pump(tester);
+    await unlock(tester);
+    expect(banner, findsOneWidget);
+    await tester.pump(const Duration(minutes: 20));
+    expect(banner, findsNothing);
+    await finish(tester);
+  });
+
+  for (final width in [wideWindow - 1, wideWindow]) {
+    testWidgets('a tab keeps its scroll position at $width dp', (tester) async {
+      const list = Key('list');
+      await pumpAt(
+        tester,
+        width,
+        channels: ListView(
+          key: list,
+          children: [
+            for (var i = 0; i < 50; i++)
+              SizedBox(height: 100, child: Text('$i')),
+          ],
+        ),
+      );
+      double offset() => tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byKey(list),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position
+          .pixels;
+      await tester.drag(find.byKey(list), const Offset(0, -500));
+      await tester.pump();
+      final scrolled = offset();
+      expect(scrolled, greaterThan(0));
+      await unlock(tester);
+      expect(banner, findsOneWidget);
+      expect(offset(), scrolled);
+      await tester.tap(lockButton);
+      await tester.pump();
+      expect(banner, findsNothing);
+      expect(offset(), scrolled);
+      await finish(tester);
+    });
+  }
 }
