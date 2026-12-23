@@ -92,7 +92,7 @@ notes of design §11 were written when the design was approved.
     `_state` with one helper next to `_battery`, and pass it to every state.
   - Done when: the tests pass, `just check` is green and no golden image changes.
 
-- [ ] **T4: Signal on the channel card**
+- [x] **T4: Signal on the channel card**
   - Traces: design §5.6 Signal strength (Channel card); §8 Testing approach (Widget, Accessibility, Golden); §10 (channel cards can show a signal); G5; threat M4
   - Files: `apps/mobile/lib/entry/flutter/ui/channel_card.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/signal_card.png`
   - Test first:

@@ -179,7 +179,12 @@ final _listChannels = [
     6,
     'Garden',
     ChannelFunction.humidityAndTemperature,
-    const ClimateState(temperature: 31, humidity: 40, batteryLevel: 80),
+    const ClimateState(
+      temperature: 31,
+      humidity: 40,
+      batteryLevel: 80,
+      signalStrength: 72,
+    ),
   ),
   _ch(7, 'Cellar', ChannelFunction.humidity, const ClimateState(humidity: 70)),
   _ch(

@@ -767,6 +767,46 @@ void main() {
   );
 
   goldenTest(
+    'signal card',
+    fileName: 'signal_card',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final (name, battery) in [('signal', null), ('with battery', 80)])
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: '$name, ${b.name}',
+              child: _screen(
+                b,
+                200,
+                Center(
+                  child: SizedBox(
+                    width: 170,
+                    child: ChannelCard(
+                      channel: _ch(
+                        1,
+                        'Lamp',
+                        ChannelFunction.powerSwitch,
+                        SwitchState(
+                          on: true,
+                          signalStrength: 72,
+                          batteryLevel: battery,
+                        ),
+                      ),
+                      onAction: (_) {},
+                      onOpenThermostat: () {},
+                      onOpenMeter: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+
+  goldenTest(
     'scene card',
     fileName: 'scene_card',
     // No settle: the countdown ticker never stops by itself.
