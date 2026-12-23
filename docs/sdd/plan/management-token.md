@@ -159,7 +159,7 @@ not a task. The superseded notes of design §11 were written when the design was
   - Steps: write the tests, then the class. It holds no password.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T6: `UnlockDialog` and `ensureUnlocked`**
+- [x] **T6: `UnlockDialog` and `ensureUnlocked`**
   - Traces: design §5.6 Prompt and banner (`ensureUnlocked`, `UnlockDialog`); §7 (Secrets, Lockout); §8 Testing
     approach (Widget, Golden); G2, G5; threats T1, T2, T5, T6
   - Files: `apps/mobile/lib/entry/flutter/management/unlock_dialog.dart` (both),

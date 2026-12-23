@@ -53,6 +53,7 @@ Reads: docs/sdd/plan/management-token.md
 - T4 code review 1 · Minor 1 — `_unexpected` duplicates the private constant of sign_in_with_password.dart:8 (apps/mobile/lib/use_cases/unlock_management.dart:7) — noted, not fixed: one line, and sharing it would touch a file outside T4
 - T4 code review 1 · Minor 2 — the comment says "less left than this is of no use", but exactly 60 s is refused too (apps/mobile/lib/use_cases/unlock_management.dart:9) — noted, not fixed: the code follows design §5.3, only the comment is loose
 - T5 code review 1 · Important 1 — the test for "the old timer cannot end the new session" stopped before the old timer was due, so it passed even without the cancel (apps/mobile/test/unit/entry/management_lock_test.dart:142) — fixed in T5
+- T6 code review 1 · Important 1 — the comment "As the app ends a session: it replaces the whole stack." stood over a callback that does nothing (apps/mobile/test/widget/unlock_dialog_test.dart:56) — fixed in T6
 
 ## Summary
 

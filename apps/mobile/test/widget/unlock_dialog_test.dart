@@ -53,7 +53,6 @@ void main() {
     lock = ManagementLock(
       account: CloudAccount(baseUrl: _url, token: 'pat'),
       signInFactory: () => client,
-      // As the app ends a session: it replaces the whole stack.
       onUnauthorized: (_) {},
     );
   });
@@ -272,6 +271,7 @@ void main() {
     final ending = ManagementLock(
       account: lock.account,
       signInFactory: () => client,
+      // As the app ends a session: it replaces the whole stack.
       onUnauthorized: (_) => navigator.currentState!.pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const Text('signed out')),
         (_) => false,
