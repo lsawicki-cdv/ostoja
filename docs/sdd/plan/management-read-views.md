@@ -35,7 +35,7 @@ notes of design §11 were written when the design was approved.
 
 ## Tasks
 
-- [ ] **T1: Fake cloud: the six read routes**
+- [x] **T1: Fake cloud: the six read routes**
   - Traces: design §3 Constraints; §5.9 Fake cloud and live suite; §8 Testing approach (Fake cloud package); §10; threats M1, M5
   - Files: `packages/supla_fake_cloud/lib/src/server.dart`, `packages/supla_fake_cloud/lib/src/state.dart`, `packages/supla_fake_cloud/fixtures/management.json`, `packages/supla_fake_cloud/test/server_test.dart`, `packages/supla_fake_cloud/README.md`
   - Test first:

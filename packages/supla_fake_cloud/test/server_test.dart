@@ -1859,4 +1859,380 @@ void main() {
       expect(await log(), isEmpty);
     });
   });
+
+  group('management reads', () {
+    const scopes = {
+      'iodevices': 'iodevices_r',
+      'locations': 'locations_r',
+      'client-apps': 'clientapps_r',
+      'accessids': 'accessids_r',
+      'users/current': 'account_r',
+    };
+    const all = [
+      'channels_r',
+      'locations_r',
+      'iodevices_r',
+      'clientapps_r',
+      'accessids_r',
+      'account_r',
+    ];
+    const includes = {
+      'iodevices': 'channels,location,connected,state',
+      'locations': 'iodevices,accessids',
+      'client-apps': 'accessId,connected',
+      'accessids': 'locations,clientApps,activeNow',
+      'notifications': 'accessIds',
+      'users/current': null,
+    };
+
+    Future<void> startWith(List<String> scopes, {String? dir}) async {
+      await cloud.close();
+      cloud = await FakeSuplaCloud.start(
+        token: _token,
+        scopes: scopes,
+        fixturesDir: dir,
+        email: 'a@b.c',
+        password: 'secret',
+      );
+    }
+
+    String withInclude(String route, [String? include]) {
+      final value = include ?? includes[route];
+      return '/api/3/$route${value == null ? '' : '?include=$value'}';
+    }
+
+    Future<List<Map<String, dynamic>>> items(String path) async {
+      final (status, body) = await call('GET', path);
+      expect(status, 200, reason: path);
+      return (body as List).cast<Map<String, dynamic>>();
+    }
+
+    Future<List<Map<String, dynamic>>> list(String route) =>
+        items(withInclude(route));
+
+    Set<int> ids(Object? list) => {
+      for (final e in (list as List).cast<Map>()) e['id'] as int,
+    };
+
+    Map<int, Map<String, dynamic>> byId(List<Map<String, dynamic>> list) => {
+      for (final e in list) e['id'] as int: e,
+    };
+
+    Future<String> fixtures({Object? management}) async {
+      final dir = Directory.systemTemp.createTempSync('fake_management');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final source = await FakeSuplaCloud.defaultFixturesDir();
+      for (final f in Directory(source).listSync().whereType<File>()) {
+        final name = f.uri.pathSegments.last;
+        if (name != 'management.json') f.copySync('${dir.path}/$name');
+      }
+      if (management != null) {
+        File('${dir.path}/management.json')
+            .writeAsStringSync(jsonEncode(management));
+      }
+      return dir.path;
+    }
+
+    Future<Map<String, dynamic>> fixture() async {
+      final dir = await FakeSuplaCloud.defaultFixturesDir();
+      return jsonDecode(File('$dir/management.json').readAsStringSync())
+          as Map<String, dynamic>;
+    }
+
+    setUp(() => startWith(all));
+
+    test('each route serves its keys, the included ones when asked', () async {
+      const basic = {
+        'iodevices': [
+          'id',
+          'name',
+          'enabled',
+          'comment',
+          'lastConnected',
+          'lastIpv4',
+          'regDate',
+          'regIpv4',
+          'softwareVersion',
+        ],
+        'locations': ['id', 'caption', 'enabled'],
+        'client-apps': [
+          'id',
+          'name',
+          'caption',
+          'enabled',
+          'lastAccessDate',
+          'lastAccessIpv4',
+          'regDate',
+          'regIpv4',
+        ],
+        'accessids': [
+          'id',
+          'caption',
+          'enabled',
+          'activeFrom',
+          'activeTo',
+          'activeHours',
+        ],
+        'notifications': ['id', 'title', 'body'],
+      };
+      const included = {
+        'iodevices': ['channels', 'location', 'connected'],
+        'locations': ['ioDevices', 'accessIds'],
+        'client-apps': ['accessId', 'connected'],
+        'accessids': ['locations', 'clientApps', 'activeNow'],
+        'notifications': ['accessIds'],
+      };
+      for (final route in basic.keys) {
+        final full = await list(route);
+        expect(full, isNotEmpty, reason: route);
+        for (final e in full) {
+          expect(
+            e.keys,
+            containsAll([...basic[route]!, ...included[route]!]),
+            reason: route,
+          );
+          expect(e.keys, isNot(contains('password')), reason: route);
+        }
+        for (final e in await items('/api/3/$route')) {
+          expect(e.keys, containsAll(basic[route]!), reason: route);
+          for (final key in included[route]!) {
+            expect(e.keys, isNot(contains(key)), reason: route);
+          }
+        }
+      }
+      for (final d in await list('iodevices')) {
+        for (final c in (d['channels'] as List).cast<Map>()) {
+          expect(
+            c.keys,
+            containsAll(['id', 'caption', 'functionId', 'locationId', 'state']),
+          );
+        }
+      }
+      for (final d in await items('/api/3/iodevices?include=channels')) {
+        for (final c in (d['channels'] as List).cast<Map>()) {
+          expect(c.keys, isNot(contains('state')));
+        }
+      }
+      final (status, account) = await call('GET', '/api/3/users/current');
+      expect(status, 200);
+      expect(
+        (account as Map).keys,
+        containsAll([
+          'email',
+          'timezone',
+          'locale',
+          'ioDevicesRegistrationEnabled',
+          'clientsRegistrationEnabled',
+        ]),
+      );
+    });
+
+    test('the fixture is made up and covers the empty cases', () async {
+      final devices = await list('iodevices');
+      final apps = await list('client-apps');
+      final accessIds = await list('accessids');
+      final notifications = await list('notifications');
+      expect(apps, hasLength(2));
+      expect(accessIds, hasLength(2));
+      expect(notifications, hasLength(2));
+      expect(accessIds.where((a) => a['activeHours'] != null), hasLength(1));
+      expect(devices.where((d) => d['lastConnected'] == null), isNotEmpty);
+      expect(
+        [...devices, ...apps, ...accessIds].where((e) => e['enabled'] == false),
+        isNotEmpty,
+      );
+      expect(accessIds.where((a) => a['caption'] == ''), isNotEmpty);
+      expect(accessIds.where((a) => a['activeTo'] == null), isNotEmpty);
+      for (final e in [...devices, ...apps]) {
+        for (final key in ['regIpv4', 'lastIpv4', 'lastAccessIpv4']) {
+          if (e[key] != null) expect(e[key], startsWith('192.0.2.'));
+        }
+      }
+      final (_, account) = await call('GET', '/api/3/users/current');
+      expect((account as Map)['email'], endsWith('@example.org'));
+    });
+
+    test(
+      'a route without its scope is 403; notifications needs none',
+      () async {
+        for (final MapEntry(key: route, value: scope) in scopes.entries) {
+          await startWith([...all]..remove(scope));
+          expect(
+            (await call('GET', withInclude(route))).$1,
+            403,
+            reason: route,
+          );
+        }
+        await startWith([]);
+        expect((await call('GET', withInclude('notifications'))).$1, 200);
+      },
+    );
+
+    test('a webapp token is 401', () async {
+      final (_, auth) = await call(
+        'POST',
+        '/api/webapp-auth',
+        token: null,
+        body: {'username': 'a@b.c', 'password': 'secret'},
+      );
+      final token = (auth as Map)['access_token'] as String;
+      for (final route in includes.keys) {
+        expect(
+          (await call('GET', withInclude(route), token: token)).$1,
+          401,
+          reason: route,
+        );
+      }
+    });
+
+    test('an unknown include is 400, password included', () async {
+      for (final route in includes.keys) {
+        expect(
+          (await call('GET', withInclude(route, 'nope'))).$1,
+          400,
+          reason: route,
+        );
+      }
+      for (final route in ['locations', 'accessids']) {
+        for (final include in ['password', '${includes[route]},password']) {
+          expect(
+            (await call('GET', withInclude(route, include))).$1,
+            400,
+            reason: route,
+          );
+        }
+      }
+    });
+
+    test('channel ids and links resolve across the lists', () async {
+      final devices = byId(await list('iodevices'));
+      final locations = byId(await list('locations'));
+      final apps = byId(await list('client-apps'));
+      final accessIds = byId(await list('accessids'));
+      for (final c in await items('/api/3/channels')) {
+        expect(locations, contains(c['locationId']));
+        expect(devices, contains(c['iodeviceId']));
+      }
+      for (final d in devices.values) {
+        final location = locations[(d['location'] as Map)['id']]!;
+        expect(ids(location['ioDevices']), contains(d['id']));
+      }
+      for (final l in locations.values) {
+        for (final id in ids(l['ioDevices'])) {
+          expect((devices[id]!['location'] as Map)['id'], l['id']);
+        }
+        for (final id in ids(l['accessIds'])) {
+          expect(ids(accessIds[id]!['locations']), contains(l['id']));
+        }
+      }
+      for (final app in apps.values) {
+        final a = app['accessId'] as Map?;
+        if (a != null) {
+          expect(ids(accessIds[a['id']]!['clientApps']), contains(app['id']));
+        }
+      }
+      for (final a in accessIds.values) {
+        for (final id in ids(a['locations'])) {
+          expect(ids(locations[id]!['accessIds']), contains(a['id']));
+        }
+        for (final id in ids(a['clientApps'])) {
+          expect((apps[id]!['accessId'] as Map)['id'], a['id']);
+        }
+      }
+      for (final n in await list('notifications')) {
+        expect(n['accessIds'], isNotEmpty);
+        expect(accessIds.keys, containsAll(ids(n['accessIds'])));
+      }
+      expect(apps.values.where((a) => a['accessId'] != null), isNotEmpty);
+      expect(
+        locations.values.where((l) => (l['accessIds'] as List).isNotEmpty),
+        isNotEmpty,
+      );
+    });
+
+    test('a location holds only the channels moved to it', () async {
+      final devices = byId(await list('iodevices'));
+      final held = {
+        for (final l in await items('/api/3/locations?include=channels'))
+          l['id']: ids(l['channels']),
+      };
+      final channels = await items('/api/3/channels');
+      var inherited = 0;
+      var moved = 0;
+      for (final c in channels) {
+        final own = (devices[c['iodeviceId']]!['location'] as Map)['id'];
+        if (c['locationId'] == own) {
+          inherited++;
+          expect(held[c['locationId']], isNot(contains(c['id'])));
+        } else {
+          moved++;
+          expect(held[c['locationId']], contains(c['id']));
+        }
+      }
+      expect(inherited, isPositive);
+      expect(moved, isPositive);
+    });
+
+    test('linked entries are named as in the cloud', () async {
+      for (final l in await list('locations')) {
+        for (final d in (l['ioDevices'] as List).cast<Map>()) {
+          expect(d.keys, containsAll(['name', 'comment']));
+          expect(d.keys, isNot(contains('caption')));
+        }
+      }
+      for (final a in await list('accessids')) {
+        for (final app in (a['clientApps'] as List).cast<Map>()) {
+          expect(app.keys, containsAll(['name', 'caption']));
+        }
+      }
+    });
+
+    test('connected follows the offline control until reset', () async {
+      Future<bool> connected(int id) async =>
+          byId(await list('iodevices'))[id]!['connected'] as bool;
+
+      expect(await connected(1), isTrue);
+      await call('POST', '/_control/devices/1/offline');
+      expect(await connected(1), isFalse);
+      await call('POST', '/_control/reset');
+      expect(await connected(1), isTrue);
+    });
+
+    test('users/current names the calling token without the token', () async {
+      final (_, body) = await call('GET', '/api/3/users/current');
+      final token = (body as Map)['accessToken'] as Map;
+      expect(token['name'], isA<String>());
+      expect(token['scope'], all.join(' '));
+      expect(jsonEncode(body), isNot(contains(_token)));
+    });
+
+    test('a directory without the fixture has none of the items', () async {
+      await startWith(all, dir: await fixtures());
+      for (final route in includes.keys.where((r) => r != 'users/current')) {
+        expect(await list(route), isEmpty, reason: route);
+      }
+      expect((await call('GET', '/api/3/users/current')).$1, 404);
+    });
+
+    test('details and links of ids not in the channels are left out', () async {
+      final management = await fixture();
+      final devices = (management['devices'] as List).cast<Map>();
+      devices.firstWhere((d) => d['id'] == 1)['locationId'] = 999;
+      devices.add({'id': 998, 'name': 'Gone'});
+      (management['locations'] as List).add({
+        'id': 999,
+        'accessIds': [1],
+      });
+      await startWith(all, dir: await fixtures(management: management));
+      final served = byId(await list('iodevices'));
+      expect(served, isNot(contains(998)));
+      final first = (await items('/api/3/channels'))
+          .firstWhere((c) => c['iodeviceId'] == 1);
+      expect((served[1]!['location'] as Map)['id'], first['locationId']);
+      expect(ids(await list('locations')), isNot(contains(999)));
+      for (final a in await list('accessids')) {
+        expect(ids(a['locations']), isNot(contains(999)));
+      }
+    });
+  });
 }
