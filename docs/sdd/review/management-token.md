@@ -75,6 +75,8 @@ Reads: docs/sdd/plan/management-token.md
 - T9 code review 1 · Minor 4 — the class comment still says one instance serves one sign-in attempt, but it now also serves an unlock or a revoke (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11) — added as T10
 - feature review 1 · Important 1 — two comments say the password client serves one e-mail sign-in attempt, but each unlock and revoke uses one too (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11, apps/mobile/lib/entry/config/app.dart:127) — added as T10
 - feature review 1 · Minor 1 — the same 60 s limit is defined twice with nothing linking the two (apps/mobile/lib/use_cases/unlock_management.dart:10, apps/mobile/lib/entry/flutter/management/management_lock.dart:22) — added as T10
+- branch check 1 · Important 1 — the e-mail sign-in design says "One instance serves one sign-in attempt" and that `SignInController` closes it, with no note, but `ManagementLock` now also creates and closes instances (docs/sdd/design/email-sign-in.md §5.4, line 210) — added as T11
+- branch check 1 · Minor 1 — a §7 note says an unlock's token is held "until it expires or is locked", while the code drops it 60 s earlier (docs/sdd/design/email-sign-in.md:439) — noted, not fixed: the substance is right, and management-token design §5.5 gives the exact time
 
 ## Summary
 

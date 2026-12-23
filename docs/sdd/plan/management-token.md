@@ -262,6 +262,21 @@ not a task. The superseded notes of design §11 were written when the design was
        that much time left or less is refused; `ManagementLock` uses it for its deadline in place of `_margin`.
   - Done when: `just check` is green, and no test or image changed.
 
+- [ ] **T11: Note in the e-mail sign-in design: one client per sign-in, unlock or revoke**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/email-sign-in.md`
+  - Test first: none, as only a note is added. The check is that `git diff` shows added lines only.
+  - Steps:
+    1. The statement in §5.4 Adapter `SuplaPasswordSignInClient`, Construction: "One instance serves one sign-in
+       attempt. `close()` releases its `http.Client`, and `SignInController` calls it when the attempt ends."
+    2. What holds now: one instance serves one e-mail sign-in, one management unlock or one revoke; `ManagementLock`
+       also creates instances through `passwordSignInFactory` and closes them (management-token design §5.5).
+    3. Add the plan-task note of `references/templates/common.md`, "Superseded statements" (`> Superseded by
+       management-token plan T11 · 2026-12-23: …`), with the other notes under §5.4. Write it with the Edit or Write
+       tool, never a shell command. If the claim guard refuses the write, stop and report it; do not retry or get
+       around it.
+  - Done when: the note is there, the approved text is unchanged, and no line is over 120 characters.
+
 Feature review: PASS — 1f0e5a9bee595229931c16b052a471d99d4f00b7
 
 ## Verification
