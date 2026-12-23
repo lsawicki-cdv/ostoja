@@ -253,7 +253,7 @@ notes of design §11 were written when the design was approved.
     the route observer as `CloudScheduleListScreen` does; run `just goldens`.
   - Done when: `just check` and `just check-web` are green and only the four named images are new.
 
-- [ ] **T13: The Manage tab and its wiring**
+- [x] **T13: The Manage tab and its wiring**
   - Traces: design §5.4 Manage tab and navigation; §5.5 Lists and details; §6 Architecture (Entry / config); §8 Testing approach (Widget, Accessibility, Golden); §10 (five tabs, `manage` widget, more requests); G1, G2, G8; threats M2, M7
   - Files: `apps/mobile/lib/entry/flutter/management/manage_screen.dart`, `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/test/widget/manage_screen_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/manage.png`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`, `apps/mobile/test/goldens/goldens/ci/home_schedules.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked_wide.png`, `apps/mobile/test/goldens/goldens/ci/home_wide.png`
   - Test first:

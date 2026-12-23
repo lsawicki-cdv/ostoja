@@ -36,11 +36,15 @@ Reads: docs/sdd/plan/management-read-views.md
 - T11 code review 1 · Minor 1 — design change: a notification without a title shows its body twice, as its name and as its status line; §5.5 asks for both and names no exception (apps/mobile/lib/entry/flutter/management/manage_views.dart:316) — accepted: design revision 2 (§5.5), code changed in T11
 - T12 code review 1 · Minor 1 — the detail's heading is hidden when the first row repeats the name, so for a device or client app known only by its name it appears once the connection state is known (apps/mobile/lib/entry/flutter/management/manage_detail_screen.dart:69) — noted, not fixed: the name shows either way, and the connection state is rarely unknown
 - T13 code review 1 · Important 1 — design change: with large text the bar's labels are now smaller on phones narrower than 416 dp; §10 says only that they are narrower (apps/mobile/lib/entry/flutter/home/home_screen.dart:134) — accepted: design revision 3 (§10), the code stays
-- T13 code review 1 · Important 2 — no test fails when the Manage screens get no route observer, and then a covered list keeps polling (apps/mobile/lib/entry/config/app.dart:581) — open, for the fix loop of T13
-- T13 code review 1 · Important 3 — the app tests check a detail's type and title only, so a wrong link id or account id would pass (apps/mobile/test/widget/app_test.dart:596) — open, for the fix loop of T13
-- T13 code review 1 · Minor 1 — no test checks that wider phones keep large labels (apps/mobile/test/widget/home_screen_test.dart:854) — open, for the fix loop of T13
+- T13 code review 1 · Important 2 — no test fails when the Manage screens get no route observer, and then a covered list keeps polling (apps/mobile/lib/entry/config/app.dart:581) — fixed in T13
+- T13 code review 1 · Important 3 — the app tests check a detail's type and title only, so a wrong link id or account id would pass (apps/mobile/test/widget/app_test.dart:596) — fixed in T13
+- T13 code review 1 · Minor 1 — no test checks that wider phones keep large labels (apps/mobile/test/widget/home_screen_test.dart:854) — fixed in T13
 - T13 code review 1 · Minor 2 — below about 302 dp "Schedules" wraps at the default text size (apps/mobile/lib/entry/flutter/home/home_screen.dart:135) — noted, not fixed: the design asks for 320 dp
-- T13 code review 1 · Minor 3 — a second tap on "Manage" in the test does nothing, and the test goes on to a tab not shown before instead of back (apps/mobile/test/widget/home_screen_test.dart:787) — open, for the fix loop of T13
+- T13 code review 1 · Minor 3 — a second tap on "Manage" in the test does nothing, and the test goes on to a tab not shown before instead of back (apps/mobile/test/widget/home_screen_test.dart:787) — fixed in T13
+- T13 code review 2 · Minor 1 — no test covers a refusal on a list screen, only on a detail (apps/mobile/lib/entry/config/app.dart:581) — noted, not fixed: the argument is required and passed the same way
+- T13 code review 2 · Minor 2 — no test fails when a detail opened from its list gets no `initial` (apps/mobile/lib/entry/config/app.dart:585) — noted, not fixed: the detail screen's own tests cover `initial`
+- T13 code review 2 · Minor 3 — no test checks that the rail's text is not limited (apps/mobile/lib/entry/flutter/home/home_screen.dart:135) — noted, not fixed: the code matches §10
+- T13 code review 2 · Minor 4 — §10 does not say that the cap is never below 1, which matters under 320 dp only (docs/sdd/design/management-read-views.md:336) — noted, not fixed: the departure of T13 says it
 
 ## Summary
 

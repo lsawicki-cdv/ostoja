@@ -647,6 +647,12 @@ void main() {
   Finder titled(String title) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
+  /// [text] on the detail of a [T]; one that found no item shows none of it.
+  Finder onDetail<T>(String text) => find.descendant(
+    of: find.byType(ManageDetailScreen<T>),
+    matching: find.text(text),
+  );
+
   void linkedItems() {
     management.devices = const [
       Device(
@@ -686,9 +692,9 @@ void main() {
     await openRow(tester, 'Devices');
     expect(titled('Devices'), findsOneWidget);
     await openRow(tester, 'Boiler box');
-    expect(find.byType(ManageDetailScreen<Device>), findsOneWidget);
+    expect(onDetail<Device>('Boiler box'), findsOneWidget);
     await openRow(tester, 'Cellar');
-    expect(find.byType(ManageDetailScreen<ManagedLocation>), findsOneWidget);
+    expect(onDetail<ManagedLocation>('Cellar'), findsOneWidget);
     await back(tester);
     expect(find.byType(ManageDetailScreen<Device>), findsOneWidget);
     await back(tester);
@@ -703,20 +709,22 @@ void main() {
     await openManage(tester);
     await openRow(tester, 'Locations');
     await openRow(tester, 'Cellar');
+    expect(onDetail<ManagedLocation>('Cellar'), findsOneWidget);
     await openRow(tester, 'Family');
-    expect(find.byType(ManageDetailScreen<AccessId>), findsOneWidget);
+    expect(onDetail<AccessId>('Family'), findsOneWidget);
     await openRow(tester, 'Kitchen tablet');
-    expect(find.byType(ManageDetailScreen<ClientApp>), findsOneWidget);
+    expect(onDetail<ClientApp>('Kitchen tablet'), findsOneWidget);
     await back(tester);
     await back(tester);
     await openRow(tester, 'Boiler box');
-    expect(find.byType(ManageDetailScreen<Device>), findsOneWidget);
+    expect(onDetail<Device>('Boiler box'), findsOneWidget);
   });
 
   appTest('each row of the tab opens its screen', (tester) async {
     management.notifications = const [
       CloudNotification(id: 5, title: 'Leak', body: 'Water in the cellar'),
     ];
+    management.account = const AccountDetails(email: 'owner@example.test');
     await openManage(tester);
     for (final (title, screen) in [
       ('Devices', ManageListScreen<Device>),
@@ -731,6 +739,9 @@ void main() {
       await openRow(tester, title);
       expect(find.byType(screen), findsOneWidget, reason: title);
       expect(titled(title), findsOneWidget);
+      if (title == 'Account') {
+        expect(onDetail<AccountDetails>('owner@example.test'), findsOneWidget);
+      }
       if (title == 'Notifications') {
         await openRow(tester, 'Leak');
         expect(
@@ -762,6 +773,27 @@ void main() {
     expect(management.calls, 0);
     await openRow(tester, 'Devices');
     expect(management.calls, 1);
+  });
+
+  appTest('only the top management screen loads', (tester) async {
+    linkedItems();
+    await openManage(tester);
+    await openRow(tester, 'Devices');
+    await openRow(tester, 'Boiler box');
+    await openRow(tester, 'Cellar');
+
+    // Every screen loads each 60 s, so one more call is one screen polling.
+    Future<int> callsInAMinute() async {
+      final before = management.calls;
+      await tester.pump(const Duration(seconds: 61));
+      return management.calls - before;
+    }
+
+    expect(await callsInAMinute(), 1);
+    await back(tester);
+    expect(await callsInAMinute(), 1);
+    await back(tester);
+    expect(await callsInAMinute(), 1);
   });
 
   appTest('a refusal on a view ends at sign-in, with no Manage route left', (

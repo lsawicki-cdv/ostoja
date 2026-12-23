@@ -137,13 +137,11 @@ void main() {
       expect(find.text('manage tab'), findsOneWidget);
       await tester.pump(const Duration(minutes: 2));
       expect(rounds, [1, 1, 0, 0]);
-      await tester.tap(find.text('Manage'));
+      await tester.tap(find.text('Groups'));
       await tester.pump();
-      await tester.tap(find.text('Scenes'));
-      await tester.pump();
-      expect(rounds, [1, 1, 1, 0]);
+      expect(rounds, [1, 2, 0, 0]);
       await tester.pump(const Duration(seconds: 10));
-      expect(rounds, [1, 1, 2, 0]);
+      expect(rounds, [1, 3, 0, 0]);
       await finish(tester);
     });
   }
@@ -410,7 +408,13 @@ void main() {
       await loader.load();
     });
 
-    for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (360.0, 2.0)]) {
+    // The width, the system's text scale and the one the labels get.
+    for (final (width, scale, drawn) in [
+      (320.0, 1.0, 1.0),
+      (320.0, 2.0, 1.0),
+      (360.0, 2.0, 1.125),
+      (416.0, 2.0, 1.3),
+    ]) {
       testWidgets('each takes one line at $width dp, text scale $scale', (
         tester,
       ) async {
@@ -452,6 +456,11 @@ void main() {
           expect(
             {for (final box in lines) box.top},
             hasLength(1),
+            reason: label,
+          );
+          expect(
+            paragraph.textScaler.scale(10),
+            moreOrLessEquals(10 * drawn),
             reason: label,
           );
         }
