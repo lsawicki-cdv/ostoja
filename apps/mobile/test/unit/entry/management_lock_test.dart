@@ -133,13 +133,15 @@ void main() {
       final h = _Harness(async);
       unawaited(h.unlock());
       async.flushMicrotasks();
+      // So that the two sessions' timers fire at different times.
+      async.elapse(const Duration(seconds: 10));
       h.skew = const Duration(seconds: 1140);
       expect(h.lock.session, isNull);
 
       unawaited(h.unlock());
       async.flushMicrotasks();
       expect(h.revoked, ['webapp-0']);
-      // The old timer's time passes; the new session stays.
+      // Past the old timer's time, short of the new one's.
       async.elapse(const Duration(seconds: 1139));
 
       expect(h.lock.session?.token, 'webapp-1');

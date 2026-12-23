@@ -135,7 +135,7 @@ not a task. The superseded notes of design §11 were written when the design was
   - Steps: write the tests, then the use case with `origin` and `sameCloud` from `decode_cloud_account.dart`.
   - Done when: the tests pass, `architecture_test.dart` passes and `just check` is green.
 
-- [ ] **T5: `ManagementLock` controller**
+- [x] **T5: `ManagementLock` controller**
   - Traces: design §5.5 `ManagementLock` (controller); §8 Testing approach (Unit); G2, G4; threats T4, T5, T9
   - Files: `apps/mobile/lib/entry/flutter/management/management_lock.dart`,
     `apps/mobile/test/unit/entry/management_lock_test.dart`.
