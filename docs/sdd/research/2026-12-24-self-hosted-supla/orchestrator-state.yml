@@ -1,0 +1,27 @@
+orchestrator:
+  mode: interactive
+  completed_phases: [initialize, plan-and-gather, merge-and-verify, report]
+  failed_phases: []
+  created: 2026-12-24T00:00:00Z
+  updated: 2026-12-24T00:00:00Z
+  task_path: docs/sdd/research/2026-12-24-self-hosted-supla
+task:
+  title: self-hosted Supla on AWS (M8) research
+  status: completed
+workflow_type: wizzdev-research
+research_context:
+  research_type: mixed
+  research_question: "What does it take to run the official Supla server stack on AWS with a public address, use it from Ostoja with virtual devices, and keep it safe, maintained and affordable (M8)?"
+  scope:
+    included: [supla-docker, supla-cloud and supla-core checkouts, Supla docs and forum, AWS documentation and prices, certificate tools, Ostoja code and ADRs]
+    excluded: [decisions, switching the AURATON Box, M9, M10, M11]
+    constraints: [nothing installed or registered, no request to the engineer's account or network, no secrets or identifiers, no GPL code copied]
+  gathering_strategy:
+    categories: [stack, aws-hosting, registration-move, network-tls, virtual-devices, operation, ostoja-assumptions]
+    count: 7
+    source: planner
+  phase_summaries:
+    plan: "Planner chose 7 categories; the ci-aws-runner research has no AWS findings beyond the region; the released compose may lack TimescaleDB."
+    initialize: "Mixed research on the self-hosted stack, AWS hosting and cost, registration, TLS and exposure, virtual devices, operation, and Ostoja's supla.org assumptions; brief in planning/research-brief.md."
+    gather: "Seven gatherers, one findings file each, none failed. Nothing was run; forum.supla.org refused automated requests."
+    merge: "Coordinator re-read supla-core and supla-cloud for meter logging, sign-in lookup and protocol range; three doubts closed. Main open point: the certificate for port 2016."
