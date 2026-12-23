@@ -61,6 +61,11 @@ Reads: docs/sdd/plan/management-read-views.md
 - T16 code review 1 · Minor 2 — "only read, through the six reads" leaves out the extra `GET /channels` and the raw devices read (CLAUDE.md:355) — noted, not fixed: all are GETs, so the rule holds
 - T16 code review 1 · Minor 3 — the reworded safety line forbids the same things but reads less naturally (CLAUDE.md:353) — noted, not fixed: its meaning is unchanged
 - T16 code review 1 · note — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — noted, not fixed: outside the task's files
+- Feature review 1 · Important 1 — on landscape phones the rail with five destinations overflows, and with large text "Manage" cannot be tapped (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — added as T17
+- Feature review 1 · Minor 1 — the live tests would pass if the cloud named a key differently or every entry were dropped (apps/mobile/test/live/supla_cloud_live_test.dart:295) — added as T18
+- Feature review 1 · Minor 2 — the setup guide does not say that the live suite also reads the management views (docs/development-setup.md:159) — added as T18
+- Feature review 1 · Minor 3 — the schedule card builds "HH:mm" itself although `clockText` does it (apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart:21) — noted, not fixed: it predates this feature
+- Feature review 1 · Minor 4 — the three `_linked*` helpers differ only in their keys (apps/mobile/lib/entry/adapters/management_parsing.dart:161) — noted, not fixed: as T6 code review 1, Minor 1
 
 ## Summary
 

@@ -318,6 +318,26 @@ notes of design §11 were written when the design was approved.
   - Done when: both greps give the results above, `just check` is green, and the docs hold no real host, id or
     credential.
 
+- [ ] **T17: The navigation rail scrolls when it does not fit**
+  - Traces: feature review
+  - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/test/widget/home_screen_test.dart`
+  - Test first: with the bundled Roboto and the insets of a phone (24 dp top and bottom), windows of 880x360 at text
+    scale 1 and 2 and 854x384 at text scale 1.3 and 2 show no overflow, and "Manage" can be reached and tapped.
+  - Steps: write the test and see it fail; set `scrollable: true` on the `NavigationRail`. The rail's text stays
+    unlimited, as design §10 says.
+  - Done when: `just check` and `just check-web` are green and no golden image changes.
+
+- [ ] **T18: Stronger live checks of the management reads**
+  - Traces: feature review
+  - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`
+  - Test first: the tests are the deliverable. For each of the five lists the parsed count equals the raw answer's count,
+    and each raw entry has the keys that design §3 names for it; the account's raw answer has its keys. Failures give
+    only the view, a count or a key's name. Proved against the fake cloud, with an entry dropped and a key renamed.
+  - Steps: write the tests with the file's raw read; GET only and no password request. `docs/development-setup.md` says
+    that the live suite also reads devices, locations, client apps, access identifiers, notifications and the account,
+    with their IP addresses and the e-mail, and prints none of them.
+  - Done when: `just check` is green. The `just live` run itself stays a before-merge check.
+
 ## Verification
 
 1. `just check` and `just check-web` are green on the branch, and CI is green after the last push.
