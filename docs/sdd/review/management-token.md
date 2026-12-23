@@ -69,6 +69,10 @@ Reads: docs/sdd/plan/management-token.md
 - T7 code review 1 · Minor 1 — `fakeSignIn([FakePasswordSignIn? fake])` has a parameter no caller passes (apps/mobile/test/widget/app_test.dart, group "management lock") — fixed in T7
 - T7 code review 1 · Minor 2 — the banner has no horizontal safe area, so in the narrow layout with a side cutout the icon or "Lock" can sit under it (apps/mobile/lib/entry/flutter/management/management_banner.dart:19) — fixed in T7
 - T8 code review 1 · Minor 1 — with a wrong `OSTOJA_LIVE_PASSWORD` one `just live` run now sends three wrong password POSTs, which locks sign-in for 20 minutes (apps/mobile/test/live/supla_cloud_live_test.dart:360) — noted, not fixed: it follows from design §5.9, and T9 documents it
+- T9 code review 1 · Minor 1 — the "Scenes" and "Channel groups" bullets of §8 give labels but not the four scope names (docs/development-setup.md:151) — noted, not fixed: README.md names all fourteen
+- T9 code review 1 · Minor 2 — "Live updates (SRPC, ADR-0020 and ADR-0021)" cites an ADR that ADR-0024 supersedes (CLAUDE.md:183) — noted, not fixed: ADR-0021 links to its successor
+- T9 code review 1 · Minor 3 — the wrong-password warning repeats "lock sign-in for 20 minutes" (CLAUDE.md:32, docs/development-setup.md:192) — noted, not fixed: true, only wordy
+- T9 code review 1 · Minor 4 — the class comment still says one instance serves one sign-in attempt, but it now also serves an unlock or a revoke (apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart:11) — noted, not fixed: outside T9, left to the feature review
 
 ## Summary
 

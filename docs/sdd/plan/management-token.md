@@ -227,7 +227,7 @@ not a task. The superseded notes of design §11 were written when the design was
   - Done when: `just check` is green (it analyses the file and skips the test). The `just live` run itself is a
     before-merge check.
 
-- [ ] **T9: Documentation**
+- [x] **T9: Documentation**
   - Traces: design §5.10 Documentation; §5.5 (rule for later features); G1, G2
   - Files: `CLAUDE.md`, `README.md`, `apps/mobile/README.md`, `docs/development-setup.md` (§8), `docs/roadmap.md`
     (M7b row).

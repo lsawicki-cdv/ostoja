@@ -28,10 +28,13 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   the recipe does not read `~/.config/ostoja.env`, so run `(source ~/.config/ostoja.env; just live)`. Tests tagged
   `live` are skipped everywhere else (`apps/mobile/dart_test.yaml`).
   Optional `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` enable the e-mail sign-in test, which creates and deletes
-  `Ostoja · live-test` PATs on the account (four password POSTs per run; three wrong passwords lock sign-in for 20
-  minutes). They also enable the live SRPC test (see Safety rules). `just live` also runs the proxy's live test
-  (`apps/proxy/test/live`), one read-only `GET /api/3/token-info` through the proxy.
-- `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a ten-scope token.
+  `Ostoja · live-test` PATs on the account, and the unlock test, which revokes its own session (five password POSTs per
+  run; three wrong passwords lock sign-in for 20 minutes). With a wrong `OSTOJA_LIVE_PASSWORD`, one live run now sends
+  enough wrong passwords (three) to lock sign-in for 20 minutes. They also enable the live SRPC test (see Safety rules).
+  `just live` also runs the proxy's live test (`apps/proxy/test/live`), one read-only `GET /api/3/token-info` through
+  the proxy.
+- `just record-fixtures`: re-records and sanitises the fake-cloud fixtures from the real cloud; needs a fourteen-scope
+  token.
 - `just web`: builds the web app (`flutter build web -t lib/main_web.dart --no-web-resources-cdn --release`) into
   `apps/mobile/build/web`. `just check-web`: `just web`, then the Chrome-only tests in `apps/mobile/test/web`
   (`flutter test --platform chrome`; needs Chrome, or `CHROME_EXECUTABLE`). `just ci` runs it after `just check`, with its
@@ -64,28 +67,36 @@ library beyond `ChangeNotifier`:
 - `domain/`: immutable entities, the sealed `ChannelAction`, the sealed `ChannelState` (one subtype per kind, chosen
   by the channel's function, ADR-0007), the seven domain errors (`Unauthorized`, `NotReachable`, `ServerError`,
   `ActionRejected`, `Conflict`, `LiveRefused`, `LiveProtocolError`) and the ports (`ChannelRepository`, whose
-  `channelStates` takes the channels' functions, `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`), `UserIconRepository`, `PasswordSignIn`).
+  `channelStates` takes the channels' functions, `CloudAccountVerifier`, `AccessTokenStore` (with `installId()`),
+  `UserIconRepository`, `PasswordSignIn`). The `PasswordSignIn` port file also declares `SignInRefused`, `WrongAccount`
+  and `CloudMismatch`, which are not domain errors.
 - `use_cases/`: one class per use case over the ports. `DecodeCloudAccount` turns a token
   into a `CloudAccount` before any request (the token's last `.`-segment is base64 of the cloud URL); it refuses user-info addresses and,
   unless cleartext is allowed, `http://`. `SignInWithPassword` signs in with e-mail and password. It checks
   first that the default cloud's session is on `*.supla.org`, then creates the PAT `Ostoja · <installId>` with the
   required scopes, decodes it and compares its cloud with the session's (`CloudMismatch` when they differ), saves it
   through `SaveAccessToken` (deleting the PAT if that fails), then deletes the install's earlier PATs.
+  `UnlockManagement` trades e-mail and password for a `WebappSession` of the signed-in account. It first reads the
+  account id with the PAT (so no password is sent when the PAT is refused), signs in on the account's own cloud, and
+  refuses another cloud or another user id (`WrongAccount`) and a lifetime missing or of 60 s or less. A session it
+  refuses on the account's own cloud is revoked; one of another cloud is only dropped. `Unauthorized` from it always
+  means the PAT.
 - `entry/adapters/`: `SuplaCloudRestClient` (hand-written `package:http`, base `<url>/api/3/`), which implements
   `ChannelRepository`, `CloudAccountVerifier` and `UserIconRepository` and maps every failure to a domain
   error. Any 2xx body that cannot be decoded or parsed becomes `ServerError`.
   `SecureAccessTokenStore` wraps `flutter_secure_storage`. `SuplaPasswordSignInClient` implements the
-  `PasswordSignIn` port (`signIn`, `createPersonalToken`, `personalTokens`, `deletePersonalToken`, `close`) for one
-  sign-in attempt; it throws `SignInRefused` (wrong credentials, locked, not confirmed) or a domain error, and no
-  exception carries a body or credential.
+  `PasswordSignIn` port (`signIn`, `createPersonalToken`, `personalTokens`, `deletePersonalToken`, `accountId`,
+  `revoke`, `close`) for one sign-in or unlock attempt, or one revoke; it throws `SignInRefused` (wrong credentials,
+  locked, not confirmed) or a domain error, and no exception carries a body or credential.
 - `entry/flutter/`: screens and controllers. `PollController` refreshes every 10 s while the app is resumed and the
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state; each session has two, one for channels
   (shared by the list and the channel screens) and one for the Groups tab, so group ids never meet channel ids.
   `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups, Scenes and Schedules tabs, Channels first. It
-  takes the four built tab widgets and their `PollController`s, and each tab polls only while shown (`shown` flag;
-  channel screens keep the default). `SceneListController` and `GroupListController` follow `ChannelListController`
-  over the `SceneRepository` and `ChannelGroupRepository` ports and the use cases `ListScenes`, `RunScene`,
+  takes the four built tab widgets, their `PollController`s and the session's `ManagementLock`, and each tab polls only
+  while shown (`shown` flag; channel screens keep the default). `SceneListController` and `GroupListController` follow
+  `ChannelListController` over the `SceneRepository` and `ChannelGroupRepository` ports and the use cases `ListScenes`,
+  `RunScene`,
   `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`, which take the whole `Scene` or `ChannelGroup` and
   refuse before any request (`canRun`, `canStop`, `offers`). `confirmSubject` (`ui/confirm_action.dart`) asks for
   confirmation keyed by kind and id; `confirmAction` wraps it for channels.
@@ -103,6 +114,15 @@ library beyond `ChangeNotifier`:
   load, retries once after its next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
   (`entry/flutter/sign_in/`) open in e-mail mode (server shown, "Other server" optional); the token form is one tap
   away. The user confirms the sign-in server, not the account's cloud.
+- Management unlock (`entry/flutter/management/`, ADR-0024; design `docs/sdd/design/management-token.md`):
+  `ManagementLock`, one per signed-in session, holds at most one `WebappSession` in memory, until its lifetime minus
+  60 s counted from before the request. `lock()` and `dispose()` (sign-out, lost access) drop it, then revoke it best
+  effort; a killed app or closed tab leaves it valid at the cloud until it expires. An unlock that ends with
+  `Unauthorized` signs the user out. `ensureUnlocked(context, lock)` returns the current session or shows
+  `UnlockDialog`; no screen calls it yet. While unlocked, `HomeScreen` shows `ManagementBanner` ("Management
+  unlocked" with "Lock"), above the navigation bar or, in a wide window, at the bottom beside the rail. Rule for later
+  features: a management request that the cloud answers with 401 calls `lock()` and shows its error; it does not sign
+  the user out, because the PAT may still be valid.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
   colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
   humidity-and-temperature and thermostat cards by the measured temperature; a thermostat card also shows a flame or snowflake icon and a red or blue border while
@@ -119,7 +139,8 @@ library beyond `ChangeNotifier`:
   store, the `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
-  random id kept in secure storage under `ostoja.installId`, which survives sign-out.
+  random id kept in secure storage under `ostoja.installId`, which survives sign-out. Each signed-in session also gets
+  a `ManagementLock`, which uses `passwordSignInFactory` for every unlock and revoke.
 
 Web proxy (`apps/proxy`, ADR-0022; design `docs/sdd/design/cloud-proxy.md`): a plain Dart program (no dependencies
 beyond the SDK) that lets the web build talk to Supla Cloud, whose hosted cloud sends CORS headers only to its own web
@@ -188,12 +209,14 @@ It also has test controls under `/_control/` (`reset`, `revoke-token`, `fail` wi
 never by recorded id. `start` also takes `email`, `password` and `advertiseUrl`: with an e-mail and password it serves
 `POST /api/webapp-auth` (3 wrong passwords give 429; `account-disabled` makes a right one give 409; `target_url` is
 `advertiseUrl`) and `/api/3/oauth-personal-tokens` (GET, POST, DELETE; webapp token only), and a minted PAT is then
-accepted like the start token.
+accepted like the start token. A webapp token also gets `GET /api/3/token-info` (every scope the fake knows but
+`offline_access`, the fixture's user id) and `POST /api/3/logout` (204, then the token is refused); on other routes it
+gets 401. `logout` refuses the start token and PATs with 403.
 It also serves `GET` and `PATCH /api/3/scenes` and `/api/3/channel-groups` (`EXECUTE`/`INTERRUPT` for scenes; a group
 action reaches every online member; 400 when the action is not in the group's `possibleActions`; no valve 409). The
 routes answer 403 without `scenes_r` / `channelgroups_r` (GET) or `scenes_ea` / `channelgroups_ea` (PATCH), but only for
 a token whose scopes are known (started with `scopes:`, or a minted PAT); `start(token:)` without `scopes:` is not
-restricted and reports the fixture's ten. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a
+restricted and reports the fixture's fourteen. `/_control/scenes/<id>/running` with `{ms}` makes a scene run (409 on a
 second `EXECUTE`) or, with 0, idle. `GET /_control/actions` returns `{channelId, action}` for channels and `{subject:
 'scene' or 'group', id, action}` for scenes and groups.
 `bin/serve.dart --port <p> --advertise-url <url>` prints the start token it accepts, then `email:`, `password:` and
@@ -231,7 +254,7 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `PUT /channels/{id}` for the caption and `config.weeklySchedule` (200; 409 with `configBefore` when the schedule
   changed meanwhile), `GET /scenes?include=location,state`, `PATCH /scenes/{id}`,
   `GET /channel-groups?include=location,state` and `PATCH /channel-groups/{id}`, `GET /schedules?include=subject,closestExecutions`, `GET /schedules/{id}`,
-  `PATCH /schedules` and `PUT /schedules/{id}`.
+  `PATCH /schedules` and `PUT /schedules/{id}`, and for the management unlock `GET /token-info` and `POST /logout`.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -242,16 +265,20 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - `POST /api/webapp-auth` (public, under `/api/`, not `/api/3/`) takes `{username, password}`: 401 wrong credentials,
   409 account not confirmed or disabled, 429 locked (three wrong passwords, 20 minutes). It returns `access_token`
   (about 1200 s, no refresh) and `target_url`, the account's own cloud. That token has every scope except
-  `offline_access`, `state_webhook` and `mqtt_broker`; the app uses it only for `/api/3/oauth-personal-tokens` (GET,
-  `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), once, then keeps only the PAT it created. Only the
-  fake cloud refuses it elsewhere.
+  `offline_access`, `state_webhook` and `mqtt_broker`. At e-mail sign-in the app uses it only for
+  `/api/3/oauth-personal-tokens` (GET, `POST {name, scope}` returning `id` and `token`, `DELETE /{id}`), then keeps
+  only the PAT it created. A management unlock holds one in memory and so far uses it only for `token-info` and
+  `logout`; the cloud would accept it on almost every route.
+- Read from the supla-cloud source, not probed as such: `POST /api/3/logout` revokes the calling webapp token (204);
+  `GET /api/3/token-info` needs no scope and returns `userShortUniqueId`, the same for every token of one user;
+  `PUT /accessids/{id}` checks no scope, so any token of the account can change an access ID.
 - SRPC (native protocol): TLS on port 2016 of the account's cloud host, verified against Supla's own CA only. The
   app registers as a client app with e-mail and password (register D) and then logs in by GUID and AuthKey; Supla sends
   one e-mail per new client app, and client apps are not cleaned up (the user removes them in the web UI). The server
   pushes value changes as call 401 at protocol 23.
 - Required token scopes: exactly `channels_r`, `channels_rw`, `channels_ea`, `locations_r`, `scenes_r`, `scenes_ea`,
-  `channelgroups_r`, `channelgroups_ea`, `schedules_r` and `schedules_rw` (ADR-0018, which supersedes ADR-0016). A token
-  with eight scopes or fewer fails the start check.
+  `channelgroups_r`, `channelgroups_ea`, `schedules_r`, `schedules_rw`, `iodevices_r`, `clientapps_r`, `accessids_r`
+  and `account_r` (ADR-0024). A token with fewer than fourteen fails the start check.
 - Schedules: `PATCH /schedules` with `{enable: [ids]}` answers 204; there is no disable call, so the app reads the schedule and PUTs it back with `enabled: false`; enabling can
   leave a schedule off when it has no future run, and a disabled device gives 400. `PUT /schedules/{id}` is a full
   replace: omitted fields reset, so that PUT carries every key the cloud reads. `closestExecutions` looks only 2-5 days ahead,
