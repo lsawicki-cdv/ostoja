@@ -51,6 +51,11 @@ Reads: docs/sdd/plan/management-token.md
     list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/entry/flutter/management/management_banner.dart`, `apps/mobile/test/goldens/goldens/ci/home_unlocked.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked_wide.png`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`
+- T8
+  - Planned: "Test first: the test is the deliverable."
+  - Done: the test is written, analysed and skipped by `just check`; it has not run against the cloud. Running it with
+    `just live` is a before-merge check.
+  - Why: `just live` needs the engineer's fourteen-scope token, which is not there yet.
 
 ## Findings
 
@@ -63,6 +68,7 @@ Reads: docs/sdd/plan/management-token.md
 - T7 code review 1 · Important 1 — design change: in the wide layout the `SafeArea` around the banner also pads while locked, so a locked home screen loses the bottom system inset, and the tabs apply it a second time; design §5.6 says the locked screen is unchanged and §10 does not declare it (apps/mobile/lib/entry/flutter/home/home_screen.dart:101) — old behaviour kept, fixed in T7
 - T7 code review 1 · Minor 1 — `fakeSignIn([FakePasswordSignIn? fake])` has a parameter no caller passes (apps/mobile/test/widget/app_test.dart, group "management lock") — fixed in T7
 - T7 code review 1 · Minor 2 — the banner has no horizontal safe area, so in the narrow layout with a side cutout the icon or "Lock" can sit under it (apps/mobile/lib/entry/flutter/management/management_banner.dart:19) — fixed in T7
+- T8 code review 1 · Minor 1 — with a wrong `OSTOJA_LIVE_PASSWORD` one `just live` run now sends three wrong password POSTs, which locks sign-in for 20 minutes (apps/mobile/test/live/supla_cloud_live_test.dart:360) — noted, not fixed: it follows from design §5.9, and T9 documents it
 
 ## Summary
 

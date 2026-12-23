@@ -215,7 +215,7 @@ not a task. The superseded notes of design §11 were written when the design was
   - Done when: the tests pass; `just check` and `just check-web` are green; `main.dart` and `main_web.dart` are
     unchanged; existing images are unchanged.
 
-- [ ] **T8: Live unlock test**
+- [x] **T8: Live unlock test**
   - Traces: design §5.9 Live suite (new test); §12 Assumptions; threats T1, T9
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`.
   - Test first: the test is the deliverable. With `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` (otherwise
