@@ -3,8 +3,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/theme_choice.dart';
 import 'package:ostoja_mobile/entry/adapters/web/browser_storage.dart';
 import 'package:ostoja_mobile/entry/adapters/web/session_access_token_store.dart';
+import 'package:ostoja_mobile/entry/adapters/web/web_settings_store.dart';
 
 void main() {
   for (final (name, make) in [
@@ -45,4 +47,18 @@ void main() {
       local.delete('ostoja.installId');
     },
   );
+
+  test('the theme choice is kept in local storage only', () async {
+    final session = BrowserStorage.session();
+    final local = BrowserStorage.local();
+    local.delete('ostoja.settings.theme');
+    await WebSettingsStore(local).saveTheme(ThemeChoice.dark);
+    expect(local.read('ostoja.settings.theme'), 'dark');
+    expect(session.read('ostoja.settings.theme'), isNull);
+    expect(
+      await WebSettingsStore(BrowserStorage.local()).loadTheme(),
+      ThemeChoice.dark,
+    );
+    local.delete('ostoja.settings.theme');
+  });
 }

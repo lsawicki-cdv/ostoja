@@ -153,7 +153,7 @@ notes of design §11 were written when the design was approved.
     3. Add the getter `management` with a private `_Management` view, like `cloudSchedules`, using `_read`.
   - Done when: the tests pass and `just check` is green.
 
-- [ ] **T7: Theme choice: port, use cases and stores**
+- [x] **T7: Theme choice: port, use cases and stores**
   - Traces: design §5.1 Domain (`ThemeChoice`, `SettingsStore`); §5.2 Use cases; §5.7 Settings and theme (adapters); §8 Testing approach (Unit, Web); §10 (one more value is stored); G6, G8; threat M9
   - Files: `apps/mobile/lib/domain/entities/theme_choice.dart`, `apps/mobile/lib/domain/repositories/settings_store.dart`, `apps/mobile/lib/use_cases/load_theme.dart`, `apps/mobile/lib/use_cases/save_theme.dart`, `apps/mobile/lib/entry/adapters/secure_settings_store.dart`, `apps/mobile/lib/entry/adapters/web/web_settings_store.dart`, `apps/mobile/test/unit/use_cases/theme_test.dart`, `apps/mobile/test/unit/use_cases/fake_settings_store.dart`, `apps/mobile/test/unit/entry/settings_stores_test.dart`, `apps/mobile/test/web/browser_storage_test.dart`
   - Test first:
