@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/cloud_schedule.dart';
 import 'channel_card.dart';
+import 'date_texts.dart';
 
 /// The shown caption of a schedule.
 String scheduleCaption(CloudSchedule s) =>
@@ -16,22 +17,6 @@ String scheduleModeLabel(CloudScheduleMode mode) => switch (mode) {
   CloudScheduleMode.crontab => 'Custom',
   CloudScheduleMode.unknown => 'Schedule',
 };
-
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -49,7 +34,8 @@ String scheduleWhen(DateTime run, DateTime now) {
   return switch (days) {
     0 => 'today $time',
     1 => 'tomorrow $time',
-    _ => '${_weekdays[r.weekday - 1]} ${r.day} ${_months[r.month - 1]} $time',
+    _ =>
+      '${weekdayNames[r.weekday - 1]} ${r.day} ${monthNames[r.month - 1]} $time',
   };
 }
 
