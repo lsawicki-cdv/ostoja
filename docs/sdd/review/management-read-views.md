@@ -22,6 +22,8 @@ none
 - T8 code review 1 · Minor 5 — a comment on the stored theme is hard to parse (apps/mobile/patrol_test/app_test.dart:97) — fixed in T8
 - T8 code review 2 · Minor 1 — no test covers disposing the app while the stored theme is loading (apps/mobile/lib/entry/config/app.dart:189) — noted, not fixed: the code guards it
 - T8 code review 2 · Minor 2 — the comment "so none other fades into it" is hard to parse (apps/mobile/lib/entry/config/app.dart:317) — noted, not fixed: T13 changes this file and can reword it
+- T9 code review 1 · Minor 1 — the Supla credit leaves out that its material is GPL-2.0-or-later, which README.md says (apps/mobile/lib/entry/flutter/about/about_screen.dart:25) — noted, not fixed: the sentence is accurate and names the owner and the parts used
+- T9 code review 1 · Minor 2 — the new import is out of order (apps/mobile/test/goldens/screens_golden_test.dart:7) — noted, not fixed: order only
 
 ## Summary
 

@@ -186,7 +186,7 @@ notes of design §11 were written when the design was approved.
        `WebSettingsStore` in `main_web.dart`.
   - Done when: `just check` and `just check-web` are green; only `settings.png` is new. The screen opens from T13 on.
 
-- [ ] **T9: About screen**
+- [x] **T9: About screen**
   - Traces: design §5.8 About; §8 Testing approach (Widget, Golden); G7, G8
   - Files: `apps/mobile/lib/entry/flutter/about/about_screen.dart`, `apps/mobile/lib/entry/flutter/about/font_licence.dart`, `apps/mobile/lib/main.dart`, `apps/mobile/lib/main_web.dart`, `apps/mobile/test/widget/about_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/about.png`
   - Test first:

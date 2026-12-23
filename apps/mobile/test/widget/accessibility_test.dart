@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -766,6 +767,13 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(find.text('Could not save this setting.'), findsOneWidget);
+    await guidelines(tester);
+  });
+
+  screenTest('about', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: theme, home: const AboutScreen()),
+    );
     await guidelines(tester);
   });
 }

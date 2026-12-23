@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -1333,6 +1334,22 @@ void main() {
         ],
       );
     },
+  );
+
+  goldenTest(
+    'about',
+    fileName: 'about',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(
+            name: b.name,
+            child: _screen(b, 480, const AboutScreen()),
+          ),
+      ],
+    ),
   );
 
   goldenTest(
