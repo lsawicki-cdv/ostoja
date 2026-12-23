@@ -51,8 +51,11 @@ void main() {
   });
 
   test('schedules parse, every target kind is known', () async {
-    final schedules = await client.cloudSchedules.listSchedules();
-    final raw = await _rawSchedules(account);
+    final schedules = await _view(
+      'schedules',
+      client.cloudSchedules.listSchedules,
+    );
+    final raw = await _view('raw schedules', () => _rawSchedules(account));
     // The adapter drops a spelling it does not know; the raw list shows it.
     const kinds = {'channel', 'channelGroup', 'scene'};
     final unknownKinds = raw.where((r) => !kinds.contains(r['subjectType']));
@@ -283,20 +286,116 @@ void main() {
   });
 
   // Management views: GETs only. The data is personal, so a failure shows the
-  // view, counts or the error's type, never a value.
-  final reads = <String, Future<Object> Function()>{
-    'devices': () => client.management.listDevices(),
-    'locations': () => client.management.listLocations(),
-    'client apps': () => client.management.listClientApps(),
-    'access identifiers': () => client.management.listAccessIds(),
-    'notifications': () => client.management.listNotifications(),
-    'account': () => client.management.accountDetails(),
-  };
-  for (final MapEntry(key: view, value: read) in reads.entries) {
-    test('management: the $view read parses', () async {
-      await _view(view, read);
+  // view, counts, our own key names or the error's type, never a value.
+  // The keys are those of design §3; the cloud sends each one even when its
+  // value is null.
+  final lists = [
+    (
+      view: 'devices',
+      path: 'iodevices?include=channels,location,connected,state',
+      keys: [
+        'lastConnected',
+        'lastIpv4',
+        'regDate',
+        'regIpv4',
+        'location',
+        'connected',
+        'channels',
+      ],
+      read: () async => (await client.management.listDevices()).length,
+    ),
+    (
+      view: 'locations',
+      path: 'locations?include=iodevices,accessids',
+      keys: ['ioDevices', 'accessIds'],
+      read: () async => (await client.management.listLocations()).length,
+    ),
+    (
+      view: 'client apps',
+      path: 'client-apps?include=accessId,connected',
+      keys: [
+        'lastAccessDate',
+        'lastAccessIpv4',
+        'regDate',
+        'regIpv4',
+        'accessId',
+        'connected',
+      ],
+      read: () async => (await client.management.listClientApps()).length,
+    ),
+    (
+      view: 'access identifiers',
+      path: 'accessids?include=locations,clientApps,activeNow',
+      keys: [
+        'activeFrom',
+        'activeTo',
+        'activeHours',
+        'activeNow',
+        'locations',
+        'clientApps',
+      ],
+      read: () async => (await client.management.listAccessIds()).length,
+    ),
+    (
+      view: 'notifications',
+      path: 'notifications?include=accessIds',
+      keys: ['title', 'body', 'accessIds'],
+      read: () async => (await client.management.listNotifications()).length,
+    ),
+  ];
+  const channelKeys = ['id', 'caption', 'functionId'];
+  for (final (:view, :path, :keys, :read) in lists) {
+    test('management: the $view read drops no entry or key', () async {
+      final parsed = await _view(view, read);
+      final raw = await _view('raw $view', () => _rawList(account, path));
+      expect(parsed, raw.length, reason: '$view: parsed and raw counts');
+      expect(_missing(raw, keys), isEmpty, reason: '$view: keys missing');
+      if (view == 'devices') {
+        final channels = [
+          for (final d in raw)
+            if (d['channels'] case final List<Object?> list) ...list,
+        ];
+        expect(
+          _missing(channels, channelKeys),
+          isEmpty,
+          reason: 'device channels: keys missing',
+        );
+      }
+      if (view == 'locations') {
+        final channels = await _view(
+          'raw channels',
+          () => _rawList(account, 'channels'),
+        );
+        expect(
+          _missing(channels, [...channelKeys, 'locationId']),
+          isEmpty,
+          reason: 'channels: keys missing',
+        );
+      }
     });
   }
+
+  test('management: the account read parses and has its keys', () async {
+    await _view('account', client.management.accountDetails);
+    final raw = await _view(
+      'raw account',
+      () => _raw(account, 'users/current'),
+    );
+    expect(
+      _missing(
+        [raw],
+        [
+          'email',
+          'timezone',
+          'locale',
+          'ioDevicesRegistrationEnabled',
+          'clientsRegistrationEnabled',
+        ],
+      ),
+      isEmpty,
+      reason: 'account: keys missing',
+    );
+  });
 
   test('management: every linked item is in its own list', () async {
     final m = client.management;
@@ -476,7 +575,12 @@ Future<List<Map<Object?, Object?>>> _rawSchedules(CloudAccount account) =>
 Future<List<Map<Object?, Object?>>> _rawList(
   CloudAccount account,
   String path,
-) async {
+) async =>
+    // Eager, so a wrong entry throws here and not where the list is read.
+    List<Map<Object?, Object?>>.from(await _raw(account, path) as List);
+
+/// A raw answer, one read-only GET.
+Future<Object?> _raw(CloudAccount account, String path) async {
   final base = account.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
   final httpClient = http.Client();
   try {
@@ -489,12 +593,18 @@ Future<List<Map<Object?, Object?>>> _rawList(
     );
     final view = path.split('?').first;
     expect(response.statusCode, 200, reason: 'raw $view not 200');
-    // Eager, so a wrong entry throws here and not where the list is read.
-    return List<Map<Object?, Object?>>.from(jsonDecode(response.body) as List);
+    return jsonDecode(response.body);
   } finally {
     httpClient.close();
   }
 }
+
+/// Which of [keys] some entry lacks. Only these names of ours are returned,
+/// never a key or a value of the answer.
+List<String> _missing(List<Object?> entries, List<String> keys) => [
+  for (final key in keys)
+    if (entries.any((e) => e is! Map || !e.containsKey(key))) key,
+];
 
 /// A failure shows the view and the error's type only: its text may hold the
 /// host or a part of the answer.

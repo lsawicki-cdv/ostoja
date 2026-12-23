@@ -17,9 +17,16 @@ Reads: docs/sdd/plan/management-read-views.md
 - T15
   - Planned: "Running them needs the engineer's fourteen-scope token; until it exists, record in the review file that
     they have not run."
-  - Done: the live tests are written and analysed, and have not run against the real cloud; `just live` stays a
-    before-merge check. Their assertions were run only against the fake cloud, in a temporary harness.
-  - Why: the engineer's fourteen-scope token does not exist yet.
+  - Done: T15 was recorded without a run on the real cloud, with its assertions run only against the fake cloud, in a
+    temporary harness. On 2026-12-23 the whole of `just live` ran and passed (app 23 passed and 1 skipped, proxy 1
+    passed); after T18 the management and schedules tests, as T18 left them, ran and passed again (9 of 9).
+  - Why: the engineer's fourteen-scope token did not exist when T15 was done.
+
+- T18
+  - Planned: "Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`"
+  - Done: the M7b row of docs/roadmap.md changes too: the live tests of the views have run and passed.
+  - Why: the row still said that they had not run.
+  - Files: `docs/roadmap.md`
 
 ## Findings
 
@@ -55,18 +62,23 @@ Reads: docs/sdd/plan/management-read-views.md
 - T14 code review 1 · Minor 1 — the theme test branches on the emulator's system theme, so its dark branch never runs on a light emulator (apps/mobile/patrol_test/app_test.dart:977) — noted, not fixed: the branch reads correctly, and the light one proves the change
 - T14 code review 1 · Minor 2 — "Last connected" and "Settings" must be on screen without scrolling, which a short screen or large text could break (apps/mobile/patrol_test/app_test.dart:945) — noted, not fixed: the suite has one emulator, where both are on screen
 - T14 code review 1 · Minor 3 — the comment of `_reveal` says "home list", but the new test uses it on other screens too (apps/mobile/patrol_test/app_test.dart:59) — noted, not fixed: wording only
-- T15 code review 1 · Minor 1 — the six "read parses" tests pass also when the adapter drops every entry (apps/mobile/test/live/supla_cloud_live_test.dart:295) — noted, not fixed: the task asks only that the reads parse
-- T15 code review 1 · note — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — noted, not fixed: it predates this feature, and the adapter reads the same route first
+- T15 code review 1 · Minor 1 — the six "read parses" tests pass also when the adapter drops every entry (apps/mobile/test/live/supla_cloud_live_test.dart:295) — fixed in T18
+- T15 code review 1 · note — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — fixed in T18
 - T16 code review 1 · Minor 1 — the roadmap's header still says "progress updated 2026-12-10" (docs/roadmap.md:3) — noted, not fixed: the M7b row itself is current
 - T16 code review 1 · Minor 2 — "only read, through the six reads" leaves out the extra `GET /channels` and the raw devices read (CLAUDE.md:355) — noted, not fixed: all are GETs, so the rule holds
 - T16 code review 1 · Minor 3 — the reworded safety line forbids the same things but reads less naturally (CLAUDE.md:353) — noted, not fixed: its meaning is unchanged
-- T16 code review 1 · note — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — noted, not fixed: outside the task's files
+- T16 code review 1 · note — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — fixed in T18
 - Feature review 1 · Important 1 — on landscape phones the rail with five destinations overflows, and with large text "Manage" cannot be tapped (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — added as T17
 - Feature review 1 · Minor 1 — the live tests would pass if the cloud named a key differently or every entry were dropped (apps/mobile/test/live/supla_cloud_live_test.dart:295) — added as T18
 - Feature review 1 · Minor 2 — the setup guide does not say that the live suite also reads the management views (docs/development-setup.md:159) — added as T18
 - Feature review 1 · Minor 3 — the schedule card builds "HH:mm" itself although `clockText` does it (apps/mobile/lib/entry/flutter/ui/cloud_schedule_card.dart:21) — noted, not fixed: it predates this feature
 - Feature review 1 · Minor 4 — the three `_linked*` helpers differ only in their keys (apps/mobile/lib/entry/adapters/management_parsing.dart:161) — noted, not fixed: as T6 code review 1, Minor 1
 - T17 code review 1 · Minor 1 — on a landscape phone with text scale 2 nothing shows that "Manage" is below the rail's visible part (apps/mobile/lib/entry/flutter/home/home_screen.dart:93) — noted, not fixed: a drag, the keyboard and a screen reader reach it
+- T18 code review 1 · Minor 1 — an empty list on the real account passes with nothing checked and no skip says so (apps/mobile/test/live/supla_cloud_live_test.dart:348) — noted, not fixed: an empty list is a valid answer
+- T18 code review 1 · Minor 2 — the comment says the keys are those of design §3, but `connected` is not in its key table (apps/mobile/test/live/supla_cloud_live_test.dart:290) — noted, not fixed: §3 names it as an include
+- T18 code review 1 · Minor 3 — the safety rule does not say that a failure can also show our own key names (CLAUDE.md:355) — noted, not fixed: the rule that no value is shown still holds
+- T18 code review 1 · Minor 4 — the T15 departure contradicts itself, and a T15 finding is still "noted, not fixed" although this task fixes it (docs/sdd/review/management-read-views.md:420) — fixed in T18
+- T18 code review 1 · Minor 5 — the added sentence leaves an overlong line (docs/development-setup.md:160) — noted, not fixed: wrapping only
 
 ## Summary
 

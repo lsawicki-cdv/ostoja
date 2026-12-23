@@ -327,7 +327,7 @@ notes of design §11 were written when the design was approved.
     unlimited, as design §10 says.
   - Done when: `just check` and `just check-web` are green and no golden image changes.
 
-- [ ] **T18: Stronger live checks of the management reads**
+- [x] **T18: Stronger live checks of the management reads**
   - Traces: feature review
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`, `docs/development-setup.md`
   - Test first: the tests are the deliverable. For each of the five lists the parsed count equals the raw answer's count,
