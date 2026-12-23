@@ -1,6 +1,8 @@
 # Threats — management-token
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-23
+Risk-accepted-by: Łukasz Sawicki · 2026-12-23
 Reads: docs/sdd/design/management-token.md,
 docs/adr/0024-read-scopes-in-pat-password-unlock-for-management-writes.md, docs/sdd/psp.md,
 docs/sdd/threats/email-sign-in.md, docs/sdd/threats/web-build.md, docs/sdd/threats/cloud-proxy.md
