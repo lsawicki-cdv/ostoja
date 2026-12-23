@@ -6,8 +6,9 @@ import 'decode_cloud_account.dart';
 
 const _unexpected = ServerError('Unexpected answer from the cloud.');
 
-/// A session with less left than this is of no use to the user.
-const _minLifetime = Duration(seconds: 60);
+/// A session with this much time left or less is refused, and an accepted one
+/// is dropped this long before its token expires.
+const minSessionLifetime = Duration(seconds: 60);
 
 /// Trades e-mail and password for a short-lived session of the signed-in
 /// account, on its own cloud only.
@@ -33,7 +34,7 @@ class UnlockManagement {
 
     try {
       final lifetime = session.expiresIn;
-      if (lifetime == null || lifetime <= _minLifetime) throw _unexpected;
+      if (lifetime == null || lifetime <= minSessionLifetime) throw _unexpected;
       final String sessionUserId;
       try {
         sessionUserId = await _signIn.accountId(session.baseUrl, session.token);

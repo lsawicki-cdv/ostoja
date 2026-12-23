@@ -9,7 +9,7 @@ import '../../use_cases/decode_cloud_account.dart';
 import 'http_errors.dart';
 
 /// E-mail and password sign-in against Supla Cloud. One instance serves one
-/// sign-in attempt. No exception carries a body, header or credential.
+/// sign-in, unlock or revoke. No exception carries a body, header or credential.
 class SuplaPasswordSignInClient implements PasswordSignIn {
   SuplaPasswordSignInClient({
     required this.allowCleartext,

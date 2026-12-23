@@ -17,9 +17,6 @@ class ManagementLock extends ChangeNotifier {
     this.now = DateTime.now,
   });
 
-  /// So that a request made with the session does not outlive it.
-  static const _margin = Duration(seconds: 60);
-
   final CloudAccount account;
   final PasswordSignIn Function() signInFactory;
   final void Function(String reason) onUnauthorized;
@@ -58,7 +55,8 @@ class ManagementLock extends ChangeNotifier {
     if (previous != null) unawaited(_revoke(previous));
     _session = session;
     // UnlockManagement refuses a session without a lifetime.
-    _deadline = started.add(session.expiresIn! - _margin);
+    // Early, so that a request made with the session does not outlive it.
+    _deadline = started.add(session.expiresIn! - minSessionLifetime);
     _timer = Timer(_deadline!.difference(now()), lock);
     notifyListeners();
     return session;

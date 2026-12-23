@@ -124,7 +124,7 @@ class OstojaApp extends StatefulWidget {
   final AccessTokenStore store;
   final ClientFactory clientFactory;
 
-  /// Builds a client for one e-mail sign-in attempt.
+  /// Builds a client for one e-mail sign-in, management unlock or revoke.
   final PasswordSignIn Function() passwordSignInFactory;
   final Uri defaultSignInServer;
 

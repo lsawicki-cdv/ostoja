@@ -250,7 +250,7 @@ not a task. The superseded notes of design §11 were written when the design was
   - Done when: both greps give the results above, `just check` is green, and the docs hold no real host, id or
     credential.
 
-- [ ] **T10: True comments on the password client, one 60 s limit**
+- [x] **T10: True comments on the password client, one 60 s limit**
   - Traces: feature review
   - Files: `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/use_cases/unlock_management.dart`, `apps/mobile/lib/entry/flutter/management/management_lock.dart`
   - Test first: none new, as the behaviour does not change. `unlock_management_test.dart` (60 s refused, 61 s accepted)
