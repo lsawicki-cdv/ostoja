@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'entry/adapters/file_history_store.dart';
 import 'entry/adapters/secure_access_token_store.dart';
 import 'entry/adapters/secure_live_identity_store.dart';
+import 'entry/adapters/secure_settings_store.dart';
 import 'entry/adapters/srpc/supla_srpc_client.dart';
 import 'entry/adapters/supla_password_sign_in_client.dart';
 import 'entry/config/app.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   runApp(
     OstojaApp(
       store: SecureAccessTokenStore(const FlutterSecureStorage()),
+      settingsStore: SecureSettingsStore(const FlutterSecureStorage()),
       liveIdentityStore: SecureLiveIdentityStore(const FlutterSecureStorage()),
       liveRegistrationFactory: () => SuplaSrpcClient(context: suplaContext),
       liveSourceFactory: () => SuplaSrpcClient(context: suplaContext),

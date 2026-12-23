@@ -25,6 +25,10 @@ import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/settings_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/theme_controller.dart';
+import 'package:ostoja_mobile/use_cases/load_theme.dart';
+import 'package:ostoja_mobile/use_cases/save_theme.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
@@ -63,6 +67,7 @@ import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
+import '../unit/use_cases/fake_settings_store.dart';
 import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
@@ -740,6 +745,27 @@ void main() {
 
   screenTest('sign-in screen with an inline error', (tester, theme) async {
     await pumpSignIn(tester, theme, error: true);
+    await guidelines(tester);
+  });
+
+  screenTest('settings', (tester, theme) async {
+    final store = FakeSettingsStore()..error = StateError('no storage');
+    final controller = ThemeController(
+      loadTheme: LoadTheme(store),
+      saveTheme: SaveTheme(store),
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: SettingsScreen(controller: controller),
+      ),
+    );
+    await guidelines(tester);
+    // With the failed-save banner.
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save this setting.'), findsOneWidget);
     await guidelines(tester);
   });
 }

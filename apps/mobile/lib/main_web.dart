@@ -7,6 +7,7 @@ import 'entry/adapters/web/memory_history_store.dart';
 import 'entry/adapters/web/no_live_identity_store.dart';
 import 'entry/adapters/web/proxy_routing_client.dart';
 import 'entry/adapters/web/session_access_token_store.dart';
+import 'entry/adapters/web/web_settings_store.dart';
 import 'entry/config/app.dart';
 
 /// The web composition root: every cloud request goes through the page's own
@@ -21,6 +22,7 @@ void main() {
         BrowserStorage.session(),
         BrowserStorage.local(),
       ),
+      settingsStore: WebSettingsStore(BrowserStorage.local()),
       liveIdentityStore: NoLiveIdentityStore(),
       clientFactory: restClientFactoryWith(newHttpClient),
       passwordSignInFactory: () => SuplaPasswordSignInClient(

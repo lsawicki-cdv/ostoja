@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/theme_choice.dart';
 import '../../domain/errors/errors.dart';
 import '../../domain/repositories/access_token_store.dart';
 import '../../domain/repositories/channel_group_repository.dart';
@@ -16,6 +17,7 @@ import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/password_sign_in.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
 import '../../domain/repositories/scene_repository.dart';
+import '../../domain/repositories/settings_store.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import '../../use_cases/check_saved_token.dart';
 import '../../use_cases/decode_cloud_account.dart';
@@ -28,6 +30,7 @@ import '../../use_cases/list_cloud_schedules.dart';
 import '../../use_cases/list_channel_groups.dart';
 import '../../use_cases/list_channels.dart';
 import '../../use_cases/list_scenes.dart';
+import '../../use_cases/load_theme.dart';
 import '../../use_cases/run_scene.dart';
 import '../../use_cases/build_history_chart.dart';
 import '../../use_cases/load_user_icons.dart';
@@ -38,6 +41,7 @@ import '../../use_cases/refresh_channel_states.dart';
 import '../../use_cases/rename_channel.dart';
 import '../../use_cases/save_access_token.dart';
 import '../../use_cases/save_schedule.dart';
+import '../../use_cases/save_theme.dart';
 import '../../use_cases/set_thermostat_temperature.dart';
 import '../../use_cases/sign_out.dart';
 import '../../use_cases/register_live_updates.dart';
@@ -58,6 +62,7 @@ import '../flutter/cloud_schedules/cloud_schedule_list_controller.dart';
 import '../flutter/cloud_schedules/cloud_schedule_list_screen.dart';
 import '../flutter/scenes/scene_list_controller.dart';
 import '../flutter/scenes/scene_list_screen.dart';
+import '../flutter/settings/theme_controller.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
 import '../flutter/meters/meter_screen.dart';
@@ -106,6 +111,7 @@ class OstojaApp extends StatefulWidget {
   OstojaApp({
     super.key,
     required this.store,
+    required this.settingsStore,
     required this.clientFactory,
     required this.passwordSignInFactory,
     required this.liveIdentityStore,
@@ -122,6 +128,9 @@ class OstojaApp extends StatefulWidget {
        defaultSignInServer = defaultSignInServer ?? suplaCloud;
 
   final AccessTokenStore store;
+
+  /// Keeps the settings; they survive sign-out.
+  final SettingsStore settingsStore;
   final ClientFactory clientFactory;
 
   /// Builds a client for one e-mail sign-in, management unlock or revoke.
@@ -157,6 +166,10 @@ class _OstojaAppState extends State<OstojaApp> {
   CloudClient? _pending;
   // The signed-in session's history store; cleared by SignOut in _leave.
   HistoryStore? _history;
+  late final ThemeController _theme = ThemeController(
+    loadTheme: LoadTheme(widget.settingsStore),
+    saveTheme: SaveTheme(widget.settingsStore),
+  );
 
   @override
   void initState() {
@@ -164,7 +177,15 @@ class _OstojaAppState extends State<OstojaApp> {
     _start();
   }
 
+  @override
+  void dispose() {
+    _theme.dispose();
+    super.dispose();
+  }
+
   Future<void> _start() async {
+    // Before the first screen, so that it never shows in another theme.
+    await _theme.load();
     CloudAccount? account;
     String? reason;
     try {
@@ -291,14 +312,23 @@ class _OstojaAppState extends State<OstojaApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Ostoja',
-      theme: ostojaTheme(Brightness.light),
-      darkTheme: ostojaTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      navigatorKey: _navigator,
-      navigatorObservers: [_observer],
-      home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+    return ListenableBuilder(
+      listenable: _theme,
+      builder: (context, _) => MaterialApp(
+        title: 'Ostoja',
+        theme: ostojaTheme(Brightness.light),
+        darkTheme: ostojaTheme(Brightness.dark),
+        themeMode: switch (_theme.choice) {
+          ThemeChoice.system => ThemeMode.system,
+          ThemeChoice.light => ThemeMode.light,
+          ThemeChoice.dark => ThemeMode.dark,
+        },
+        // A choice applies at once, also to the first screen.
+        themeAnimationStyle: AnimationStyle.noAnimation,
+        navigatorKey: _navigator,
+        navigatorObservers: [_observer],
+        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
     );
   }
 }

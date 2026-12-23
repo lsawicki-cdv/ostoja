@@ -23,6 +23,7 @@ import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/password_sign_in.dart';
 import 'package:ostoja_mobile/domain/entities/live_event.dart';
 import 'package:ostoja_mobile/domain/entities/live_identity.dart';
+import 'package:ostoja_mobile/domain/entities/theme_choice.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
@@ -44,6 +45,7 @@ import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_live.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
+import '../unit/use_cases/fake_settings_store.dart';
 import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
@@ -233,6 +235,7 @@ void main() {
   late List<FakeHistoryStore> histories;
   late FakeLiveIdentityStore liveStore;
   late FakeLiveChannelSource liveSource;
+  late FakeSettingsStore settings;
 
   setUp(() {
     store = MemoryStore();
@@ -245,6 +248,7 @@ void main() {
     histories = [];
     liveStore = FakeLiveIdentityStore();
     liveSource = FakeLiveChannelSource();
+    settings = FakeSettingsStore();
   });
 
   Future<void> pump(
@@ -255,6 +259,7 @@ void main() {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
+        settingsStore: settings,
         liveIdentityStore: liveStore,
         liveRegistrationFactory: live ? FakeLiveRegistration.new : null,
         liveSourceFactory: live ? () => liveSource : null,
@@ -353,6 +358,7 @@ void main() {
     OstojaApp build({bool registration = false, bool source = false}) =>
         OstojaApp(
           store: MemoryStore(),
+          settingsStore: FakeSettingsStore(),
           liveIdentityStore: NoLiveIdentityStore(),
           liveRegistrationFactory: registration
               ? FakeLiveRegistration.new
@@ -381,6 +387,49 @@ void main() {
       built.close();
     },
   );
+
+  Brightness shownBrightness(WidgetTester tester, Finder on) =>
+      Theme.of(tester.element(on)).brightness;
+
+  final emailField = find.widgetWithText(TextField, 'E-mail');
+
+  appTest('a stored dark choice darkens the sign-in screen', (tester) async {
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+  });
+
+  appTest('a stored dark choice darkens the home screen', (tester) async {
+    store.account = account;
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    expect(shownBrightness(tester, find.byType(HomeScreen)), Brightness.dark);
+  });
+
+  appTest('without a stored choice the app follows the system', (tester) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.light);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+  });
+
+  appTest('a theme store that throws does not stop the start', (tester) async {
+    settings.error = StateError('no storage');
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.light);
+  });
+
+  appTest('the theme choice survives sign-out', (tester) async {
+    store.account = account;
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+    expect(settings.theme, ThemeChoice.dark);
+  });
 
   appTest('empty store opens sign-in', (tester) async {
     await pump(tester);

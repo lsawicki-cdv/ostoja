@@ -33,7 +33,11 @@ import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/scene_card.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/settings_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/theme_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
+import 'package:ostoja_mobile/use_cases/load_theme.dart';
+import 'package:ostoja_mobile/use_cases/save_theme.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/set_hours_dialog.dart';
@@ -77,6 +81,7 @@ import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
+import '../unit/use_cases/fake_settings_store.dart';
 import '../support/channel_actions.dart';
 
 /// In-memory data only, with made-up captions (ADR-0011).
@@ -1304,6 +1309,30 @@ void main() {
           ),
       ],
     ),
+  );
+
+  goldenTest(
+    'settings',
+    fileName: 'settings',
+    builder: () {
+      final store = FakeSettingsStore();
+      final theme = ThemeController(
+        loadTheme: LoadTheme(store),
+        saveTheme: SaveTheme(store),
+      );
+      addTearDown(theme.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _screen(b, 320, SettingsScreen(controller: theme)),
+            ),
+        ],
+      );
+    },
   );
 
   goldenTest(

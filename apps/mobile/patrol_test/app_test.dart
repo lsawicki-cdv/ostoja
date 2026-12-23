@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/adapters/file_history_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_access_token_store.dart';
 import 'package:ostoja_mobile/entry/adapters/secure_live_identity_store.dart';
+import 'package:ostoja_mobile/entry/adapters/secure_settings_store.dart';
 import 'package:ostoja_mobile/entry/adapters/srpc/supla_srpc_client.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
@@ -93,6 +94,8 @@ Future<void> _launch(PatrolIntegrationTester $) async {
   const storage = FlutterSecureStorage();
   final store = SecureAccessTokenStore(storage);
   await store.clear();
+  // The theme outlives sign-out, so also the previous test.
+  await storage.delete(key: 'ostoja.settings.theme');
   final support = await getApplicationSupportDirectory();
   final ca = await rootBundle.load('assets/certs/supla_org_ca.crt');
   final suplaContext = SuplaSrpcClient.suplaContext(ca.buffer.asUint8List());
@@ -101,6 +104,7 @@ Future<void> _launch(PatrolIntegrationTester $) async {
       // A fresh key so no state survives from the previous test.
       key: UniqueKey(),
       store: store,
+      settingsStore: SecureSettingsStore(storage),
       // The fake has no SRPC server: registration fails and the app polls.
       liveIdentityStore: SecureLiveIdentityStore(storage),
       liveRegistrationFactory: () => SuplaSrpcClient(context: suplaContext),
