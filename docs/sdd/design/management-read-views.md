@@ -1,7 +1,8 @@
 # Design — management-read-views
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-23
+Status: draft
+Revision: 2 (revision 1 approved 2026-12-23 by Łukasz Sawicki; revision 2 leaves out a notification's status line when
+its title is missing, from the review of T11)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/inv-organisation.md,
@@ -216,7 +217,7 @@ Texts:
   Notification: title, else body. When all are missing: "Unnamed" and the kind, for example "Unnamed device".
 - **Status line.** "Off in Supla" when disabled; else for devices and client apps "Connected" or "Not connected"
   (nothing when unknown), and for access identifiers "Active now" or "Not active now". Locations show the number of
-  devices and channels. Notifications show the body.
+  devices and channels. Notifications show the body, or nothing when the title is missing and the body is the name.
 - **Missing values.** A field without a value has no row, except "Last connected: never" for a device.
 - **Dates** use local time with the year ("23 Dec 2026 07:30").
 - **Active hours**: one line per weekday with its ranges ("Mon 08:00-12:00, 14:00-16:00"), under the heading
