@@ -1,0 +1,33 @@
+@startuml
+title management-read-views: open a view, then a detail screen
+participant "ManageScreen" as manage
+participant "ManageListScreen" as list
+participant "ManageListController" as ctl
+participant "ListDevices" as uc
+participant "SuplaCloudRestClient" as rest
+participant "Account's cloud" as cloud
+participant "ManageDetailScreen" as detail
+
+manage -> list : push "Devices"
+list -> ctl : create (slow poll, 60 s)
+loop on opening, every 60 s on top, on "Refresh" and on pull
+  ctl -> uc : call()
+  uc -> rest : listDevices()
+  rest -> cloud : GET /api/3/iodevices?include=channels,location,connected,state
+  alt answer parsed
+    cloud --> rest : devices
+    rest --> uc : List<Device>
+    uc --> ctl : sorted list
+    ctl --> list : rows, no banner
+  else token refused
+    rest --> ctl : Unauthorized
+    ctl -> ctl : stop polling, onUnauthorized (sign out)
+  else not reachable or bad answer
+    rest --> ctl : NotReachable or ServerError
+    ctl --> list : banner, last rows stay
+  end
+end
+list -> detail : push (id, loaded list)
+detail -> ctl : own controller, starts from the loaded list
+detail -> detail : tap a linked item: push that item's detail by id
+@enduml
