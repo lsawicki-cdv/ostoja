@@ -262,6 +262,8 @@ not a task. The superseded notes of design §11 were written when the design was
        that much time left or less is refused; `ManagementLock` uses it for its deadline in place of `_margin`.
   - Done when: `just check` is green, and no test or image changed.
 
+Feature review: PASS — 1f0e5a9bee595229931c16b052a471d99d4f00b7
+
 ## Verification
 
 1. `just check` and `just check-web` are green on the branch, and CI is green after the last push.
