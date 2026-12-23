@@ -1,0 +1,49 @@
+@startuml
+title management-token: unlock management with the password (ADR-0024)
+participant "UnlockDialog" as dialog
+participant "ManagementLock" as lock
+participant "UnlockManagement" as uc
+participant "SuplaPasswordSignInClient" as auth
+participant "Account's cloud" as cloud
+participant "HomeScreen" as home
+
+dialog -> dialog : "Your e-mail and password will be sent to <host>"
+dialog -> lock : unlock(email, password)
+lock -> uc : call(email, password)
+uc -> auth : signIn(account's cloud, email, password)
+auth -> cloud : POST /api/webapp-auth
+alt refused, not reachable or bad answer
+  cloud --> auth : 401 / 429 / 409 / error
+  auth --> uc : SignInRefused or DomainError
+  uc --> lock : same error
+  lock --> dialog : error text, stays locked
+else accepted
+  cloud --> auth : access_token, expires_in, target_url
+  auth --> uc : WebappSession
+  opt session cloud is not the account's cloud
+    uc --> lock : WrongAccount (nothing more is sent)
+    lock --> dialog : error text, stays locked
+  end
+  uc -> auth : accountId(cloud, PAT)
+  auth -> cloud : GET /api/3/token-info (PAT)
+  uc -> auth : accountId(cloud, session token)
+  auth -> cloud : GET /api/3/token-info (session token)
+  alt ids differ, or a check failed
+    uc -> auth : revoke(session), best effort
+    auth -> cloud : POST /api/3/logout
+    uc --> lock : WrongAccount or DomainError
+    lock --> dialog : error text, stays locked
+  else same account
+    uc --> lock : WebappSession
+    lock -> lock : keep in memory, start the expiry timer
+    lock --> home : unlocked, show the banner with "Lock"
+    lock --> dialog : close
+  end
+end
+== later: "Lock", expiry or end of session ==
+home -> lock : lock()
+lock -> lock : drop the token
+lock -> auth : revoke(session), best effort
+auth -> cloud : POST /api/3/logout
+lock --> home : locked, hide the banner
+@enduml
