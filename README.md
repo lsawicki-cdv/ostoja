@@ -4,7 +4,8 @@ Ostoja is an own implementation of the [SUPLA](https://www.supla.org) home-autom
 monorepo. Today it is an Android app (Flutter) that signs in to Supla Cloud with a personal access token and shows
 and controls your channels: switches, lights (dimmers, colour and white temperature), roller shutters and other
 covers, thermostats (on/off, schedule or manual, targets, weekly schedule view), sensors and meters with history
-charts. Later milestones add an own cloud and devices in Rust and a Mill integration; see
+charts. Its Manage tab shows, read-only, the account's devices, locations, client apps, access identifiers,
+notifications and details, and holds the theme setting (system, light or dark) and the about page. Later milestones add an own cloud and devices in Rust and a Mill integration; see
 [docs/roadmap.md](docs/roadmap.md).
 
 ## Repository layout

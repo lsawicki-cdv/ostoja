@@ -57,6 +57,10 @@ Reads: docs/sdd/plan/management-read-views.md
 - T14 code review 1 · Minor 3 — the comment of `_reveal` says "home list", but the new test uses it on other screens too (apps/mobile/patrol_test/app_test.dart:59) — noted, not fixed: wording only
 - T15 code review 1 · Minor 1 — the six "read parses" tests pass also when the adapter drops every entry (apps/mobile/test/live/supla_cloud_live_test.dart:295) — noted, not fixed: the task asks only that the reads parse
 - T15 code review 1 · note — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — noted, not fixed: it predates this feature, and the adapter reads the same route first
+- T16 code review 1 · Minor 1 — the roadmap's header still says "progress updated 2026-12-10" (docs/roadmap.md:3) — noted, not fixed: the M7b row itself is current
+- T16 code review 1 · Minor 2 — "only read, through the six reads" leaves out the extra `GET /channels` and the raw devices read (CLAUDE.md:355) — noted, not fixed: all are GETs, so the rule holds
+- T16 code review 1 · Minor 3 — the reworded safety line forbids the same things but reads less naturally (CLAUDE.md:353) — noted, not fixed: its meaning is unchanged
+- T16 code review 1 · note — docs/development-setup.md:159 names only scenes, groups and schedules as what the live suite reads — noted, not fixed: outside the task's files
 
 ## Summary
 

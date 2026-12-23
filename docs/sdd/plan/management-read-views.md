@@ -297,7 +297,7 @@ notes of design §11 were written when the design was approved.
   - Done when: `just check` is green (it analyses the file and skips the tests). The `just live` run itself is a
     before-merge check.
 
-- [ ] **T16: Documentation**
+- [x] **T16: Documentation**
   - Traces: design §5.10 Documentation; G1, G5, G6, G7
   - Files: `CLAUDE.md`, `README.md`, `apps/mobile/README.md`, `docs/roadmap.md`
   - Test first: no code changes, so the check is two greps, before and after:

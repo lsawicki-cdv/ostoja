@@ -92,9 +92,11 @@ library beyond `ChangeNotifier`:
   route is on top, and backs off to 60 s after 3 consecutive errors. `PendingTracker` shows "pending"
   and "Not confirmed by the device" until a refresh matches the requested state; each session has two, one for channels
   (shared by the list and the channel screens) and one for the Groups tab, so group ids never meet channel ids.
-  `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups, Scenes and Schedules tabs, Channels first. It
-  takes the four built tab widgets, their `PollController`s and the session's `ManagementLock`, and each tab polls only
-  while shown (`shown` flag; channel screens keep the default). `SceneListController` and `GroupListController` follow
+  `HomeScreen` (`entry/flutter/home/`) is the signed-in screen: Channels, Groups, Scenes, Schedules and Manage tabs,
+  Channels first. It takes the five built tab widgets (`manage` last), the `PollController`s of the first four and the
+  session's `ManagementLock`, and each of those four polls only while shown (`shown` flag; channel screens keep the
+  default). In the bottom bar, large text is capped at max(1, window width / 320), so the usual 1.3 applies from 416 dp;
+  the rail is not capped. `SceneListController` and `GroupListController` follow
   `ChannelListController` over the `SceneRepository` and `ChannelGroupRepository` ports and the use cases `ListScenes`,
   `RunScene`,
   `InterruptScene`, `ListChannelGroups` and `ExecuteGroupAction`, which take the whole `Scene` or `ChannelGroup` and
@@ -107,13 +109,35 @@ library beyond `ChangeNotifier`:
   `ui/cloud_schedule_card.dart`; `SuplaCloudRestClient` exposes it as `client.cloudSchedules`, taken by
   `CloudClient.cloudSchedules`). It only turns schedules on and off, with a confirmation; `confirmSubject` takes an
   optional `message` shown under the question.
-  `ErrorBanner` is shared by the four list tabs and the channel screens (cover, light, thermostat, schedule, meter and
-  history). The channel list shows `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is opened
+  `ErrorBanner` is shared by the channel, group, scene and schedule lists, the channel screens (cover, light,
+  thermostat, schedule, meter and history), the management lists and details, and Settings. The channel list shows
+  `ChannelCard`s in room sections; `MeterScreen` (`entry/flutter/meters/`) is opened
   from meter cards. A card (channel, group or scene) shows a leading icon (`entry/flutter/icons/`): a built-in one per
   kind, or the user's icon. Each list controller (channels, groups, scenes) runs `LoadUserIcons` once after its first
   load, retries once after its next successful poll, and never shows its errors. `SignInScreen` and `SignInController`
   (`entry/flutter/sign_in/`) open in e-mail mode (server shown, "Other server" optional); the token form is one tap
   away. The user confirms the sign-in server, not the account's cloud.
+- Manage tab (design `docs/sdd/design/management-read-views.md`), read-only and without the unlock: `ManageScreen`
+  (`entry/flutter/management/`) lists Devices, Locations, Client apps, Access identifiers, Notifications, Account,
+  Settings and About; it loads nothing itself. The `ManagementRepository` port (`client.management`, taken by
+  `CloudClient.management`; parsing in `management_parsing.dart`) reads with the PAT, so 401 and 403 sign out. The use
+  cases `ListDevices`, `ListLocations`, `ListClientApps`, `ListAccessIds` and `ListNotifications` sort by the name shown;
+  `ReadAccountDetails` reads the account. Each view is a `ManageView` in `manage_views.dart` (texts, rows, links) over
+  `ManageListScreen`, `ManageDetailScreen` and `ManageListController`; Account opens as a detail. A screen loads when
+  opened, every 60 s while on top and on "Refresh" or pull. A detail finds its item by id in the whole list. Related
+  devices, locations, client apps and access identifiers are tappable, channels are not. A notification without a title
+  takes its body as its name and has no status line. Listing locations takes two requests, the second `GET /channels`,
+  because a location's own `channels` leaves out those that inherit it from their device; a channel's `locationId` is
+  the location that applies. Never send `include=password`: the cloud would answer with plain-text passwords.
+- Signal: `ChannelState.signalStrength` (0–100) is `extendedState.wifiSignalStrength`, else `bridgeNodeSignalStrength`;
+  `ApplyLiveValues` keeps it. An online channel's card shows it and ends its screen-reader label with it. A connected
+  device's detail shows "Wi-Fi signal" in % and dBm (`wifiRSSI`), from its first channel with a Wi-Fi signal.
+- Theme (`entry/flutter/settings/`): `SettingsScreen` offers the system's, light or dark through `ThemeController`,
+  `LoadTheme`, `SaveTheme` and the `SettingsStore` port (`SecureSettingsStore` on Android, `WebSettingsStore` over
+  `localStorage`), under the key `ostoja.settings.theme`. It survives sign-out. `OstojaApp` draws nothing until the
+  stored choice is read; later changes cross-fade. The Android launch screen still follows the system.
+- About (`entry/flutter/about/`): name, `appVersion`, licence, credit to Supla, repository address and Flutter's licence
+  page, to which `registerFontLicence` (both `main`s) adds Roboto's (`assets/fonts/Roboto_LICENSE.txt`).
 - Management unlock (`entry/flutter/management/`, ADR-0024; design `docs/sdd/design/management-token.md`):
   `ManagementLock`, one per signed-in session, holds at most one `WebappSession` in memory, until its lifetime minus
   60 s counted from before the request. `lock()` and `dispose()` (sign-out, lost access) drop it, then revoke it best
@@ -124,7 +148,7 @@ library beyond `ChangeNotifier`:
   features: a management request that the cloud answers with 401 calls `lock()` and shows its error; it does not sign
   the user out, because the PAT may still be valid.
 - UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
-  colour (`OstojaApp` follows the system mode). `temperatureTint` / `tintedSurface` colour thermometer,
+  colour (`OstojaApp` picks the mode from the theme setting). `temperatureTint` / `tintedSurface` colour thermometer,
   humidity-and-temperature and thermostat cards by the measured temperature; a thermostat card also shows a flame or snowflake icon and a red or blue border while
   `ThermostatState.activity` (`heating` or `cooling`, from the flags and the mode; heating wins) is set.
   `ChannelCard` is the list's card, `TemperatureDial` is the thermostat's target dial (`stepTemperature` steps 0.1 °C,
@@ -135,8 +159,9 @@ library beyond `ChangeNotifier`:
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
-  verification to the signed-in screens (the four tabs) and closed on sign-out. `main.dart` only picks the production
-  store, the `restClientFactory`, `allowCleartext: kDebugMode`, and resolves the app support directory for
+  verification to the signed-in screens (the tabs and management screens) and closed on sign-out. `main.dart` registers
+  the font licence, picks the production stores (with `settingsStore`, which `OstojaApp` requires) and the
+  `restClientFactory`, sets `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
   random id kept in secure storage under `ostoja.installId`, which survives sign-out. Each signed-in session also gets
@@ -173,8 +198,8 @@ means no live updates: the web app polls. `allowOtherServer: false` hides "Other
 no inline script), so the page can reach only its own origin; the web build uses no CDN and no fallback fonts (the
 fallback-font fetch is same-origin and 404s, so a glyph Roboto lacks, such as an arrow, shows as an empty box: keep
 UI text to Roboto's glyphs). The layout is wide from `wideWindow` = 840 dp (`ui/layout.dart`): `HomeScreen` shows a
-navigation rail instead of the bottom bar, lists use 3 to 6 columns, and the Schedules list and channel screens are
-capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every platform
+navigation rail instead of the bottom bar, the card lists use 3 to 6 columns, and the Schedules list, channel screens,
+Manage screens, Settings and About are capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every platform
 (Roboto has no arrow glyph). `Roboto`
 is bundled in three weights (regular, medium, bold; `fonts:` in `apps/mobile/pubspec.yaml`, files in
 `apps/mobile/assets/fonts/`, Apache-2.0, README credits Google) and used on Android too, so goldens and the web render
@@ -227,6 +252,11 @@ It also serves the schedules: `GET /api/3/schedules` and `/schedules/{id}` (`inc
 The fixture `schedules.json` is hand-made, with fake-only keys `_past`, `_noFutureRun`, `_deviceDisabled` and
 `_putRejected`.
 `/_control/actions` also returns `{subject: 'schedule', id, action: 'ENABLE' or 'DISABLE'}`.
+It serves the management reads `GET /api/3/iodevices`, `/locations`, `/client-apps`, `/accessids`, `/notifications` and
+`/users/current`, with the scopes the cloud asks for (none for notifications); an unknown `include`, `password` among
+them, gets 400. Devices and locations are built from `channels.json`, with made-up details, client apps, access
+identifiers, notifications and account in the hand-made `management.json`; `just record-fixtures` records none of
+these routes (they return IP addresses and an e-mail). The sanitiser keeps the three signal keys of `extendedState`.
 
 With `srpc: true` (`bin/serve.dart --srpc`) the fake also serves SRPC over TLS on a free port, with certificates that
 `openssl` generates at start (`srpcCerts`; `openssl` is needed for the tests). `serve.dart` then prints `srpc: <port>`
@@ -255,6 +285,10 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   changed meanwhile), `GET /scenes?include=location,state`, `PATCH /scenes/{id}`,
   `GET /channel-groups?include=location,state` and `PATCH /channel-groups/{id}`, `GET /schedules?include=subject,closestExecutions`, `GET /schedules/{id}`,
   `PATCH /schedules` and `PUT /schedules/{id}`, and for the management unlock `GET /token-info` and `POST /logout`.
+  The management views use `GET /iodevices?include=channels,location,connected,state`,
+  `GET /locations?include=iodevices,accessids` with `GET /channels`, `GET /client-apps?include=accessId,connected`,
+  `GET /accessids?include=locations,clientApps,activeNow`, `GET /notifications?include=accessIds` and
+  `GET /users/current`.
 - `GET /user-icons?ids=&include=images` returns icons as base64 PNG; a channel points to one by `userIconId`.
 - Binary sensors report their state under the `hi` key.
 - Meter values arrive already scaled; a phase's `powerActive` is in kW when support bit `0x100000` is set, and the
@@ -316,7 +350,11 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 ## Safety rules
 
 - The live safe channel is a real roller shutter: live tests send only `STOP` to it, never `SHUT` or `REVEAL`.
-- The live suite only lists scenes, groups and schedules: it never runs a scene, acts on a group or turns a schedule on or off.
+- With scenes, groups and schedules the live suite only lists: it never runs a scene, acts on a group or turns a schedule
+  on or off.
+- The live suite's management tests only read, through the six reads (devices, locations, client apps, access
+  identifiers, notifications, account); the answers are personal, so a failure shows a view, a count or an error's type,
+  never a value.
 - The live SRPC test (`apps/mobile/test/live/supla_srpc_live_test.dart`) only reads: it sends no action and no
   SET_VALUE. It needs `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD` and keeps its identity in
   `~/.config/ostoja-live-srpc.json` (mode 600); its first run registers one client app on the account, so Supla sends
