@@ -10,6 +10,7 @@ import 'package:ostoja_mobile/domain/entities/device.dart';
 import 'package:ostoja_mobile/domain/entities/linked_item.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_views.dart';
 import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
@@ -1261,6 +1262,7 @@ void main() {
                       now: () => _scheduleNow,
                       onSignOut: () {},
                     ),
+                    manage: ManageScreen(onOpen: (_) {}, onSignOut: () {}),
                   ),
                 ),
               ),
@@ -1353,6 +1355,7 @@ void main() {
                       now: () => _scheduleNow,
                       onSignOut: () {},
                     ),
+                    manage: ManageScreen(onOpen: (_) {}, onSignOut: () {}),
                   ),
                 ),
               ),
@@ -1431,6 +1434,12 @@ void main() {
           ),
       ],
     ),
+  );
+
+  _inThemes(
+    'manage',
+    560,
+    () => ManageScreen(onOpen: (_) {}, onSignOut: () {}),
   );
 
   goldenTest(

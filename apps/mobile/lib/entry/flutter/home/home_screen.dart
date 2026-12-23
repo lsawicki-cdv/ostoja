@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../management/management_banner.dart';
@@ -5,8 +7,8 @@ import '../management/management_lock.dart';
 import '../poll_controller.dart';
 import '../ui/layout.dart';
 
-/// The signed-in home: Channels, Groups, Scenes and Schedules behind a navigation bar, or a rail in a wide window.
-/// Only the selected tab's poll runs. The caller owns the tabs, polls and lock.
+/// The signed-in home: Channels, Groups, Scenes, Schedules and Manage behind a navigation bar, or a rail in a wide
+/// window. Only the selected tab's poll runs; Manage has none. The caller owns the tabs, polls and lock.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -14,6 +16,7 @@ class HomeScreen extends StatefulWidget {
     required this.groups,
     required this.scenes,
     required this.schedules,
+    required this.manage,
     required this.channelsPoll,
     required this.groupsPoll,
     required this.scenesPoll,
@@ -25,6 +28,7 @@ class HomeScreen extends StatefulWidget {
   final Widget groups;
   final Widget scenes;
   final Widget schedules;
+  final Widget manage;
   final PollController channelsPoll;
   final PollController groupsPoll;
   final PollController scenesPoll;
@@ -47,8 +51,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _select(int index) {
     if (index == _selected) return;
-    _polls[_selected].onTabHidden();
-    _polls[index].onTabShown();
+    // Manage, the last tab, has no poll.
+    _polls.elementAtOrNull(_selected)?.onTabHidden();
+    _polls.elementAtOrNull(index)?.onTabShown();
     setState(() => _selected = index);
   }
 
@@ -57,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     (Icons.workspaces_outlined, Icons.workspaces, 'Groups'),
     (Icons.play_circle_outline, Icons.play_circle, 'Scenes'),
     (Icons.schedule_outlined, Icons.schedule, 'Schedules'),
+    (Icons.tune, Icons.tune, 'Manage'),
   ];
 
   @override
@@ -71,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
           widget.groups,
           widget.scenes,
           widget.schedules,
+          widget.manage,
         ].indexed)
           TickerMode(enabled: i == _selected, child: tab),
       ],
@@ -123,17 +130,21 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           banner,
-          NavigationBar(
-            selectedIndex: _selected,
-            onDestinationSelected: _select,
-            destinations: [
-              for (final (icon, selectedIcon, label) in _destinations)
-                NavigationDestination(
-                  icon: Icon(icon),
-                  selectedIcon: Icon(selectedIcon),
-                  label: label,
-                ),
-            ],
+          // Five labels: more large text than this wraps them on a narrow phone.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: math.max(1, MediaQuery.sizeOf(context).width / 320),
+            child: NavigationBar(
+              selectedIndex: _selected,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final (icon, selectedIcon, label) in _destinations)
+                  NavigationDestination(
+                    icon: Icon(icon),
+                    selectedIcon: Icon(selectedIcon),
+                    label: label,
+                  ),
+              ],
+            ),
           ),
         ],
       ),

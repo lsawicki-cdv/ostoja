@@ -13,6 +13,7 @@ import '../../domain/repositories/history_store.dart';
 import '../../domain/repositories/live_channel_source.dart';
 import '../../domain/repositories/live_identity_store.dart';
 import '../../domain/repositories/live_registration.dart';
+import '../../domain/repositories/management_repository.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/password_sign_in.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
@@ -26,6 +27,12 @@ import '../../use_cases/execute_group_action.dart';
 import '../../use_cases/disable_cloud_schedule.dart';
 import '../../use_cases/enable_cloud_schedule.dart';
 import '../../use_cases/interrupt_scene.dart';
+import '../../use_cases/list_access_ids.dart';
+import '../../use_cases/list_client_apps.dart';
+import '../../use_cases/list_devices.dart';
+import '../../use_cases/list_locations.dart';
+import '../../use_cases/list_notifications.dart';
+import '../../use_cases/read_account_details.dart';
 import '../../use_cases/list_cloud_schedules.dart';
 import '../../use_cases/list_channel_groups.dart';
 import '../../use_cases/list_channels.dart';
@@ -47,6 +54,7 @@ import '../../use_cases/sign_out.dart';
 import '../../use_cases/register_live_updates.dart';
 import '../../use_cases/watch_live_values.dart';
 import '../adapters/supla_cloud_rest_client.dart';
+import '../flutter/about/about_screen.dart';
 import '../flutter/channels/channel_list_controller.dart';
 import '../flutter/channels/channel_list_screen.dart';
 import '../flutter/groups/group_list_controller.dart';
@@ -55,6 +63,10 @@ import '../flutter/history/history_controller.dart';
 import '../flutter/history/history_screen.dart';
 import '../flutter/home/home_screen.dart';
 import '../flutter/live_controller.dart';
+import '../flutter/management/manage_detail_screen.dart';
+import '../flutter/management/manage_list_screen.dart';
+import '../flutter/management/manage_screen.dart';
+import '../flutter/management/manage_views.dart';
 import '../flutter/management/management_lock.dart';
 import '../flutter/lights/light_screen.dart';
 import '../flutter/pending_tracker.dart';
@@ -62,6 +74,7 @@ import '../flutter/cloud_schedules/cloud_schedule_list_controller.dart';
 import '../flutter/cloud_schedules/cloud_schedule_list_screen.dart';
 import '../flutter/scenes/scene_list_controller.dart';
 import '../flutter/scenes/scene_list_screen.dart';
+import '../flutter/settings/settings_screen.dart';
 import '../flutter/settings/theme_controller.dart';
 import '../flutter/sign_in/sign_in_controller.dart';
 import '../flutter/sign_in/sign_in_screen.dart';
@@ -79,6 +92,7 @@ typedef CloudClient = ({
   SceneRepository scenes,
   ChannelGroupRepository groups,
   CloudScheduleRepository cloudSchedules,
+  ManagementRepository management,
   void Function() close,
 });
 
@@ -98,6 +112,7 @@ ClientFactory restClientFactoryWith(http.Client Function() newHttpClient) {
       scenes: client.scenes,
       groups: client.groups,
       cloudSchedules: client.cloudSchedules,
+      management: client.management,
       close: client.close,
     );
   };
@@ -291,6 +306,7 @@ class _OstojaAppState extends State<OstojaApp> {
         passwordSignInFactory: widget.passwordSignInFactory,
         client: client,
         history: _history!,
+        theme: _theme,
         observer: _observer,
         onUnauthorized: (reason) => _leave(reason: reason),
         onSignOut: () => _leave(),
@@ -314,7 +330,8 @@ class _OstojaAppState extends State<OstojaApp> {
 
   @override
   Widget build(BuildContext context) {
-    // The first MaterialApp has the stored theme, so none other fades into it.
+    // Built once the theme is known, so the first screen does not fade from
+    // another one.
     if (!_themeLoaded) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: _theme,
@@ -380,6 +397,7 @@ class _SignedIn extends StatefulWidget {
     required this.passwordSignInFactory,
     required this.client,
     required this.history,
+    required this.theme,
     required this.observer,
     required this.onUnauthorized,
     required this.onSignOut,
@@ -394,6 +412,7 @@ class _SignedIn extends StatefulWidget {
   final PasswordSignIn Function() passwordSignInFactory;
   final CloudClient client;
   final HistoryStore history;
+  final ThemeController theme;
   final RouteObserver<ModalRoute<void>> observer;
   final void Function(String reason) onUnauthorized;
   final VoidCallback onSignOut;
@@ -522,7 +541,79 @@ class _SignedInState extends State<_SignedIn> {
         onSignOut: widget.onSignOut,
       ),
       channels: _channelList(context),
+      manage: ManageScreen(onOpen: _openEntry, onSignOut: widget.onSignOut),
     );
+  }
+
+  void _push(Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  void _openEntry(ManageEntry entry) {
+    final cloud = widget.client.management;
+    switch (entry) {
+      case ManageEntry.devices:
+        _openList(devicesView, ListDevices(cloud).call);
+      case ManageEntry.locations:
+        _openList(locationsView, ListLocations(cloud).call);
+      case ManageEntry.clientApps:
+        _openList(clientAppsView, ListClientApps(cloud).call);
+      case ManageEntry.accessIds:
+        _openList(accessIdsView, ListAccessIds(cloud).call);
+      case ManageEntry.notifications:
+        _openList(notificationsView, ListNotifications(cloud).call);
+      case ManageEntry.account:
+        final read = ReadAccountDetails(cloud);
+        _openDetail(accountView, () async => [await read()], 0);
+      case ManageEntry.settings:
+        _push(SettingsScreen(controller: widget.theme));
+      case ManageEntry.about:
+        _push(const AboutScreen());
+    }
+  }
+
+  void _openList<T>(ManageView<T> view, Future<List<T>> Function() load) =>
+      _push(
+        ManageListScreen<T>(
+          view: view,
+          load: load,
+          onUnauthorized: widget.onUnauthorized,
+          routeObserver: widget.observer,
+          onOpen: (item, items) =>
+              _openDetail(view, load, view.id(item), initial: items),
+        ),
+      );
+
+  void _openDetail<T>(
+    ManageView<T> view,
+    Future<List<T>> Function() load,
+    int id, {
+    List<T>? initial,
+  }) => _push(
+    ManageDetailScreen<T>(
+      view: view,
+      load: load,
+      onUnauthorized: widget.onUnauthorized,
+      routeObserver: widget.observer,
+      id: id,
+      initial: initial,
+      onOpenLink: _openLink,
+    ),
+  );
+
+  void _openLink(ManageLink link) {
+    final cloud = widget.client.management;
+    // Only links with a kind are tappable.
+    switch (link.kind!) {
+      case ManageKind.device:
+        _openDetail(devicesView, ListDevices(cloud).call, link.id);
+      case ManageKind.location:
+        _openDetail(locationsView, ListLocations(cloud).call, link.id);
+      case ManageKind.clientApp:
+        _openDetail(clientAppsView, ListClientApps(cloud).call, link.id);
+      case ManageKind.accessId:
+        _openDetail(accessIdsView, ListAccessIds(cloud).call, link.id);
+    }
   }
 
   Widget _channelList(BuildContext context) {

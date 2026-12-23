@@ -5,7 +5,14 @@ Reads: docs/sdd/plan/management-read-views.md
 
 ## Departures
 
-none
+- T13
+  - Planned: "If a label does not fit, cap the bar's text scale with `MediaQuery.withClampedTextScaling`, and record
+    it as a departure."
+  - Done: at text scale 2 "Channels" and "Schedules" wrapped at 320 dp, so the navigation bar's text scale is capped
+    at the window width divided by 320, at least 1: no enlargement at 320 dp, 1.125 at 360 dp, and Flutter's own 1.3
+    from 416 dp. The rail is not capped.
+  - Why: "Schedules" takes 60 of the 64 dp of a destination at 320 dp; a fixed cap that fits there would also take
+    large text away on wider phones.
 
 ## Findings
 

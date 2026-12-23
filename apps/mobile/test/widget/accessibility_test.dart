@@ -6,6 +6,7 @@ import 'package:ostoja_mobile/domain/entities/device.dart';
 import 'package:ostoja_mobile/domain/entities/linked_item.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/manage_views.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -600,6 +601,7 @@ void main() {
           groups: GroupListScreen(controller: groups),
           scenes: SceneListScreen(controller: scenes),
           schedules: CloudScheduleListScreen(controller: schedules),
+          manage: const Text('manage tab'),
         ),
       ),
     );
@@ -621,6 +623,16 @@ void main() {
     groups.dispose();
     groupTracker.dispose();
     lock.dispose();
+  });
+
+  screenTest('manage tab', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageScreen(onOpen: (_) {}, onSignOut: () {}),
+      ),
+    );
+    await guidelines(tester);
   });
 
   screenTest('schedule screen', (tester, theme) async {
