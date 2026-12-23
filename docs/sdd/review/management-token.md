@@ -34,6 +34,11 @@ Reads: docs/sdd/plan/management-token.md
   - Done: the same files, none added. The two below are in T4's list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/test/integration/unlock_management_test.dart`, `apps/mobile/test/unit/use_cases/unlock_management_test.dart`
+- T5
+  - Planned: "Files:" as listed in T5; the list wraps over two lines.
+  - Done: the same files, none added. The one below is in T5's list, after its first line.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/test/unit/entry/management_lock_test.dart`
 
 ## Findings
 
