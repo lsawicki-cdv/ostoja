@@ -239,6 +239,10 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 >
 > Superseded by management-token design §11 · 2026-12-23: the session from `signIn` also carries `expires_in` when the
 > answer has a usable one; only the management unlock needs it (management-token design §5.2, §5.3).
+>
+> Superseded by management-token plan T11 · 2026-12-23: one instance serves one e-mail sign-in, one management unlock or
+> one revoke; `ManagementLock` also creates instances through `passwordSignInFactory` and closes them
+> (management-token design §5.5).
 
 ### 5.5 Sign-in screen and controller
 

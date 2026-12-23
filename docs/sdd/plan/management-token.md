@@ -262,7 +262,7 @@ not a task. The superseded notes of design §11 were written when the design was
        that much time left or less is refused; `ManagementLock` uses it for its deadline in place of `_margin`.
   - Done when: `just check` is green, and no test or image changed.
 
-- [ ] **T11: Note in the e-mail sign-in design: one client per sign-in, unlock or revoke**
+- [x] **T11: Note in the e-mail sign-in design: one client per sign-in, unlock or revoke**
   - Traces: consistency review
   - Files: `docs/sdd/design/email-sign-in.md`
   - Test first: none, as only a note is added. The check is that `git diff` shows added lines only.
