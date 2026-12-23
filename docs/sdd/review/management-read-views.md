@@ -14,6 +14,7 @@ none
 - T3 code review 1 · Minor 1 — the adapter test reads the signal only through a power switch, so losing it for another state kind would fail no test (apps/mobile/test/integration/supla_cloud_rest_client_test.dart:1554) — noted, not fixed: the code passes it for every kind today
 - T3 code review 1 · Minor 2 — `_signal` repeats the "integer 0-100, else null" rule of `_battery` (apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart:834) — noted, not fixed: T6 shares this helper and can merge the two there
 - T4 code review 1 · Minor 1 — the fit test loads Roboto for the rest of its test file, so later tests there lay out differently in a full run than alone (apps/mobile/test/widget/channel_card_test.dart:957) — noted, not fixed: the tests pass both ways
+- T6 code review 1 · Minor 1 — `_linked`, `_linkedDevice` and `_linkedClientApp` differ only in the keys that name the item; one helper taking the keys would do (apps/mobile/lib/entry/adapters/management_parsing.dart:167) — noted, not fixed: small and correct as it is
 
 ## Summary
 

@@ -122,7 +122,7 @@ notes of design §11 were written when the design was approved.
     comparison in `sort_by_shown_name.dart`.
   - Done when: the tests and `architecture_test.dart` pass and `just check` is green.
 
-- [ ] **T6: Adapter `client.management`**
+- [x] **T6: Adapter `client.management`**
   - Traces: design §3 Constraints (requests, keys); §5.3 Adapter; §7 Security-relevant surface; §8 Testing approach (Adapter, Integration); G4, G5; threats M1, M2, M3, M6
   - Files: `apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart`, `apps/mobile/lib/entry/adapters/management_parsing.dart`, `apps/mobile/test/integration/supla_cloud_management_test.dart`, `apps/mobile/test/integration/management_fake_cloud_test.dart`
   - Test first:

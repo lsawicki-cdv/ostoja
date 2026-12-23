@@ -4,16 +4,22 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/access_id.dart';
+import '../../domain/entities/account_details.dart';
 import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
+import '../../domain/entities/client_app.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/cloud_notification.dart';
 import '../../domain/entities/cloud_schedule.dart';
+import '../../domain/entities/device.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
+import '../../domain/entities/managed_location.dart';
 import '../../domain/entities/scene.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
@@ -23,10 +29,12 @@ import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
+import '../../domain/repositories/management_repository.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/scene_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import 'http_errors.dart';
+import 'management_parsing.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
 class SuplaCloudRestClient
@@ -145,6 +153,27 @@ class SuplaCloudRestClient
 
   /// The schedule routes as a [CloudScheduleRepository].
   CloudScheduleRepository get cloudSchedules => _CloudSchedules(this);
+
+  /// The management reads as a [ManagementRepository].
+  ManagementRepository get management => _Management(this);
+
+  /// GETs a list, dropping the entries that [parse] refuses.
+  Future<List<T>> _readList<T extends Object>(
+    String path,
+    T? Function(Object? raw) parse,
+  ) => _read(path, (list) => [for (final raw in (list as List)) ?parse(raw)]);
+
+  Future<List<ManagedLocation>> _listLocations() async {
+    final locations = await _read(
+      'locations?include=iodevices,accessids',
+      (list) => list as List,
+    );
+    final channels = await _read(
+      'channels',
+      (list) => channelsByLocation(list as List),
+    );
+    return [for (final raw in locations) ?locationFrom(raw, channels)];
+  }
 
   static const _scheduleInclude = 'include=subject,closestExecutions';
   static const _scheduleGone = 'This schedule no longer exists.';
@@ -669,7 +698,7 @@ class SuplaCloudRestClient
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
     final battery = _battery(s['extendedState']);
-    final signal = _signal(s['extendedState']);
+    final signal = signalOf(s['extendedState']);
     return switch (function.kind) {
       StateKind.switchKind => SwitchState(
         on: s['on'] as bool?,
@@ -819,34 +848,17 @@ class SuplaCloudRestClient
     final shut = (s['shut'] as num?)?.toInt();
     final tilt = function.hasTilt ? (s['tiltPercent'] as num?)?.toInt() : null;
     return ShutterState(
-      shutPercent: notCalibrated ? null : _percent(shut),
-      tiltPercent: _percent(tilt),
+      shutPercent: notCalibrated ? null : percentOf(shut),
+      tiltPercent: percentOf(tilt),
       notCalibrated: notCalibrated,
       batteryLevel: battery,
       signalStrength: signal,
     );
   }
 
-  int? _percent(int? value) =>
-      value != null && value >= 0 && value <= 100 ? value : null;
-
   /// Free-form device data: anything but an int 0-100 is null, never an error.
-  int? _battery(Object? extendedState) {
-    if (extendedState is! Map) return null;
-    final level = extendedState['batteryLevel'];
-    return level is int && level >= 0 && level <= 100 ? level : null;
-  }
-
-  /// Wi-Fi, else the radio link to a bridge; free-form like [_battery].
-  int? _signal(Object? extendedState) {
-    if (extendedState is! Map) return null;
-    int? read(String key) {
-      final v = extendedState[key];
-      return v is int ? _percent(v) : null;
-    }
-
-    return read('wifiSignalStrength') ?? read('bridgeNodeSignalStrength');
-  }
+  int? _battery(Object? extendedState) =>
+      extendedState is Map ? percentOf(extendedState['batteryLevel']) : null;
 
   static const _powerActiveKw = 0x100000;
 
@@ -1002,4 +1014,39 @@ class _CloudSchedules implements CloudScheduleRepository {
 
   @override
   Future<void> disable(int id) => _client._disableSchedule(id);
+}
+
+class _Management implements ManagementRepository {
+  const _Management(this._client);
+
+  final SuplaCloudRestClient _client;
+
+  @override
+  Future<List<Device>> listDevices() => _client._readList(
+    'iodevices?include=channels,location,connected,state',
+    deviceFrom,
+  );
+
+  @override
+  Future<List<ManagedLocation>> listLocations() => _client._listLocations();
+
+  @override
+  Future<List<ClientApp>> listClientApps() => _client._readList(
+    'client-apps?include=accessId,connected',
+    clientAppFrom,
+  );
+
+  @override
+  Future<List<AccessId>> listAccessIds() => _client._readList(
+    'accessids?include=locations,clientApps,activeNow',
+    accessIdFrom,
+  );
+
+  @override
+  Future<List<CloudNotification>> listNotifications() =>
+      _client._readList('notifications?include=accessIds', notificationFrom);
+
+  @override
+  Future<AccountDetails> accountDetails() =>
+      _client._read('users/current', accountFrom);
 }
