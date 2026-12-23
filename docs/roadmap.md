@@ -7,8 +7,8 @@ engineer's choice: app parity first, then the cloud, then Mill, then devices. Ev
 `docs/sdd/research/2026-11-11-mobile-app-foundation/research.md` (K1–K18).
 
 Milestone IDs stay fixed because ADRs and designs cite them; the table lists milestones in the order they are
-planned. M1–M5 are merged to `main`, and M7b is in progress. Small app requests are tracked as GitHub issues and listed
-under Backlog below.
+planned. M1–M5 are merged to `main`, M7b is in progress, and M8 is in research. Small app requests are tracked as
+GitHub issues and listed under Backlog below.
 
 | # | Milestone | Content | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -23,8 +23,8 @@ under Backlog below.
 | M5 | Live updates over SRPC | Dart client for the native Supla protocol (TLS 2016): live channel values for covered kinds; registration at e-mail sign-in; REST polling stays as fallback (design `docs/sdd/design/live-updates.md`) | M1 | Done (merged to `main`, PR #30) |
 | M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 | Planned |
 | M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 | Planned |
-| M7b | Web app and cloud management | The same Flutter app (`apps/mobile`) built for the web target too, one codebase (engineer's choice, 2026-12-10). The web build comes close to the Supla Cloud web UI: managing devices, channels, locations, access IDs, client apps, schedules, scenes, groups, reactions, direct links and icons, not only control. Management features that fit a phone go into the mobile build too, so Ostoja does more than the official Supla app (#24; research #27, web build of today's app #28). Open points: wider token scopes (resolved: read scopes in the PAT and a password unlock for writes, `management-token`, ADR-0024), Supla Cloud CORS (resolved: a same-origin proxy, feature `cloud-proxy`, ADR-0022; it sees the token, so it runs locally first and forwards only to `*.supla.org`), token storage in the browser (resolved: tab `sessionStorage`, web-build, ADR-0023), history store without files (resolved: in memory, web-build, ADR-0023), hosting | M1–M4b | In progress: three of eleven packages merged, the fourth in PR #43 (see "M7b packages" below) |
-| M8 | Self-hosted Supla | Official `supla-docker` on a home server; register with Autodiscover; switch the AURATON Box; app and live suite pointed at the own instance | M1 | Planned |
+| M7b | Web app and cloud management | The same Flutter app (`apps/mobile`) built for the web target too, one codebase (engineer's choice, 2026-12-10). The web build comes close to the Supla Cloud web UI: managing devices, channels, locations, access IDs, client apps, schedules, scenes, groups, reactions, direct links and icons, not only control. Management features that fit a phone go into the mobile build too, so Ostoja does more than the official Supla app (#24; research #27, web build of today's app #28). Open points: wider token scopes (resolved: read scopes in the PAT and a password unlock for writes, `management-token`, ADR-0024), Supla Cloud CORS (resolved: a same-origin proxy, feature `cloud-proxy`, ADR-0022; it sees the token, so it runs locally first and forwards only to `*.supla.org`), token storage in the browser (resolved: tab `sessionStorage`, web-build, ADR-0023), history store without files (resolved: in memory, web-build, ADR-0023), hosting | M1–M4b | In progress: four of eleven packages merged (see "M7b packages" below) |
+| M8 | Self-hosted Supla | Official `supla-docker` on AWS with a public address (engineer's choice, 2026-12-24; before: a home server); virtual devices first; register with Autodiscover; app and live suite pointed at the own instance; the AURATON Box is switched later, once the instance has proved itself | M1 | In research (branch `self-hosted-supla`) |
 | M9 | Rust Supla Cloud | REST-compatible subset first (verified by the M1–M4 contract tests and fake-cloud fixtures), then the SRPC server for clients and devices; replaces M8's instance | M8 | Planned |
 | M10 | Mill devices | Mill socket (Gen3 local API if the socket is Gen3, otherwise the Mill cloud) and air purifier (Mill cloud, payloads to be captured); where the integration lives (app or Rust cloud) decided then | M9 (or M1 for an app-only variant) | Planned |
 | M11 | Rust devices | Device firmware in Rust speaking the Supla device protocol to the Rust cloud | M9 | Planned |
@@ -39,8 +39,8 @@ one after another. Of the open points above, only hosting is still unresolved.
 | 1 | cloud-proxy | Local proxy that lets a browser call the Supla cloud (ADR-0022) | Done (merged to `main`, PR #33) |
 | 2 | web-build | Today's app in the browser, wide layout (#28, ADR-0023) | Done (merged to `main`, PR #34) |
 | 3 | management-token | Fourteen-scope token and the password unlock for management (ADR-0024) | Done (merged to `main`, PR #41) |
-| 4 | management-read-views | Read-only Manage tab, signal strength (#35), theme setting and about page (#39) | Done on branch `management-read-views`, awaiting merge (PR #43) |
-| 5 | renames-and-icons | Rename locations, scenes and groups; upload user icons | Next |
+| 4 | management-read-views | Read-only Manage tab, signal strength (#35), theme setting and about page (#39) | Done (merged to `main`, PR #43) |
+| 5 | renames-and-icons | Rename locations, scenes and groups; upload user icons | Planned, next in M7b |
 | 6 | schedule-editing | Create, edit and delete cloud schedules | Planned |
 | 7 | reactions | List, create, edit and delete reactions | Planned |
 | 8 | scene-group-editing | Create, edit and delete scenes and channel groups | Planned |
@@ -56,8 +56,8 @@ Small changes to existing features, not milestones of their own:
   Done (merged to `main`, PR #31): the card shows an icon and border while heating or cooling.
 - ~~#26 Thermostat target in 0.1 °C steps instead of 0.5 °C (`temperatureStep`; check what the cloud accepts).~~
   Done (merged to `main`, PR #31): buttons step 0.1 °C, the dial drag still snaps to 0.5 °C.
-- #35 Radio signal strength indicator. Done in `management-read-views`, awaiting merge (PR #43).
-- #39 Settings page and about page. Done in `management-read-views`, awaiting merge (PR #43).
+- ~~#35 Radio signal strength indicator.~~ Done (merged to `main`, PR #43).
+- ~~#39 Settings page and about page.~~ Done (merged to `main`, PR #43).
 - #36 Move tiles, and show a list instead of tiles. Not started.
 - #37 Demo account, without a Supla account. Not started.
 - #38 Zoom and move the temperature charts. Not started.
