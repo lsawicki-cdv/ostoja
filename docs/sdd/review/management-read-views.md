@@ -14,6 +14,13 @@ Reads: docs/sdd/plan/management-read-views.md
   - Why: "Schedules" takes 60 of the 64 dp of a destination at 320 dp; a fixed cap that fits there would also take
     large text away on wider phones.
 
+- T15
+  - Planned: "Running them needs the engineer's fourteen-scope token; until it exists, record in the review file that
+    they have not run."
+  - Done: the live tests are written and analysed, and have not run against the real cloud; `just live` stays a
+    before-merge check. Their assertions were run only against the fake cloud, in a temporary harness.
+  - Why: the engineer's fourteen-scope token does not exist yet.
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — the rule that a device with `lastConnected: null` is not connected has no test, and device 3's channel state still says connected (packages/supla_fake_cloud/lib/src/state.dart:397) — noted, not fixed: a device that never connected must not show as connected, and no planned test reads that channel's state with it
@@ -48,6 +55,8 @@ Reads: docs/sdd/plan/management-read-views.md
 - T14 code review 1 · Minor 1 — the theme test branches on the emulator's system theme, so its dark branch never runs on a light emulator (apps/mobile/patrol_test/app_test.dart:977) — noted, not fixed: the branch reads correctly, and the light one proves the change
 - T14 code review 1 · Minor 2 — "Last connected" and "Settings" must be on screen without scrolling, which a short screen or large text could break (apps/mobile/patrol_test/app_test.dart:945) — noted, not fixed: the suite has one emulator, where both are on screen
 - T14 code review 1 · Minor 3 — the comment of `_reveal` says "home list", but the new test uses it on other screens too (apps/mobile/patrol_test/app_test.dart:59) — noted, not fixed: wording only
+- T15 code review 1 · Minor 1 — the six "read parses" tests pass also when the adapter drops every entry (apps/mobile/test/live/supla_cloud_live_test.dart:295) — noted, not fixed: the task asks only that the reads parse
+- T15 code review 1 · note — the older schedules test reads without the `_view` wrapper, so a network or format error of its raw read could print the host or part of the body (apps/mobile/test/live/supla_cloud_live_test.dart:54) — noted, not fixed: it predates this feature, and the adapter reads the same route first
 
 ## Summary
 

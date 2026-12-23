@@ -282,6 +282,89 @@ void main() {
     expect(state.motorProblem, isA<bool>());
   });
 
+  // Management views: GETs only. The data is personal, so a failure shows the
+  // view, counts or the error's type, never a value.
+  final reads = <String, Future<Object> Function()>{
+    'devices': () => client.management.listDevices(),
+    'locations': () => client.management.listLocations(),
+    'client apps': () => client.management.listClientApps(),
+    'access identifiers': () => client.management.listAccessIds(),
+    'notifications': () => client.management.listNotifications(),
+    'account': () => client.management.accountDetails(),
+  };
+  for (final MapEntry(key: view, value: read) in reads.entries) {
+    test('management: the $view read parses', () async {
+      await _view(view, read);
+    });
+  }
+
+  test('management: every linked item is in its own list', () async {
+    final m = client.management;
+    final devices = await _view('devices', m.listDevices);
+    final locations = await _view('locations', m.listLocations);
+    final apps = await _view('client apps', m.listClientApps);
+    final accessIds = await _view('access identifiers', m.listAccessIds);
+    final notifications = await _view('notifications', m.listNotifications);
+
+    int missing(Iterable<int> linked, Iterable<int> listed) =>
+        linked.toSet().difference(listed.toSet()).length;
+
+    expect(
+      {
+        'devices': missing([
+          for (final l in locations)
+            for (final d in l.devices) d.id,
+        ], devices.map((d) => d.id)),
+        'locations': missing([
+          for (final d in devices) ?d.location?.id,
+          for (final a in accessIds)
+            for (final l in a.locations) l.id,
+        ], locations.map((l) => l.id)),
+        'client apps': missing([
+          for (final a in accessIds)
+            for (final c in a.clientApps) c.id,
+        ], apps.map((a) => a.id)),
+        'access identifiers': missing([
+          for (final l in locations)
+            for (final a in l.accessIds) a.id,
+          for (final a in apps) ?a.accessId?.id,
+          for (final n in notifications)
+            for (final a in n.recipients) a.id,
+        ], accessIds.map((a) => a.id)),
+      },
+      {'devices': 0, 'locations': 0, 'client apps': 0, 'access identifiers': 0},
+      reason: 'linked ids missing from their own list',
+    );
+  });
+
+  test('management: every device channel is under its location', () async {
+    final locations = await _view('locations', client.management.listLocations);
+    final devices = await _view(
+      'raw devices',
+      () => _rawList(account, 'iodevices?include=channels'),
+    );
+    final under = {
+      for (final l in locations) l.id: {for (final c in l.channels) c.id},
+    };
+    var checked = 0;
+    var misplaced = 0;
+    for (final device in devices) {
+      if (device case {'channels': final List<Object?> channels}) {
+        for (final channel in channels) {
+          checked++;
+          final found = switch (channel) {
+            {'id': final int id, 'locationId': final int at} =>
+              under[at]?.contains(id) ?? false,
+            _ => false,
+          };
+          if (!found) misplaced++;
+        }
+      }
+    }
+    expect(checked > 0, isTrue, reason: 'no channel in the raw devices');
+    expect(misplaced, 0, reason: 'channels not under their location');
+  });
+
   test('STOP sent to the safe roller shutter is accepted', () async {
     if (safeId == null) {
       markTestSkipped('OSTOJA_LIVE_SAFE_CHANNEL_ID is not set');
@@ -385,22 +468,43 @@ void main() {
   );
 }
 
-/// The raw schedules list, one read-only GET; no data reaches a message.
-Future<List<Map<Object?, Object?>>> _rawSchedules(CloudAccount account) async {
+/// The raw schedules list; no data reaches a message.
+Future<List<Map<Object?, Object?>>> _rawSchedules(CloudAccount account) =>
+    _rawList(account, 'schedules?include=subject,closestExecutions');
+
+/// A raw list, one read-only GET.
+Future<List<Map<Object?, Object?>>> _rawList(
+  CloudAccount account,
+  String path,
+) async {
   final base = account.baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
   final httpClient = http.Client();
   try {
     final response = await httpClient.get(
-      Uri.parse('$base/api/3/schedules?include=subject,closestExecutions'),
+      Uri.parse('$base/api/3/$path'),
       headers: {
         'Authorization': 'Bearer ${account.token}',
         'Accept': 'application/json',
       },
     );
-    expect(response.statusCode, 200, reason: 'raw schedules list not 200');
-    return (jsonDecode(response.body) as List).cast<Map<Object?, Object?>>();
+    final view = path.split('?').first;
+    expect(response.statusCode, 200, reason: 'raw $view not 200');
+    // Eager, so a wrong entry throws here and not where the list is read.
+    return List<Map<Object?, Object?>>.from(jsonDecode(response.body) as List);
   } finally {
     httpClient.close();
+  }
+}
+
+/// A failure shows the view and the error's type only: its text may hold the
+/// host or a part of the answer.
+Future<T> _view<T>(String view, Future<T> Function() read) async {
+  try {
+    return await read();
+  } on TestFailure {
+    rethrow;
+  } catch (e) {
+    fail('$view failed with ${e.runtimeType}');
   }
 }
 

@@ -285,7 +285,7 @@ notes of design §11 were written when the design was approved.
   - Steps: write the tests in the file's style (`_launch`, `_signIn`, `_openTab`); run `just ux` on the emulator.
   - Done when: `just check` is green and the whole `just ux` suite passes; its result is reported.
 
-- [ ] **T15: Live read-only tests**
+- [x] **T15: Live read-only tests**
   - Traces: design §5.9 Fake cloud and live suite (Live, read-only); §12 Assumptions; §10 (`just live` reads six more routes); threats M1, M5, M6
   - Files: `apps/mobile/test/live/supla_cloud_live_test.dart`
   - Test first: the tests are the deliverable, through `client.management` only: the six reads parse; every linked
