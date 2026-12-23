@@ -85,6 +85,10 @@ Reads: docs/sdd/plan/management-read-views.md
 - Consistency review 1 · note — design web-build §12 assumes that Roboto's licence is SIL OFL 1.1, but the bundled one is Apache 2.0 (docs/sdd/design/web-build.md:366) — noted, not fixed: it predates this feature, and the app shows the right licence
 - T19 code review 1 · Minor 1 — the note at column 0 splits the §10 list in two (docs/sdd/design/thermostat-refinements.md:257) — noted, not fixed: it stays readable and follows the task
 - T19 code review 1 · Minor 2 — the note names only the active card, but an idle card with a signal gets the same suffix (docs/sdd/design/thermostat-refinements.md:258) — noted, not fixed: the note is not false, and design §5.6 gives the whole rule
+- Feature review 3 · Minor 1 — no committed record says that `just ux` passed, and the management-token summary still calls both suites "Not run yet" (docs/roadmap.md:26) — noted, not fixed: this file's Summary records the results, and the management-token pull request carries its own
+- Feature review 3 · Minor 2 — T18 code review 1, Minor 4 names a line that this file does not have (docs/sdd/review/management-read-views.md:81) — noted, not fixed: the T15 departure is meant
+- Consistency review 2 · Important 1 — missed annotation: the Patrol thermometer finder's label can now end in the signal (docs/sdd/design/ux-refresh.md:313) — added as T20
+- Consistency review 2 · Minor 1 — the comment above that finder has the same gap (apps/mobile/patrol_test/app_test.dart:674) — added as T20
 
 ## Summary
 

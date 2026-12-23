@@ -348,6 +348,20 @@ notes of design §11 were written when the design was approved.
     retrying or getting around it.
   - Done when: the note is there, the approved text is unchanged and the static part of `just check` is green.
 
+- [ ] **T20: Note the longer card label in ux-refresh §5.7**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/ux-refresh.md`, `apps/mobile/patrol_test/app_test.dart`
+  - Statement: §5.7, "Patrol never uses ids": "its thermometer finder matches a semantics label ending in a single
+    temperature (`RegExp(r', -?\d+\.\d °C$')`), which a thermostat's label (ending in its target text) does not match."
+  - Holds now: a card that shows a signal ends its label with ", signal NN %", so the finder matches only a thermometer
+    without a signal, and it still never matches a thermostat.
+  - Steps: add the plan-task note (`references/templates/common.md`, "Superseded statements") after that list item,
+    indented like the other note of that list, with the Edit or Write tool, never a shell command. If the claim guard
+    refuses the write, stop and report it, without retrying or getting around it. Correct the comment above the finder
+    in `app_test.dart` in the same way; the finder itself does not change.
+  - Done when: the note and the comment are there, the approved text is unchanged and the static part of `just check`
+    is green.
+
 Feature review: PASS — f63854f673ce7f375e26ba672d28d5371043ff34
 
 ## Verification
