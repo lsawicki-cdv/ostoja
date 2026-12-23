@@ -60,6 +60,9 @@ Reads: docs/sdd/plan/management-token.md
 - T4 code review 1 · Minor 2 — the comment says "less left than this is of no use", but exactly 60 s is refused too (apps/mobile/lib/use_cases/unlock_management.dart:9) — noted, not fixed: the code follows design §5.3, only the comment is loose
 - T5 code review 1 · Important 1 — the test for "the old timer cannot end the new session" stopped before the old timer was due, so it passed even without the cancel (apps/mobile/test/unit/entry/management_lock_test.dart:142) — fixed in T5
 - T6 code review 1 · Important 1 — the comment "As the app ends a session: it replaces the whole stack." stood over a callback that does nothing (apps/mobile/test/widget/unlock_dialog_test.dart:56) — fixed in T6
+- T7 code review 1 · Important 1 — design change: in the wide layout the `SafeArea` around the banner also pads while locked, so a locked home screen loses the bottom system inset, and the tabs apply it a second time; design §5.6 says the locked screen is unchanged and §10 does not declare it (apps/mobile/lib/entry/flutter/home/home_screen.dart:101) — design change pending
+- T7 code review 1 · Minor 1 — `fakeSignIn([FakePasswordSignIn? fake])` has a parameter no caller passes (apps/mobile/test/widget/app_test.dart, group "management lock") — noted, not fixed: waits for the decision on Important 1
+- T7 code review 1 · Minor 2 — the banner has no horizontal safe area, so in the narrow layout with a side cutout the icon or "Lock" can sit under it (apps/mobile/lib/entry/flutter/management/management_banner.dart:19) — noted, not fixed: waits for the decision on Important 1
 
 ## Summary
 
