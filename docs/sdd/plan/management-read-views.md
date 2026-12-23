@@ -338,6 +338,16 @@ notes of design §11 were written when the design was approved.
     with their IP addresses and the e-mail, and prints none of them.
   - Done when: `just check` is green. The `just live` run itself stays a before-merge check.
 
+- [ ] **T19: Note the longer card label in thermostat-refinements §10**
+  - Traces: consistency review
+  - Files: `docs/sdd/design/thermostat-refinements.md`
+  - Statement: §10, "Thermostat card semantics label": "Now: the same, then ", heating" or ", cooling" while active."
+  - Holds now: when the card shows a signal, the label continues with ", signal NN %".
+  - Steps: add the plan-task note (`references/templates/common.md`, "Superseded statements") after that list item with
+    the Edit or Write tool, never a shell command. If the claim guard refuses the write, stop and report it, without
+    retrying or getting around it.
+  - Done when: the note is there, the approved text is unchanged and the static part of `just check` is green.
+
 Feature review: PASS — f63854f673ce7f375e26ba672d28d5371043ff34
 
 ## Verification

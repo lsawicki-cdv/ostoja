@@ -80,6 +80,9 @@ Reads: docs/sdd/plan/management-read-views.md
 - T18 code review 1 · Minor 4 — the T15 departure contradicts itself, and a T15 finding is still "noted, not fixed" although this task fixes it (docs/sdd/review/management-read-views.md:420) — fixed in T18
 - T18 code review 1 · Minor 5 — the added sentence leaves an overlong line (docs/development-setup.md:160) — noted, not fixed: wrapping only
 - Feature review 2 · Minor 1 — the M7b row reads as if the stronger live checks had not run on the real cloud (docs/roadmap.md:26) — fixed with this record; the row's `management-token` part, also out of date, was corrected too
+- Consistency review 1 · Important 1 — missed annotation: the thermostat card's label also names the signal now (docs/sdd/design/thermostat-refinements.md:252) — added as T19
+- Consistency review 1 · Minor 1 — design §10 does not say that in a short wide window "Manage" may need a scroll to reach (apps/mobile/lib/entry/flutter/home/home_screen.dart:91) — noted, not fixed: scrolling only makes the declared fifth destination reachable
+- Consistency review 1 · note — design web-build §12 assumes that Roboto's licence is SIL OFL 1.1, but the bundled one is Apache 2.0 (docs/sdd/design/web-build.md:366) — noted, not fixed: it predates this feature, and the app shows the right licence
 
 ## Summary
 
