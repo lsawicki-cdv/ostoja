@@ -15,11 +15,13 @@ none
 - T3 code review 1 · Minor 2 — `_signal` repeats the "integer 0-100, else null" rule of `_battery` (apps/mobile/lib/entry/adapters/supla_cloud_rest_client.dart:834) — noted, not fixed: T6 shares this helper and can merge the two there
 - T4 code review 1 · Minor 1 — the fit test loads Roboto for the rest of its test file, so later tests there lay out differently in a full run than alone (apps/mobile/test/widget/channel_card_test.dart:957) — noted, not fixed: the tests pass both ways
 - T6 code review 1 · Minor 1 — `_linked`, `_linkedDevice` and `_linkedClientApp` differ only in the keys that name the item; one helper taking the keys would do (apps/mobile/lib/entry/adapters/management_parsing.dart:167) — noted, not fixed: small and correct as it is
-- T8 code review 1 · Critical 1 — the committed test file is not formatted, so `just check` fails (apps/mobile/test/unit/entry/theme_controller_test.dart:22) — open, for the fix loop of T8
-- T8 code review 1 · Important 2 — design change: `AnimationStyle.noAnimation` removes the theme cross-fade for the whole app life, also when the system theme changes; §10 does not declare it (apps/mobile/lib/entry/config/app.dart:327) — design change pending
-- T8 code review 1 · Important 3 — no test fails when the start does not wait for the stored theme (apps/mobile/test/widget/app_test.dart:396) — open, for the fix loop of T8
-- T8 code review 1 · Minor 4 — with overlapping `choose` calls the save that ends last sets the error, not the newest one (apps/mobile/lib/entry/flutter/settings/theme_controller.dart:32) — open, for the fix loop of T8
-- T8 code review 1 · Minor 5 — a comment on the stored theme is hard to parse (apps/mobile/patrol_test/app_test.dart:97) — open, for the fix loop of T8
+- T8 code review 1 · Critical 1 — the committed test file is not formatted, so `just check` fails (apps/mobile/test/unit/entry/theme_controller_test.dart:22) — fixed in T8
+- T8 code review 1 · Important 2 — design change: `AnimationStyle.noAnimation` removes the theme cross-fade for the whole app life, also when the system theme changes; §10 does not declare it (apps/mobile/lib/entry/config/app.dart:327) — fixed in T8: the engineer chose to keep the cross-fade, so the design is unchanged
+- T8 code review 1 · Important 3 — no test fails when the start does not wait for the stored theme (apps/mobile/test/widget/app_test.dart:396) — fixed in T8
+- T8 code review 1 · Minor 4 — with overlapping `choose` calls the save that ends last sets the error, not the newest one (apps/mobile/lib/entry/flutter/settings/theme_controller.dart:32) — fixed in T8
+- T8 code review 1 · Minor 5 — a comment on the stored theme is hard to parse (apps/mobile/patrol_test/app_test.dart:97) — fixed in T8
+- T8 code review 2 · Minor 1 — no test covers disposing the app while the stored theme is loading (apps/mobile/lib/entry/config/app.dart:189) — noted, not fixed: the code guards it
+- T8 code review 2 · Minor 2 — the comment "so none other fades into it" is hard to parse (apps/mobile/lib/entry/config/app.dart:317) — noted, not fixed: T13 changes this file and can reword it
 
 ## Summary
 

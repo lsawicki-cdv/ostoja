@@ -19,10 +19,19 @@ class _GatedStore extends FakeSettingsStore {
   }
 }
 
-ThemeController _controller(FakeSettingsStore store) => ThemeController(
-  loadTheme: LoadTheme(store),
-  saveTheme: SaveTheme(store),
-);
+/// Each save ends when the test completes its entry in [saves].
+class _ManualStore extends FakeSettingsStore {
+  final saves = <Completer<void>>[];
+
+  @override
+  Future<void> saveTheme(ThemeChoice choice) {
+    saves.add(Completer<void>());
+    return saves.last.future;
+  }
+}
+
+ThemeController _controller(FakeSettingsStore store) =>
+    ThemeController(loadTheme: LoadTheme(store), saveTheme: SaveTheme(store));
 
 void main() {
   late FakeSettingsStore store;
@@ -71,6 +80,27 @@ void main() {
     expect(controller.error, isNull);
     expect(store.theme, ThemeChoice.light);
   });
+
+  for (final newestFails in [false, true]) {
+    test('the newest save sets the error, failed: $newestFails', () async {
+      final manual = _ManualStore();
+      final controller = _controller(manual);
+      addTearDown(controller.dispose);
+      final older = controller.choose(ThemeChoice.dark);
+      final newest = controller.choose(ThemeChoice.light);
+      void end(int save, {required bool fails}) => fails
+          ? manual.saves[save].completeError(StateError('no storage'))
+          : manual.saves[save].complete();
+      end(1, fails: newestFails);
+      await newest;
+      end(0, fails: !newestFails);
+      await older;
+      expect(
+        controller.error,
+        newestFails ? 'Could not save this setting.' : isNull,
+      );
+    });
+  }
 
   test('nothing is notified after dispose', () async {
     final gated = _GatedStore()..theme = ThemeChoice.dark;

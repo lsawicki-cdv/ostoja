@@ -13,6 +13,7 @@ class ThemeController extends ChangeNotifier {
 
   ThemeChoice _choice = ThemeChoice.system;
   String? _error;
+  int _saves = 0;
   bool _disposed = false;
 
   ThemeChoice get choice => _choice;
@@ -28,13 +29,15 @@ class ThemeController extends ChangeNotifier {
   Future<void> choose(ThemeChoice choice) async {
     _choice = choice;
     _notify();
+    final save = ++_saves;
     String? error;
     try {
       await saveTheme(choice);
     } on Object {
       error = 'Could not save this setting.';
     }
-    if (error == _error) return;
+    // Only the newest save says whether the choice is kept.
+    if (save != _saves || error == _error) return;
     _error = error;
     _notify();
   }

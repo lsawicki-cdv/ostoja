@@ -161,6 +161,7 @@ class _OstojaAppState extends State<OstojaApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _observer = RouteObserver<ModalRoute<void>>();
   bool _inList = false;
+  bool _themeLoaded = false;
   // Client built while signing in; the list reuses it for the same account.
   CloudAccount? _pendingAccount;
   CloudClient? _pending;
@@ -184,8 +185,9 @@ class _OstojaAppState extends State<OstojaApp> {
   }
 
   Future<void> _start() async {
-    // Before the first screen, so that it never shows in another theme.
     await _theme.load();
+    if (!mounted) return;
+    setState(() => _themeLoaded = true);
     CloudAccount? account;
     String? reason;
     try {
@@ -312,6 +314,8 @@ class _OstojaAppState extends State<OstojaApp> {
 
   @override
   Widget build(BuildContext context) {
+    // The first MaterialApp has the stored theme, so none other fades into it.
+    if (!_themeLoaded) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: _theme,
       builder: (context, _) => MaterialApp(
@@ -323,8 +327,6 @@ class _OstojaAppState extends State<OstojaApp> {
           ThemeChoice.light => ThemeMode.light,
           ThemeChoice.dark => ThemeMode.dark,
         },
-        // A choice applies at once, also to the first screen.
-        themeAnimationStyle: AnimationStyle.noAnimation,
         navigatorKey: _navigator,
         navigatorObservers: [_observer],
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),

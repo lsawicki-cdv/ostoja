@@ -165,7 +165,7 @@ notes of design §11 were written when the design was approved.
   - Steps: write the tests, then the code, following `SecureLiveIdentityStore` and `SessionAccessTokenStore`.
   - Done when: `just check` and `just check-web` are green.
 
-- [ ] **T8: Theme controller, settings screen and wiring**
+- [x] **T8: Theme controller, settings screen and wiring**
   - Traces: design §5.7 Settings and theme; §6 Architecture (Entry / config); §8 Testing approach (Unit, Widget, Accessibility, Golden); §10 (theme, first screen); G6, G8
   - Files: `apps/mobile/lib/entry/flutter/settings/theme_controller.dart`, `apps/mobile/lib/entry/flutter/settings/settings_screen.dart`, `apps/mobile/lib/entry/config/app.dart`, `apps/mobile/lib/main.dart`, `apps/mobile/lib/main_web.dart`, `apps/mobile/patrol_test/app_test.dart`, `apps/mobile/test/unit/entry/theme_controller_test.dart`, `apps/mobile/test/widget/settings_screen_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/settings.png`
   - Test first:

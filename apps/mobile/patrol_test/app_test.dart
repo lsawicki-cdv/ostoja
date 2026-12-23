@@ -94,7 +94,7 @@ Future<void> _launch(PatrolIntegrationTester $) async {
   const storage = FlutterSecureStorage();
   final store = SecureAccessTokenStore(storage);
   await store.clear();
-  // The theme outlives sign-out, so also the previous test.
+  // The theme survives sign-out, so clear what the previous test left.
   await storage.delete(key: 'ostoja.settings.theme');
   final support = await getApplicationSupportDirectory();
   final ca = await rootBundle.load('assets/certs/supla_org_ca.crt');

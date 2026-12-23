@@ -33,6 +33,7 @@ import 'package:ostoja_mobile/entry/adapters/web/no_live_identity_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart'
     show requiredScopes;
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
@@ -100,6 +101,17 @@ class _CountingGroups extends FakeChannelGroupRepository {
   Future<List<ChannelGroup>> listGroups() {
     lists++;
     return super.listGroups();
+  }
+}
+
+/// Holds the theme read until [gate] completes.
+class _GatedThemeStore extends FakeSettingsStore {
+  final gate = Completer<void>();
+
+  @override
+  Future<ThemeChoice?> loadTheme() async {
+    await gate.future;
+    return super.loadTheme();
   }
 }
 
@@ -404,6 +416,35 @@ void main() {
     settings.theme = ThemeChoice.dark;
     await pump(tester);
     expect(shownBrightness(tester, find.byType(HomeScreen)), Brightness.dark);
+  });
+
+  for (final signedIn in [false, true]) {
+    final screen = signedIn ? 'home' : 'sign-in';
+    appTest('the $screen screen waits for the stored theme', (tester) async {
+      final gated = _GatedThemeStore()..theme = ThemeChoice.dark;
+      settings = gated;
+      if (signedIn) store.account = account;
+      final first = signedIn ? find.byType(HomeScreen) : emailField;
+      await pump(tester);
+      expect(emailField, findsNothing);
+      expect(find.byType(HomeScreen), findsNothing);
+      gated.gate.complete();
+      for (var frame = 0; frame < 5 && first.evaluate().isEmpty; frame++) {
+        await tester.pump();
+      }
+      expect(shownBrightness(tester, first), Brightness.dark);
+    });
+  }
+
+  appTest('a later theme change cross-fades', (tester) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pump(tester);
+    Color surface() => Theme.of(tester.element(emailField)).colorScheme.surface;
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pump();
+    await tester.pump(kThemeAnimationDuration ~/ 2);
+    expect(surface(), isNot(ostojaTheme(Brightness.light).colorScheme.surface));
+    expect(surface(), isNot(ostojaTheme(Brightness.dark).colorScheme.surface));
   });
 
   appTest('without a stored choice the app follows the system', (tester) async {
