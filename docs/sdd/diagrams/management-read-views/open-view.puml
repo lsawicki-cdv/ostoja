@@ -7,6 +7,7 @@ participant "ListDevices" as uc
 participant "SuplaCloudRestClient" as rest
 participant "Account's cloud" as cloud
 participant "ManageDetailScreen" as detail
+participant "Detail's own\nManageListController" as dctl
 
 manage -> list : push "Devices"
 list -> ctl : create (slow poll, 60 s)
@@ -28,6 +29,9 @@ loop on opening, every 60 s on top, on "Refresh" and on pull
   end
 end
 list -> detail : push (id, loaded list)
-detail -> ctl : own controller, starts from the loaded list
+detail -> dctl : create, starts from the loaded list
+dctl -> uc : call(), then as above every 60 s
+dctl --> detail : the item with this id, or "no longer in the account"
+note over detail : a linked item's detail has no loaded list:\nspinner until its first load ends
 detail -> detail : tap a linked item: push that item's detail by id
 @enduml

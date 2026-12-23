@@ -56,17 +56,32 @@ From the `supla-cloud` source at 099f50f73, read and not run:
   | View | Request | Scope |
   | --- | --- | --- |
   | Devices | `GET iodevices?include=channels,location,connected,state` | `iodevices_r` |
-  | Locations | `GET locations?include=channels,iodevices,accessids` | `locations_r` |
+  | Locations | `GET locations?include=iodevices,accessids` and `GET channels` | `locations_r`, `channels_r` |
   | Client apps | `GET client-apps?include=accessId,connected` | `clientapps_r` |
   | Access identifiers | `GET accessids?include=locations,clientApps,activeNow` | `accessids_r` |
   | Notifications | `GET notifications?include=accessIds` | none (any token) |
   | Account | `GET users/current` | `account_r` |
 
+- The answers' keys, where they differ from the names in §5.1:
+
+  | Entity | Keys |
+  | --- | --- |
+  | `Device` | `lastConnected`, `lastIpv4`, `regDate`, `regIpv4`, `location`, `channels` |
+  | `ManagedLocation` | `ioDevices`, `accessIds` (the includes are lower case) |
+  | `ClientApp` | `lastAccessDate`, `lastAccessIpv4`, `regDate`, `regIpv4`, `accessId` |
+  | `AccessId` | `activeFrom`, `activeTo`, `activeHours`, `activeNow`, `locations`, `clientApps` |
+  | `CloudNotification` | `title`, `body`, `accessIds` |
+  | `AccountDetails` | `email`, `timezone`, `locale`, `ioDevicesRegistrationEnabled`, `clientsRegistrationEnabled` (dates) |
+  | `LinkedChannel` | `id`, `caption`, `functionId`; in `GET channels` also `locationId` |
+
+- A location's own `channels` holds only channels moved there one by one. A channel that inherits its device's location
+  is missing from it. A channel's `locationId`, in every answer, is the location that applies.
 - An `include` that the route does not know answers 400. `include=password` returns plain-text passwords.
 - The lists are complete (no paging). For `connected`, the cloud asks its server about each device or client app; with
   `channels` it reads each channel's state anyway, so adding `state` costs it no further queries.
 - Dates are ISO-8601 strings; `lastConnected` may be null. IP addresses are dotted strings at this API version.
-- An access identifier's `activeHours` is null or a map of weekday (1 to 7) to a list of hours (0 to 23).
+- An access identifier's `activeHours` is null or a map of weekday (1 is Monday, 7 Sunday) to a list of hours (0 to
+  23), in the account's time zone.
 - `notifications` returns only notifications with at least one recipient.
 - `users/current` also returns details of the calling token (name, scope), not the token itself.
 - Signal is in a channel's `state.extendedState`, the last state the server stored: `wifiSignalStrength` (%),
@@ -119,7 +134,7 @@ New immutable entities in `domain/entities/`. Every nullable field means the clo
 - **`ClientApp`** (`client_app.dart`): `id`, `name`, `caption`, `enabled`, `connected` (`bool?`), `softwareVersion`,
   `lastAccess`, `lastIp`, `registered`, `registrationIp`, `accessId` (`LinkedItem?`).
 - **`AccessId`** (`access_id.dart`): `id`, `caption`, `enabled`, `activeNow` (`bool?`), `activeFrom`, `activeTo`,
-  `activeHours` (`Map<int, List<int>>?`, weekday 1 is Monday), `locations` and `clientApps` (`List<LinkedItem>`).
+  `activeHours` (`Map<int, List<int>>?`, weekday to hours), `locations` and `clientApps` (`List<LinkedItem>`).
 - **`CloudNotification`** (`cloud_notification.dart`): `id`, `title`, `body`, `recipients` (`List<LinkedItem>`, access
   identifiers).
 - **`AccountDetails`** (`account_details.dart`): `email`, `timezone`, `locale`, `devicesRegistrationUntil` and
@@ -147,6 +162,8 @@ Ports in `domain/repositories/`:
 `SuplaCloudRestClient` exposes `client.management`, a `ManagementRepository` view like `client.cloudSchedules`, and
 `CloudClient` gains `management`. It sends exactly the requests of §3 and keeps only the fields of §5.1.
 
+- **Channels of a location:** `listLocations()` sends both requests and gives each location the channels whose
+  `locationId` is its id. If either request fails, the view fails as a whole.
 - An entry without an integer `id` is dropped. Any other missing or wrongly typed field becomes null, false for
   `enabled`, or an empty list. A body that is not a list (or, for the account, an object with a string `email`) is
   `ServerError`, as today.
@@ -184,7 +201,8 @@ Two generic screens and one controller serve the five list views, since they dif
   of label and value rows, then a section per kind of related item. If the item has gone, it says "This item is no
   longer in the account."
 - Each screen owns its controller and disposes it with its route. A detail opened from its list starts with that
-  list's items, so it shows at once. One opened from a related item loads first.
+  list's items, so it shows at once. One opened from a related item loads first: it shows a spinner, or only
+  the banner when that load fails. "No longer in the account" appears only after a load that succeeded.
 - `manage_views.dart` holds, per view, the texts, the rows and the links.
 - The account screen uses the same controller with a list of one.
 
@@ -200,15 +218,18 @@ Texts:
   devices and channels. Notifications show the body.
 - **Missing values.** A field without a value has no row, except "Last connected: never" for a device.
 - **Dates** use local time with the year ("23 Dec 2026 07:30").
-- **Active hours**: one line per weekday with its ranges ("Mon 08:00-12:00, 14:00-16:00").
+- **Active hours**: one line per weekday with its ranges ("Mon 08:00-12:00, 14:00-16:00"), under the heading
+  "Active hours (account's time zone)". Dates are in the phone's or browser's time zone.
 - **Registration windows** on the account screen: "Adding devices: on until …" or "off", and the same for client apps.
 
 ### 5.6 Signal strength
 
-- **Device screen:** a "Wi-Fi signal" row, for example "72 % (-61 dBm)".
+- **Device screen:** a "Wi-Fi signal" row, for example "72 % (-61 dBm)", only when `connected` is true. Otherwise the
+  stored value is old or of unknown age, and there is no row.
 - **Channel card:** an icon with one to three bars and the percentage, next to the battery level, when the channel is
   online and has a value. An offline channel's stored value is old, so it is not shown. The card's screen-reader label
-  gains "signal 72 %"; the battery label stays as it is.
+  ends with ", signal 72 %", after the value line and any ", heating" or ", cooling". The visible icon and percentage
+  are excluded from semantics, so the signal is read once. The battery stays its own text node.
 - Cards of channels without a value look as they do today.
 
 ### 5.7 Settings and theme
@@ -226,21 +247,25 @@ Texts:
 ### 5.8 About
 
 `AboutScreen` (`entry/flutter/about/about_screen.dart`) shows the app's name and version, "Licence:
-GPL-3.0-or-later", the credit to Supla that `README.md` gives, the address of the source repository as selectable
-text, and "Open-source licences", which opens Flutter's `showLicensePage`.
+GPL-3.0-or-later", the credit to Supla that `README.md` gives, `https://github.com/lsawicki-cdv/ostoja` as
+selectable text, and "Open-source licences", which opens Flutter's `showLicensePage`.
 
-- The version is a constant, `appVersion` in `entry/config/version.dart`; a test compares it with `pubspec.yaml`.
+- The version is the existing `appVersion` (`entry/config/app_version.dart`), which a test already compares with
+  `pubspec.yaml`.
 - Flutter collects the packages' licences. The app adds the licence of the bundled Roboto font, which becomes an asset.
 
 ### 5.9 Fake cloud and live suite
 
 - The fake cloud serves the six routes with the scope checks of §3 and answers 400 for an unknown `include`. It also
   answers 400 for `password`, so a test fails if the app ever asks for it.
-- Devices and locations are built from the ids in `channels.json`, so links between them hold. A hand-made fixture
-  (`management.json`) adds their details, the client apps, the access identifiers, the notifications and the account,
-  all made up. `just record-fixtures` does not record these routes, because they return IP addresses and an e-mail.
+- Devices and locations are built from the ids in `channels.json`, so links between them hold. As in the cloud,
+  `locations?include=channels` leaves out channels that inherit their device's location, and some fixture channels do. A
+  hand-made fixture (`management.json`) adds their details, the client apps, the access identifiers, the notifications
+  and the account, all made up. `just record-fixtures` does not record these routes, because they return IP addresses
+  and an e-mail.
 - `extendedState` keeps the three signal keys in the sanitiser, and hand-made channels carry them.
-- **Live, read-only:** the six reads parse, and every linked id in one list exists in the other. A failure names the
+- **Live, read-only:** the six reads parse, every linked id in one list exists in the other, and
+  each location has the channels that the channel list puts there. A failure names the
   view and the error's type only.
 
 ### 5.10 Documentation
@@ -259,7 +284,7 @@ Approach B (Clean Architecture), as ADR-0005; no deviation.
 | UseCases | `lib/use_cases/` | `ListDevices`, `ListLocations`, `ListClientApps`, `ListAccessIds`, `ListNotifications`, `ReadAccountDetails`, `LoadTheme`, `SaveTheme`; `ApplyLiveValues` keeps the signal |
 | Entry / adapters | `lib/entry/adapters/`, `web/` | `SuplaCloudRestClient.management`; `SecureSettingsStore`, `WebSettingsStore` |
 | Entry / flutter | `lib/entry/flutter/management/`, `settings/`, `about/`, `home/`, `ui/` | `ManageScreen`, `ManageListController`, `ManageListScreen`, `ManageDetailScreen`, `manage_views.dart`; `ThemeController`, `SettingsScreen`; `AboutScreen`; fifth destination; signal on `ChannelCard` |
-| Entry / config | `lib/entry/config/`, `lib/main.dart`, `lib/main_web.dart` | wiring, `version.dart` |
+| Entry / config | `lib/entry/config/`, `lib/main.dart`, `lib/main_web.dart` | wiring |
 
 Outside the app: `packages/supla_fake_cloud`. `apps/proxy` is unchanged; it forwards these GETs already.
 
@@ -283,11 +308,11 @@ Outside the app: `packages/supla_fake_cloud`. `apps/proxy` is unchanged; it forw
 
 | Level | What |
 | --- | --- |
-| Unit | Use cases: sorting, `LoadTheme` falls back to `system`. `ManageListController`: 60 s cadence, initial items, banner keeps items, sign-out on refusal, nothing after dispose. `ThemeController`. `ApplyLiveValues` keeps the signal. `appVersion` equals `pubspec.yaml` |
-| Adapter (`MockClient`) | Exact path and `include` of each request, and none contains `password`; missing, wrong and hostile field values; dropped entries; IP and date rules; signal keys and ranges, also from `channels/states`; 401, 403, 500 and a bad body |
+| Unit | Use cases: sorting, `LoadTheme` falls back to `system`. `ManageListController`: 60 s cadence, initial items, banner keeps items, sign-out on refusal, nothing after dispose. `ThemeController`. `ApplyLiveValues` keeps the signal |
+| Adapter (`MockClient`) | Exact path and `include` of each request, and none contains `password`; missing, wrong and hostile field values; dropped entries; a location's inherited channels; IP and date rules; signal keys and ranges, also from `channels/states`; 401, 403, 500 and a bad body |
 | Integration (fake cloud, `test()`) | The six reads; links resolve across lists; a token without a scope is refused |
 | Fake cloud package | Routes, scopes, unknown `include`, `password` refused, sanitiser keeps the signal keys |
-| Widget | The tab's rows and navigation, polls stopped while it is shown; list, empty list, banner, refresh and pull; detail rows, missing values, item gone, link to another detail and back; card signal online, offline and absent; settings change the theme at once; a failed save; about page and licences; wide layout |
+| Widget | The tab's rows and navigation, polls stopped while it is shown; list, empty list, banner, refresh and pull; detail rows, missing values, item gone, link to another detail and back; card signal online, offline and absent, read once by a screen reader; device signal hidden when not connected; a linked detail whose first load fails; settings change the theme at once; a failed save; about page and licences; wide layout |
 | Accessibility | The tab, a list, a detail and settings, light and dark; five labels fit at 320 dp and large text |
 | Golden | Manage tab; device list and detail; access identifier detail; account; settings; about; cards with a signal. Existing home images change by the fifth destination; card images without a signal do not |
 | Web (`just check-web`) | The build compiles; `WebSettingsStore` over the browser's storage |
@@ -314,11 +339,19 @@ None. Settled with the engineer on 2026-12-23: the choices in §4.
   tracker compares requested fields only, so confirmation does not change.
 - **The theme can differ from the system's.** Before: the app always followed the system. Now: it does until the user
   chooses otherwise. The Android launch screen still follows the system, so the first frame can differ.
+- **One more value is stored, and it outlives the session.** Before: only the install id outlived sign-out, and on the
+  web the tab. Now: the theme choice does too, in secure storage on the phone and in `localStorage` in the browser. It
+  is not secret. Relied on by the web build's rule that nothing else is kept. Uninstalling the app or clearing the
+  site's data removes it.
 - **The first screen waits for the theme to load.** Before: only for the saved token. The extra read is local, and a
   failure falls back to the system theme.
-- **More requests while a management view is open.** One GET per minute per open view, instead of the hidden tab's six
-  per minute.
+- **More requests while a management view is open.** One GET per minute per open view, or two for Locations. The tabs'
+  own polls (one to six per minute) stop meanwhile.
 - **The fake cloud answers six more routes.** Before: 404.
+- **Fixtures carry signal values.** Before: the sanitiser kept two `extendedState` keys. Now: five. Relied on by the
+  sanitiser's test "limits extendedState and clears userIconId" and by tests that read the channel fixtures.
+  Consequence: they change, and the next `just record-fixtures` keeps the account's real signal values, which identify
+  nothing.
 - **`just live` reads six more routes.** It needs the fourteen-scope token, as since management-token. It still
   changes nothing.
 
@@ -326,7 +359,6 @@ None. Settled with the engineer on 2026-12-23: the choices in §4.
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/cloud-schedules.md | 5.3 Navigation and polling | "`HomeScreen` gains a fourth tab, Schedules (`Icons.schedule`), after Scenes" | stale | A fifth tab, Manage, follows Schedules; it has no poll of its own (management-read-views §5.4) |
 | docs/sdd/design/cloud-schedules.md | 8 Testing approach | Widget and Golden rows: "`HomeScreen` four tabs"; "the `HomeScreen` goldens with four tabs" | stale | Five tabs |
 | docs/sdd/design/cloud-schedules.md | 10 Behaviour changes | "The signed-in home has four tabs." | stale | It has five; the fifth is Manage |
 | docs/sdd/design/scenes-groups-schedules.md | 2 (G3), 5.3, 9 and 10, notes | Notes: the home has four tabs, Channels, Groups, Scenes and Schedules | stale | Five tabs, with Manage last (management-read-views §5.4) |
@@ -335,14 +367,25 @@ None. Settled with the engineer on 2026-12-23: the choices in §4.
 | docs/sdd/design/ux-refresh.md | 5.1 Theme | "`OstojaApp` sets `theme`, `darkTheme` and `themeMode: ThemeMode.system`." | stale | `themeMode` comes from the user's stored choice, by default `system` |
 | docs/sdd/design/ux-refresh.md | 10 Behaviour changes, Theme and dark mode | "follows the system light/dark setting" | stale | By default; the user can choose light or dark |
 | docs/sdd/design/ux-refresh.md | 5.3 Home screen | "the icon (…) and the battery level when present" | stale | Also the signal strength of an online channel that has one (management-read-views §5.6) |
+| docs/sdd/design/ux-refresh.md | 5.3 Home screen; 8 Testing approach, Widget row | "Each card's `Semantics` label is the caption, a comma, and today's tile value line" | stale | The label then ends with the signal, when the card shows one (management-read-views §5.6) |
+| docs/sdd/design/thermostat-refinements.md | 5.3 | The label is "the caption, a comma, the tile value line, then ", heating" or ", cooling"" | stale | The signal follows that, when the card shows one |
+| docs/sdd/design/sensors-meters-icons.md | 5.1, Parsing rules | "This is the one exception to the wrong-type rule above" (`batteryLevel`) | stale | The signal keys of `extendedState` are read the same way (management-read-views §5.3) |
+| docs/sdd/design/thermostat-modes.md | 10 Behaviour changes | "the battery level stays the exception: an odd value gives null" | stale | So does the signal |
+| docs/sdd/design/live-updates.md | 5.2 Use cases, and 5.4 Covered kinds, column "Kept from REST" | `ApplyLiveValues` "keeps `batteryLevel` and any field §5.4 marks as REST-kept" | stale | It also keeps `signalStrength`, for every covered kind |
+| docs/sdd/design/mobile-app-foundation.md | 5.3 Flows, Poll, note | "each tab of the home screen has its own `PollController`" | stale | Every tab but Manage, whose screens each have one that runs every 60 s (management-read-views §5.4, §5.5) |
+| docs/sdd/design/scenes-groups-schedules.md | 5.3 Navigation and polling | "Each tab's controller has its own `PollController`" | stale | Every tab but Manage |
+| docs/sdd/plan/scenes-groups-schedules.md | Summary, note | "the home has four tabs, with Schedules" | stale | Five tabs, with Manage |
+| docs/sdd/design/web-build.md | 2 Goals and non-goals, G3 | "The only thing kept longer is the install id, which is not secret." | contradiction | The theme choice is kept longer too, also not secret (management-read-views §5.7) |
+| docs/sdd/threats/web-build.md | Introduction | "local storage (the install id)" | stale | Local storage also holds the theme choice |
+| docs/sdd/design/web-build.md | 8 Testing approach, Same origin | "go through the four tabs" | stale | Five tabs |
 | docs/sdd/design/sensors-meters-icons.md | 5.5 Fixtures, fake cloud and live checks | "`extendedState` limited to `batteryLevel` and `batteryPowered`" | stale | The sanitiser also keeps `wifiSignalStrength`, `wifiRSSI` and `bridgeNodeSignalStrength` |
+| docs/adr/0007-channel-state-sealed-per-kind.md | Decision | "Fields common to all kinds (today `batteryLevel`) live on the base class." | stale | `signalStrength` is there too (ADR, not annotated) |
 | docs/adr/0010-ostoja-ui-kit-and-theme.md | Decision | "`theme.dart` (light and dark `ThemeData` from one seed colour, `ThemeMode.system`)" | stale | The mode is the user's choice, by default the system's (ADR, not annotated) |
 
 ## 12. Assumptions
 
 - The six answers have the fields and nesting that the source shows. Read, not run; the live test checks it once the
   engineer has a fourteen-scope token.
-- Weekday 1 in `activeHours` is Monday.
 - The account's devices store the Wi-Fi signal under the keys that Supla's web page reads. If none does, the app shows
   no signal and nothing else changes.
 - `iodevices` with `channels` and `state` answers within the client's 10 s timeout for the account's size; today's
