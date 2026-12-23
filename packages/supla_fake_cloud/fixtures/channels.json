@@ -2192,7 +2192,11 @@
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "on": false
+      "on": false,
+      "extendedState": {
+        "wifiSignalStrength": 70,
+        "wifiRSSI": -62
+      }
     }
   },
   {
@@ -2439,7 +2443,8 @@
       "hi": false,
       "extendedState": {
         "batteryLevel": 80,
-        "batteryPowered": true
+        "batteryPowered": true,
+        "bridgeNodeSignalStrength": 55
       }
     }
   },
@@ -2744,7 +2749,11 @@
     "state": {
       "connected": true,
       "connectedCode": "CONNECTED",
-      "on": false
+      "on": false,
+      "extendedState": {
+        "wifiSignalStrength": 70,
+        "wifiRSSI": -62
+      }
     }
   },
   {

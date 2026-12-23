@@ -23,6 +23,7 @@ import 'package:ostoja_mobile/domain/repositories/channel_repository.dart';
 import 'package:ostoja_mobile/domain/repositories/password_sign_in.dart';
 import 'package:ostoja_mobile/domain/entities/live_event.dart';
 import 'package:ostoja_mobile/domain/entities/live_identity.dart';
+import 'package:ostoja_mobile/domain/entities/theme_choice.dart';
 import 'package:ostoja_mobile/domain/entities/user_icon.dart';
 import 'package:ostoja_mobile/domain/repositories/user_icon_repository.dart';
 import 'package:ostoja_mobile/domain/entities/history.dart';
@@ -32,6 +33,19 @@ import 'package:ostoja_mobile/entry/adapters/web/no_live_identity_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/settings_screen.dart';
+import 'package:ostoja_mobile/domain/entities/access_id.dart';
+import 'package:ostoja_mobile/domain/entities/account_details.dart';
+import 'package:ostoja_mobile/domain/entities/client_app.dart';
+import 'package:ostoja_mobile/domain/entities/cloud_notification.dart';
+import 'package:ostoja_mobile/domain/entities/device.dart';
+import 'package:ostoja_mobile/domain/entities/linked_item.dart';
+import 'package:ostoja_mobile/domain/entities/managed_location.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart'
     show requiredScopes;
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
@@ -42,8 +56,10 @@ import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_cloud_schedule_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_live.dart';
+import '../unit/use_cases/fake_management_repository.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
+import '../unit/use_cases/fake_settings_store.dart';
 import '../support/channel_actions.dart';
 
 class MemoryStore implements AccessTokenStore {
@@ -98,6 +114,17 @@ class _CountingGroups extends FakeChannelGroupRepository {
   Future<List<ChannelGroup>> listGroups() {
     lists++;
     return super.listGroups();
+  }
+}
+
+/// Holds the theme read until [gate] completes.
+class _GatedThemeStore extends FakeSettingsStore {
+  final gate = Completer<void>();
+
+  @override
+  Future<ThemeChoice?> loadTheme() async {
+    await gate.future;
+    return super.loadTheme();
   }
 }
 
@@ -233,6 +260,8 @@ void main() {
   late List<FakeHistoryStore> histories;
   late FakeLiveIdentityStore liveStore;
   late FakeLiveChannelSource liveSource;
+  late FakeSettingsStore settings;
+  late FakeManagementRepository management;
 
   setUp(() {
     store = MemoryStore();
@@ -245,6 +274,8 @@ void main() {
     histories = [];
     liveStore = FakeLiveIdentityStore();
     liveSource = FakeLiveChannelSource();
+    settings = FakeSettingsStore();
+    management = FakeManagementRepository();
   });
 
   Future<void> pump(
@@ -255,6 +286,7 @@ void main() {
     await tester.pumpWidget(
       OstojaApp(
         store: store,
+        settingsStore: settings,
         liveIdentityStore: liveStore,
         liveRegistrationFactory: live ? FakeLiveRegistration.new : null,
         liveSourceFactory: live ? () => liveSource : null,
@@ -282,6 +314,7 @@ void main() {
             scenes: scenes,
             groups: groups,
             cloudSchedules: schedules,
+            management: management,
             close: () => closed.add(a),
           );
         },
@@ -297,6 +330,11 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  Brightness shownBrightness(WidgetTester tester, Finder on) =>
+      Theme.of(tester.element(on)).brightness;
+
+  final emailField = find.widgetWithText(TextField, 'E-mail');
 
   Future<void> signIn(WidgetTester tester, [CloudAccount? who]) async {
     final toToken = find.text('Sign in with an access token instead');
@@ -353,6 +391,7 @@ void main() {
     OstojaApp build({bool registration = false, bool source = false}) =>
         OstojaApp(
           store: MemoryStore(),
+          settingsStore: FakeSettingsStore(),
           liveIdentityStore: NoLiveIdentityStore(),
           liveRegistrationFactory: registration
               ? FakeLiveRegistration.new
@@ -381,6 +420,73 @@ void main() {
       built.close();
     },
   );
+
+  appTest('a stored dark choice darkens the sign-in screen', (tester) async {
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+  });
+
+  appTest('a stored dark choice darkens the home screen', (tester) async {
+    store.account = account;
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    expect(shownBrightness(tester, find.byType(HomeScreen)), Brightness.dark);
+  });
+
+  for (final signedIn in [false, true]) {
+    final screen = signedIn ? 'home' : 'sign-in';
+    appTest('the $screen screen waits for the stored theme', (tester) async {
+      final gated = _GatedThemeStore()..theme = ThemeChoice.dark;
+      settings = gated;
+      if (signedIn) store.account = account;
+      final first = signedIn ? find.byType(HomeScreen) : emailField;
+      await pump(tester);
+      expect(emailField, findsNothing);
+      expect(find.byType(HomeScreen), findsNothing);
+      gated.gate.complete();
+      for (var frame = 0; frame < 5 && first.evaluate().isEmpty; frame++) {
+        await tester.pump();
+      }
+      expect(shownBrightness(tester, first), Brightness.dark);
+    });
+  }
+
+  appTest('a later theme change cross-fades', (tester) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pump(tester);
+    Color surface() => Theme.of(tester.element(emailField)).colorScheme.surface;
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pump();
+    await tester.pump(kThemeAnimationDuration ~/ 2);
+    expect(surface(), isNot(ostojaTheme(Brightness.light).colorScheme.surface));
+    expect(surface(), isNot(ostojaTheme(Brightness.dark).colorScheme.surface));
+  });
+
+  appTest('without a stored choice the app follows the system', (tester) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.light);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+  });
+
+  appTest('a theme store that throws does not stop the start', (tester) async {
+    settings.error = StateError('no storage');
+    await pump(tester);
+    expect(shownBrightness(tester, emailField), Brightness.light);
+  });
+
+  appTest('the theme choice survives sign-out', (tester) async {
+    store.account = account;
+    settings.theme = ThemeChoice.dark;
+    await pump(tester);
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(shownBrightness(tester, emailField), Brightness.dark);
+    expect(settings.theme, ThemeChoice.dark);
+  });
 
   appTest('empty store opens sign-in', (tester) async {
     await pump(tester);
@@ -487,11 +593,17 @@ void main() {
     expect(find.byType(LightScreen), findsOneWidget);
   });
 
-  appTest('the bar shows the four tabs, Channels first', (tester) async {
+  appTest('the bar shows the five tabs, Channels first', (tester) async {
     store.account = account;
     await pump(tester);
     final bar = find.byType(NavigationBar);
-    for (final label in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
+    for (final label in [
+      'Channels',
+      'Groups',
+      'Scenes',
+      'Schedules',
+      'Manage',
+    ]) {
       expect(
         find.descendant(of: bar, matching: find.text(label)),
         findsOneWidget,
@@ -499,7 +611,7 @@ void main() {
     }
     expect(find.text('Lamp'), findsOneWidget);
     expect(find.byTooltip('Sign out'), findsOneWidget);
-    for (final tab in ['Groups', 'Scenes', 'Schedules']) {
+    for (final tab in ['Groups', 'Scenes', 'Schedules', 'Manage']) {
       await tester.tap(find.descendant(of: bar, matching: find.text(tab)));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Sign out'), findsOneWidget);
@@ -508,6 +620,214 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  Future<void> openManage(WidgetTester tester) async {
+    store.account = account;
+    await pump(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Manage'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openRow(WidgetTester tester, String title) async {
+    await tester.tap(find.widgetWithText(ListTile, title));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
+  Finder titled(String title) =>
+      find.descendant(of: find.byType(AppBar), matching: find.text(title));
+
+  /// [text] on the detail of a [T]; one that found no item shows none of it.
+  Finder onDetail<T>(String text) => find.descendant(
+    of: find.byType(ManageDetailScreen<T>),
+    matching: find.text(text),
+  );
+
+  void linkedItems() {
+    management.devices = const [
+      Device(
+        id: 1,
+        enabled: true,
+        name: 'Boiler box',
+        location: LinkedItem(id: 2, caption: 'Cellar'),
+      ),
+    ];
+    management.locations = const [
+      ManagedLocation(
+        id: 2,
+        enabled: true,
+        caption: 'Cellar',
+        devices: [LinkedItem(id: 1, caption: 'Boiler box')],
+        accessIds: [LinkedItem(id: 3, caption: 'Family')],
+      ),
+    ];
+    management.accessIds = const [
+      AccessId(
+        id: 3,
+        enabled: true,
+        caption: 'Family',
+        clientApps: [LinkedItem(id: 4, caption: 'Kitchen tablet')],
+      ),
+    ];
+    management.clientApps = const [
+      ClientApp(id: 4, enabled: true, name: 'Kitchen tablet'),
+    ];
+  }
+
+  appTest('a device and its location open, and back goes through each', (
+    tester,
+  ) async {
+    linkedItems();
+    await openManage(tester);
+    await openRow(tester, 'Devices');
+    expect(titled('Devices'), findsOneWidget);
+    await openRow(tester, 'Boiler box');
+    expect(onDetail<Device>('Boiler box'), findsOneWidget);
+    await openRow(tester, 'Cellar');
+    expect(onDetail<ManagedLocation>('Cellar'), findsOneWidget);
+    await back(tester);
+    expect(find.byType(ManageDetailScreen<Device>), findsOneWidget);
+    await back(tester);
+    expect(find.byType(ManageListScreen<Device>), findsOneWidget);
+    await back(tester);
+    expect(find.byType(ManageScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  appTest('links open the detail of each kind', (tester) async {
+    linkedItems();
+    await openManage(tester);
+    await openRow(tester, 'Locations');
+    await openRow(tester, 'Cellar');
+    expect(onDetail<ManagedLocation>('Cellar'), findsOneWidget);
+    await openRow(tester, 'Family');
+    expect(onDetail<AccessId>('Family'), findsOneWidget);
+    await openRow(tester, 'Kitchen tablet');
+    expect(onDetail<ClientApp>('Kitchen tablet'), findsOneWidget);
+    await back(tester);
+    await back(tester);
+    await openRow(tester, 'Boiler box');
+    expect(onDetail<Device>('Boiler box'), findsOneWidget);
+  });
+
+  appTest('each row of the tab opens its screen', (tester) async {
+    management.notifications = const [
+      CloudNotification(id: 5, title: 'Leak', body: 'Water in the cellar'),
+    ];
+    management.account = const AccountDetails(email: 'owner@example.test');
+    await openManage(tester);
+    for (final (title, screen) in [
+      ('Devices', ManageListScreen<Device>),
+      ('Locations', ManageListScreen<ManagedLocation>),
+      ('Client apps', ManageListScreen<ClientApp>),
+      ('Access identifiers', ManageListScreen<AccessId>),
+      ('Notifications', ManageListScreen<CloudNotification>),
+      ('Account', ManageDetailScreen<AccountDetails>),
+      ('Settings', SettingsScreen),
+      ('About', AboutScreen),
+    ]) {
+      await openRow(tester, title);
+      expect(find.byType(screen), findsOneWidget, reason: title);
+      expect(titled(title), findsOneWidget);
+      if (title == 'Account') {
+        expect(onDetail<AccountDetails>('owner@example.test'), findsOneWidget);
+      }
+      if (title == 'Notifications') {
+        await openRow(tester, 'Leak');
+        expect(
+          find.byType(ManageDetailScreen<CloudNotification>),
+          findsOneWidget,
+        );
+        await back(tester);
+      }
+      await back(tester);
+      expect(find.byType(ManageScreen), findsOneWidget);
+    }
+  });
+
+  appTest('Settings changes the theme of the app', (tester) async {
+    await openManage(tester);
+    await openRow(tester, 'Settings');
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(settings.theme, ThemeChoice.dark);
+    expect(
+      shownBrightness(tester, find.byType(SettingsScreen)),
+      Brightness.dark,
+    );
+  });
+
+  appTest('nothing is requested before a view is opened', (tester) async {
+    await openManage(tester);
+    await tester.pump(const Duration(minutes: 2));
+    expect(management.calls, 0);
+    await openRow(tester, 'Devices');
+    expect(management.calls, 1);
+  });
+
+  appTest('only the top management screen loads', (tester) async {
+    linkedItems();
+    await openManage(tester);
+    await openRow(tester, 'Devices');
+    await openRow(tester, 'Boiler box');
+    await openRow(tester, 'Cellar');
+
+    // Every screen loads each 60 s, so one more call is one screen polling.
+    Future<int> callsInAMinute() async {
+      final before = management.calls;
+      await tester.pump(const Duration(seconds: 61));
+      return management.calls - before;
+    }
+
+    expect(await callsInAMinute(), 1);
+    await back(tester);
+    expect(await callsInAMinute(), 1);
+    await back(tester);
+    expect(await callsInAMinute(), 1);
+  });
+
+  appTest('a refusal on a view ends at sign-in, with no Manage route left', (
+    tester,
+  ) async {
+    linkedItems();
+    await openManage(tester);
+    await openRow(tester, 'Devices');
+    await openRow(tester, 'Boiler box');
+    management.error = const Unauthorized('token revoked');
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(emailField, findsOneWidget);
+    expect(find.text('token revoked'), findsOneWidget);
+    expect(store.account, isNull);
+    for (final screen in [
+      HomeScreen,
+      ManageScreen,
+      ManageListScreen<Device>,
+      ManageDetailScreen<Device>,
+    ]) {
+      expect(find.byType(screen, skipOffstage: false), findsNothing);
+    }
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
+  });
+
+  appTest('Sign out on the Manage tab ends at sign-in', (tester) async {
+    await openManage(tester);
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(emailField, findsOneWidget);
+    expect(store.account, isNull);
+    expect(closed, [account]);
   });
 
   appTest('only the shown tab polls', (tester) async {

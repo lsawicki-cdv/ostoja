@@ -157,7 +157,8 @@ need no token.
    - **Account:** Read (`account_r`)
 
    Fourteen scopes in all. The live suite only reads scenes, groups and schedules; it never runs a scene, sends a group
-   action or turns a schedule on or off. An older token, with ten scopes or fewer, must be regenerated; the live
+   action or turns a schedule on or off. It also reads devices, locations, client apps, access identifiers,
+   notifications and the account, with their IP addresses and the e-mail, and prints none of them. An older token, with ten scopes or fewer, must be regenerated; the live
    `token-info` test fails until then.
 
    Leave everything else unticked, in particular Offline access and MQTT Broker.

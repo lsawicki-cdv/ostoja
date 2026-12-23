@@ -32,6 +32,9 @@ class CloudState {
   late List<Map<String, dynamic>> groups;
   late List<Map<String, dynamic>> schedules;
 
+  // `management.json`; empty without the file.
+  late Map<String, dynamic> _management;
+
   // When each running scene ends, on the server's clock.
   final Map<int, DateTime> _sceneEnds = {};
 
@@ -87,6 +90,9 @@ class CloudState {
     scenes = _loadList('scenes.json');
     groups = _loadList('channel_groups.json');
     schedules = _loadList('schedules.json');
+    _management = File('$_dir/management.json').existsSync()
+        ? _load('management.json') as Map<String, dynamic>
+        : {};
     final now = DateTime.now();
     for (final s in scenes) {
       final ms = s['_runningMs'] as int?;
@@ -300,6 +306,177 @@ class CloudState {
     }
     return scheduleView(id, include: false);
   }
+
+  List<Map<String, dynamic>> _managed(String key) =>
+      (_management[key] as List? ?? []).cast<Map<String, dynamic>>();
+
+  static Map<String, dynamic> _without(Map<String, dynamic> map, String key) =>
+      {...map}..remove(key);
+
+  // Devices with their location's id; built from the channels' ids, so that
+  // details of ids a new recording renumbered are left out.
+  List<Map<String, dynamic>> _devices() {
+    if (_management.isEmpty) return [];
+    final details = {for (final d in _managed('devices')) d['id']: d};
+    final locationIds = {for (final c in channels) c['locationId']};
+    final first = <Object?, Object?>{};
+    for (final c in channels) {
+      first.putIfAbsent(c['iodeviceId'], () => c['locationId']);
+    }
+    return [
+      for (final MapEntry(key: id, value: fallback) in first.entries)
+        {
+          'id': id,
+          ..._management['deviceDefaults'] as Map<String, dynamic>,
+          ...?details[id],
+          'locationId': locationIds.contains(details[id]?['locationId'])
+              ? details[id]!['locationId']
+              : fallback,
+        },
+    ];
+  }
+
+  List<Map<String, dynamic>> _locations() {
+    if (_management.isEmpty) return [];
+    final details = {for (final l in _managed('locations')) l['id']: l};
+    final captions = {
+      for (final c in channels)
+        c['locationId']: (c['location'] as Map?)?['caption'],
+    };
+    return [
+      for (final MapEntry(key: id, value: caption) in captions.entries)
+        {'id': id, 'caption': caption, 'enabled': true, ...?details[id]},
+    ];
+  }
+
+  Map<String, dynamic> _linkedChannel(
+    Map<String, dynamic> c, {
+    bool state = false,
+  }) => {
+    for (final k in ['id', 'caption', 'iodeviceId', 'locationId', 'functionId'])
+      k: c[k],
+    if (state && states[c['id']] != null) 'state': states[c['id']]!['state'],
+  };
+
+  Map<String, dynamic> _linkedLocation(Map<String, dynamic> l) =>
+      _without(l, 'accessIds');
+
+  Map<String, dynamic> _linkedClientApp(Map<String, dynamic> app) =>
+      _without(app, 'connected');
+
+  Map<String, dynamic> _linkedAccessId(Map<String, dynamic> a) =>
+      _without(a, 'activeNow');
+
+  bool _deviceConnected(Object? id) =>
+      devices.any((d) => d['id'] == id && d['connected'] == true);
+
+  List<Map<String, dynamic>> devicesView(Set<String> include) {
+    final locations = _locations();
+    return [
+      for (final d in _devices())
+        {
+          ...d,
+          if (include.contains('location'))
+            'location': _linkedLocation(
+              locations.firstWhere((l) => l['id'] == d['locationId']),
+            ),
+          if (include.contains('channels'))
+            'channels': [
+              for (final c in channels)
+                if (c['iodeviceId'] == d['id'])
+                  _linkedChannel(c, state: include.contains('state')),
+            ],
+          // A device that never connected is not connected now.
+          if (include.contains('connected'))
+            'connected':
+                d['lastConnected'] != null && _deviceConnected(d['id']),
+        },
+    ];
+  }
+
+  /// As the cloud, `channels` holds only those not in their device's location.
+  List<Map<String, dynamic>> locationsView(Set<String> include) {
+    final devices = _devices();
+    final own = {for (final d in devices) d['id']: d['locationId']};
+    return [
+      for (final l in _locations())
+        {
+          ..._linkedLocation(l),
+          if (include.contains('iodevices'))
+            'ioDevices': [
+              for (final d in devices)
+                if (d['locationId'] == l['id']) d,
+            ],
+          if (include.contains('channels'))
+            'channels': [
+              for (final c in channels)
+                if (c['locationId'] == l['id'] &&
+                    own[c['iodeviceId']] != l['id'])
+                  _linkedChannel(c),
+            ],
+          if (include.contains('accessids'))
+            'accessIds': [
+              for (final a in _managed('accessIds'))
+                if ((l['accessIds'] as List? ?? []).contains(a['id']))
+                  _linkedAccessId(a),
+            ],
+        },
+    ];
+  }
+
+  List<Map<String, dynamic>> clientAppsView(Set<String> include) => [
+    for (final app in _managed('clientApps'))
+      {
+        ..._linkedClientApp(app),
+        if (include.contains('accessId'))
+          'accessId': _managed('accessIds')
+              .where((a) => a['id'] == app['accessIdId'])
+              .map(_linkedAccessId)
+              .firstOrNull,
+        if (include.contains('connected')) 'connected': app['connected'],
+      },
+  ];
+
+  List<Map<String, dynamic>> accessIdsView(Set<String> include) => [
+    for (final a in _managed('accessIds'))
+      {
+        ..._linkedAccessId(a),
+        if (include.contains('locations'))
+          'locations': [
+            for (final l in _locations())
+              if ((l['accessIds'] as List? ?? []).contains(a['id']))
+                _linkedLocation(l),
+          ],
+        if (include.contains('clientApps'))
+          'clientApps': [
+            for (final app in _managed('clientApps'))
+              if (app['accessIdId'] == a['id']) _linkedClientApp(app),
+          ],
+        if (include.contains('activeNow')) 'activeNow': a['activeNow'],
+      },
+  ];
+
+  /// As the cloud, only notifications with a recipient.
+  List<Map<String, dynamic>> notificationsView(Set<String> include) {
+    final accessIds = _managed('accessIds');
+    return [
+      for (final n in _managed('notifications'))
+        if (accessIds.any((a) => (n['accessIds'] as List).contains(a['id'])))
+          {
+            ..._without(n, 'accessIds'),
+            if (include.contains('accessIds'))
+              'accessIds': [
+                for (final a in accessIds)
+                  if ((n['accessIds'] as List).contains(a['id']))
+                    _linkedAccessId(a),
+              ],
+          },
+    ];
+  }
+
+  /// The account; throws [Rejected] without the fixture.
+  Map<String, dynamic> account() =>
+      _management['account'] as Map<String, dynamic>? ?? (throw Rejected(404));
 
   /// The icons named in [ids]; unknown ids are left out.
   List<Map<String, dynamic>> iconsFor(Set<int> ids, {required bool images}) => [

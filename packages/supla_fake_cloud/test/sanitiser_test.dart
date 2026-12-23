@@ -388,6 +388,25 @@ void main() {
       expect(withIcon.single['userIconId'], 1);
     });
 
+    test('the switch has a Wi-Fi signal, the door sensor a bridge one', () {
+      Map<Object?, Object?> extended(Map<String, Object?> c) =>
+          (c['state']! as Map)['extendedState'] as Map? ?? const {};
+      final wifi = made.where(
+        (c) => extended(c).containsKey('wifiSignalStrength'),
+      );
+      // The switch and the user-icon switch come from the same entry.
+      expect(wifi.map((c) => c['functionId']), [130, 130]);
+      for (final c in wifi) {
+        expect(extended(c), {'wifiSignalStrength': 70, 'wifiRSSI': -62});
+      }
+      final bridged = made.where(
+        (c) => extended(c).containsKey('bridgeNodeSignalStrength'),
+      );
+      expect(bridged.map((c) => c['functionId']), [100]);
+      expect(extended(bridged.single)['bridgeNodeSignalStrength'], 55);
+      expect(extended(bridged.single), isNot(contains('wifiRSSI')));
+    });
+
     test('add the seven covers after the user-icon switch', () {
       final covers = made.sublist(made.length - 21, made.length - 14);
       expect(made[made.length - 22]['userIconId'], 1);
@@ -1052,6 +1071,21 @@ void main() {
       });
       expect(c.containsKey('userIconId'), isTrue);
       expect(c['userIconId'], isNull);
+
+      Object? extendedState(Map<String, Object?> raw) =>
+          (sanitised({'extendedState': raw})['state']! as Map)['extendedState'];
+      const signal = {
+        'wifiSignalStrength': 70,
+        'wifiRSSI': -62,
+        'bridgeNodeSignalStrength': 55,
+      };
+      expect(
+        extendedState({...signal, 'mac': 'AA:BB:CC:DD:EE:FF', 'ipv4': 12345}),
+        signal,
+      );
+      for (final other in <Object?>['70', 70.5, true, null, <Object?>[]]) {
+        expect(extendedState({for (final k in signal.keys) k: other}), isNull);
+      }
     });
 
     test('replaces meter numbers, keeps keys, zeros and support', () {

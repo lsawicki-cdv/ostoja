@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/personal_token.dart';
@@ -6,6 +10,7 @@ import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
 import 'package:ostoja_mobile/entry/flutter/poll_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
 import '../unit/use_cases/fake_password_sign_in.dart';
 
@@ -37,15 +42,21 @@ void main() {
     );
   });
 
-  Future<void> pump(WidgetTester tester, {Widget? channels}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Widget? channels,
+    ThemeData? theme,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         home: HomeScreen(
           management: lock,
           channels: channels ?? const Text('channel tab'),
           groups: const Text('group tab'),
           scenes: const Text('scene tab'),
           schedules: const Text('schedule tab'),
+          manage: const Text('manage tab'),
           channelsPoll: polls[0],
           groupsPoll: polls[1],
           scenesPoll: polls[2],
@@ -65,11 +76,17 @@ void main() {
     lock.dispose();
   }
 
-  testWidgets('shows Channels first, with the four destinations', (
+  testWidgets('shows Channels first, with the five destinations', (
     tester,
   ) async {
     await pump(tester);
-    for (final label in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
+    for (final label in [
+      'Channels',
+      'Groups',
+      'Scenes',
+      'Schedules',
+      'Manage',
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('channel tab'), findsOneWidget);
@@ -110,6 +127,30 @@ void main() {
     await finish(tester);
   });
 
+  for (final width in [wideWindow - 1, wideWindow]) {
+    testWidgets('no poll runs while Manage is shown, at $width dp', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+      await tester.tap(find.text('Groups'));
+      await tester.pump();
+      await tester.tap(find.text('Manage'));
+      await tester.pump();
+      expect(find.text('manage tab'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 2));
+      expect(rounds, [1, 1, 0, 0]);
+      await tester.tap(find.text('Groups'));
+      await tester.pump();
+      expect(rounds, [1, 2, 0, 0]);
+      await tester.pump(const Duration(seconds: 10));
+      expect(rounds, [1, 3, 0, 0]);
+      await finish(tester);
+    });
+  }
+
   Future<void> pumpAt(
     WidgetTester tester,
     double width, {
@@ -128,7 +169,7 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('840 dp shows the rail with four destinations, no bar', (
+  testWidgets('840 dp shows the rail with five destinations, no bar', (
     tester,
   ) async {
     await pumpAt(tester, wideWindow);
@@ -136,7 +177,7 @@ void main() {
     final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
     expect(
       [for (final d in rail.destinations) (d.label as Text).data],
-      ['Channels', 'Groups', 'Scenes', 'Schedules'],
+      ['Channels', 'Groups', 'Scenes', 'Schedules', 'Manage'],
     );
     await finish(tester);
   });
@@ -188,6 +229,17 @@ void main() {
     final tabs = tester.getRect(find.byType(IndexedStack));
     expect(tester.getRect(banner).top, greaterThanOrEqualTo(tabs.bottom));
     expect(tester.getRect(lockButton).top, greaterThanOrEqualTo(tabs.bottom));
+    await finish(tester);
+  });
+
+  testWidgets('the banner shows over the Manage tab too', (tester) async {
+    await pump(tester);
+    await unlock(tester);
+    await tester.tap(find.text('Manage'));
+    await tester.pump();
+    expect(find.text('manage tab'), findsOneWidget);
+    expect(banner, findsOneWidget);
+    expect(lockButton, findsOneWidget);
     await finish(tester);
   });
 
@@ -348,4 +400,117 @@ void main() {
       await finish(tester);
     });
   }
+
+  // Last: the loaded font stays for the rest of the file.
+  group('with Roboto', () {
+    // The test font is about twice as wide as Roboto.
+    setUpAll(() async {
+      final loader = FontLoader('Roboto');
+      for (final weight in ['Regular', 'Medium', 'Bold']) {
+        final font = File('assets/fonts/Roboto-$weight.ttf').readAsBytesSync();
+        loader.addFont(Future.value(ByteData.sublistView(font)));
+      }
+      await loader.load();
+    });
+
+    // The width, the system's text scale and the one the labels get.
+    for (final (width, scale, drawn) in [
+      (320.0, 1.0, 1.0),
+      (320.0, 2.0, 1.0),
+      (360.0, 2.0, 1.125),
+      (416.0, 2.0, 1.3),
+    ]) {
+      testWidgets('each takes one line at $width dp, text scale $scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ostojaTheme(Brightness.light),
+            home: HomeScreen(
+              management: lock,
+              channels: const SizedBox(),
+              groups: const SizedBox(),
+              scenes: const SizedBox(),
+              schedules: const SizedBox(),
+              manage: const SizedBox(),
+              channelsPoll: polls[0],
+              groupsPoll: polls[1],
+              scenesPoll: polls[2],
+              schedulesPoll: polls[3],
+            ),
+          ),
+        );
+        for (final label in [
+          'Channels',
+          'Groups',
+          'Scenes',
+          'Schedules',
+          'Manage',
+        ]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(label),
+          );
+          final lines = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: label.length),
+          );
+          expect(
+            {for (final box in lines) box.top},
+            hasLength(1),
+            reason: label,
+          );
+          expect(
+            paragraph.textScaler.scale(10),
+            moreOrLessEquals(10 * drawn),
+            reason: label,
+          );
+        }
+        await finish(tester);
+      });
+    }
+
+    // Landscape phones: five destinations are taller than the window.
+    for (final (size, scale) in const [
+      (Size(880, 360), 1.0),
+      (Size(880, 360), 2.0),
+      (Size(854, 384), 1.3),
+      (Size(854, 384), 2.0),
+    ]) {
+      testWidgets('the rail reaches Manage at '
+          '${size.width.toInt()}x${size.height.toInt()}, text scale $scale', (
+        tester,
+      ) async {
+        const padding = FakeViewPadding(top: 24, bottom: 24);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, theme: ostojaTheme(Brightness.light));
+
+        Future<void> open(String label) async {
+          await tester.ensureVisible(find.text(label));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+
+        await open('Manage');
+        expect(find.text('manage tab'), findsOneWidget);
+        // Again with the unlock banner beside the rail.
+        await unlock(tester);
+        await open('Channels');
+        await open('Manage');
+        expect(banner, findsOneWidget);
+        expect(find.text('manage tab'), findsOneWidget);
+        await finish(tester);
+      });
+    }
+  });
 }

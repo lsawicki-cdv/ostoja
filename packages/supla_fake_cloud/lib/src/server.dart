@@ -371,6 +371,17 @@ class FakeSuplaCloud {
           .split(',')
           .contains('closestExecutions');
 
+  // The management reads refuse an include they do not know, so a request for
+  // `password` fails a test.
+  Set<String> _include(HttpRequest req, [Set<String> known = const {}]) {
+    final include = (req.uri.queryParameters['include'] ?? '')
+        .split(',')
+        .where((i) => i.isNotEmpty)
+        .toSet();
+    if (!known.containsAll(include)) throw Rejected(400);
+    return include;
+  }
+
   Future<void> _api(HttpRequest req, String route) async {
     final delay = _failDelay;
     final status = _failStatus;
@@ -424,6 +435,40 @@ class FakeSuplaCloud {
           }
         }
         _send(req, 200, list);
+      case ('GET', ['iodevices']):
+        _need(scopes, 'iodevices_r');
+        final include = _include(req, {
+          'channels',
+          'location',
+          'connected',
+          'state',
+        });
+        _send(req, 200, _state.devicesView(include));
+      case ('GET', ['locations']):
+        _need(scopes, 'locations_r');
+        final include = _include(req, {'iodevices', 'accessids', 'channels'});
+        _send(req, 200, _state.locationsView(include));
+      case ('GET', ['client-apps']):
+        _need(scopes, 'clientapps_r');
+        final include = _include(req, {'accessId', 'connected'});
+        _send(req, 200, _state.clientAppsView(include));
+      case ('GET', ['accessids']):
+        _need(scopes, 'accessids_r');
+        final include = _include(req, {'locations', 'clientApps', 'activeNow'});
+        _send(req, 200, _state.accessIdsView(include));
+      case ('GET', ['notifications']):
+        _send(req, 200, _state.notificationsView(_include(req, {'accessIds'})));
+      case ('GET', ['users', 'current']):
+        _need(scopes, 'account_r');
+        _include(req);
+        // The cloud also describes the calling token, never its value.
+        _send(req, 200, {
+          ..._state.account(),
+          'accessToken': {
+            'name': pat?.name ?? 'Start token',
+            'scope': scopes?.join(' ') ?? _state.tokenInfo['scope'],
+          },
+        });
       case ('GET', ['scenes']):
         _need(scopes, 'scenes_r');
         _send(req, 200, _withState(req, _state.scenesWithState()));

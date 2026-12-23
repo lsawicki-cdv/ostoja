@@ -155,6 +155,8 @@ class ChannelCard extends StatelessWidget {
       color: valueColor,
     );
     final onTap = _onTap;
+    // An offline channel's stored value is old.
+    final signal = c.online ? c.state.signalStrength : null;
     return Card(
       key: Key('channel-card-${c.id}'),
       color: color,
@@ -194,6 +196,8 @@ class ChannelCard extends StatelessWidget {
                         children: [
                           if (c.state.batteryLevel case final level?)
                             _battery(level),
+                          if (signal != null)
+                            ExcludeSemantics(child: _signal(signal)),
                           ?_control(),
                           if (onTap != null) const Icon(Icons.chevron_right),
                         ],
@@ -210,7 +214,8 @@ class ChannelCard extends StatelessWidget {
                   hint: onLongPress == null ? null : 'Rename',
                   label:
                       '${c.caption}, ${tileValueText(c)}'
-                      '${activity == null ? '' : ', ${thermostatActivityWord(activity)}'}',
+                      '${activity == null ? '' : ', ${thermostatActivityWord(activity)}'}'
+                      '${signal == null ? '' : ', signal $signal %'}',
                   excludeSemantics: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,14 +262,22 @@ class ChannelCard extends StatelessWidget {
     );
   }
 
-  Widget _battery(int level) => Padding(
+  Widget _battery(int level) => _level(Icons.battery_full, level);
+
+  Widget _signal(int percent) => _level(switch (percent) {
+    <= 33 => Icons.signal_cellular_alt_1_bar,
+    <= 66 => Icons.signal_cellular_alt_2_bar,
+    _ => Icons.signal_cellular_alt,
+  }, percent);
+
+  Widget _level(IconData icon, int percent) => Padding(
     padding: const EdgeInsets.only(right: 8),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.battery_full, size: 16),
+        Icon(icon, size: 16),
         const SizedBox(width: 4),
-        Text('$level %'),
+        Text('$percent %'),
       ],
     ),
   );

@@ -178,6 +178,9 @@ Parsing rules:
   `totalForwardActiveEnergy` and `powerActive`; a total is null when no kept phase reports it.
 - An empty `currency` string and a null one both mean "no price set"; cost and price are then not shown.
 
+> Superseded by management-read-views design §11 · 2026-12-23: `batteryLevel` is no longer the one exception; the signal
+> keys of `extendedState` are read the same way (management-read-views design §5.3).
+
 ### 5.2 Display
 
 - **Leading icon.** M1 tiles have no icon. Every tile gains a leading icon: the user icon (§5.3), or else a built-in
@@ -324,6 +327,9 @@ Parsing rules:
 > Superseded by scenes-groups-schedules plan T17 · 2026-12-08: `scenes.json` and `channel_groups.json`, and the
 > hand-made group-member channels in `channels.json` and `states.json`, were written by hand once to equal
 > `addHandmade` (scenes-groups-schedules T5); the next `just record-fixtures` regenerates them.
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the sanitiser also keeps `wifiSignalStrength`, `wifiRSSI`
+> and `bridgeNodeSignalStrength` in `extendedState` (management-read-views design §5.9).
 
 ## 6. Architecture
 

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -10,6 +13,7 @@ import 'package:ostoja_mobile/domain/entities/location.dart';
 import 'package:ostoja_mobile/entry/flutter/channel_texts.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
@@ -859,6 +863,141 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  group('signal', () {
+    const bars = [
+      Icons.signal_cellular_alt_1_bar,
+      Icons.signal_cellular_alt_2_bar,
+      Icons.signal_cellular_alt,
+    ];
+
+    Channel sw(int? signal, {bool online = true, int? battery}) => _ch(
+      ChannelFunction.powerSwitch,
+      SwitchState(on: true, signalStrength: signal, batteryLevel: battery),
+      online: online,
+    );
+
+    void expectNoSignal() {
+      for (final icon in bars) {
+        expect(find.byIcon(icon), findsNothing);
+      }
+      expect(find.text('72 %'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('signal')), findsNothing);
+    }
+
+    testWidgets('an online card shows it beside the battery', (tester) async {
+      await _pump(tester, sw(72, battery: 80));
+      expect(find.byIcon(Icons.signal_cellular_alt), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('72 %')).dy,
+        tester.getCenter(find.text('80 %')).dy,
+      );
+    });
+
+    testWidgets('an offline card shows none', (tester) async {
+      await _pump(tester, sw(72, online: false));
+      expectNoSignal();
+    });
+
+    testWidgets('a card without a value shows none', (tester) async {
+      await _pump(tester, sw(null));
+      expectNoSignal();
+    });
+
+    testWidgets('one, two or three bars', (tester) async {
+      for (final (signal, icon) in [
+        (0, bars[0]),
+        (33, bars[0]),
+        (34, bars[1]),
+        (66, bars[1]),
+        (67, bars[2]),
+        (100, bars[2]),
+      ]) {
+        await _pump(tester, sw(signal));
+        expect(find.byIcon(icon), findsOneWidget, reason: '$signal %');
+        expect(find.text('$signal %'), findsOneWidget);
+      }
+    });
+
+    testWidgets('the label ends with it and it is read once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, sw(72, battery: 80));
+      expect(find.bySemanticsLabel('Cap, on, signal 72 %'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('72 %')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('80 %')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('the label has it after heating', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.thermostat,
+          const ThermostatState(
+            temperature: 25,
+            targetTemperature: 21.5,
+            mode: ThermostatMode.heat,
+            heating: true,
+            signalStrength: 72,
+          ),
+        ),
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Cap, 25.0 °C, target 21.5 °C, heating, signal 72 %',
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    group('with the app font', () {
+      // The test font is about twice as wide as Roboto.
+      setUpAll(() async {
+        final font = File('assets/fonts/Roboto-Regular.ttf').readAsBytesSync();
+        await (FontLoader(
+          'Roboto',
+        )..addFont(Future.value(ByteData.sublistView(font)))).load();
+      });
+
+      testWidgets('fits the narrowest column with battery, switch and arrow', (
+        tester,
+      ) async {
+        // Two columns on a 320 dp screen.
+        const width = (320 - 2 * sidePadding - gap) / 2;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ostojaTheme(Brightness.light),
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: ChannelCard(
+                    channel: _ch(
+                      ChannelFunction.thermostat,
+                      const ThermostatState(
+                        batteryLevel: 100,
+                        signalStrength: 100,
+                      ),
+                    ),
+                    onAction: (_) {},
+                    onOpenThermostat: () {},
+                    onOpenMeter: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.byType(Switch), findsOneWidget);
+        expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+        expect(find.text('100 %'), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 
   group('long press', () {

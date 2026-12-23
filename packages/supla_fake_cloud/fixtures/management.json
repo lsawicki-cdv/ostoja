@@ -1,0 +1,106 @@
+{
+  "devices": [
+    {
+      "id": 1,
+      "locationId": 1,
+      "name": "HAND-MADE-HUB",
+      "comment": "Cabinet in the hall",
+      "regDate": "2025-03-02T09:15:00+00:00",
+      "regIpv4": "192.0.2.10",
+      "lastConnected": "2026-02-11T06:40:00+00:00",
+      "lastIpv4": "192.0.2.11"
+    },
+    {
+      "id": 2,
+      "name": "HAND-MADE-RELAY",
+      "comment": "",
+      "enabled": false,
+      "softwareVersion": "2.7.1"
+    },
+    {
+      "id": 3,
+      "name": "HAND-MADE-SPARE",
+      "lastConnected": null,
+      "lastIpv4": null
+    }
+  ],
+  "deviceDefaults": {
+    "name": "HAND-MADE-DEVICE",
+    "comment": null,
+    "enabled": true,
+    "regDate": "2025-04-20T17:00:00+00:00",
+    "regIpv4": "192.0.2.20",
+    "lastConnected": "2026-02-10T12:00:00+00:00",
+    "lastIpv4": "192.0.2.21",
+    "softwareVersion": "2.8.0"
+  },
+  "locations": [
+    { "id": 1, "accessIds": [1] },
+    { "id": 2, "accessIds": [1, 2] },
+    { "id": 9, "accessIds": [1] }
+  ],
+  "clientApps": [
+    {
+      "id": 1,
+      "name": "Made-up phone",
+      "caption": "Kitchen phone",
+      "enabled": true,
+      "connected": true,
+      "accessIdId": 1,
+      "regDate": "2025-05-01T08:00:00+00:00",
+      "regIpv4": "192.0.2.30",
+      "lastAccessDate": "2026-02-11T07:05:00+00:00",
+      "lastAccessIpv4": "192.0.2.31",
+      "softwareVersion": "23.11",
+      "protocolVersion": 23
+    },
+    {
+      "id": 2,
+      "name": "Made-up tablet",
+      "caption": "Made-up tablet",
+      "enabled": true,
+      "connected": false,
+      "accessIdId": null,
+      "regDate": "2025-06-15T19:30:00+00:00",
+      "regIpv4": "192.0.2.40",
+      "lastAccessDate": "2025-12-24T16:00:00+00:00",
+      "lastAccessIpv4": "192.0.2.41",
+      "softwareVersion": "23.11",
+      "protocolVersion": 23
+    }
+  ],
+  "accessIds": [
+    {
+      "id": 1,
+      "caption": "Household",
+      "enabled": true,
+      "activeFrom": "2026-01-01T00:00:00+00:00",
+      "activeTo": "2030-12-31T23:00:00+00:00",
+      "activeHours": { "1": [7, 8, 17, 18], "6": [9, 10, 11] },
+      "activeNow": true
+    },
+    {
+      "id": 2,
+      "caption": "",
+      "enabled": false,
+      "activeFrom": null,
+      "activeTo": null,
+      "activeHours": null,
+      "activeNow": false
+    }
+  ],
+  "notifications": [
+    { "id": 1, "title": "Gate left open", "body": "The gate has been open for ten minutes.", "accessIds": [1] },
+    { "id": 2, "title": "Low battery", "body": "A made-up sensor needs a new battery.", "accessIds": [1, 2] }
+  ],
+  "account": {
+    "id": 1,
+    "shortUniqueId": "user-placeholder",
+    "email": "owner@example.org",
+    "enabled": true,
+    "timezone": "Europe/Warsaw",
+    "locale": "en",
+    "ioDevicesRegistrationEnabled": null,
+    "clientsRegistrationEnabled": "2026-02-18T12:00:00+00:00"
+  }
+}

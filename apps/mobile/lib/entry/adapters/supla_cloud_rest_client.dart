@@ -4,16 +4,22 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/access_id.dart';
+import '../../domain/entities/account_details.dart';
 import '../../domain/entities/action_kind.dart';
 import '../../domain/entities/channel.dart';
 import '../../domain/entities/channel_action.dart';
 import '../../domain/entities/channel_function.dart';
 import '../../domain/entities/channel_group.dart';
 import '../../domain/entities/channel_state.dart';
+import '../../domain/entities/client_app.dart';
 import '../../domain/entities/cloud_account.dart';
+import '../../domain/entities/cloud_notification.dart';
 import '../../domain/entities/cloud_schedule.dart';
+import '../../domain/entities/device.dart';
 import '../../domain/entities/history.dart';
 import '../../domain/entities/location.dart';
+import '../../domain/entities/managed_location.dart';
 import '../../domain/entities/scene.dart';
 import '../../domain/entities/state_kind.dart';
 import '../../domain/entities/user_icon.dart';
@@ -23,10 +29,12 @@ import '../../domain/repositories/channel_group_repository.dart';
 import '../../domain/repositories/channel_repository.dart';
 import '../../domain/repositories/cloud_account_verifier.dart';
 import '../../domain/repositories/cloud_schedule_repository.dart';
+import '../../domain/repositories/management_repository.dart';
 import '../../domain/repositories/measurement_log_repository.dart';
 import '../../domain/repositories/scene_repository.dart';
 import '../../domain/repositories/user_icon_repository.dart';
 import 'http_errors.dart';
+import 'management_parsing.dart';
 
 /// Supla Cloud REST API v3 client, authenticated with a bearer token.
 class SuplaCloudRestClient
@@ -145,6 +153,27 @@ class SuplaCloudRestClient
 
   /// The schedule routes as a [CloudScheduleRepository].
   CloudScheduleRepository get cloudSchedules => _CloudSchedules(this);
+
+  /// The management reads as a [ManagementRepository].
+  ManagementRepository get management => _Management(this);
+
+  /// GETs a list, dropping the entries that [parse] refuses.
+  Future<List<T>> _readList<T extends Object>(
+    String path,
+    T? Function(Object? raw) parse,
+  ) => _read(path, (list) => [for (final raw in (list as List)) ?parse(raw)]);
+
+  Future<List<ManagedLocation>> _listLocations() async {
+    final locations = await _read(
+      'locations?include=iodevices,accessids',
+      (list) => list as List,
+    );
+    final channels = await _read(
+      'channels',
+      (list) => channelsByLocation(list as List),
+    );
+    return [for (final raw in locations) ?locationFrom(raw, channels)];
+  }
 
   static const _scheduleInclude = 'include=subject,closestExecutions';
   static const _scheduleGone = 'This schedule no longer exists.';
@@ -669,18 +698,21 @@ class SuplaCloudRestClient
 
   ChannelState _state(ChannelFunction function, Map<String, dynamic> s) {
     final battery = _battery(s['extendedState']);
+    final signal = signalOf(s['extendedState']);
     return switch (function.kind) {
       StateKind.switchKind => SwitchState(
         on: s['on'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
-      StateKind.light => _light(function, s, battery),
-      StateKind.shutter => _shutter(function, s, battery),
-      StateKind.thermostat => _thermostat(function, s, battery),
+      StateKind.light => _light(function, s, battery, signal),
+      StateKind.shutter => _shutter(function, s, battery, signal),
+      StateKind.thermostat => _thermostat(function, s, battery, signal),
       StateKind.climate => ClimateState(
         temperature: _temperature(s['temperatureMain'] ?? s['temperature']),
         humidity: _humidity(s['humidityMain'] ?? s['humidity']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.scalar => ScalarState(
         value:
@@ -692,10 +724,12 @@ class SuplaCloudRestClient
                     as num?)
                 ?.toDouble(),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.binary => BinaryState(
         hi: s['hi'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.valve => ValveState(
         closed: s['closed'] as bool?,
@@ -703,6 +737,7 @@ class SuplaCloudRestClient
         flooding: s['flooding'] as bool?,
         motorProblem: s['motorProblem'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.tank => TankState(
         fillLevel: (s['fillLevel'] as num?)?.toInt(),
@@ -710,6 +745,7 @@ class SuplaCloudRestClient
         alarm: s['alarmLevel'] as bool?,
         invalidSensor: s['invalidSensorState'] as bool?,
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.electricityMeter => ElectricityMeterState(
         phases: _phases(s['phases'], kilowatts: _inKilowatts(s['support'])),
@@ -717,6 +753,7 @@ class SuplaCloudRestClient
         pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
         currency: _currency(s['currency']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
       StateKind.impulseCounter => ImpulseCounterState(
         calculatedValue: (s['calculatedValue'] as num?)?.toDouble(),
@@ -726,8 +763,12 @@ class SuplaCloudRestClient
         pricePerUnit: (s['pricePerUnit'] as num?)?.toDouble(),
         currency: _currency(s['currency']),
         batteryLevel: battery,
+        signalStrength: signal,
       ),
-      StateKind.unsupported => UnsupportedState(batteryLevel: battery),
+      StateKind.unsupported => UnsupportedState(
+        batteryLevel: battery,
+        signalStrength: signal,
+      ),
     };
   }
 
@@ -746,6 +787,7 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     int? level(String key, int max) {
       final v = (s[key] as num?)?.toInt();
@@ -761,6 +803,7 @@ class SuplaCloudRestClient
       hue: function.hasRgb ? level('hue', 359) : null,
       colorBrightness: function.hasRgb ? level('color_brightness', 100) : null,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
@@ -776,6 +819,7 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     final manual = s['manual'] as bool?;
     return ThermostatState(
@@ -790,6 +834,7 @@ class SuplaCloudRestClient
           ? (s['temperatureCool'] as num?)?.toDouble()
           : null,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
@@ -797,27 +842,23 @@ class SuplaCloudRestClient
     ChannelFunction function,
     Map<String, dynamic> s,
     int? battery,
+    int? signal,
   ) {
     final notCalibrated = s['notCalibrated'] as bool? ?? false;
     final shut = (s['shut'] as num?)?.toInt();
     final tilt = function.hasTilt ? (s['tiltPercent'] as num?)?.toInt() : null;
     return ShutterState(
-      shutPercent: notCalibrated ? null : _percent(shut),
-      tiltPercent: _percent(tilt),
+      shutPercent: notCalibrated ? null : percentOf(shut),
+      tiltPercent: percentOf(tilt),
       notCalibrated: notCalibrated,
       batteryLevel: battery,
+      signalStrength: signal,
     );
   }
 
-  int? _percent(int? value) =>
-      value != null && value >= 0 && value <= 100 ? value : null;
-
   /// Free-form device data: anything but an int 0-100 is null, never an error.
-  int? _battery(Object? extendedState) {
-    if (extendedState is! Map) return null;
-    final level = extendedState['batteryLevel'];
-    return level is int && level >= 0 && level <= 100 ? level : null;
-  }
+  int? _battery(Object? extendedState) =>
+      extendedState is Map ? percentOf(extendedState['batteryLevel']) : null;
 
   static const _powerActiveKw = 0x100000;
 
@@ -973,4 +1014,39 @@ class _CloudSchedules implements CloudScheduleRepository {
 
   @override
   Future<void> disable(int id) => _client._disableSchedule(id);
+}
+
+class _Management implements ManagementRepository {
+  const _Management(this._client);
+
+  final SuplaCloudRestClient _client;
+
+  @override
+  Future<List<Device>> listDevices() => _client._readList(
+    'iodevices?include=channels,location,connected,state',
+    deviceFrom,
+  );
+
+  @override
+  Future<List<ManagedLocation>> listLocations() => _client._listLocations();
+
+  @override
+  Future<List<ClientApp>> listClientApps() => _client._readList(
+    'client-apps?include=accessId,connected',
+    clientAppFrom,
+  );
+
+  @override
+  Future<List<AccessId>> listAccessIds() => _client._readList(
+    'accessids?include=locations,clientApps,activeNow',
+    accessIdFrom,
+  );
+
+  @override
+  Future<List<CloudNotification>> listNotifications() =>
+      _client._readList('notifications?include=accessIds', notificationFrom);
+
+  @override
+  Future<AccountDetails> accountDetails() =>
+      _client._read('users/current', accountFrom);
 }

@@ -23,7 +23,12 @@ token.
   flood, motion and other binary sensors, tanks, battery levels, and pump and heat-or-cold-source switches.
 - **Meters and history:** electricity meters and impulse counters have a detail screen; thermometers, humidity
   sensors and meters show history charts (kept on the phone for 30 days).
-- **Look:** light and dark theme following the system, cards grouped in room sections, the user's own channel icons.
+- **Manage tab** (read-only): devices (with their Wi-Fi signal), locations, client apps, access identifiers and
+  notifications, each as a list with details and links to related items, and the account. Also the two entries below.
+- **Settings:** the theme (follow the system, light or dark), kept on the device also after sign-out.
+- **About:** version, licence, credit to Supla and the licences of the libraries used.
+- **Look:** light and dark theme, following the system by default, cards grouped in room sections, the user's own
+  channel icons, and the signal strength of online channels that report one.
 - **Feedback:** after an action, the control shows "pending" until the device confirms it, and "Not confirmed by the
   device" after 30 s.
 
@@ -56,7 +61,7 @@ only `https://`.
 | --- | --- |
 | `domain/` | Entities, channel actions, domain errors and ports; no Flutter or HTTP imports |
 | `use_cases/` | One class per use case over the ports |
-| `entry/adapters/` | The Supla Cloud REST client and the secure token store |
+| `entry/adapters/` | The Supla Cloud REST client and the stores for the token, settings and history |
 | `entry/flutter/` | Screens and controllers, polling, the pending tracker, the UI kit (`ui/`, ADR-0010) |
 | `entry/config/` | `OstojaApp`, which wires everything together for each signed-in account |
 

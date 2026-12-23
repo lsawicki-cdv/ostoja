@@ -1546,6 +1546,39 @@ void main() {
         expect(await battery('null'), isNull);
       });
 
+      test('signal is Wi-Fi, else bridge, an int 0-100 or null', () async {
+        Future<void> expectSignal(String extended, int? signal) async {
+          final state = '{"extendedState":$extended}';
+          for (final read in [listed, parsed]) {
+            expect(
+              (await read(ChannelFunction.powerSwitch, state)).signalStrength,
+              signal,
+              reason: extended,
+            );
+          }
+        }
+
+        String both(String wifi, String bridge) =>
+            '{"wifiSignalStrength":$wifi,"bridgeNodeSignalStrength":$bridge}';
+
+        await expectSignal(both('70', '20'), 70);
+        await expectSignal('{"bridgeNodeSignalStrength":20}', 20);
+        for (final value in [0, 100]) {
+          await expectSignal('{"wifiSignalStrength":$value}', value);
+          await expectSignal('{"bridgeNodeSignalStrength":$value}', value);
+          await expectSignal(both('$value', '20'), value);
+        }
+        for (final bad in ['-1', '101', '"50"', '50.5', 'null']) {
+          await expectSignal(both(bad, '20'), 20);
+          await expectSignal('{"wifiSignalStrength":$bad}', null);
+          await expectSignal('{"bridgeNodeSignalStrength":$bad}', null);
+        }
+        await expectSignal('{}', null);
+        await expectSignal('"x"', null);
+        await expectSignal('[1]', null);
+        await expectSignal('null', null);
+      });
+
       test('scalar reads depth for 210 and distance for 220', () async {
         expect(
           await parsed(

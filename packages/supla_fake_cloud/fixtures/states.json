@@ -691,7 +691,11 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "on": false
+        "on": false,
+        "extendedState": {
+          "wifiSignalStrength": 70,
+          "wifiRSSI": -62
+        }
       },
       "checksum": "checksum-44"
     },
@@ -794,7 +798,8 @@
         "hi": false,
         "extendedState": {
           "batteryLevel": 80,
-          "batteryPowered": true
+          "batteryPowered": true,
+          "bridgeNodeSignalStrength": 55
         }
       },
       "checksum": "checksum-53"
@@ -924,7 +929,11 @@
       "state": {
         "connected": true,
         "connectedCode": "CONNECTED",
-        "on": false
+        "on": false,
+        "extendedState": {
+          "wifiSignalStrength": 70,
+          "wifiRSSI": -62
+        }
       },
       "checksum": "checksum-64"
     },

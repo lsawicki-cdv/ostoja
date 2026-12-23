@@ -44,6 +44,9 @@ Goals:
 >
 > Superseded by management-token design §11 · 2026-12-23: G4 — the token needs, and e-mail sign-in creates the PAT with,
 > the fourteen scopes of ADR-0024.
+>
+> Superseded by management-read-views design §11 · 2026-12-23: G3 — the home has five tabs, with Manage last
+> (management-read-views design §5.4).
 
 Non-goals:
 
@@ -267,6 +270,9 @@ filled by the same client.
 >
 > Superseded by web-build design §11 · 2026-12-14: in a window at least 840 dp wide a `NavigationRail` with the same
 > destinations replaces the `NavigationBar` (web-build design §5.8).
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the home has five tabs, with Manage last. Every tab but
+> Manage has its own `PollController` (management-read-views design §5.4).
 
 ### 5.4 Scenes tab
 
@@ -517,6 +523,8 @@ None. Settled during the design (2026-12-06):
 > required (ADR-0018); the app has four tabs.
 >
 > Superseded by management-token design §11 · 2026-12-23: all fourteen scopes of ADR-0024 are required.
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the app has five tabs, with Manage last.
 
 ## 10. Behaviour changes and consequences
 
@@ -556,6 +564,8 @@ None. Settled during the design (2026-12-06):
 
   > Superseded by cloud-schedules plan T20 · 2026-12-09: `HomeScreen` holds four tabs, Channels, Groups, Scenes and
   > Schedules, with Channels first.
+  >
+  > Superseded by management-read-views design §11 · 2026-12-23: `HomeScreen` holds five tabs, with Manage last.
 - **The sign-in hint names eight scopes.**
   - Before: "Make a token with Channels: Read, Modification, Action execution and Locations: Read".
   - Now: the §5.7 text.

@@ -383,6 +383,8 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 
 > Superseded by management-token design §11 · 2026-12-23: the Unit, Integration, Widget and Live rows hold for the
 > fourteen scopes of ADR-0024.
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the Widget and Golden rows' `HomeScreen` has five tabs.
 
 ## 9. Open questions
 
@@ -418,6 +420,9 @@ live suite only reads.
   - Who relies on it: the `HomeScreen` tests and goldens, the Patrol tests, and the scenes-groups-schedules design G3
     and §5.3.
   - Consequence: the three tabs are unchanged; the `HomeScreen` goldens are regenerated; §11 records the lines.
+
+  > Superseded by management-read-views design §11 · 2026-12-23: the home has five tabs; the fifth is Manage
+  > (management-read-views design §5.4).
 - **The sign-in hint names ten scopes.**
   - Before: the eight-scope text of scenes-groups-schedules §5.7.
   - Now: the §5.5 text.

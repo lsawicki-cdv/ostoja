@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/domain/entities/device.dart';
+import 'package:ostoja_mobile/domain/entities/linked_item.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_views.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -25,6 +32,10 @@ import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/settings_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/theme_controller.dart';
+import 'package:ostoja_mobile/use_cases/load_theme.dart';
+import 'package:ostoja_mobile/use_cases/save_theme.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/thermostat/schedule_screen.dart';
@@ -63,6 +74,7 @@ import '../unit/use_cases/fake_channel_group_repository.dart';
 import '../unit/use_cases/fake_history.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 import '../unit/use_cases/fake_scene_repository.dart';
+import '../unit/use_cases/fake_settings_store.dart';
 import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
@@ -179,7 +191,12 @@ final _listChannels = [
     6,
     'Garden',
     ChannelFunction.humidityAndTemperature,
-    const ClimateState(temperature: 31, humidity: 40, batteryLevel: 80),
+    const ClimateState(
+      temperature: 31,
+      humidity: 40,
+      batteryLevel: 80,
+      signalStrength: 72,
+    ),
   ),
   _ch(7, 'Cellar', ChannelFunction.humidity, const ClimateState(humidity: 70)),
   _ch(
@@ -584,6 +601,7 @@ void main() {
           groups: GroupListScreen(controller: groups),
           scenes: SceneListScreen(controller: scenes),
           schedules: CloudScheduleListScreen(controller: schedules),
+          manage: const Text('manage tab'),
         ),
       ),
     );
@@ -605,6 +623,16 @@ void main() {
     groups.dispose();
     groupTracker.dispose();
     lock.dispose();
+  });
+
+  screenTest('manage tab', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageScreen(onOpen: (_) {}, onSignOut: () {}),
+      ),
+    );
+    await guidelines(tester);
   });
 
   screenTest('schedule screen', (tester, theme) async {
@@ -735,6 +763,84 @@ void main() {
 
   screenTest('sign-in screen with an inline error', (tester, theme) async {
     await pumpSignIn(tester, theme, error: true);
+    await guidelines(tester);
+  });
+
+  screenTest('settings', (tester, theme) async {
+    final store = FakeSettingsStore()..error = StateError('no storage');
+    final controller = ThemeController(
+      loadTheme: LoadTheme(store),
+      saveTheme: SaveTheme(store),
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: SettingsScreen(controller: controller),
+      ),
+    );
+    await guidelines(tester);
+    // With the failed-save banner.
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save this setting.'), findsOneWidget);
+    await guidelines(tester);
+  });
+
+  screenTest('about', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: theme, home: const AboutScreen()),
+    );
+    await guidelines(tester);
+  });
+
+  const device = Device(
+    id: 1,
+    enabled: true,
+    comment: 'Boiler room',
+    connected: true,
+    location: LinkedItem(id: 2, caption: 'Basement'),
+    channels: [
+      LinkedChannel(
+        id: 3,
+        function: ChannelFunction.powerSwitch,
+        caption: 'Pump',
+      ),
+    ],
+  );
+
+  screenTest('management list', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageListScreen<Device>(
+          view: devicesView,
+          load: () async => [device],
+          onUnauthorized: (_) {},
+          onOpen: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Boiler room'), findsOneWidget);
+    await guidelines(tester);
+  });
+
+  screenTest('management detail', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageDetailScreen<Device>(
+          view: devicesView,
+          load: () async => [device],
+          onUnauthorized: (_) {},
+          id: 1,
+          onOpenLink: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Basement'), findsOneWidget);
     await guidelines(tester);
   });
 }

@@ -7,12 +7,15 @@ import 'entry/adapters/web/memory_history_store.dart';
 import 'entry/adapters/web/no_live_identity_store.dart';
 import 'entry/adapters/web/proxy_routing_client.dart';
 import 'entry/adapters/web/session_access_token_store.dart';
+import 'entry/adapters/web/web_settings_store.dart';
 import 'entry/config/app.dart';
+import 'entry/flutter/about/font_licence.dart';
 
 /// The web composition root: every cloud request goes through the page's own
 /// origin (the local proxy), the token lives in the tab's session storage and
 /// the history in memory.
 void main() {
+  registerFontLicence();
   http.Client newHttpClient() =>
       ProxyRoutingClient(http.Client(), origin: Uri.base.origin);
   runApp(
@@ -21,6 +24,7 @@ void main() {
         BrowserStorage.session(),
         BrowserStorage.local(),
       ),
+      settingsStore: WebSettingsStore(BrowserStorage.local()),
       liveIdentityStore: NoLiveIdentityStore(),
       clientFactory: restClientFactoryWith(newHttpClient),
       passwordSignInFactory: () => SuplaPasswordSignInClient(

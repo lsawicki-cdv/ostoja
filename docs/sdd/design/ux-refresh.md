@@ -34,6 +34,9 @@ Goals:
 - G7 Tests follow the redesign: value texts and labels stay; new keys and semantics replace widget-type finders;
   accessibility guideline checks and golden images for the main screens in light and dark.
 
+> Superseded by management-read-views design §11 · 2026-12-23: G1 — the theme follows the system until the user chooses
+> light or dark (management-read-views design §5.7).
+
 Non-goals:
 
 - Any new data or action: thermostat heating state, mode, humidity, fault flags, on/off and schedules stay out (M3);
@@ -135,6 +138,9 @@ ADRs:
 - The two hard-coded font sizes (meter phase heading 18, chart axis 10) become text theme styles (`titleMedium`,
   `bodySmall`, 12 sp, the research K16 minimum).
 
+> Superseded by management-read-views design §11 · 2026-12-23: `themeMode` comes from the user's stored choice, by
+> default `system` (management-read-views design §5.7).
+
 ### 5.2 Temperature tint (`ui/temperature_tint.dart`)
 
 - `temperatureTint(double? celsius, ColorScheme)` returns a colour on an own five-stop scale: 16 °C or below blue,
@@ -226,6 +232,10 @@ ADRs:
 >
 > Superseded by thermostat-refinements design §11 · 2026-12-13: an active thermostat card's label adds ", heating" or
 > ", cooling" after the tile value line (thermostat-refinements design §5.3).
+>
+> Superseded by management-read-views design §11 · 2026-12-23: next to the battery level, the card also shows the signal
+> strength of an online channel that has one, and its `Semantics` label then ends with it (management-read-views design
+> §5.6).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`, `ui/temperature_dial.dart`)
 
@@ -308,6 +318,10 @@ ADRs:
   > Superseded by cover-controls plan T10 · 2026-11-30: Patrol finds a card by `Key('channel-card-<id>')`, with the
   > id read at runtime from the fake cloud's `GET /api/3/channels` by function name ("stop a shutter", "set a
   > cover's position"); it still never uses a recorded id.
+  >
+  > Superseded by management-read-views plan T20 · 2026-12-24: a card that shows a signal ends its semantics label with
+  > ", signal NN %", so the thermometer finder matches only a thermometer without a signal; it still never matches a
+  > thermostat.
 - Accessibility: widget tests run `androidTapTargetGuideline`, `labeledTapTargetGuideline` and
   `textContrastGuideline` on the list, thermostat, meter, history and sign-in screens in light and dark; a dial test
   checks its semantics value and actions.
@@ -349,6 +363,9 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
 
 > Superseded by thermostat-refinements design §11 · 2026-12-13: an active thermostat card's semantics label adds
 > ", heating" or ", cooling" after the tile value line (thermostat-refinements design §5.3, §8).
+>
+> Superseded by management-read-views design §11 · 2026-12-23: the semantics label ends with the signal when the card
+> shows one (management-read-views design §5.6).
 
 ## 9. Open questions
 
@@ -361,6 +378,9 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
   sensors-meters-icons §2, whose non-goal "dark icon variants" gave "the app has no dark theme" as its reason;
   consequence: built-in icons follow the theme, user icons get a light backdrop in dark mode (§5.1), dark variants
   stay out of scope, and the goldens show both modes; §11 row. No test relies on the colours (research K9, K11).
+
+  > Superseded by management-read-views design §11 · 2026-12-23: the app follows the system setting by default; the user
+  > can choose light or dark (management-read-views design §5.7).
 - **Home layout.** Channels were `ListTile`s in one column; they are now cards in a two- or three-column grid per
   location, with the value split into a large primary and a small secondary line. Relied on by
   `channel_list_screen_test.dart` (finders on `ListTile`, `Opacity`, combined value strings, vertical order) and

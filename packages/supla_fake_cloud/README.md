@@ -36,6 +36,12 @@ server stops.
 | `GET /api/3/channels/states` | Current states and device `connected` flags |
 | `GET /api/3/user-icons?ids=1,2&include=images` | The icons with those ids from `user_icons.json`; the images only with `include=images` |
 | `GET /api/3/channels/{id}/measurement-logs` | Synthetic history rows (every 10 minutes, 31 days) |
+| `GET /api/3/iodevices?include=channels,location,connected,state` | The devices, built from the ids in `channels.json`; `state` adds each channel's state. Needs `iodevices_r` |
+| `GET /api/3/locations?include=iodevices,accessids` | The locations of the channels. `include=channels` adds, as the cloud does, only the channels not in their device's location. Needs `locations_r` |
+| `GET /api/3/client-apps?include=accessId,connected` | The client apps. Needs `clientapps_r` |
+| `GET /api/3/accessids?include=locations,clientApps,activeNow` | The access identifiers. Needs `accessids_r` |
+| `GET /api/3/notifications?include=accessIds` | The notifications that have a recipient. Needs no scope |
+| `GET /api/3/users/current` | The account, with the calling token's `name` and `scope`. Needs `account_r` |
 | `GET /api/3/scenes?include=state` | The scenes; `state` is `{executing, millisecondsToEnd}`. Needs `scenes_r` |
 | `GET /api/3/channel-groups?include=state` | The groups; `state` maps each member's id to its current channel state. Needs `channelgroups_r` |
 | `PATCH /api/3/scenes/{id}` with `EXECUTE` or `INTERRUPT` | 202; `EXECUTE` marks the scene running for its `estimatedExecutionTime`, or 409 if it is running. Needs `scenes_ea` |
@@ -44,6 +50,9 @@ server stops.
 | `PATCH /api/3/schedules` with `{"enable": [ids]}` | 204; turns them on. A `_noFutureRun` schedule stays off; a `_deviceDisabled` one gives 400 and nothing changes; unknown ids are ignored. Needs `schedules_rw` |
 | `PUT /api/3/schedules/{id}` | 200 with the schedule. 404 for an unknown id; 400 without `subjectType`, `subjectId`, `mode` or a non-empty `config`, or for a `_putRejected` schedule. `caption`, `mode`, `config`, `dateStart`, `dateEnd` and `retry` become the body's (omitted: `caption` and `dateEnd` null, `dateStart` now, `retry` true); `enabled: false` turns it off. Needs `schedules_rw` |
 | `PATCH /api/3/channels/{id}` with `{"action": ...}` | 202 if the action is in the channel's `possibleActions` (state is updated), otherwise 400 |
+
+The six management reads (`iodevices` to `users/current`) answer 400 to an `include` other than those above, so also
+to `password`. Without an `include` they leave out its keys.
 
 Test controls (no token needed):
 
@@ -64,6 +73,10 @@ tokens become placeholders, and ids are renumbered consistently across the files
 `"_handmade": true` add functions the recorded account lacks. Review the diff before committing a new recording.
 Tests should find channels by function, never by id.
 
+Of a channel's `extendedState` only the battery and signal keys are kept (`batteryLevel`, `batteryPowered`,
+`wifiSignalStrength`, `wifiRSSI`, `bridgeNodeSignalStrength`). The hand-made switch and user-icon switch carry the
+Wi-Fi keys, the hand-made door sensor (100) the bridge one.
+
 `scenes.json` and `channel_groups.json` hold recorded entries and hand-made ones (found by their captions, such as
 "Hand-made running scene" or "Hand-made valve group"). Fake-only keys: `_members` (a group's channel ids; a recorded
 group gets the hand-made channels of its function) and `_runningMs` (the scene runs for that long at start and after
@@ -75,3 +88,10 @@ carry a `userIconId`.
 `schedules.json` is hand-made (found by captions such as "Hand-made daily schedule"). Fake-only keys, never served:
 `_past` (the past runs), `_noFutureRun` (enabling leaves it off), `_deviceDisabled` (enabling gives 400) and
 `_putRejected` (a PUT gives 400).
+
+`management.json` is hand-made and all made up (documentation addresses, an `example.org` e-mail): device details (the
+other devices of `channels.json` get `deviceDefaults`), location access identifiers, client apps, access identifiers,
+notifications and the account. The recorder does not record these routes, but a new recording can renumber ids, so check
+`management.json` after one: device and location details whose id is not in `channels.json` are left out, and a device
+whose location is gone takes its first channel's. A fixtures directory without the file has none of these items
+(`users/current` then gives 404).
