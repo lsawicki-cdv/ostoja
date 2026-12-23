@@ -115,7 +115,7 @@ not a task. The superseded notes of design §11 were written when the design was
     3. Implement both in the adapter with `_send` and `_check`; `_pat` is unchanged.
   - Done when: the tests pass; `just check` and `just check-web` are green.
 
-- [ ] **T4: `UnlockManagement` use case**
+- [x] **T4: `UnlockManagement` use case**
   - Traces: design §5.3 `UnlockManagement` (use case); §8 Testing approach (Unit); G2, G3; threats T2, T3
   - Files: `apps/mobile/lib/use_cases/unlock_management.dart`,
     `apps/mobile/test/unit/use_cases/unlock_management_test.dart`,

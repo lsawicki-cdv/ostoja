@@ -29,11 +29,18 @@ Reads: docs/sdd/plan/management-token.md
   - Done: the same files, none added. The six below are in T3's list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/lib/domain/repositories/password_sign_in.dart`, `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/test/integration/supla_password_sign_in_client_test.dart`, `apps/mobile/test/unit/domain/personal_token_test.dart`, `apps/mobile/test/unit/entry/proxy_routing_client_test.dart`, `apps/mobile/test/unit/use_cases/fake_password_sign_in.dart`
+- T4
+  - Planned: "Files:" as listed in T4; the list wraps over three lines.
+  - Done: the same files, none added. The two below are in T4's list, after its first line.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/test/integration/unlock_management_test.dart`, `apps/mobile/test/unit/use_cases/unlock_management_test.dart`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — the `logout` row of the fake cloud's README says other routes give a webapp token 401 and does not name `token-info` as an exception (packages/supla_fake_cloud/README.md:34) — noted, not fixed: the row above states the exception
 - T2 code review 1 · Minor 1 — two test names, "an eight-scope token misses the schedule scopes", are only partly true now that the four new scopes are missing too (apps/mobile/test/unit/use_cases/save_access_token_test.dart:85, check_saved_token_test.dart:70) — noted, not fixed: the assertions are right, only the names lag
+- T4 code review 1 · Minor 1 — `_unexpected` duplicates the private constant of sign_in_with_password.dart:8 (apps/mobile/lib/use_cases/unlock_management.dart:7) — noted, not fixed: one line, and sharing it would touch a file outside T4
+- T4 code review 1 · Minor 2 — the comment says "less left than this is of no use", but exactly 60 s is refused too (apps/mobile/lib/use_cases/unlock_management.dart:9) — noted, not fixed: the code follows design §5.3, only the comment is loose
 
 ## Summary
 
