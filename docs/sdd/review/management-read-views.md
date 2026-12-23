@@ -79,6 +79,7 @@ Reads: docs/sdd/plan/management-read-views.md
 - T18 code review 1 · Minor 3 — the safety rule does not say that a failure can also show our own key names (CLAUDE.md:355) — noted, not fixed: the rule that no value is shown still holds
 - T18 code review 1 · Minor 4 — the T15 departure contradicts itself, and a T15 finding is still "noted, not fixed" although this task fixes it (docs/sdd/review/management-read-views.md:420) — fixed in T18
 - T18 code review 1 · Minor 5 — the added sentence leaves an overlong line (docs/development-setup.md:160) — noted, not fixed: wrapping only
+- Feature review 2 · Minor 1 — the M7b row reads as if the stronger live checks had not run on the real cloud (docs/roadmap.md:26) — fixed with this record; the row's `management-token` part, also out of date, was corrected too
 
 ## Summary
 

@@ -338,6 +338,8 @@ notes of design §11 were written when the design was approved.
     with their IP addresses and the e-mail, and prints none of them.
   - Done when: `just check` is green. The `just live` run itself stays a before-merge check.
 
+Feature review: PASS — f63854f673ce7f375e26ba672d28d5371043ff34
+
 ## Verification
 
 1. `just check` and `just check-web` are green on the branch, and CI is green after the last push.
