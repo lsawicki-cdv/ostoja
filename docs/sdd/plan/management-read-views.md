@@ -362,7 +362,8 @@ notes of design §11 were written when the design was approved.
   - Done when: the note and the comment are there, the approved text is unchanged and the static part of `just check`
     is green.
 
-Feature review: PASS — f63854f673ce7f375e26ba672d28d5371043ff34
+Feature review: PASS — 5319099c5b73893701a2c0cfafcc41a1005ca633
+Consistency review: PASS — 5319099c5b73893701a2c0cfafcc41a1005ca633
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Review — management-read-views
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/management-read-views.md
 
 ## Departures
@@ -89,7 +89,25 @@ Reads: docs/sdd/plan/management-read-views.md
 - Feature review 3 · Minor 2 — T18 code review 1, Minor 4 names a line that this file does not have (docs/sdd/review/management-read-views.md:81) — noted, not fixed: the T15 departure is meant
 - Consistency review 2 · Important 1 — missed annotation: the Patrol thermometer finder's label can now end in the signal (docs/sdd/design/ux-refresh.md:313) — added as T20
 - Consistency review 2 · Minor 1 — the comment above that finder has the same gap (apps/mobile/patrol_test/app_test.dart:674) — added as T20
+- Consistency review 3 · Minor 1 — the notes under "New navigation" name four of the bar's five tabs (docs/sdd/design/ux-refresh.md:53) — noted, not fixed: they give no count and are still true
 
 ## Summary
 
-—
+The signed-in home has a fifth tab, "Manage", with read-only lists and details of devices, locations, client apps, access
+identifiers and notifications, the account, a theme setting and an about page. Channel cards and device details show the
+signal strength. All of it works in the Android and the web build, with the stored token and without the password unlock.
+
+Look first at:
+
+1. `apps/mobile/lib/entry/adapters/management_parsing.dart` and `client.management` in `supla_cloud_rest_client.dart`:
+   what is requested (GETs only, never `include=password`) and how odd values are read.
+2. `apps/mobile/lib/entry/config/app.dart`: the theme is read before the first screen, and how a refusal on a management
+   screen ends at the sign-in screen.
+3. `apps/mobile/lib/entry/flutter/management/`: one controller and two screens serve every view of `manage_views.dart`.
+
+Checks on 2026-12-23 and 2026-12-24:
+
+- `just ux`: 29 of 29 passed, with the code of T18.
+- `just live`: the whole suite passed with the code of T17, and the management and schedules tests again with T18's.
+- `just web-fake`'s parts in Chrome, with the code of T17: every view, a device, its location and back; the dark theme
+  stays after a reload and after sign-out; no console error, and no request beyond the page's own address.
