@@ -199,7 +199,7 @@ notes of design §11 were written when the design was approved.
     `assets/fonts/Roboto_LICENSE.txt`, which `pubspec.yaml` already bundles, and call it once in both `main` files.
   - Done when: `just check` and `just check-web` are green; only `about.png` is new.
 
-- [ ] **T10: `ManageListController`**
+- [x] **T10: `ManageListController`**
   - Traces: design §5.5 Lists and details (`ManageListController<T>`); §8 Testing approach (Unit); §10 (more requests); G3; threats M2, M4
   - Files: `apps/mobile/lib/entry/flutter/management/manage_list_controller.dart`, `apps/mobile/test/unit/entry/manage_list_controller_test.dart`
   - Interface: `ManageListController<T>({required Future<List<T>> Function() load, required void Function(String reason)
