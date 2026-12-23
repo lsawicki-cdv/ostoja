@@ -26,6 +26,8 @@ import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/entry/flutter/management/unlock_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
@@ -710,6 +712,26 @@ final _groups = [
   _group(3, 'Porch', [true, false], online: [false, false]),
 ];
 
+/// A lock in a fixed state: a real unlock would leave its expiry timer behind.
+class _FixedLock extends ManagementLock {
+  _FixedLock({required this.unlocked})
+    : super(
+        account: CloudAccount(
+          baseUrl: Uri.parse('https://svr1.supla.org'),
+          token: 'unused',
+        ),
+        signInFactory: _fakeSignIn,
+        onUnauthorized: (_) {},
+      );
+
+  final bool unlocked;
+
+  @override
+  WebappSession? get session => unlocked
+      ? WebappSession(baseUrl: account.baseUrl, token: 'unused')
+      : null;
+}
+
 void main() {
   late ChannelListController wideChannels;
   // Thermostat cards that are heating and cooling now (icon and border).
@@ -961,15 +983,21 @@ void main() {
     },
   );
 
-  // The whole home, one golden per selected tab.
-  for (final tab in ['Channels', 'Groups', 'Scenes', 'Schedules']) {
+  // The whole home, one golden per selected tab and one while unlocked.
+  for (final (tab, unlocked) in const [
+    ('Channels', false),
+    ('Groups', false),
+    ('Scenes', false),
+    ('Schedules', false),
+    ('Channels', true),
+  ]) {
     late ChannelListController channels;
     late GroupListController groups;
     late SceneListController scenes;
     late CloudScheduleListController schedules;
     goldenTest(
-      'home, $tab tab',
-      fileName: 'home_${tab.toLowerCase()}',
+      unlocked ? 'home, unlocked' : 'home, $tab tab',
+      fileName: unlocked ? 'home_unlocked' : 'home_${tab.toLowerCase()}',
       // No settle: a running scene's countdown ticker never stops by itself.
       pumpBeforeTest: (tester) async {
         final polls = [channels.poll, groups.poll, scenes.poll, schedules.poll];
@@ -1022,7 +1050,9 @@ void main() {
           disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
           onUnauthorized: (_) {},
         );
+        final management = _FixedLock(unlocked: unlocked);
         addTearDown(() {
+          management.dispose();
           channels.dispose();
           groups.dispose();
           scenes.dispose();
@@ -1040,6 +1070,7 @@ void main() {
                   b,
                   640,
                   HomeScreen(
+                    management: management,
                     channelsPoll: channels.poll,
                     groupsPoll: groups.poll,
                     scenesPoll: scenes.poll,
@@ -1073,85 +1104,96 @@ void main() {
   }
 
   // A wide window: rail and channel grid.
-  goldenTest(
-    'home, wide',
-    fileName: 'home_wide',
-    pumpBeforeTest: (tester) async {
-      await wideChannels.poll.refreshNow();
-      wideChannels.poll.onCovered();
-      await tester.pump();
-      await tester.pump();
-    },
-    builder: () {
-      final tracker = PendingTracker();
-      final groupRepo = FakeChannelGroupRepository()..groups = _groups;
-      final groups = GroupListController(
-        listGroups: ListChannelGroups(groupRepo),
-        executeAction: ExecuteGroupAction(groupRepo),
-        loadUserIcons: LoadUserIcons(_Repo([])),
-        tracker: tracker,
-        onUnauthorized: (_) {},
-      );
-      final sceneRepo = FakeSceneRepository()..scenes = _scenes;
-      final scenes = SceneListController(
-        listScenes: ListScenes(sceneRepo),
-        runScene: RunScene(sceneRepo),
-        interruptScene: InterruptScene(sceneRepo),
-        loadUserIcons: LoadUserIcons(_Repo([])),
-        onUnauthorized: (_) {},
-      );
-      final scheduleRepo = FakeCloudScheduleRepository()
-        ..schedules = _cloudSchedules;
-      final schedules = CloudScheduleListController(
-        listCloudSchedules: ListCloudSchedules(scheduleRepo),
-        enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
-        disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
-        onUnauthorized: (_) {},
-      );
-      wideChannels = _newList(_listChannels.take(8).toList());
-      addTearDown(() {
-        wideChannels.dispose();
-        groups.dispose();
-        scenes.dispose();
-        schedules.dispose();
-        tracker.dispose();
-      });
-      return GoldenTestGroup(
-        columns: 1,
-        columnWidthBuilder: (_) => const FixedColumnWidth(1280),
-        children: [
-          for (final b in Brightness.values)
-            GoldenTestScenario(
-              name: b.name,
-              child: _screen(
-                b,
-                800,
-                width: 1280,
-                HomeScreen(
-                  channelsPoll: wideChannels.poll,
-                  groupsPoll: groups.poll,
-                  scenesPoll: scenes.poll,
-                  schedulesPoll: schedules.poll,
-                  channels: ChannelListScreen(
-                    controller: wideChannels,
-                    onOpenThermostat: (_) {},
-                    onOpenMeter: (_) {},
-                    onSignOut: () {},
-                  ),
-                  groups: GroupListScreen(controller: groups, onSignOut: () {}),
-                  scenes: SceneListScreen(controller: scenes, onSignOut: () {}),
-                  schedules: CloudScheduleListScreen(
-                    controller: schedules,
-                    now: () => _scheduleNow,
-                    onSignOut: () {},
+  for (final unlocked in [false, true]) {
+    goldenTest(
+      unlocked ? 'home, unlocked, wide' : 'home, wide',
+      fileName: unlocked ? 'home_unlocked_wide' : 'home_wide',
+      pumpBeforeTest: (tester) async {
+        await wideChannels.poll.refreshNow();
+        wideChannels.poll.onCovered();
+        await tester.pump();
+        await tester.pump();
+      },
+      builder: () {
+        final tracker = PendingTracker();
+        final groupRepo = FakeChannelGroupRepository()..groups = _groups;
+        final groups = GroupListController(
+          listGroups: ListChannelGroups(groupRepo),
+          executeAction: ExecuteGroupAction(groupRepo),
+          loadUserIcons: LoadUserIcons(_Repo([])),
+          tracker: tracker,
+          onUnauthorized: (_) {},
+        );
+        final sceneRepo = FakeSceneRepository()..scenes = _scenes;
+        final scenes = SceneListController(
+          listScenes: ListScenes(sceneRepo),
+          runScene: RunScene(sceneRepo),
+          interruptScene: InterruptScene(sceneRepo),
+          loadUserIcons: LoadUserIcons(_Repo([])),
+          onUnauthorized: (_) {},
+        );
+        final scheduleRepo = FakeCloudScheduleRepository()
+          ..schedules = _cloudSchedules;
+        final schedules = CloudScheduleListController(
+          listCloudSchedules: ListCloudSchedules(scheduleRepo),
+          enableCloudSchedule: EnableCloudSchedule(scheduleRepo),
+          disableCloudSchedule: DisableCloudSchedule(scheduleRepo),
+          onUnauthorized: (_) {},
+        );
+        wideChannels = _newList(_listChannels.take(8).toList());
+        final management = _FixedLock(unlocked: unlocked);
+        addTearDown(() {
+          management.dispose();
+          wideChannels.dispose();
+          groups.dispose();
+          scenes.dispose();
+          schedules.dispose();
+          tracker.dispose();
+        });
+        return GoldenTestGroup(
+          columns: 1,
+          columnWidthBuilder: (_) => const FixedColumnWidth(1280),
+          children: [
+            for (final b in Brightness.values)
+              GoldenTestScenario(
+                name: b.name,
+                child: _screen(
+                  b,
+                  800,
+                  width: 1280,
+                  HomeScreen(
+                    management: management,
+                    channelsPoll: wideChannels.poll,
+                    groupsPoll: groups.poll,
+                    scenesPoll: scenes.poll,
+                    schedulesPoll: schedules.poll,
+                    channels: ChannelListScreen(
+                      controller: wideChannels,
+                      onOpenThermostat: (_) {},
+                      onOpenMeter: (_) {},
+                      onSignOut: () {},
+                    ),
+                    groups: GroupListScreen(
+                      controller: groups,
+                      onSignOut: () {},
+                    ),
+                    scenes: SceneListScreen(
+                      controller: scenes,
+                      onSignOut: () {},
+                    ),
+                    schedules: CloudScheduleListScreen(
+                      controller: schedules,
+                      now: () => _scheduleNow,
+                      onSignOut: () {},
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
-      );
-    },
-  );
+          ],
+        );
+      },
+    );
+  }
 
   _screens('list', _listChannels, 1950, {
     'channels': (c) => ChannelListScreen(
@@ -1222,6 +1264,26 @@ void main() {
           ),
       ],
     ),
+  );
+
+  goldenTest(
+    'unlock dialog',
+    fileName: 'unlock_dialog',
+    builder: () {
+      final lock = _FixedLock(unlocked: false);
+      addTearDown(lock.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _screen(b, 460, Center(child: UnlockDialog(lock: lock))),
+            ),
+        ],
+      );
+    },
   );
 
   goldenTest(

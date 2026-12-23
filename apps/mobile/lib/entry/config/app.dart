@@ -51,6 +51,7 @@ import '../flutter/history/history_controller.dart';
 import '../flutter/history/history_screen.dart';
 import '../flutter/home/home_screen.dart';
 import '../flutter/live_controller.dart';
+import '../flutter/management/management_lock.dart';
 import '../flutter/lights/light_screen.dart';
 import '../flutter/pending_tracker.dart';
 import '../flutter/cloud_schedules/cloud_schedule_list_controller.dart';
@@ -123,7 +124,7 @@ class OstojaApp extends StatefulWidget {
   final AccessTokenStore store;
   final ClientFactory clientFactory;
 
-  /// Builds a client for one e-mail sign-in attempt.
+  /// Builds a client for one e-mail sign-in, management unlock or revoke.
   final PasswordSignIn Function() passwordSignInFactory;
   final Uri defaultSignInServer;
 
@@ -264,6 +265,7 @@ class _OstojaAppState extends State<OstojaApp> {
         liveIdentityStore: widget.liveIdentityStore,
         liveSource: widget.liveSourceFactory?.call(),
         tokens: widget.store,
+        passwordSignInFactory: widget.passwordSignInFactory,
         client: client,
         history: _history!,
         observer: _observer,
@@ -343,6 +345,7 @@ class _SignedIn extends StatefulWidget {
     required this.liveIdentityStore,
     required this.liveSource,
     required this.tokens,
+    required this.passwordSignInFactory,
     required this.client,
     required this.history,
     required this.observer,
@@ -356,6 +359,7 @@ class _SignedIn extends StatefulWidget {
   final LiveIdentityStore liveIdentityStore;
   final LiveChannelSource? liveSource;
   final AccessTokenStore tokens;
+  final PasswordSignIn Function() passwordSignInFactory;
   final CloudClient client;
   final HistoryStore history;
   final RouteObserver<ModalRoute<void>> observer;
@@ -405,6 +409,12 @@ class _SignedInState extends State<_SignedIn> {
     onUnauthorized: widget.onUnauthorized,
   );
 
+  late final ManagementLock _management = ManagementLock(
+    account: widget.liveAccount,
+    signInFactory: widget.passwordSignInFactory,
+    onUnauthorized: widget.onUnauthorized,
+  );
+
   late final LiveController? _live = widget.liveSource == null
       ? null
       : LiveController(
@@ -444,6 +454,7 @@ class _SignedInState extends State<_SignedIn> {
 
   @override
   void dispose() {
+    _management.dispose();
     _live?.dispose();
     _controller.dispose();
     _groups.dispose();
@@ -462,6 +473,7 @@ class _SignedInState extends State<_SignedIn> {
       groupsPoll: _groups.poll,
       scenesPoll: _scenes.poll,
       schedulesPoll: _schedules.poll,
+      management: _management,
       groups: GroupListScreen(
         controller: _groups,
         routeObserver: widget.observer,

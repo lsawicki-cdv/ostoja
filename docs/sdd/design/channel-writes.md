@@ -145,6 +145,9 @@ ADR-0002).
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the hint names the ten scopes (cloud-schedules design
 > §5.5).
+>
+> Superseded by management-token design §11 · 2026-12-23: `requiredScopes` is, and the hint names, the fourteen scopes
+> of ADR-0024.
 
 ### 5.2 Domain
 
@@ -320,6 +323,8 @@ before the next `just live`.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the `token-info` test checks the ten scopes; the live suite
 > also reads the schedules list, read-only (cloud-schedules design §5.7).
+>
+> Superseded by management-token design §11 · 2026-12-23: the `token-info` test checks the fourteen scopes of ADR-0024.
 
 ### 5.9 Docs
 
@@ -382,6 +387,9 @@ Approach B (Clean Architecture), as in ADR-0005:
 > scopes.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the Live row's `token-info` test grants the ten scopes.
+>
+> Superseded by management-token design §11 · 2026-12-23: the Live row's `token-info` test grants the fourteen scopes of
+> ADR-0024.
 
 ## 9. Open questions
 

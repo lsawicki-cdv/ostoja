@@ -9,7 +9,7 @@ import '../../use_cases/decode_cloud_account.dart';
 import 'http_errors.dart';
 
 /// E-mail and password sign-in against Supla Cloud. One instance serves one
-/// sign-in attempt. No exception carries a body, header or credential.
+/// sign-in, unlock or revoke. No exception carries a body, header or credential.
 class SuplaPasswordSignInClient implements PasswordSignIn {
   SuplaPasswordSignInClient({
     required this.allowCleartext,
@@ -53,7 +53,14 @@ class SuplaPasswordSignInClient implements PasswordSignIn {
       final base = target == null
           ? origin(server)
           : origin(parseCloudUrl(target, allowCleartext: allowCleartext));
-      return WebappSession(baseUrl: base, token: token);
+      final seconds = map['expires_in'];
+      return WebappSession(
+        baseUrl: base,
+        token: token,
+        expiresIn: seconds is int && seconds > 0
+            ? Duration(seconds: seconds)
+            : null,
+      );
     } on Object {
       throw const ServerError('Unexpected answer from the cloud.');
     }
@@ -96,6 +103,35 @@ class SuplaPasswordSignInClient implements PasswordSignIn {
   @override
   Future<void> deletePersonalToken(WebappSession session, int id) async {
     await _pat(session, 'DELETE', '/$id');
+  }
+
+  @override
+  Future<String> accountId(Uri cloud, String token) async {
+    final response = await _send(
+      'GET',
+      origin(cloud).resolve('/api/3/token-info'),
+      bearer: token,
+    );
+    final status = response.statusCode;
+    if (status == 401 || status == 403) {
+      throw Unauthorized('The cloud refused the token (HTTP $status).');
+    }
+    _check(status);
+    if (_decode(response) case {'userShortUniqueId': final String id}
+        when id.isNotEmpty) {
+      return id;
+    }
+    throw const ServerError('Unexpected answer from the cloud.');
+  }
+
+  @override
+  Future<void> revoke(WebappSession session) async {
+    final response = await _send(
+      'POST',
+      origin(session.baseUrl).resolve('/api/3/logout'),
+      bearer: session.token,
+    );
+    _check(response.statusCode);
   }
 
   Future<http.Response> _pat(

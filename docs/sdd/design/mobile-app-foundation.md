@@ -80,6 +80,9 @@ Rust cloud; Mill devices; release signing and store publishing.
 > Superseded by cloud-schedules design §11 · 2026-12-08: the token needs the ten scopes of ADR-0018;
 > `schedules_r`/`schedules_rw` list schedules and turn them on and off.
 >
+> Superseded by management-token design §11 · 2026-12-23: the token needs the fourteen scopes of ADR-0024; the four new
+> ones read devices, client apps, access IDs and the account.
+>
 > Superseded by live-updates design §11 · 2026-12-10: REST v3, plus SRPC over TLS on port 2016 for live values
 > (ADR-0020).
 >
@@ -338,6 +341,9 @@ sign-out drops it. Each request sends `Authorization: Bearer <token>` to `<baseU
 > Superseded by cloud-schedules design §11 · 2026-12-08: sign-in, and the check at every session start, need the ten
 > scopes of ADR-0018.
 >
+> Superseded by management-token design §11 · 2026-12-23: sign-in, and the check at every session start, need the
+> fourteen scopes of ADR-0024.
+>
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: each tab of the home screen has its own
 > `PollController`, which also needs its tab to be shown (scenes-groups-schedules design §5.3).
 >
@@ -502,6 +508,9 @@ state-management library: `main.dart` constructs the adapters and use cases and 
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the app requires the eight scopes of ADR-0016.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the app requires the ten scopes of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: the app requires the fourteen scopes of ADR-0024; a management
+> unlock also holds a webapp token in memory for up to about 20 minutes (management-token design §7).
 >
 > Superseded by live-updates design §11 · 2026-12-10: inputs also include SRPC frames; a second trust boundary is TLS
 > to the account's cloud on port 2016; secrets also include the stored AuthKey, GUID and e-mail (live-updates design

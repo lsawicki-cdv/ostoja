@@ -14,6 +14,12 @@ abstract interface class PasswordSignIn {
 
   Future<void> deletePersonalToken(WebappSession session, int id);
 
+  /// The id of the user that [token] belongs to on [cloud].
+  Future<String> accountId(Uri cloud, String token);
+
+  /// Revokes the session's token.
+  Future<void> revoke(WebappSession session);
+
   /// Releases the adapter's resources.
   void close();
 }
@@ -28,6 +34,18 @@ class SignInRefused implements Exception {
 
   @override
   String toString() => 'SignInRefused: ${reason.name}';
+}
+
+/// The credentials belong to another account.
+class WrongAccount implements Exception {
+  const WrongAccount();
+
+  String get message =>
+      'These are the credentials of another account. '
+      'Use the account you signed in with.';
+
+  @override
+  String toString() => 'WrongAccount';
 }
 
 /// The server reports another address than the one entered.

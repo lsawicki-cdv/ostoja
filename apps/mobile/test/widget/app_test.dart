@@ -30,6 +30,8 @@ import 'package:ostoja_mobile/domain/repositories/measurement_log_repository.dar
 import 'package:ostoja_mobile/domain/repositories/cloud_account_verifier.dart';
 import 'package:ostoja_mobile/entry/adapters/web/no_live_identity_store.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart'
     show requiredScopes;
 import 'package:ostoja_mobile/entry/flutter/covers/cover_screen.dart';
@@ -96,6 +98,20 @@ class _CountingGroups extends FakeChannelGroupRepository {
   Future<List<ChannelGroup>> listGroups() {
     lists++;
     return super.listGroups();
+  }
+}
+
+/// A sign-in client whose `revoke` never answers.
+class _HangingRevoke extends FakePasswordSignIn {
+  _HangingRevoke(FakePasswordSignIn like)
+    : super(session: like.session, token: like.token);
+
+  final asked = <String>[];
+
+  @override
+  Future<void> revoke(WebappSession session) {
+    asked.add(session.token);
+    return Completer<void>().future;
   }
 }
 
@@ -295,6 +311,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Confirm and sign in'));
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
   }
@@ -812,6 +829,116 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lamp'), findsOneWidget);
       expect(store.account, account);
+    });
+  });
+
+  group('management lock', () {
+    // Its cloud differs from the default sign-in server.
+    final svr = Uri.parse('https://svr1.supla.org');
+    final svrAccount = CloudAccount(
+      baseUrl: svr,
+      token: 'FAKE-TOKEN-NOT-REAL.${base64.encode(utf8.encode('$svr'))}',
+    );
+
+    FakePasswordSignIn fakeSignIn() => FakePasswordSignIn(
+      session: WebappSession(
+        baseUrl: svr,
+        token: 'webapp',
+        expiresIn: const Duration(minutes: 20),
+      ),
+      token: svrAccount.token,
+    );
+
+    ManagementLock lockOf(WidgetTester tester) =>
+        tester.widget<HomeScreen>(find.byType(HomeScreen)).management;
+
+    Future<ManagementLock> unlock(
+      WidgetTester tester,
+      FakePasswordSignIn fake,
+    ) async {
+      final lock = lockOf(tester);
+      fake.signInServers.clear();
+      await lock.unlock('a@example.test', 'pw');
+      await tester.pump();
+      return lock;
+    }
+
+    appTest('a saved start unlocks on the account\'s own cloud', (
+      tester,
+    ) async {
+      store.account = svrAccount;
+      final fake = fakeSignIn();
+      await pump(tester, signInFactory: () => fake);
+      final lock = await unlock(tester, fake);
+      expect(fake.signInServers, [svr]);
+      expect(lock.session?.token, 'webapp');
+      expect(find.text('Management unlocked'), findsOneWidget);
+    });
+
+    appTest('a fresh e-mail sign-in unlocks on the account\'s own cloud', (
+      tester,
+    ) async {
+      final fake = fakeSignIn();
+      await pump(tester, live: false, signInFactory: () => fake);
+      await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
+      await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      expect(fake.signInServers, [Uri.parse('https://cloud.supla.org')]);
+      final lock = await unlock(tester, fake);
+      expect(fake.signInServers, [svr]);
+      expect(lock.session?.token, 'webapp');
+    });
+
+    appTest('sign-out revokes and does not wait for the answer', (
+      tester,
+    ) async {
+      store.account = svrAccount;
+      final fake = _HangingRevoke(fakeSignIn());
+      await pump(tester, signInFactory: () => fake);
+      await unlock(tester, fake);
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      expect(fake.asked, ['webapp']);
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+      expect(store.account, isNull);
+    });
+
+    appTest('a PAT refused during unlock ends at sign-in', (tester) async {
+      store.account = svrAccount;
+      final fake = fakeSignIn();
+      await pump(tester, signInFactory: () => fake);
+      fake.accountIdErrors[svrAccount.token] = const Unauthorized(
+        'token revoked',
+      );
+      await expectLater(
+        lockOf(tester).unlock('a@example.test', 'pw'),
+        throwsA(isA<Unauthorized>()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+      expect(find.text('token revoked'), findsOneWidget);
+      expect(store.account, isNull);
+      expect(fake.calls, isNot(contains('signIn')));
+    });
+
+    appTest('a PAT refused by a list also locks', (tester) async {
+      store.account = svrAccount;
+      final fake = fakeSignIn();
+      await pump(tester, signInFactory: () => fake);
+      final lock = await unlock(tester, fake);
+      scenes.error = const Unauthorized('token revoked');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Scenes'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
+      expect(lock.session, isNull);
+      expect(fake.revoked, ['webapp']);
     });
   });
 

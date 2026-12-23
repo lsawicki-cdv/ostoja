@@ -52,6 +52,9 @@ Threats named:
   - it is used only for the three PAT routes.
 
   It is not revoked; it expires on its own (design §12).
+
+  > Superseded by management-token design §11 · 2026-12-23: this holds for the sign-in's token. The management unlock's
+  > token is covered by the management-token threat model.
 - **(E5) Anyone can lock an account's e-mail sign-in.** If Supla's lock is shared behind its broker (research C7),
   three wrong passwords for someone's e-mail through `cloud.supla.org` block that account's e-mail sign-in for
   20 minutes. Covered:

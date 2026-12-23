@@ -277,6 +277,12 @@ and are tested on the VM.
 - **PSP data:** the token, the password and the account's channel data, as for the phone; the PSP §2 context gains a
   browser on the user's machine as a client.
 
+> Superseded by management-token design §11 · 2026-12-23: the PAT has the fourteen scopes of ADR-0024 and can also read
+> devices, client apps, access IDs with passwords, and the account.
+>
+> Superseded by management-token design §11 · 2026-12-23: the password is also sent once per management unlock, to the
+> account's own cloud through the proxy (management-token design §5.6).
+
 ## 8. Testing approach
 
 | What | How |

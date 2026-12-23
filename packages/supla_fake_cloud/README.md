@@ -30,7 +30,8 @@ server stops.
 
 | Request | Answer |
 | --- | --- |
-| `GET /api/3/token-info` | The configured scopes |
+| `GET /api/3/token-info` | The configured scopes. A webapp token gets its own list (no `offline_access`) with the same user id |
+| `POST /api/3/logout` | 204 for a webapp token, which is then refused; 403 for the start token and personal tokens. Other routes, the personal-token ones aside, give a webapp token 401 |
 | `GET /api/3/channels?include=location,state` | The fixture channels with their current state |
 | `GET /api/3/channels/states` | Current states and device `connected` flags |
 | `GET /api/3/user-icons?ids=1,2&include=images` | The icons with those ids from `user_icons.json`; the images only with `include=images` |

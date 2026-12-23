@@ -91,6 +91,11 @@ void main() {
     bool disposeController = true,
     bool allowOtherServer = true,
   }) async {
+    // Tall enough for the token form's buttons under the scope hint.
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 900);
+    addTearDown(tester.view.reset);
     fakeSignIn = _fakeSignIn();
     controller = SignInController(
       decodeCloudAccount: const DecodeCloudAccount(),
@@ -270,14 +275,15 @@ void main() {
     expect(save.saved.single.baseUrl, Uri.parse('https://my.example.test'));
   });
 
-  testWidgets('hints at the ten scopes', (tester) async {
+  testWidgets('hints at the fourteen scopes', (tester) async {
     await pump(tester);
     expect(
       find.text(
         'Make a token with Channels: Read, Modification, Action execution; '
         'Locations: Read; Scenes: Read, Action execution; '
         'Channel groups: Read, Action execution; '
-        'Schedules: Read, Modification',
+        'Schedules: Read, Modification; I/O Devices: Read; '
+        'Client’s Apps: Read; Access Identifiers: Read; Account: Read',
       ),
       findsOneWidget,
     );

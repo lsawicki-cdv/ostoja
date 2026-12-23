@@ -45,6 +45,9 @@ Goals:
 >
 > Superseded by web-build design §11 · 2026-12-14: G2 — in the web build the sign-in also ends when the tab closes,
 > or when an e-mail sign-in in another tab revokes its PAT (web-build design §5.3).
+>
+> Superseded by management-token design §11 · 2026-12-23: G3 — the stored token has exactly the fourteen scopes of
+> ADR-0024.
 
 Non-goals:
 
@@ -56,6 +59,9 @@ Non-goals:
 
 > Superseded by live-updates design §11 · 2026-12-10: e-mail sign-in also registers the install over SRPC
 > (live-updates design G3); OAuth stays for later.
+>
+> Superseded by management-token design §11 · 2026-12-23: during a management unlock the app holds a token that could
+> delete the PAT; the decision stands, sign-out leaves the PAT in the account (ADR-0024).
 
 ## 3. Constraints
 
@@ -98,6 +104,8 @@ Options (research comparison table; chosen by the engineer, 2026-12-06):
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: option A's PAT has the eight scopes of ADR-0016.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: option A's PAT has the ten scopes of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: option A's PAT has the fourteen scopes of ADR-0024.
 
 Smaller choices, made in dialogue on 2026-12-06:
 
@@ -141,6 +149,9 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 
 > Superseded by web-build design §11 · 2026-12-14: the web build keeps the install id in the browser's local storage;
 > sign-out keeps it and clearing the site's data removes it (web-build design §5.3).
+>
+> Superseded by management-token design §11 · 2026-12-23: `WebappSession` also has `expiresIn`, and `PasswordSignIn`
+> also has `accountId` and `revoke` (management-token design §5.2).
 
 ### 5.2 URLs
 
@@ -188,6 +199,8 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 6 checks the eight scopes of ADR-0016.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: step 6 checks the ten scopes of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: step 6 checks the fourteen scopes of ADR-0024.
 
 ### 5.4 Adapter `SuplaPasswordSignInClient`
 
@@ -221,6 +234,15 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 > ADR-0016.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the `POST` scope string holds the ten scopes of ADR-0018.
+>
+> Superseded by management-token design §11 · 2026-12-23: the `POST` scope string holds the fourteen scopes of ADR-0024.
+>
+> Superseded by management-token design §11 · 2026-12-23: the session from `signIn` also carries `expires_in` when the
+> answer has a usable one; only the management unlock needs it (management-token design §5.2, §5.3).
+>
+> Superseded by management-token plan T11 · 2026-12-23: one instance serves one e-mail sign-in, one management unlock or
+> one revoke; `ManagementLock` also creates instances through `passwordSignInFactory` and closes them
+> (management-token design §5.5).
 
 ### 5.5 Sign-in screen and controller
 
@@ -336,6 +358,11 @@ ADRs: [0015. E-mail sign-in creates the app's own personal access token][adr-001
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: step 1 checks the eight scopes with `token-info`.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: step 1 checks the ten scopes with `token-info`.
+>
+> Superseded by management-token design §11 · 2026-12-23: step 1 checks the fourteen scopes of ADR-0024.
+>
+> Superseded by management-token design §11 · 2026-12-23: the app's live suite sends five password POSTs per run, one of
+> them for the unlock test (management-token design §5.9).
 
 ### 5.8 Docs
 
@@ -409,6 +436,16 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 >
 > Superseded by web-build design §11 · 2026-12-14: for the web build the boundaries are browser ↔ proxy over loopback
 > HTTP on the same origin and proxy ↔ the sign-in server and the account's cloud over HTTPS (web-build design §7).
+>
+> Superseded by management-token design §11 · 2026-12-23: the user may type the password again to unlock management; it
+> then goes once to the account's own cloud, named in the prompt (management-token design §5.6).
+>
+> Superseded by management-token design §11 · 2026-12-23: held for one sign-in and left to expire is true for the
+> sign-in's token. A management unlock holds another one in memory until it expires or is locked, then revokes it, best
+> effort; after a killed app, a closed tab or a sign-in to another cloud it expires on its own (ADR-0024).
+>
+> Superseded by management-token design §11 · 2026-12-23: an unlock's token is also used for `token-info`, `logout` and
+> management requests; the stored PAT has the fourteen scopes of ADR-0024.
 - **PSP §3 data:** the PSP §3 table is still empty. This feature adds the account's e-mail (personal data) and
   password (credential).
 - **PSP §2 context:** the engineer intends to share the app with other users later, which would change the security
@@ -442,6 +479,8 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 > Superseded by scenes-groups-schedules design §11 · 2026-12-06: the Unit row checks exactly the eight scopes.
 >
 > Superseded by cloud-schedules design §11 · 2026-12-08: the Unit row checks exactly the ten scopes.
+>
+> Superseded by management-token design §11 · 2026-12-23: the Unit row checks exactly the fourteen scopes of ADR-0024.
 
 The new endpoints have no recorded fixture. Their contract test is the opt-in live test (§5.6, §5.7, §11).
 
@@ -551,3 +590,6 @@ superseded by ADR-0014.
 - The webapp token expires on its own after about 20 minutes. Supla offers no logout call that the app should make.
 - Supla keeps `webapp-auth` and the PAT routes open to non-browser clients. If not, e-mail sign-in fails with a
   message, and PAT sign-in still works.
+
+> Superseded by management-token design §11 · 2026-12-23: `POST /api/3/logout` revokes the webapp token. The management
+> unlock uses it; the e-mail sign-in still lets its token expire.

@@ -174,7 +174,8 @@ class _SignInScreenState extends State<SignInScreen> {
         'Make a token with Channels: Read, Modification, Action execution; '
         'Locations: Read; Scenes: Read, Action execution; '
         'Channel groups: Read, Action execution; '
-        'Schedules: Read, Modification',
+        'Schedules: Read, Modification; I/O Devices: Read; '
+        'Client’s Apps: Read; Access Identifiers: Read; Account: Read',
       ),
       const SizedBox(height: 12),
       TextField(

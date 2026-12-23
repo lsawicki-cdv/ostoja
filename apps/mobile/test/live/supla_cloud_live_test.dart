@@ -21,6 +21,7 @@ import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart'
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
 import 'package:ostoja_mobile/use_cases/sign_in_with_password.dart';
+import 'package:ostoja_mobile/use_cases/unlock_management.dart';
 
 // Plain test(), not testWidgets: the widget binding would answer HTTP with 400.
 // Never print the token, host, captions or ids; failures show status/kind only.
@@ -43,9 +44,9 @@ void main() {
     client = SuplaCloudRestClient(account);
   });
 
-  test('token-info grants the ten required scopes', () async {
+  test('token-info grants the fourteen required scopes', () async {
     final scopes = await client.verify(account);
-    expect(requiredScopes.length, 10);
+    expect(requiredScopes.length, 14);
     expect(requiredScopes.difference(scopes).isEmpty, isTrue);
   });
 
@@ -340,6 +341,45 @@ void main() {
         rethrow;
       } catch (e) {
         fail('e-mail sign-in failed with ${e.runtimeType}');
+      }
+    },
+  );
+
+  test(
+    'unlock gives a session of this account that revoke ends; no change made',
+    () async {
+      if (email == null ||
+          email.isEmpty ||
+          password == null ||
+          password.isEmpty) {
+        markTestSkipped('OSTOJA_LIVE_EMAIL / OSTOJA_LIVE_PASSWORD not set');
+        return;
+      }
+      final signIn = SuplaPasswordSignInClient(allowCleartext: false);
+      addTearDown(signIn.close);
+
+      // An exception text may hold a cloud host, so only its type is shown.
+      try {
+        final session = await UnlockManagement(signIn, account)(
+          email,
+          password,
+        );
+        // Ends the session if a check below fails; a second revoke is refused.
+        addTearDown(() => signIn.revoke(session).catchError((_) {}));
+        await signIn.revoke(session);
+
+        // A bool: a matcher on the call would print the account id.
+        var refused = false;
+        try {
+          await signIn.accountId(session.baseUrl, session.token);
+        } on Unauthorized {
+          refused = true;
+        }
+        expect(refused, isTrue, reason: 'the revoked token still works');
+      } on TestFailure {
+        rethrow;
+      } catch (e) {
+        fail('unlock failed with ${e.runtimeType}');
       }
     },
   );

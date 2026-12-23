@@ -57,6 +57,10 @@ void main() {
             'channelgroups_ea',
             'schedules_r',
             'schedules_rw',
+            'iodevices_r',
+            'clientapps_r',
+            'accessids_r',
+            'account_r',
           }),
         ),
       );
@@ -82,6 +86,38 @@ void main() {
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
           'schedules_r',
           'schedules_rw',
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
+        }),
+      ),
+    );
+  });
+
+  test('the ten old scopes miss the four new ones', () async {
+    final check = CheckSavedToken(
+      _Verifier({
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'scenes_r',
+        'scenes_ea',
+        'channelgroups_r',
+        'channelgroups_ea',
+        'schedules_r',
+        'schedules_rw',
+      }),
+    );
+    await expectLater(
+      check(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
         }),
       ),
     );

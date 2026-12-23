@@ -43,6 +43,9 @@ still hold. The feature adds a fourth tab that lists the cloud's schedules and t
   web UI. Covered: the hint names exactly the ten scopes, the message names the missing ones, and e-mail sign-in
   mints exactly the ten. An over-scoped pasted token still works, as channel-writes W6 accepted.
 
+  > Superseded by management-token design §11 · 2026-12-23: the token has, the hint names and e-mail sign-in mints the
+  > fourteen scopes of ADR-0024.
+
 The engineer added no threats. The design does not change.
 
 Accepted: S1 — a leaked token can plant schedules that keep acting after it is revoked; the app adds no guard beyond

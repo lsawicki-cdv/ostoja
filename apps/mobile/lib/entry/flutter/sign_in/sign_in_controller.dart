@@ -8,6 +8,7 @@ import '../../../use_cases/decode_cloud_account.dart';
 import '../../../use_cases/register_live_updates.dart';
 import '../../../use_cases/save_access_token.dart';
 import '../../../use_cases/sign_in_with_password.dart';
+import 'sign_in_texts.dart';
 
 enum SignInMode { email, token }
 
@@ -135,15 +136,7 @@ class SignInController extends ChangeNotifier {
       onSignedIn(account);
       return;
     } on SignInRefused catch (e) {
-      error = switch (e.reason) {
-        SignInRefusal.wrongCredentials => 'Wrong e-mail or password.',
-        SignInRefusal.locked =>
-          'Too many failed attempts. Supla Cloud blocks sign-in for this '
-              'e-mail for 20 minutes.',
-        SignInRefusal.notConfirmed =>
-          'This Supla account is not activated yet. Open the link in the '
-              'e-mail from Supla.',
-      };
+      error = signInRefusedText(e);
     } on CloudMismatch catch (e) {
       error = e.message;
     } on MissingScopes catch (e) {

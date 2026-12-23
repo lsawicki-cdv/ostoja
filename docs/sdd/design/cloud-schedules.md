@@ -33,6 +33,9 @@ Goals:
   (ADR-0018). E-mail sign-in creates the PAT with all ten.
 - **G5: safety.** The live suite only reads the schedules list; it never turns a schedule on or off.
 
+> Superseded by management-token design §11 · 2026-12-23: G4 — the token needs the fourteen scopes of ADR-0024, all
+> required, and e-mail sign-in creates the PAT with all fourteen.
+
 Non-goals:
 
 - Creating, editing, renaming or deleting schedules, and decoding their times. The `crontab` strings come in four
@@ -76,6 +79,8 @@ Non-goals:
 **Scopes** (chosen: all ten required, ADR-0018). The alternative was an optional `schedules_rw`: the Schedules tab
 would appear only for a token that has it. No user is signed out, but the app gains a "feature off" state and a 403
 path that must not sign out, and e-mail sign-in would always mint the scope anyway.
+
+> Superseded by management-token design §11 · 2026-12-23: the fourteen scopes of ADR-0024 are required.
 
 **Placement** (chosen: a fourth tab). The alternatives were:
 
@@ -140,6 +145,8 @@ ADRs:
     `ActionRejected('The schedule is already off.')`; otherwise calls `disable(id)`.
 - **Scopes.** `requiredScopes` becomes the ten names of ADR-0018. `MissingScopes`, `SaveAccessToken`,
   `CheckSavedToken` and `SignInWithPassword` are unchanged in code and take the new set.
+
+> Superseded by management-token design §11 · 2026-12-23: `requiredScopes` is the fourteen names of ADR-0024.
 
 ### 5.2 Adapter (`SuplaCloudRestClient`)
 
@@ -232,6 +239,9 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
 - **Existing users.** A saved eight-scope token fails the start check once; the sign-in screen names
   `schedules_r` and `schedules_rw` as missing.
 
+> Superseded by management-token design §11 · 2026-12-23: the hint names, and e-mail sign-in creates the PAT with, the
+> fourteen scopes of ADR-0024 (management-token design §5.1).
+
 ### 5.6 Fake cloud
 
 - **Fixture.** New `schedules.json`, hand-made entries only (`"_handmade": true`), written by `addHandmade` and found
@@ -265,6 +275,9 @@ It exposes `client.cloudSchedules`, a `CloudScheduleRepository` view like `clien
 - **Recorder.** It makes no new request: schedules are not recorded (§4). The sanitiser's scope list, which it
   writes into `token_info.json`, holds the ten names, so a recording needs a token with the ten scopes.
 
+> Superseded by management-token design §11 · 2026-12-23: `token_info.json` and the sanitiser's list carry, and a
+> recording needs, the fourteen scopes of ADR-0024.
+
 ### 5.7 Live suite
 
 New read-only tests:
@@ -276,6 +289,9 @@ New read-only tests:
 
 No schedule is turned on or off, and nothing about a schedule is printed. The engineer's live token must be
 regenerated with the ten scopes before the next `just live`.
+
+> Superseded by management-token design §11 · 2026-12-23: `token-info` grants, and the live token needs, the fourteen
+> scopes of ADR-0024; the suite also unlocks management and revokes the token once (management-token design §5.9).
 
 ### 5.8 Manual check
 
@@ -305,6 +321,9 @@ The result (date, pass or fail, and what differed, without captions or ids) is r
 - **`docs/development-setup.md`.** The §8 live token needs the ten scopes.
 - **`docs/roadmap.md`.** M4b done on this branch.
 
+> Superseded by management-token design §11 · 2026-12-23: `CLAUDE.md`, `README.md` and development-setup §8 name the
+> fourteen scopes of ADR-0024.
+
 ## 6. Architecture
 
 Approach B, Clean Architecture (ADR-0005), with no deviation.
@@ -319,6 +338,9 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Entry / Config | `lib/entry/config/app.dart` | `CloudClient.cloudSchedules`; `_SignedInState` builds the controller and the tab |
 | Tests | `test/unit`, `test/widget`, `test/integration`, `test/goldens`, `patrol_test`, `test/live` | see §8 |
 | Fake cloud | `packages/supla_fake_cloud` | routes, state, scope names, fixture, `reset` |
+
+> Superseded by management-token design §11 · 2026-12-23: the UseCases row's `requiredScopes` holds fourteen names
+> (ADR-0024).
 
 ## 7. Security-relevant surface
 
@@ -359,11 +381,16 @@ Approach B, Clean Architecture (ADR-0005), with no deviation.
 | Live | `token-info` ten scopes; schedules list parses; `GET schedules/0` answers 404 (read-only) | `test/live/` |
 | Manual | §5.8 on-and-off round trip on a test schedule, ending off and deleted | `docs/sdd/evidence/cloud-schedules/manual.md` |
 
+> Superseded by management-token design §11 · 2026-12-23: the Unit, Integration, Widget and Live rows hold for the
+> fourteen scopes of ADR-0024.
+
 ## 9. Open questions
 
 None. Settled during the design (2026-12-08): list with on and off; all ten scopes required; a fourth tab, with
 sections per target; turning on confirmed, off not; off is a fresh read then the PUT; schedules are not recorded; the
 live suite only reads.
+
+> Superseded by management-token design §11 · 2026-12-23: all fourteen scopes of ADR-0024 are required.
 
 ## 10. Behaviour changes and consequences
 
@@ -418,6 +445,9 @@ live suite only reads.
   - Now: done on this branch.
   - Who relies on it: the roadmap (a draft document, edited in place).
   - Consequence: none beyond the row.
+
+> Superseded by management-token design §11 · 2026-12-23: the start check, the e-mail PAT, the hint, the fake cloud and
+> a recording use the fourteen scopes of ADR-0024 (management-token design §10).
 
 ## 11. Effect on existing specs
 

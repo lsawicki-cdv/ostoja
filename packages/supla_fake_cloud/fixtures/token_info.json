@@ -1,5 +1,5 @@
 {
   "expiresAt": 0,
-  "scope": "channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw",
+  "scope": "channels_r channels_rw channels_ea locations_r scenes_r scenes_ea channelgroups_r channelgroups_ea schedules_r schedules_rw iodevices_r clientapps_r accessids_r account_r",
   "userShortUniqueId": "user-placeholder"
 }

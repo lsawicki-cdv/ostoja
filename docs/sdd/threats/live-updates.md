@@ -64,6 +64,9 @@ Threats named:
   reach the account's client limit. Covered: a refused registration only leaves the app polling (design §10).
 
   Accepted: earlier client apps stay until the user removes them in the web UI; the app cannot delete them.
+
+  > Superseded by management-token design §11 · 2026-12-23: the stored PAT cannot delete them. A management unlock's
+  > token could, but nothing in the app uses it for that; the acceptance stands.
 - **(S7) A wrong pushed value shows a misleading state**, for example a shutter shown open while it is shut, and the
   user acts on it. Covered:
   - only the four mapped kinds and fields of design §5.4 take SRPC values;

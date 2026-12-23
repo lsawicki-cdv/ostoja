@@ -13,6 +13,10 @@ const requiredScopes = {
   'channelgroups_ea',
   'schedules_r',
   'schedules_rw',
+  'iodevices_r',
+  'clientapps_r',
+  'accessids_r',
+  'account_r',
 };
 
 /// The token lacks scopes the app needs.

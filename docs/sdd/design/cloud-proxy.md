@@ -207,6 +207,9 @@ proxy cannot import the app package, which depends on Flutter. The package has n
   which the app already handles. PSP §2's security context gains a local service on the user's machine; a public
   deployment would change it again and gets its own design.
 
+> Superseded by management-token design §11 · 2026-12-23: the webapp token also passes for `token-info` and `logout`,
+> and later for management requests; it is still not stored or logged.
+
 ## 8. Testing approach
 
 | Level | What | Where | Run by |

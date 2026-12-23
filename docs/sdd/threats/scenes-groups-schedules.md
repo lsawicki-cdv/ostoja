@@ -67,6 +67,9 @@ Threats named:
 
   > Superseded by cloud-schedules design §11 · 2026-12-08: the hint names, and e-mail sign-in mints, the ten scopes
   > of ADR-0018.
+  >
+  > Superseded by management-token design §11 · 2026-12-23: the hint names, and e-mail sign-in mints, the fourteen
+  > scopes of ADR-0024.
 - **(G8) Load on the cloud.** Each scene and each group member costs the cloud one supla-server query per poll.
   Covered:
   - only the visible tab polls, every 10 s;

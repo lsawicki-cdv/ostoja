@@ -151,12 +151,16 @@ need no token.
    - **Scenes:** Read and Action execution
    - **Channel groups:** Read and Action execution
    - **Schedules:** Read and Modification (`schedules_r`, `schedules_rw`)
+   - **I/O Devices:** Read (`iodevices_r`)
+   - **Client’s Apps:** Read (`clientapps_r`)
+   - **Access Identifiers:** Read (`accessids_r`)
+   - **Account:** Read (`account_r`)
 
-   Ten scopes in all. The live suite only reads scenes, groups and schedules; it never runs a scene, sends a group
-   action or turns a schedule on or off. A token made before the schedules feature has eight scopes and must be
-   regenerated; the live `token-info` test fails until then.
+   Fourteen scopes in all. The live suite only reads scenes, groups and schedules; it never runs a scene, sends a group
+   action or turns a schedule on or off. An older token, with ten scopes or fewer, must be regenerated; the live
+   `token-info` test fails until then.
 
-   Leave everything else unticked, in particular Account, Offline access and MQTT Broker.
+   Leave everything else unticked, in particular Offline access and MQTT Broker.
 3. Copy the token at once; it is shown only once and never expires. Revoke it on the same page when it is no
    longer needed or may have leaked.
 4. Pick the **safe channel** the live suite may act on and note its ID from the channel page URL. The live suite
@@ -175,17 +179,19 @@ need no token.
    Never commit the token, paste it into issues or chats, or put it in any shell startup file or dotfiles
    repository; anyone who can read your home directory can read this file.
 
-6. Optional: to run the e-mail sign-in live test, also add your Supla Cloud e-mail and password to the same file
-   (mode 600). The test is skipped unless both are set:
+6. Optional: to run the e-mail sign-in and unlock live tests, also add your Supla Cloud e-mail and password to the same
+   file (mode 600). Both tests are skipped unless both are set:
 
    ```bash
    export OSTOJA_LIVE_EMAIL='<e-mail>'
    export OSTOJA_LIVE_PASSWORD='<password>'
    ```
 
-   Each run signs in four times (three steps and a cleanup), creates `Ostoja · live-test` tokens and deletes them again, and sends no action.
+   Each live run signs in five times (three sign-in steps, a cleanup and, fifth, the unlock test). It creates
+   `Ostoja · live-test` tokens and deletes them again, the unlock test revokes its own session, and no action is sent.
    The file then holds your account password, so keep it at mode 600. Three wrong passwords lock e-mail sign-in for
-   20 minutes.
+   20 minutes. With a wrong `OSTOJA_LIVE_PASSWORD`, one live run now sends enough wrong passwords (three) to lock
+   sign-in for 20 minutes.
 
 ## 9. Web proxy
 

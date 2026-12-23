@@ -36,7 +36,7 @@ final _account = CloudAccount(
 );
 
 void main() {
-  test('requiredScopes is the ten of ADR-0018', () {
+  test('requiredScopes is the fourteen of ADR-0024', () {
     expect(requiredScopes, {
       'channels_r',
       'channels_rw',
@@ -48,6 +48,10 @@ void main() {
       'channelgroups_ea',
       'schedules_r',
       'schedules_rw',
+      'iodevices_r',
+      'clientapps_r',
+      'accessids_r',
+      'account_r',
     });
   });
 
@@ -68,6 +72,10 @@ void main() {
             'channelgroups_ea',
             'schedules_r',
             'schedules_rw',
+            'iodevices_r',
+            'clientapps_r',
+            'accessids_r',
+            'account_r',
           }),
         ),
       );
@@ -94,9 +102,44 @@ void main() {
         isA<MissingScopes>().having((e) => e.missing, 'missing', {
           'schedules_r',
           'schedules_rw',
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
         }),
       ),
     );
+  });
+
+  test('the ten old scopes miss the four new ones', () async {
+    final store = _Store();
+    final useCase = SaveAccessToken(
+      _Verifier({
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'scenes_r',
+        'scenes_ea',
+        'channelgroups_r',
+        'channelgroups_ea',
+        'schedules_r',
+        'schedules_rw',
+      }),
+      store,
+    );
+    await expectLater(
+      useCase(_account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
+        }),
+      ),
+    );
+    expect(store.saved, isNull);
   });
 
   test('refuses a token lacking only channels_rw', () async {
@@ -144,6 +187,10 @@ void main() {
           'channelgroups_ea',
           'schedules_r',
           'schedules_rw',
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
         }),
       ),
     );

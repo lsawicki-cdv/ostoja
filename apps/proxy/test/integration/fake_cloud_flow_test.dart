@@ -122,6 +122,20 @@ void main() {
     expect((await viaProxy('GET', '/3/token-info', token: minted)).$1, 200);
   });
 
+  test('a webapp token reads token-info until logout', () async {
+    final (_, auth) = await viaProxy(
+      'POST',
+      '/webapp-auth',
+      body: {'username': _email, 'password': _password},
+    );
+    final webapp = (auth! as Map)['access_token'] as String;
+    expect((await viaProxy('GET', '/3/token-info', token: webapp)).$1, 200);
+    final (status, body) = await viaProxy('POST', '/3/logout', token: webapp);
+    expect(status, 204);
+    expect(body, isNull);
+    expect((await viaProxy('GET', '/3/token-info', token: webapp)).$1, 401);
+  });
+
   test('a wrong token gives the fake\'s 401 unchanged', () async {
     final (status, body) = await viaProxy(
       'GET',
