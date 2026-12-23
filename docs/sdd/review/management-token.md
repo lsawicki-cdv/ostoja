@@ -10,10 +10,25 @@ Reads: docs/sdd/plan/management-token.md
   - Done: the same files, none added. The five below are in T1's list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/proxy/test/integration/fake_cloud_flow_test.dart`, `packages/supla_fake_cloud/README.md`, `packages/supla_fake_cloud/fixtures/token_info.json`, `packages/supla_fake_cloud/test/sanitiser_test.dart`, `packages/supla_fake_cloud/test/server_test.dart`
+- T2
+  - Planned: "run `just goldens`, and check in the new images that the "’" is drawn".
+  - Done: the "’" was checked in a temporary, uncommitted render of the hint with the bundled Roboto.
+  - Why: the CI goldens (the only ones enabled) paint text as blocks, so no glyph can be seen in them.
+- T2
+  - Planned: "write the tests", the widget tests changing only what names scopes or the hint.
+  - Done: `sign_in_screen_test.dart` pumps an 800x900 view, and the sign-in helper of `app_test.dart` scrolls to
+    "Confirm and sign in" before the tap.
+  - Why: the longer hint pushes the button below the default 800x600 test view; the screen scrolls.
+- T2
+  - Planned: "Files:" as listed in T2; the list wraps over several lines.
+  - Done: the same files, plus the golden image the task names only as "golden images that show the hint".
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/integration/sign_in_with_password_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/proxy/test/live/proxy_live_test.dart`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — the `logout` row of the fake cloud's README says other routes give a webapp token 401 and does not name `token-info` as an exception (packages/supla_fake_cloud/README.md:34) — noted, not fixed: the row above states the exception
+- T2 code review 1 · Minor 1 — two test names, "an eight-scope token misses the schedule scopes", are only partly true now that the four new scopes are missing too (apps/mobile/test/unit/use_cases/save_access_token_test.dart:85, check_saved_token_test.dart:70) — noted, not fixed: the assertions are right, only the names lag
 
 ## Summary
 

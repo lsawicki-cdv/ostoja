@@ -295,6 +295,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Confirm and sign in'));
     await tester.tap(find.text('Confirm and sign in'));
     await tester.pumpAndSettle();
   }

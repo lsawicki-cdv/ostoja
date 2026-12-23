@@ -43,9 +43,9 @@ void main() {
     client = SuplaCloudRestClient(account);
   });
 
-  test('token-info grants the ten required scopes', () async {
+  test('token-info grants the fourteen required scopes', () async {
     final scopes = await client.verify(account);
-    expect(requiredScopes.length, 10);
+    expect(requiredScopes.length, 14);
     expect(requiredScopes.difference(scopes).isEmpty, isTrue);
   });
 

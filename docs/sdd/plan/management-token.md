@@ -62,7 +62,7 @@ not a task. The superseded notes of design §11 were written when the design was
     4. Update the package README's route list.
   - Done when: the tests pass and `just check` is green (the app still asks for ten scopes, a subset).
 
-- [ ] **T2: The app requires fourteen scopes**
+- [x] **T2: The app requires fourteen scopes**
   - Traces: design §5.1 Scopes; §5.9 Live suite (first item); §8 Testing approach (Unit, Integration, Widget, Golden);
     §10 (start check, stored token, hint); G1; threat T7
   - Files: `apps/mobile/lib/use_cases/save_access_token.dart`,

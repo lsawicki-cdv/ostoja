@@ -84,6 +84,45 @@ void main() {
     final list = await tokens();
     expect(list, hasLength(1));
     expect((list.single as Map)['name'], 'Ostoja · $_installId');
+    final granted = await SuplaCloudRestClient(account).verify(account);
+    expect(granted, requiredScopes);
+    expect(granted, hasLength(14));
+  });
+
+  test('a token with the ten old scopes is refused and not stored', () async {
+    final old = await FakeSuplaCloud.start(
+      token: 'old-token',
+      scopes: [
+        'channels_r',
+        'channels_rw',
+        'channels_ea',
+        'locations_r',
+        'scenes_r',
+        'scenes_ea',
+        'channelgroups_r',
+        'channelgroups_ea',
+        'schedules_r',
+        'schedules_rw',
+      ],
+    );
+    addTearDown(old.close);
+    final account = CloudAccount(
+      baseUrl: Uri.parse(old.url),
+      token: 'old-token',
+    );
+
+    await expectLater(
+      SaveAccessToken(SuplaCloudRestClient(account), store)(account),
+      throwsA(
+        isA<MissingScopes>().having((e) => e.missing, 'missing', {
+          'iodevices_r',
+          'clientapps_r',
+          'accessids_r',
+          'account_r',
+        }),
+      ),
+    );
+    expect(store.account, isNull);
   });
 
   test('a second sign-in leaves one PAT and revokes the first', () async {

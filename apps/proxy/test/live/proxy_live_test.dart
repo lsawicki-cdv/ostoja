@@ -18,12 +18,16 @@ const _required = {
   'channelgroups_ea',
   'schedules_r',
   'schedules_rw',
+  'iodevices_r',
+  'clientapps_r',
+  'accessids_r',
+  'account_r',
 };
 
 // Read-only: one GET token-info. Prints nothing; failures show status or
 // missing scope names only, never the token, host or body.
 void main() {
-  test('token-info through the proxy grants the ten scopes', () async {
+  test('token-info through the proxy grants the fourteen scopes', () async {
     final token = Platform.environment['OSTOJA_LIVE_TOKEN'];
     if (token == null || token.isEmpty) fail('OSTOJA_LIVE_TOKEN is not set');
     // FormatException messages quote their source, so none is passed on.
