@@ -1,6 +1,8 @@
 # Threats — management-read-views
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-23
+Risk-accepted-by: Łukasz Sawicki · 2026-12-23
 Reads: docs/sdd/design/management-read-views.md, docs/sdd/psp.md, docs/sdd/threats/management-token.md,
 docs/sdd/threats/web-build.md
 
