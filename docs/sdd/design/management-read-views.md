@@ -2,8 +2,9 @@
 
 Status: approved
 Approved-by: Łukasz Sawicki · 2026-12-23
-Revision: 2 (revision 1 approved 2026-12-23 by Łukasz Sawicki; revision 2 leaves out a notification's status line when
-its title is missing, from the review of T11)
+Revision: 3 (revision 1 approved 2026-12-23 by Łukasz Sawicki; revision 2 leaves out a notification's status line when
+its title is missing, from the review of T11, approved 2026-12-23 by Łukasz Sawicki; revision 3 limits large text in the
+bar's labels on narrow phones, from the review of T13)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-13-web-and-management/research.md,
 docs/sdd/research/2026-12-13-web-and-management/work-breakdown.md,
 docs/sdd/research/2026-12-13-web-and-management/analysis/findings/inv-organisation.md,
@@ -332,6 +333,9 @@ None. Settled with the engineer on 2026-12-23: the choices in §4.
   - Before: four. Now: "Manage" is the fifth, in the bar and in the rail.
   - Relied on by the `HomeScreen` widget tests, goldens and Patrol flows. Consequence: labels in the bar are narrower;
     the home images are regenerated; no further tab fits.
+- **Labels in the bar grow less with large text on narrow phones.** Before: up to 1.3 times on every phone. Now: at most
+  the window's width divided by 320 (1.0 at 320 dp, 1.125 at 360 dp), and 1.3 from 416 dp. The rail and the rest of the
+  app are not limited.
 - **`HomeScreen` needs a `manage` widget, `CloudClient` a `management` port and `OstojaApp` a `settingsStore`.** Every
   test that builds them passes one.
 - **Channel cards can show a signal.** Before: battery only. Now: online channels with a value also show the signal,
