@@ -318,6 +318,10 @@ ADRs:
   > Superseded by cover-controls plan T10 · 2026-11-30: Patrol finds a card by `Key('channel-card-<id>')`, with the
   > id read at runtime from the fake cloud's `GET /api/3/channels` by function name ("stop a shutter", "set a
   > cover's position"); it still never uses a recorded id.
+  >
+  > Superseded by management-read-views plan T20 · 2026-12-24: a card that shows a signal ends its semantics label with
+  > ", signal NN %", so the thermometer finder matches only a thermometer without a signal; it still never matches a
+  > thermostat.
 - Accessibility: widget tests run `androidTapTargetGuideline`, `labeledTapTargetGuideline` and
   `textContrastGuideline` on the list, thermostat, meter, history and sign-in screens in light and dark; a dial test
   checks its semantics value and actions.

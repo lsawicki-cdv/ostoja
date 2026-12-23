@@ -671,8 +671,8 @@ void main() {
     await _launch($);
     await _signIn($);
 
-    // A thermometer card's label ends in one temperature; a thermostat's
-    // ends in its target.
+    // Matches a label ending in one temperature: a thermometer without a signal
+    // (a shown signal ends the label), never a thermostat.
     final tile = find.bySemanticsLabel(RegExp(r', -?\d+\.\d °C$'));
     await $(tile).scrollTo(step: 300, maxScrolls: 60);
     await $(tile).first.tap();

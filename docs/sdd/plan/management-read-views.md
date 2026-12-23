@@ -348,7 +348,7 @@ notes of design §11 were written when the design was approved.
     retrying or getting around it.
   - Done when: the note is there, the approved text is unchanged and the static part of `just check` is green.
 
-- [ ] **T20: Note the longer card label in ux-refresh §5.7**
+- [x] **T20: Note the longer card label in ux-refresh §5.7**
   - Traces: consistency review
   - Files: `docs/sdd/design/ux-refresh.md`, `apps/mobile/patrol_test/app_test.dart`
   - Statement: §5.7, "Patrol never uses ids": "its thermometer finder matches a semantics label ending in a single
