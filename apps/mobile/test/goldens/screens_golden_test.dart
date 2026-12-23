@@ -4,6 +4,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/domain/entities/access_id.dart';
+import 'package:ostoja_mobile/domain/entities/account_details.dart';
+import 'package:ostoja_mobile/domain/entities/device.dart';
+import 'package:ostoja_mobile/domain/entities/linked_item.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_views.dart';
 import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -738,7 +745,121 @@ class _FixedLock extends ManagementLock {
       : null;
 }
 
+/// One screen in both themes.
+void _inThemes(String fileName, double height, Widget Function() screen) {
+  goldenTest(
+    fileName.replaceAll('_', ' '),
+    fileName: fileName,
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+      children: [
+        for (final b in Brightness.values)
+          GoldenTestScenario(name: b.name, child: _screen(b, height, screen())),
+      ],
+    ),
+  );
+}
+
+final _devices = [
+  Device(
+    id: 1,
+    enabled: true,
+    comment: 'Boiler room',
+    name: 'SONOFF-DS',
+    connected: true,
+    softwareVersion: '2.8.1',
+    lastConnected: DateTime(2026, 1, 8, 11, 45),
+    lastIp: '192.0.2.10',
+    registered: DateTime(2025, 3, 2, 9, 30),
+    registrationIp: '192.0.2.99',
+    wifiSignal: 72,
+    wifiRssi: -61,
+    location: const LinkedItem(id: 2, caption: 'Basement'),
+    channels: const [
+      LinkedChannel(
+        id: 3,
+        function: ChannelFunction.powerSwitch,
+        caption: 'Circulation pump',
+      ),
+      LinkedChannel(id: 4, function: ChannelFunction.thermometer),
+    ],
+  ),
+  const Device(id: 5, enabled: true, name: 'ZAMEL-ROW-01', connected: false),
+  const Device(id: 6, enabled: false, comment: 'Old switch in the garage'),
+  const Device(id: 7, enabled: true),
+];
+
+final _accessId = AccessId(
+  id: 8,
+  enabled: true,
+  caption: 'Family phones',
+  activeNow: true,
+  activeFrom: DateTime(2026, 1, 1),
+  activeTo: DateTime(2026, 12, 31, 23, 59),
+  activeHours: const {
+    1: [8, 9, 10, 11, 14, 15],
+    6: [10, 11, 12],
+  },
+  locations: const [LinkedItem(id: 2, caption: 'Basement')],
+  clientApps: const [LinkedItem(id: 9, caption: 'Kitchen tablet')],
+);
+
+final _account = AccountDetails(
+  email: 'user@example.test',
+  timezone: 'Europe/Warsaw',
+  locale: 'en_GB',
+  devicesRegistrationUntil: DateTime(2026, 1, 9, 12),
+);
+
 void main() {
+  _inThemes(
+    'manage_devices',
+    480,
+    () => ManageListScreen<Device>(
+      view: devicesView,
+      load: () async => _devices,
+      onUnauthorized: (_) {},
+      onOpen: (_, _) {},
+    ),
+  );
+
+  _inThemes(
+    'manage_device',
+    960,
+    () => ManageDetailScreen<Device>(
+      view: devicesView,
+      load: () async => _devices,
+      onUnauthorized: (_) {},
+      id: 1,
+      onOpenLink: (_) {},
+    ),
+  );
+
+  _inThemes(
+    'manage_access_id',
+    720,
+    () => ManageDetailScreen<AccessId>(
+      view: accessIdsView,
+      load: () async => [_accessId],
+      onUnauthorized: (_) {},
+      id: 8,
+      onOpenLink: (_) {},
+    ),
+  );
+
+  _inThemes(
+    'manage_account',
+    480,
+    () => ManageDetailScreen<AccountDetails>(
+      view: accountView,
+      load: () async => [_account],
+      onUnauthorized: (_) {},
+      id: 0,
+      onOpenLink: (_) {},
+    ),
+  );
+
   late ChannelListController wideChannels;
   // Thermostat cards that are heating and cooling now (icon and border).
   goldenTest(

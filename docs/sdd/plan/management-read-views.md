@@ -234,7 +234,7 @@ notes of design §11 were written when the design was approved.
     use them in both; write the views, with only characters that Roboto has.
   - Done when: the tests pass, the schedule card's tests and images are unchanged, and `just check` is green.
 
-- [ ] **T12: List and detail screens**
+- [x] **T12: List and detail screens**
   - Traces: design §5.5 Lists and details; §8 Testing approach (Widget, Accessibility, Golden); G2, G3, G8; threats M3, M4
   - Files: `apps/mobile/lib/entry/flutter/management/manage_list_screen.dart`, `apps/mobile/lib/entry/flutter/management/manage_detail_screen.dart`, `apps/mobile/test/widget/manage_list_screen_test.dart`, `apps/mobile/test/widget/manage_detail_screen_test.dart`, `apps/mobile/test/widget/accessibility_test.dart`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/goldens/goldens/ci/manage_devices.png`, `apps/mobile/test/goldens/goldens/ci/manage_device.png`, `apps/mobile/test/goldens/goldens/ci/manage_access_id.png`, `apps/mobile/test/goldens/goldens/ci/manage_account.png`
   - Interface: both screens take `view`, `load`, `onUnauthorized` and `routeObserver`, create their

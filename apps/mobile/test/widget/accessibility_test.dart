@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/about/about_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/domain/entities/device.dart';
+import 'package:ostoja_mobile/domain/entities/linked_item.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_detail_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_list_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_views.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -774,6 +779,56 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(theme: theme, home: const AboutScreen()),
     );
+    await guidelines(tester);
+  });
+
+  const device = Device(
+    id: 1,
+    enabled: true,
+    comment: 'Boiler room',
+    connected: true,
+    location: LinkedItem(id: 2, caption: 'Basement'),
+    channels: [
+      LinkedChannel(
+        id: 3,
+        function: ChannelFunction.powerSwitch,
+        caption: 'Pump',
+      ),
+    ],
+  );
+
+  screenTest('management list', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageListScreen<Device>(
+          view: devicesView,
+          load: () async => [device],
+          onUnauthorized: (_) {},
+          onOpen: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Boiler room'), findsOneWidget);
+    await guidelines(tester);
+  });
+
+  screenTest('management detail', (tester, theme) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: ManageDetailScreen<Device>(
+          view: devicesView,
+          load: () async => [device],
+          onUnauthorized: (_) {},
+          id: 1,
+          onOpenLink: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Basement'), findsOneWidget);
     await guidelines(tester);
   });
 }
