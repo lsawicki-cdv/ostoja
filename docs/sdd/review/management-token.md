@@ -24,6 +24,11 @@ Reads: docs/sdd/plan/management-token.md
   - Done: the same files, plus the golden image the task names only as "golden images that show the hint".
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/integration/sign_in_with_password_test.dart`, `apps/mobile/test/live/supla_cloud_live_test.dart`, `apps/mobile/test/unit/use_cases/check_saved_token_test.dart`, `apps/mobile/test/unit/use_cases/save_access_token_test.dart`, `apps/mobile/test/unit/use_cases/sign_in_with_password_test.dart`, `apps/mobile/test/widget/app_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`, `apps/proxy/test/live/proxy_live_test.dart`
+- T3
+  - Planned: "Files:" as listed in T3; the list wraps over several lines.
+  - Done: the same files, none added. The six below are in T3's list, after its first line.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/lib/domain/repositories/password_sign_in.dart`, `apps/mobile/lib/entry/adapters/supla_password_sign_in_client.dart`, `apps/mobile/test/integration/supla_password_sign_in_client_test.dart`, `apps/mobile/test/unit/domain/personal_token_test.dart`, `apps/mobile/test/unit/entry/proxy_routing_client_test.dart`, `apps/mobile/test/unit/use_cases/fake_password_sign_in.dart`
 
 ## Findings
 

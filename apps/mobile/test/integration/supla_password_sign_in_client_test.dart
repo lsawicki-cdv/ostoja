@@ -8,6 +8,7 @@ import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/domain/repositories/password_sign_in.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
+import 'package:supla_fake_cloud/supla_fake_cloud.dart';
 
 const _email = 'a@b.example';
 const _password = 'p-secret';
@@ -153,6 +154,118 @@ void main() {
     });
   });
 
+  group('expires_in', () {
+    Future<WebappSession> signIn(Map<String, Object?> extra) =>
+        client((_) => _json({'access_token': _webapp, ...extra}))
+            .signIn(Uri.parse('https://h'), _email, _password);
+
+    test('is read in seconds', () async {
+      final s = await signIn({'expires_in': 1200});
+      expect(s.expiresIn, const Duration(seconds: 1200));
+    });
+
+    test('is null when missing or unusable', () async {
+      for (final extra in <Map<String, Object?>>[
+        {},
+        {'expires_in': 0},
+        {'expires_in': -1},
+        {'expires_in': 1.5},
+        {'expires_in': '1200'},
+        {'expires_in': null},
+      ]) {
+        final s = await signIn(extra);
+        expect(s.expiresIn, isNull, reason: '$extra');
+        expect(s.token, _webapp);
+      }
+    });
+  });
+
+  group('accountId', () {
+    final cloud = Uri.parse('https://h.example/some/path/');
+
+    test('reads the user id of the token', () async {
+      final c = client((_) => _json({'userShortUniqueId': 'u-1'}));
+      expect(await c.accountId(cloud, _pat), 'u-1');
+      expect(seen.single.method, 'GET');
+      expect(seen.single.url.toString(), 'https://h.example/api/3/token-info');
+      expect(seen.single.headers['Authorization'], 'Bearer $_pat');
+    });
+
+    test('401 and 403 are Unauthorized', () async {
+      for (final status in [401, 403]) {
+        final c = client((_) => http.Response('{}', status));
+        final e = await thrown(() => c.accountId(cloud, _pat));
+        expect(e, isA<Unauthorized>());
+        expect(
+          (e! as Unauthorized).message,
+          'The cloud refused the token (HTTP $status).',
+        );
+      }
+    });
+
+    test('a bad body or a 500 is ServerError', () async {
+      for (final response in [
+        _json({}),
+        _json({'userShortUniqueId': ''}),
+        _json({'userShortUniqueId': 7}),
+        _json([]),
+        http.Response('not json', 200),
+        _json({'userShortUniqueId': 'u-1'}, 500),
+      ]) {
+        final c = client((_) => response);
+        expect(
+          await thrown(() => c.accountId(cloud, _pat)),
+          isA<ServerError>(),
+          reason: '${response.statusCode} ${response.body}',
+        );
+      }
+    });
+
+    test('no connection is NotReachable', () async {
+      final c = client((_) => throw http.ClientException('down'));
+      expect(await thrown(() => c.accountId(cloud, _pat)), isA<NotReachable>());
+    });
+  });
+
+  group('revoke', () {
+    test('posts to logout with the session token and no body', () async {
+      final c = client((_) => http.Response('', 204));
+      await c.revoke(session);
+      expect(seen.single.method, 'POST');
+      expect(seen.single.url.toString(), 'https://svr/api/3/logout');
+      expect(seen.single.headers['Authorization'], 'Bearer $_webapp');
+      expect(seen.single.body, isEmpty);
+    });
+
+    test('401, 403 and 500 are ServerError', () async {
+      for (final status in [401, 403, 500]) {
+        final c = client((_) => http.Response('{}', status));
+        expect(await thrown(() => c.revoke(session)), isA<ServerError>());
+      }
+    });
+  });
+
+  test('a session token is refused after revoke (fake cloud)', () async {
+    final cloud = await FakeSuplaCloud.start(
+      token: 'test-token',
+      email: _email,
+      password: _password,
+    );
+    addTearDown(cloud.close);
+    final c = SuplaPasswordSignInClient(allowCleartext: true);
+    addTearDown(c.close);
+    final url = Uri.parse(cloud.url);
+
+    final s = await c.signIn(url, _email, _password);
+    expect(s.expiresIn, const Duration(seconds: 1200));
+    expect(
+      await c.accountId(url, s.token),
+      await c.accountId(url, 'test-token'),
+    );
+    await c.revoke(s);
+    expect(await thrown(() => c.accountId(url, s.token)), isA<Unauthorized>());
+  });
+
   group('personal token routes', () {
     test('create', () async {
       final c = client((_) => _json({'id': 12, 'token': _pat}, 201));
@@ -223,8 +336,9 @@ void main() {
     });
   });
 
-  test('no error text holds a secret', () async {
-    final secrets = [_email, _password, _webapp, _pat];
+  test('no error text holds a secret, the host or the body', () async {
+    final secrets = [_email, _password, _webapp, _pat, 'svr', 'echo'];
+    final cloud = Uri.parse('https://svr');
     final failures = <Future<Object?> Function()>[];
     for (final status in [401, 403, 409, 429, 400, 500]) {
       final c = client(
@@ -235,13 +349,16 @@ void main() {
         ..add(() => c.signIn(Uri.parse('https://h'), _email, _password))
         ..add(() => c.createPersonalToken(session, 'n', {'a'}))
         ..add(() => c.personalTokens(session))
-        ..add(() => c.deletePersonalToken(session, 1));
+        ..add(() => c.deletePersonalToken(session, 1))
+        ..add(() => c.accountId(cloud, _pat))
+        ..add(() => c.revoke(session));
     }
     final c = client((_) => http.Response('$_pat $_email', 200));
     failures
       ..add(() => c.signIn(Uri.parse('https://h'), _email, _password))
       ..add(() => c.createPersonalToken(session, 'n', {'a'}))
-      ..add(() => c.personalTokens(session));
+      ..add(() => c.personalTokens(session))
+      ..add(() => c.accountId(cloud, _pat));
     for (final f in failures) {
       final text = (await thrown(f)).toString();
       for (final s in secrets) {

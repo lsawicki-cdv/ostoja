@@ -13,6 +13,17 @@ void main() {
     expect(s.toString(), isNot(contains('h.example')));
   });
 
+  test('WrongAccount names no host or id', () {
+    const wrong = WrongAccount();
+    expect(
+      wrong.message,
+      'These are the credentials of another account. '
+      'Use the account you signed in with.',
+    );
+    expect(wrong.toString(), 'WrongAccount');
+    expect(wrong, isNot(isA<DomainError>()));
+  });
+
   test('CloudMismatch carries the host in its message', () {
     expect(
       const CloudMismatch('h.example').message,

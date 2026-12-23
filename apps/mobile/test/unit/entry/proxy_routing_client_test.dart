@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
+import 'package:ostoja_mobile/domain/entities/personal_token.dart';
 import 'package:ostoja_mobile/domain/errors/errors.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_cloud_rest_client.dart';
+import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/entry/adapters/web/proxy_routing_client.dart';
 
 const _origin = 'http://127.0.0.1:8080';
@@ -102,6 +104,27 @@ void main() {
     );
     await expectLater(client.listChannels(), throwsA(isA<NotReachable>()));
     expect(seen, isEmpty);
+  });
+
+  test('token-info and logout of the sign-in client go by the proxy', () async {
+    final urls = <String>[];
+    final client = SuplaPasswordSignInClient(
+      allowCleartext: false,
+      httpClient: ProxyRoutingClient(
+        MockClient((r) async {
+          urls.add('${r.method} ${r.url}');
+          return http.Response('{"userShortUniqueId":"u"}', 200);
+        }),
+        origin: _origin,
+      ),
+    );
+    final cloud = Uri.parse('https://svr1.supla.org');
+    await client.accountId(cloud, 't');
+    await client.revoke(WebappSession(baseUrl: cloud, token: 't'));
+    expect(urls, [
+      'GET $_origin/cloud/svr1.supla.org/api/3/token-info',
+      'POST $_origin/cloud/svr1.supla.org/api/3/logout',
+    ]);
   });
 
   test('close closes the inner client', () {

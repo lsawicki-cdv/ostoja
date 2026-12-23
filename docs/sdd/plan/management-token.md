@@ -83,7 +83,7 @@ not a task. The superseded notes of design §11 were written when the design was
     `just goldens`, and check in the new images that the "’" is drawn (UI text keeps to Roboto's glyphs).
   - Done when: `just check` and `just check-web` are green; only images that show the hint changed.
 
-- [ ] **T3: `PasswordSignIn.accountId` and `revoke`, `WebappSession.expiresIn`**
+- [x] **T3: `PasswordSignIn.accountId` and `revoke`, `WebappSession.expiresIn`**
   - Traces: design §5.2 Domain and port; §5.4 Adapter; §8 Testing approach (Adapter, Integration); §10
     (`PasswordSignIn`); threats T1, T4
   - Files: `apps/mobile/lib/domain/entities/personal_token.dart` (`WebappSession`),
