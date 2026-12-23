@@ -73,7 +73,7 @@ to build it with its first use in `renames-and-icons`, or to add one small real 
 app goes to the background, or after each change.
 
 **Where the password goes.** The account's own cloud (chosen), a host the PAT already goes to. The alternative,
-`cloud.supla.org`, always forwards the password and does not fit accounts on another server.
+`cloud.supla.org`, forwards the password for accounts on other servers and does not fit accounts on another server.
 
 **Checking the account.** `userShortUniqueId` from `token-info` (chosen) needs no scope. The alternative,
 `GET /users/current`, reads the user's personal data for the same answer.
@@ -155,7 +155,8 @@ does not sign the user out, because the PAT may still be valid.
 ### 5.6 Prompt and banner
 
 - `ensureUnlocked(BuildContext, ManagementLock) -> Future<WebappSession?>` returns the current session, or shows
-  `UnlockDialog` and returns its result; null when the user cancels.
+  `UnlockDialog` and returns its result; null when the user cancels or the
+  session ends (`Unauthorized`).
 - `UnlockDialog`: title "Unlock management", the e-mail and password fields with the sign-in screen's settings
   (obscured, no suggestions, autofill hints), the line "Your e-mail and password will be sent to `<host>`. Changes stay
   unlocked for about 20 minutes.", and "Cancel" and "Unlock".
@@ -212,7 +213,8 @@ Approach B (Clean Architecture), as ADR-0005; no deviation.
 | Entry / flutter | `lib/entry/flutter/management/`, `home/`, `sign_in/` | `ManagementLock`, `UnlockDialog`, `ensureUnlocked`; banner in `HomeScreen`; hint and shared refusal texts |
 | Entry / config | `lib/entry/config/app.dart` | wiring |
 
-Outside the app: `packages/supla_fake_cloud`, and the live test in `apps/proxy/test/live`.
+Outside the app: `packages/supla_fake_cloud`, and tests in `apps/proxy/test/integration` and
+`apps/proxy/test/live`.
 
 ## 7. Security-relevant surface
 
@@ -316,7 +318,7 @@ The unlock itself changes nothing the user can see yet: no screen opens the prom
 | docs/sdd/design/email-sign-in.md | 5.4 Adapter, `signIn` | "200 with `access_token` and `target_url`: `WebappSession(target_url, access_token)`" | stale | The session also carries `expires_in` when the answer has a usable one; only the management unlock needs it (management-token §5.2, §5.3) |
 | docs/sdd/design/email-sign-in.md | 5.7 Live suite | "That makes three password POSTs, all with the right password." | stale | The app's live suite sends five per run, one of them for the unlock test (management-token §5.9) |
 | docs/sdd/design/email-sign-in.md | 7 Security-relevant surface, Secrets, The password | "sent only in the body of one POST to the host shown on screen" | stale | The user may type it again to unlock management; it then goes once to the account's own cloud, named in the prompt (management-token §5.6) |
-| docs/sdd/design/email-sign-in.md | 7 Security-relevant surface, Secrets, The webapp token | "It is held in memory for one sign-in, never stored, and left to expire." | contradiction | True for the sign-in's token. A management unlock holds another one in memory until it expires or is locked, then revokes it (ADR-0024) |
+| docs/sdd/design/email-sign-in.md | 7 Security-relevant surface, Secrets, The webapp token | "It is held in memory for one sign-in, never stored, and left to expire." | contradiction | True for the sign-in's token. A management unlock holds another one in memory until it expires or is locked, then revokes it, best effort; after a killed app, a closed tab or a sign-in to another cloud it expires on its own (ADR-0024) |
 | docs/sdd/design/email-sign-in.md | 7 Security-relevant surface, Least privilege, and note | "It uses them only for the three PAT routes, and it keeps only the four-scope PAT."; note: "exactly the ten scopes of ADR-0018" | contradiction | An unlock's token is also used for `token-info`, `logout` and management requests; the stored PAT has the fourteen scopes |
 | docs/sdd/design/email-sign-in.md | 12 Assumptions | "Supla offers no logout call that the app should make." | contradiction | `POST /api/3/logout` revokes the token; the management unlock uses it, the e-mail sign-in still lets its token expire |
 | docs/sdd/threats/email-sign-in.md | E4 | "it is held in memory for one sign-in"; "it is used only for the three PAT routes"; "It is not revoked; it expires on its own" | contradiction | Holds for the sign-in's token. The management unlock's token is covered by the management-token threat model |

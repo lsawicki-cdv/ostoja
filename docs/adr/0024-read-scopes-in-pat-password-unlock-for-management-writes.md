@@ -29,8 +29,8 @@ Everything ADR-0021 decided stays, except the token's scopes and the use of the 
   `GET /api/3/token-info` at sign-in and at every session start; a token missing one, or refused at start, is not used:
   the app signs out and the sign-in screen names the missing scopes. No further write scope is added to it.
 - **Management unlock (new).** A request that needs a scope outside the fourteen, or the web app's own role, uses the
-  short-lived token. The app first checks that the PAT still works. The user types their e-mail and
-  password; the app sends them once to `POST /api/webapp-auth` on
+  short-lived token. The user types their e-mail and password. The app checks that the PAT still
+  works, then sends them once to `POST /api/webapp-auth` on
   the signed-in account's own cloud, whose host the prompt names, and accepts the token only when that cloud and the
   user id in `token-info` match the signed-in account. The token is held in memory until it expires, the user locks,
   or the session ends; the app then asks the cloud to revoke it, best effort. If the app is killed or the browser tab

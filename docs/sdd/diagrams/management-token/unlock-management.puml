@@ -29,9 +29,15 @@ break session cloud is not the account's cloud
   uc --> lock : WrongAccount (nothing more is sent)
   lock --> dialog : error text, stays locked
 end
+break no usable expires_in
+  uc -> auth : revoke(session), best effort
+  auth -> cloud : POST /api/3/logout
+  uc --> lock : ServerError
+  lock --> dialog : error text, stays locked
+end
 uc -> auth : accountId(cloud, session token)
 auth -> cloud : GET /api/3/token-info (session token)
-break ids differ, no usable expires_in, or the check failed
+break ids differ, or the check failed
   uc -> auth : revoke(session), best effort
   auth -> cloud : POST /api/3/logout
   uc --> lock : WrongAccount or DomainError
