@@ -12,6 +12,8 @@ import 'package:ostoja_mobile/entry/adapters/secure_settings_store.dart';
 import 'package:ostoja_mobile/entry/adapters/srpc/supla_srpc_client.dart';
 import 'package:ostoja_mobile/entry/adapters/supla_password_sign_in_client.dart';
 import 'package:ostoja_mobile/entry/config/app.dart';
+import 'package:ostoja_mobile/entry/flutter/management/manage_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/settings/settings_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/channel_card.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_dial.dart';
 import 'package:patrol/patrol.dart';
@@ -908,5 +910,78 @@ void main() {
     await $.tester.tap(toggle);
     await _until($, () => off.evaluate().isNotEmpty);
     expect($.tester.widget<Switch>(toggle).value, isFalse);
+  });
+
+  patrolTest('open a device and its location from Manage, then go back', (
+    $,
+  ) async {
+    await _launch($);
+    await _signIn($);
+
+    final devices = (await _call(
+      'GET',
+      '/api/3/iodevices?include=location',
+    ) as List).cast<Map<String, dynamic>>();
+    String shown(Map<String, dynamic> d) {
+      final comment = (d['comment'] as String?)?.trim() ?? '';
+      return comment.isEmpty ? (d['name'] as String).trim() : comment;
+    }
+
+    final device = devices.firstWhere(
+      (d) =>
+          (d['location']?['caption'] as String? ?? '').trim().isNotEmpty &&
+          devices.where((o) => shown(o) == shown(d)).length == 1,
+    );
+    final name = shown(device);
+    final location = (device['location']['caption'] as String).trim();
+    final deviceTile = find.widgetWithText(ListTile, name);
+
+    await _openTab($, 'Manage');
+    await $('Devices').tap();
+    await $(ListTile).waitUntilVisible();
+    await _reveal($, deviceTile);
+    await $(deviceTile).tap();
+    // Only the detail has this row; the name is a heading or the first row.
+    await $('Last connected').waitUntilVisible();
+    expect(find.text(name), findsWidgets);
+
+    final locationTile = find.widgetWithText(ListTile, location);
+    await _reveal($, locationTile);
+    await $(locationTile.first).tap();
+    await $(find.widgetWithText(AppBar, 'Locations')).waitUntilVisible();
+    expect(find.text(location), findsWidgets);
+    // The location links back to the device.
+    await _reveal($, deviceTile);
+
+    // Location, device, list.
+    for (var i = 0; i < 3; i++) {
+      await $.tester.pageBack();
+      await $.pumpAndSettle();
+    }
+    expect(find.byType(ManageScreen).hitTestable(), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+  });
+
+  patrolTest('choose the dark theme in Settings', ($) async {
+    // Back to the system theme, even after a failure.
+    addTearDown(
+      () => const FlutterSecureStorage().delete(key: 'ostoja.settings.theme'),
+    );
+    await _launch($);
+    await _signIn($);
+
+    await _openTab($, 'Manage');
+    await $('Settings').tap();
+    Brightness drawn(Type screen) =>
+        Theme.of($.tester.element(find.byType(screen))).brightness;
+    // On a dark system, go light first so that "Dark" changes something.
+    if (drawn(SettingsScreen) == Brightness.dark) await $('Light').tap();
+    expect(drawn(SettingsScreen), Brightness.light);
+
+    await $('Dark').tap();
+    expect(drawn(SettingsScreen), Brightness.dark);
+    await $.tester.pageBack();
+    await $.pumpAndSettle();
+    expect(drawn(ManageScreen), Brightness.dark);
   });
 }

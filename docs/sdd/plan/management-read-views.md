@@ -276,7 +276,7 @@ notes of design §11 were written when the design was approved.
   - Done when: `just check` and `just check-web` are green; besides `manage.png` only the seven named home images
     changed, and only by the fifth destination.
 
-- [ ] **T14: Patrol flows**
+- [x] **T14: Patrol flows**
   - Traces: design §8 Testing approach (Patrol); G1, G2, G6
   - Files: `apps/mobile/patrol_test/app_test.dart`
   - Test first: the two tests are the deliverable: open Manage, Devices, a device and its location, then go back to the

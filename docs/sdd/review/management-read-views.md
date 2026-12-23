@@ -45,6 +45,9 @@ Reads: docs/sdd/plan/management-read-views.md
 - T13 code review 2 · Minor 2 — no test fails when a detail opened from its list gets no `initial` (apps/mobile/lib/entry/config/app.dart:585) — noted, not fixed: the detail screen's own tests cover `initial`
 - T13 code review 2 · Minor 3 — no test checks that the rail's text is not limited (apps/mobile/lib/entry/flutter/home/home_screen.dart:135) — noted, not fixed: the code matches §10
 - T13 code review 2 · Minor 4 — §10 does not say that the cap is never below 1, which matters under 320 dp only (docs/sdd/design/management-read-views.md:336) — noted, not fixed: the departure of T13 says it
+- T14 code review 1 · Minor 1 — the theme test branches on the emulator's system theme, so its dark branch never runs on a light emulator (apps/mobile/patrol_test/app_test.dart:977) — noted, not fixed: the branch reads correctly, and the light one proves the change
+- T14 code review 1 · Minor 2 — "Last connected" and "Settings" must be on screen without scrolling, which a short screen or large text could break (apps/mobile/patrol_test/app_test.dart:945) — noted, not fixed: the suite has one emulator, where both are on screen
+- T14 code review 1 · Minor 3 — the comment of `_reveal` says "home list", but the new test uses it on other screens too (apps/mobile/patrol_test/app_test.dart:59) — noted, not fixed: wording only
 
 ## Summary
 
