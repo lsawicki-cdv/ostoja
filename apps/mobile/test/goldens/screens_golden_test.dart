@@ -26,6 +26,8 @@ import 'package:ostoja_mobile/entry/flutter/history/history_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/home/home_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/history/history_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/lights/light_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/management/management_lock.dart';
+import 'package:ostoja_mobile/entry/flutter/management/unlock_dialog.dart';
 import 'package:ostoja_mobile/entry/flutter/meters/meter_screen.dart';
 import 'package:ostoja_mobile/entry/flutter/pending_tracker.dart';
 import 'package:ostoja_mobile/entry/flutter/scenes/scene_list_controller.dart';
@@ -1222,6 +1224,33 @@ void main() {
           ),
       ],
     ),
+  );
+
+  goldenTest(
+    'unlock dialog',
+    fileName: 'unlock_dialog',
+    builder: () {
+      final lock = ManagementLock(
+        account: CloudAccount(
+          baseUrl: Uri.parse('https://svr1.supla.org'),
+          token: 'unused',
+        ),
+        signInFactory: _fakeSignIn,
+        onUnauthorized: (_) {},
+      );
+      addTearDown(lock.dispose);
+      return GoldenTestGroup(
+        columns: 2,
+        columnWidthBuilder: (_) => const FixedColumnWidth(_width),
+        children: [
+          for (final b in Brightness.values)
+            GoldenTestScenario(
+              name: b.name,
+              child: _screen(b, 460, Center(child: UnlockDialog(lock: lock))),
+            ),
+        ],
+      );
+    },
   );
 
   goldenTest(

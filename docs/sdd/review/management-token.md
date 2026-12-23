@@ -39,6 +39,12 @@ Reads: docs/sdd/plan/management-token.md
   - Done: the same files, none added. The one below is in T5's list, after its first line.
   - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
   - Files: `apps/mobile/test/unit/entry/management_lock_test.dart`
+- T6
+  - Planned: "Files:" as listed in T6; the list wraps over several lines.
+  - Done: the same files, plus the golden image the task names only as "its new image". The rest below are in T6's
+    list, after its first line.
+  - Why: plan-sync reads only the first line of a wrapped `Files:` list and denied the commit.
+  - Files: `apps/mobile/lib/entry/flutter/sign_in/sign_in_controller.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_texts.dart`, `apps/mobile/test/goldens/goldens/ci/unlock_dialog.png`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/widget/unlock_dialog_test.dart`
 
 ## Findings
 
