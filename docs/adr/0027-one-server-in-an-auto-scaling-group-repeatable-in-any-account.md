@@ -27,10 +27,10 @@ Changed:
 - An Auto Scaling group for one server keeps it running. It watches the machine, not the containers.
 - The server attaches its data disk and takes its public address itself, and repeats its setup until it succeeds. It
   stops only at a disk it cannot read, or at data without a named commit.
-- Terraform makes every AWS resource and DNS entry, also the store of its own state, the entry in the parent DNS zone
-  and the cost label. No account, domain or address is written in the code. By hand remain confirmation e-mails and
-  steps of operation: replacing the server on purpose, the snapshot around an update, the old data disk at a restore,
-  and removing a setup.
+- Terraform makes every AWS resource, also the store of its own state and the cost label. No account, domain or address
+  is written in the code. By hand remain the DNS entries, which Terraform prints for the domain's zone in the other
+  account, confirmation e-mails and steps of operation: replacing the server on purpose, the snapshot around an update,
+  the old data disk at a restore, and removing a setup.
 
 ## Consequences
 
@@ -42,5 +42,5 @@ Changed:
 - The server stays in one data centre, because the disk does.
 - Whoever controls the AWS account can read and delete the server and all backups. No copy exists elsewhere.
 - A restore can be tried only on AWS, so it is rehearsed there before the server is opened, not in CI.
-- Terraform needs a second AWS sign-in for the parent DNS zone.
+- The DNS entries must be changed by hand when the setup moves, and removed before its address is released.
 - Later packages put new data on the data disk, or it is not backed up, and add AWS resources through Terraform.

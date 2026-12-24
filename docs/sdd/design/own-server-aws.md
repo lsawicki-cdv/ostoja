@@ -1,9 +1,9 @@
 # Design — own-server-aws
 
-Status: draft
-Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
-group and moves the remaining manual steps into Terraform, because the setup will be made again in another account)
-Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
+Status: draft Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an
+Auto Scaling group and moves the remaining manual steps into Terraform, because the setup will be made again in another
+account; DNS entries are made by hand) Reads: docs/sdd/psp.md, docs/roadmap.md,
+docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
 docs/adr/0006-github-actions-ci-emulator-suite-local.md,
@@ -22,10 +22,11 @@ own; this package covers it.
 
 Goals:
 
-- **G1: described in Terraform, and repeatable in another account.** Every AWS resource and DNS entry is created and
-  changed by Terraform, the store of its state included. A new account needs new input files and the same commands, no
-  change of code. By hand remain the two confirmation links AWS sends by e-mail and the steps of operation in §5.5:
-  replacing the server on purpose, the snapshot around an update, the old data disk at a restore, and removing a setup.
+- **G1: described in Terraform, and repeatable in another account.** Every AWS resource is created and changed by
+  Terraform, the store of its state included. A new account needs new input files and the same commands, no change of
+  code. By hand remain the DNS entries, which Terraform prints, the two confirmation links AWS sends by e-mail and the
+  steps of operation in §5.5: replacing the server on purpose, the snapshot around an update, the old data disk at a
+  restore, and removing a setup.
 - **G2: small public surface.** Only TCP 80, 443 and 2016 are open to the internet. There is no SSH port.
 - **G3: server and data apart, and the server comes back by itself.** A server that stops, disappears or fails AWS's
   checks is replaced without anyone's action and without losing data. Terraform cannot delete the data disk.
@@ -60,7 +61,7 @@ Non-goals:
   their system disks and the nightly snapshots, needs no further yes.
 - The engineer, 2026-12-24, after revision 1: an Auto Scaling group with a target of one server, so that a stopped
   server is made again; the present account is only for the free hours and first tests, and the setup will later be made
-  from scratch in another account, so having everything in Terraform is essential.
+  from scratch in another account, so having everything in Terraform is essential. DNS can stay outside Terraform.
 
 ## 4. Options considered
 
@@ -81,7 +82,8 @@ Host (the engineer chose A):
 | C. ECS on EC2 | Ready for automatic deployment | The tested compose file would be rewritten |
 
 Server type and price model (the engineer first asked for spot, and chose A on 2026-12-24 after seeing the prices;
-monthly totals in `eu-north-1`, with disk, snapshots, address and zone):
+monthly totals in `eu-north-1`, with disk, snapshots, address and a DNS zone of $0.50, which revision 2 no longer
+needs):
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -143,9 +145,9 @@ All under `server/aws/`:
   later changes to it are ignored.
 - **Backup:** a Data Lifecycle Manager policy that takes a snapshot of every disk labelled for it each night and deletes
   it after 30 days.
-- **DNS:** a zone for the server's domain with one `A` record and SES's records, and the `NS` entry in the parent zone.
-  That zone is in another account, so Terraform reaches it with a second AWS sign-in of the engineer, named in the
-  inputs, and manages only this one entry there.
+- **DNS, by hand:** no zone is made in this account. Terraform prints the entries, and the engineer adds them to the
+  domain's zone in the other account: one `A` entry with the fixed address and SES's entries that prove the domain. They
+  stay the same when the server is replaced.
 - **Mail:** the domain and the owner's address as SES identities; an IAM user that may only send mail from the domain.
   Its SMTP settings, URL-encoded, go to an encrypted Parameter Store entry, which the server reads.
 - **Warnings:** an SNS topic with the owner's address, the alarms of §5.6, and a $30 budget that also warns on the
@@ -205,13 +207,14 @@ the server is created as `server/stack/README.md` says.
   never run together, the old one, with its newer containers, never uses the restored data, and the new one starts the
   version in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the
   old disk later.
-- **Another account:** the old setup is removed first, then §5.7 is done from the start with new input files. Nothing in
-  the code names an account. In this order the parent zone never holds two setups' `NS` entry; there is no server in
-  between, for at least a day, because §5.7 waits for the first nightly snapshot. The `NS` entry has a lifetime of five
-  minutes, so that the change is seen soon.
+- **Another account:** §5.7 is done there with new input files and an own state bucket, while the old setup keeps
+  running. Nothing in the code names an account. The new setup is tried closed; then the engineer changes the `A` entry,
+  which has a lifetime of five minutes, and opens it. The old setup is removed after that.
 - **Remove a setup:** the data disk and the cost label are taken out of Terraform's state, then everything else is
-  destroyed. The label is left on, because Terraform would switch it off for the whole account. The engineer deletes the
-  disk, the snapshots and the state bucket by hand, on purpose.
+  destroyed. Before that, the `A` entry is deleted or points elsewhere: AWS gives a released address to someone else,
+  who could then answer under the server's domain and get a certificate for it. The label is left on, because Terraform
+  would switch it off for the whole account. The engineer deletes the disk, the snapshots and the state bucket by hand,
+  on purpose.
 
 A replacement downloads Ubuntu's packages and the images (about 2 GB) again, on a server without CPU credits. Up to 30
 minutes is acceptable; the rehearsal measures it, and if it takes longer, the design is looked at again. It needs the
@@ -238,7 +241,8 @@ account already uses it, they cost under $2 a month. The watch does not repair a
 
 1. An `apply` in `state/` makes the state bucket (private, versioned, encrypted). Its own small state stays on the
    engineer's computer; if it is lost, the bucket is imported again. The engineer writes the private input files.
-2. `apply` with `public = false`. The engineer clicks the two confirmation links (SES and SNS).
+2. `apply` with `public = false`. The engineer adds the printed DNS entries and clicks the two confirmation links (SES
+   and SNS).
 3. In a session: the stack is healthy; a made-up account is created.
 4. Restore rehearsal: a snapshot, a second made-up account, a restore. The first account is there, the second is not.
    Then the checks of §8 that need no open port.
@@ -292,14 +296,13 @@ certificate, AWS) is separate from deciding the values, so the decisions are tes
 - **Trust boundaries:** internet to server; server role to the AWS account (narrow rights, §5.2; new in revision 2: it
   may attach the one data disk and take the one address); containers to the metadata service (blocked); GitHub to server
   (a fixed commit; since revision 2 also fetched when the group replaces a server by itself).
-- **Secrets:**
-  - On the data disk and in every snapshot: `.env`, private keys, the account data. Encrypted by AWS with the account's
-    standard key.
-  - In Terraform's state and Parameter Store: the SES key, which can only send mail from the domain. The state bucket is
-    private and encrypted.
-  - On the engineer's computer: the AWS sign-in, which controls everything, a second one for the parent DNS zone, the
-    state of `state/`, which holds no secret, and in ignored files the domain, the owner's address and the bucket's
-    name.
+- **Secrets:** - On the data disk and in every snapshot: `.env`, private keys, the account data. Encrypted by AWS with
+  the account's standard key. - In Terraform's state and Parameter Store: the SES key, which can only send mail from the
+  domain. The state bucket is private and encrypted. - On the engineer's computer: the AWS sign-in, which controls
+  everything, the state of `state/`, which holds no secret, and in ignored files the domain, the owner's address and the
+  bucket's name.
+- **DNS:** whoever can change the domain's zone in the other account can point the server's name elsewhere. An entry
+  left behind after the address is released does the same (§5.5).
 - **Deleting:** someone with the account's rights can delete server, disk and snapshots together. No copy exists
   elsewhere (non-goal).
 - **PSP:** its data table is still empty. From this feature on, real account data, home history and access tokens are
@@ -345,7 +348,6 @@ None. The AWS account is the engineer's own.
   be missed. For a pause there is `running = false`.
 - Such a replacement uses the newest applied `setup.sh` and base image, so a change that was never tried would go live
   without anyone watching. That is why the engineer replaces the server once after such a change.
-- An `apply` needs two AWS sign-ins on the engineer's computer: the server's account and the parent DNS zone's.
 - After a later switch to spot: AWS may take the server back at any time. Until a new one runs, for minutes or much
   longer, devices and apps are offline and schedules are missed.
 
@@ -361,7 +363,7 @@ The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 | docs/sdd/design/own-server-stack.md | 10 Behaviour changes and consequences | "Pull requests with such changes have two results to wait for." | stale | They have more: the arm64 run and the Terraform checks are added |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Decision | "The domain and all secrets stay outside the repository, in `server/stack/.env`." | stale | They stay outside the repository. On AWS the file is on the data disk and linked there; the SES key is also in Terraform's state and Parameter Store, the domain also in the ignored input files (ADR, not annotated) |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Consequences | "The later M8 packages (backup, AWS, virtual devices, live updates)" | stale | Backup is part of the AWS package (ADR, not annotated) |
-| docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Dependency order | "Every AWS resource, DNS record and account needs the engineer's yes before it is created." | contradiction | The engineer says yes to each `apply`. Replacement servers with their system disks and the nightly snapshots follow without a further yes |
+| docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Dependency order | "Every AWS resource, DNS record and account needs the engineer's yes before it is created." | contradiction | The engineer says yes to each `apply` and adds the DNS entries. Replacement servers with their system disks and the nightly snapshots follow without a further yes |
 
 `docs/roadmap.md`, `CLAUDE.md`, `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
 and `docs/sdd/pipeline-review.md` are living documents; this feature updates them.
