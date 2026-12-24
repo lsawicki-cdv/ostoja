@@ -30,7 +30,13 @@ status=$(request client-b -H 'Content-Type: application/json' -d "$credentials" 
 sql() { dc exec -T supla-db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" supla -e "$1"' sh "$1"; }
 dc stop supla-server >/dev/null 2>&1
 sql 'RENAME TABLE migration_versions TO migration_versions_held'
+since=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
 docker start "$server" >/dev/null
-sleep 15
+# At least the first start and as many retries as the image's own file allows in a row.
+end=$((SECONDS + 90))
+until [ "$(dc logs --no-color --since "$since" supla-server | grep -c 'exited: supla-server ')" -ge 4 ]; do
+    [ "$SECONDS" -lt "$end" ] || { echo "FAIL: without its table supla-server did not exit four times" >&2; exit 1; }
+    sleep 1
+done
 sql 'RENAME TABLE migration_versions_held TO migration_versions'
 wait_health healthy 60 supla-server

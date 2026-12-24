@@ -36,8 +36,11 @@ Reads: docs/sdd/plan/own-server-stack.md
   - Planned: "With the image's own file the server gives up after a few seconds and this fails."
   - Done: with a database that is only late, the image's file recovers too: each try waits 60 s before it exits, so
           supervisord restarts it without limit. `40-start-order.sh` therefore also starts the server against a database
-          without its `migration_versions` table (renamed for 15 s), which fails with the image's file.
-          `50-dead-program.sh` waits 10 s more before it gives the permission back, else it passes with that file too.
+          without its `migration_versions` table (renamed until `supla-server` has exited four times), which fails with the
+          image's file in most runs only (5 of 8): supervisord sometimes notices an exit after more than a second,
+          counts the try as started and begins its retries again. `50-dead-program.sh` does not depend on this timing: a
+          program that cannot be spawned is never counted as started. It waits 10 s more before it gives the permission
+          back, else it passes with that file too.
   - Why: supervisord gives up only when a program exits within a second, so the planned steps did not fail first.
 - T6
   - Planned: "Files: `server/stack/supervisord-server.conf`, `server/stack/compose.yml`,
@@ -45,6 +48,12 @@ Reads: docs/sdd/plan/own-server-stack.md
   - Done: the task touched exactly these files; the two on the second line are listed here as well.
   - Why: plan-sync reads only the first line of a `Files:` entry.
   - Files: `server/stack/test/checks/40-start-order.sh`, `server/stack/test/checks/50-dead-program.sh`
+- T6
+  - Planned: "Files: `server/stack/supervisord-server.conf`, `server/stack/compose.yml`,
+             `server/stack/test/checks/40-start-order.sh`, `server/stack/test/checks/50-dead-program.sh`"
+  - Done: a review fix also changes the run time in the comment of the `server-test` recipe.
+  - Why: a run takes about three minutes, not two.
+  - Files: `justfile`
 
 ## Findings
 
@@ -62,6 +71,9 @@ Reads: docs/sdd/plan/own-server-stack.md
 - T4 code review 1 · Minor 3 — the commit subject describes a state instead of using the imperative — noted, not fixed: wording only
 - T5 code review 1 · Minor 1 — `config.sh` tests `MAILER_DSN` with an unset sender, not with an empty one (server/stack/test/config.sh:82) — noted, not fixed: the reviewer ran all nine combinations, and an empty sender stops compose
 - T5 code review 1 · Minor 2 — no lasting check asks for a password reset without the mail settings (server/stack/test/run.sh:53) — noted, not fixed: tried by hand, and `config.sh` guards the sender that caused the error
+- T6 code review 1 · Important 1 — the comment names the wrong case for the image's three retries (server/stack/supervisord-server.conf:1) — fixed in T6
+- T6 code review 1 · Important 2 — the recipe comment gives an outdated run time (justfile:36) — fixed in T6
+- T6 code review 1 · Minor 1 — nothing asserts that the server failed while the table was renamed (server/stack/test/checks/40-start-order.sh:31) — fixed in T6
 
 ## Summary
 

@@ -162,7 +162,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
   - Steps: write the check and run it. If a mail setting does not reach cron, stop and report it.
   - Done when: `just server-test` passes.
 
-- [ ] **T6: Start order and dead programs**
+- [x] **T6: Start order and dead programs**
   - Traces: design §5.4 Start order and health; §5.7 Errors (database not ready); §8 Testing approach (wrong order,
     dead program); G5
   - Files: `server/stack/supervisord-server.conf`, `server/stack/compose.yml`,

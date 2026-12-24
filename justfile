@@ -33,7 +33,7 @@ server-check:
     docker run --rm --network none --env-file .env.example -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
         "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
-# Start the server stack with made-up data, check it and remove it (about two minutes).
+# Start the server stack with made-up data, check it and remove it (about three minutes).
 server-test:
     server/stack/test/run.sh
 
