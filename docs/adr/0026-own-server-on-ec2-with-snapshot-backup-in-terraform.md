@@ -14,7 +14,7 @@ snapshots over own scripts. Lightsail's automatic snapshots are kept for seven d
 
 - The server runs on one EC2 instance. AWS resources, DNS entries and alarms are described in Terraform in
   `server/aws/`. Made by hand are only the store of Terraform's state, the entry in the parent DNS zone, the cost
-  label's activation, and snapshots taken before an update.
+  label's activation, snapshots taken before an update, and what a restore does with the old data disk.
 - Everything that cannot be made again is on one separate, encrypted data disk: the Docker volumes, `.env`, and the
   commit of this repository that the data belongs to.
 - The server holds nothing of its own. A restore or a repair replaces it, and the new one starts the commit named on the

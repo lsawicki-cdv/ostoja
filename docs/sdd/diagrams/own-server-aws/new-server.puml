@@ -11,11 +11,14 @@ tf -> setup : give the fixed address
 setup -> setup : wait for the address and the disk
 alt disk is blank
   setup -> disk : create the file system
-  setup -> disk : write release (first_commit) and .env
 end
-setup -> disk : mount, read release
+setup -> disk : mount
+alt disk is new
+  setup -> disk : write release (first_commit)
+end
+setup -> disk : read release
 setup -> gh : fetch that commit
 setup -> ps : read the mail settings
-setup -> disk : write the mail settings to .env
+setup -> disk : create .env if missing, write the mail settings
 setup -> dk : install, start the stack and the watch
 @enduml

@@ -21,7 +21,8 @@ Goals:
 
 - **G1: described in Terraform.** AWS resources are created and changed by Terraform. The exceptions are listed in one
   place, the README: the store of Terraform's own state, the `NS` entry in the other account, switching on the cost
-  label, snapshots taken by hand, and deleting a data disk.
+  label, snapshots taken by hand, and, at a restore, taking the old data disk out of Terraform's state, removing its
+  backup label and deleting it.
 - **G2: small public surface.** Only TCP 80, 443 and 2016 are open to the internet. There is no SSH port.
 - **G3: server and data apart.** The server can be replaced without losing data, and Terraform cannot delete the data
   disk.
@@ -126,12 +127,14 @@ stays on the server and can be run again safely. It:
 
 1. Waits until the server has its fixed address and the data disk, which it knows by the disk's id. It creates a file
    system only when the disk is completely blank. Anything it cannot read stops it.
-2. Mounts the disk at `/srv/ostoja` and its `volumes/` directory at `/var/lib/docker/volumes`. A missing disk does not
-   stop the boot, but Docker does not start without the mount, so it can never run on empty volumes by accident.
-   The rule is in place before Docker is installed.
+2. Mounts the disk at `/srv/ostoja` and its `volumes/` directory at `/var/lib/docker/volumes`. The mount names the
+   disk's id, so a server uses only the disk it was made for. A missing disk does not stop the boot, but Docker does not
+   start without the mount, so it can never run on empty volumes by accident. The rule is in place before Docker is
+   installed.
 3. Installs Docker and the compose plugin from Ubuntu, and turns on Ubuntu's automatic security updates, with a restart
    at 03:30 UTC when one is needed.
-4. Reads the commit from `/srv/ostoja/release`. Only on a new disk it writes the input `first_commit` there. It fetches
+4. Reads the commit from `/srv/ostoja/release`. When the file is missing and there are no volumes, the disk is new and
+   the input `first_commit` is written there; when it is missing beside existing volumes, the script stops. It fetches
    this repository at that commit into `/opt/ostoja`.
 5. Creates `/srv/ostoja/.env` with `new-env.sh` when there is none, and links it into `server/stack/`. It writes the
    mail settings on every run, so a replaced key arrives by running it again. The database passwords and the application
@@ -150,13 +153,15 @@ the server is created as `server/stack/README.md` says.
 - **Update:** take a snapshot by hand, then run `update.sh <commit>` in a session. It checks out the commit, writes it
   to `release`, starts the stack with `--force-recreate --wait` and renews the watch. The snapshot is deleted by hand
   once the update has proved itself; the 30-day rule does not cover it.
-- **Replace the server:** Terraform stops the old server, detaches the disk, and makes a new server with it. The new one
-  starts the version in `release`.
-- **Restore, also after a failed update:** the old data disk is taken out of Terraform's state and loses its backup
-  label, but is not deleted. Then one `apply` with `data_snapshot_id` makes a new disk from the snapshot and a new
-  server. The old server, with its newer containers, never sees the restored disk, and the new one starts the version
-  in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the old
-  disk later.
+- **Replace the server:** `apply` with `-replace` naming the server. Terraform stops the old one, detaches the disk, and
+  makes a new server with it. The new one starts the version in `release`.
+- **Restore, also after a failed update:** by hand, the old data disk is taken out of Terraform's state and its backup
+  label is removed; it is not deleted. Then one `apply` with `data_snapshot_id` and the same `-replace` makes a new disk
+  from the snapshot and a new server. Without `-replace` Terraform would attach the restored disk to the old server;
+  that server would refuse it (§5.3), and the README says to answer yes only to a plan that replaces the server. So the
+  old server, with its newer containers, never uses the restored data, and the new one starts the version in the
+  snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the old disk
+  later.
 
 A replacement takes some minutes, because the images (about 2 GB) are downloaded again.
 
@@ -166,12 +171,13 @@ A replacement takes some minutes, because the images (about 2 GB) are downloaded
 
 | Value | Alarm |
 | --- | --- |
-| Problems: services not running or unhealthy, plus readings below that failed | Above 0 for 15 minutes, or no value at all (the server is gone) |
+| Problems: services not running or unhealthy, plus a disk or snapshot reading that failed | Above 0 for 15 minutes, or no value at all (the server is gone) |
 | Fullest disk, in percent | Above 80 |
 | Days left on the certificate, read over https at the public name; 0 when it cannot be read | Below 14; the alarm exists only when `public` is true |
 | Hours since the newest finished snapshot of the attached data disk; the disk's own age when it has none | Above 30 |
 
-Only the first alarm treats a missing value as bad, so a lost server sends one e-mail, not four. An alarm also sends one
+Only the first alarm treats a missing value as bad, so a lost server sends one e-mail, not four. A certificate that
+cannot be read is not a problem in the first value, because before opening there is none. An alarm also sends an e-mail
 when all is good again. Four values and four alarms fit into CloudWatch's free allowance (10 each per account); if the
 account already uses it, they cost under $2 a month. The watch does not repair anything.
 
@@ -186,7 +192,8 @@ account already uses it, they cost under $2 a month. The watch does not repair a
 5. The next day: the policy's own nightly snapshot is there. The cost label, which AWS shows only by then, is switched
    on; until then the budget counts nothing.
 6. `public = true`, then Caddy is restarted, because its earlier attempts to get a certificate have failed and it would
-   wait longer and longer. Then the checks of §8 from outside.
+   wait longer and longer. The certificate alarm may send one e-mail until the certificate is there. Then the checks of
+   §8 from outside.
 7. The made-up accounts are removed and the real one is created.
 
 The engineer says yes to each `apply` after seeing its plan.
@@ -245,13 +252,13 @@ Nothing in `apps/` or `packages/` changes.
 | --- | --- | --- |
 | `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
-| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` | the same | G3, G5 |
+| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes | the same | G3, G5 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | Restore rehearsal; replacing the server while keeping the disk; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
 | A nightly snapshot made by the policy | On AWS, before opening | G4 |
-| A stopped service raises the alarm and the mail, and the end of it too; the other three values arrive and are right | On AWS, before opening | G6 |
+| A stopped service raises the alarm and the mail, and the end of it too; disk and snapshot values are right | On AWS, before opening | G6 |
 | A password reset mail arrives | On AWS | G7 |
-| Open ports seen from outside; the certificate; three wrong passwords from outside are recorded under the caller's own IPv4 address and lock only that one | On AWS, right after opening, before the real account | G2, `own-server-stack` §12 |
+| Open ports seen from outside; the certificate and its value in the watch; three wrong passwords from outside are recorded under the caller's own IPv4 address and lock only that one | On AWS, right after opening, before the real account | G2, `own-server-stack` §12 |
 
 Not tried on AWS: a full disk, an expiring certificate, a missed snapshot and the $30 limit. Their alarms are checked
 only in the Terraform tests, and that the budget shows a cost is looked at some days later.
