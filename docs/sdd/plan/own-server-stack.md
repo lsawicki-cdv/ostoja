@@ -45,7 +45,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
 
 ## Tasks
 
-- [ ] **T1: Compose configuration and `just server-check`**
+- [x] **T1: Compose configuration and `just server-check`**
   - Traces: design §5.1 Files; §5.2 Services; §5.3 Website and visitor addresses (Caddyfile); §5.4 Start order and
     health (health checks, `depends_on`, restart); §5.5 Settings and first start (required settings); §5.6 Commands and
     CI; §8 Testing approach (published ports); G1, G2, G3; threats S1, S4, S5, S6

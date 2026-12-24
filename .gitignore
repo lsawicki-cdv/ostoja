@@ -20,3 +20,6 @@ coverage/
 .wizzdev-sdd/
 .DS_Store
 **/patrol_test/test_bundle.dart
+
+# Server stack settings (secrets)
+server/stack/.env

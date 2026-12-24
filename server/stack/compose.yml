@@ -1,0 +1,119 @@
+name: ostoja-server
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  caddy:
+    <<: *common
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SUPLA_HOST_ADDRESS: ${SUPLA_HOST_ADDRESS:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [web]
+
+  supla-cloud:
+    <<: *common
+    image: supla/supla-cloud:26.11.02@sha256:cbc65d6e5979d4d331c7fe682942c923df9b9a3086f6015c1f20554bef56576b
+    environment:
+      SUPLA_HOST_ADDRESS: ${SUPLA_HOST_ADDRESS:?}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      # Change together with the database image.
+      DATABASE_VERSION: mariadb-11.8.10
+      APP_SECRET: ${APP_SECRET:?}
+      SUPLA_ACCOUNTS_REGISTRATION_ENABLED: "false"
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      SUPLA_MAILER_FROM: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
+    volumes:
+      - cloud-files:/var/www/cloud/var/local
+      - cloud-logs:/var/www/cloud/var/log
+      - supla-socket:/var/run/supla
+    # The image's start script writes an unused certificate here and fails without the directory.
+    tmpfs:
+      - /etc/apache2/ssl
+    networks: [web, data]
+    depends_on:
+      supla-db:
+        condition: service_healthy
+    healthcheck:
+      # Without the https header Supla may answer with a redirect.
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://127.0.0.1/)\" = 200"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      # A first start sets up the database.
+      start_period: 180s
+
+  supla-db:
+    <<: *common
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    environment:
+      MARIADB_DATABASE: supla
+      MARIADB_USER: supla
+      MARIADB_PASSWORD: ${DATABASE_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD:?}
+      MARIADB_ROOT_HOST: localhost
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  supla-server:
+    <<: *common
+    image: supla/supla-server:26.11.01@sha256:a725e1ea72d6ee81ec1457a89263a358e6e43d504b06f940455e74fbca5e0eff
+    ports:
+      - "2016:2016"
+    environment:
+      SUPLA_HOST_ADDRESS: ${SUPLA_HOST_ADDRESS:?}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+    volumes:
+      - server-cert:/etc/supla-server/ssl
+      - supla-socket:/var/run/supla
+    networks: [data]
+    depends_on:
+      supla-cloud:
+        condition: service_healthy
+    healthcheck:
+      # Both programs run and 2016 accepts a connection; the image has no pgrep or nc.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          grep -qsx supla-server /proc/[0-9]*/comm
+          && grep -qsx supla-scheduler /proc/[0-9]*/comm
+          && exec 3<>/dev/tcp/127.0.0.1/2016
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: ${WEB_SUBNET:-10.231.40.0/24}
+  data:
+
+volumes:
+  db-data:
+  cloud-files:
+  cloud-logs:
+  server-cert:
+  supla-socket:
+  caddy-data:
