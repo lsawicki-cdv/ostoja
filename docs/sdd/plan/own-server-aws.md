@@ -208,7 +208,7 @@ T11. gitleaks runs on every commit.
     the owner's subscription, alarms, group notification, budget and cost label.
   - Done when: the check passes.
 
-- [ ] **T10: `update.sh`**
+- [x] **T10: `update.sh`**
   - Traces: design §5.1 Files; §5.5 Update, restore, replace (Update); §8 Testing approach; G5; threat W9
   - Files: `server/aws/host/update.sh`, `server/aws/host/test_update.sh`, `justfile`
   - Test first (stand-ins for `docker` and `systemctl`, a local git repository as the source): only 40 hex digits are

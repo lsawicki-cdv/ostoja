@@ -127,6 +127,10 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T9 code review 1 · Minor 5 — the group probably sends its messages with its own role, so the topic's right for it may be unneeded (server/aws/warnings.tf:17) — carried to T12: the group's e-mail has to arrive
 - T9 code review 1 · Minor 6 — the budget subtracts AWS credits, so it warns only after they are used up (server/aws/warnings.tf:94) — fixed in T9
 - T9 code review 2 · Minor 1 — no test notices when the timer loses `AccuracySec` (server/aws/host/ostoja-watch.timer) — noted, not fixed: the default of one minute does no harm
+- T10 code review 1 · Important 1 — an update to a commit without `server/aws/` is reported as a success, although the watch and the update script are then missing (server/aws/host/update.sh:49) — fixed in T10
+- T10 code review 1 · Minor 1 — a failed checkout or a failed write of `release` does not say what state is left (server/aws/host/update.sh:64) — fixed in T10
+- T10 code review 1 · Minor 2 — a question from compose would stop the update until its time limit (server/aws/host/update.sh:41) — fixed in T10
+- T10 code review 2 · Minor 1 — no test notices when a failed write of `release` no longer stops the rename (server/aws/host/update.sh:36) — noted, not fixed: the code is right, and the case needs a full disk at that moment
 
 ## Summary
 
