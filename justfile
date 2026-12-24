@@ -46,9 +46,12 @@ server-aws-check:
     export TF_DATA_DIR=.terraform-check
     cd server/aws
     terraform fmt -check -recursive
-    terraform init -backend=false -lockfile=readonly -input=false
-    terraform validate
-    terraform test
+    # state/ is a configuration of its own, for the bucket of the state.
+    for dir in . state; do
+        terraform -chdir="$dir" init -backend=false -lockfile=readonly -input=false
+        terraform -chdir="$dir" validate
+        terraform -chdir="$dir" test
+    done
     tests/source.sh
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.

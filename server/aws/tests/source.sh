@@ -104,6 +104,13 @@ ways=$(grep -hE '^resource "aws_(vpc_security_group_ingress_rule|security_group_
 [ "$ways" = 'resource "aws_vpc_security_group_ingress_rule" "public" {' ] ||
     { printf 'incoming rules must be declared only once, as "public":\n%s\n' "$ways" >&2; failed=1; }
 
+# The tests do not see a lifecycle block. in_block <file> <resource> <line>: the resource has this line.
+in_block() {
+    sed -n "/^resource $2 {\$/,/^}/p" "$1" | grep -qE "^[[:space:]]*$3[[:space:]]*\$" ||
+        { echo "$1: $2 lacks: $3" >&2; failed=1; }
+}
+in_block server/aws/state/main.tf '"aws_s3_bucket" "state"' 'prevent_destroy *= *true'
+
 for f in terraform.tfvars backend.hcl terraform.tfstate terraform.tfstate.backup server.tfplan tfplan \
     terraform.tfvars.json prod.auto.tfvars.json prod.tfvars.json terraform.tfvars.bak 'terraform.tfvars~' \
     backend-prod.hcl prod.tfbackend state.json plan.out ostoja.plan tfplan.binary \

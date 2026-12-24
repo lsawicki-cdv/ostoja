@@ -30,6 +30,14 @@ Reads: docs/sdd/plan/own-server-aws.md
           The commit hook reads only the first line of the task's `Files:` entry, so the task's other files are listed
           here.
   - Files: `server/aws/.terraform.lock.hcl`, `server/aws/terraform.tfvars.example`, `server/aws/backend.hcl.example`, `server/aws/tests/network.tftest.hcl`, `server/aws/tests/source.sh`, `.gitignore`, `justfile`, `.github/workflows/server.yml`
+- T3
+  - Planned: "Files: `server/aws/state/main.tf`, `server/aws/state/.terraform.lock.hcl`,
+          `server/aws/state/terraform.tfvars.example`, `server/aws/state/tests/state.tftest.hcl`, `justfile`".
+  - Done: `server/aws/tests/source.sh` changed too: its new `in_block` check fails when the bucket's block has no
+          `prevent_destroy = true`.
+  - Why: the task's test names `source.sh` for `prevent_destroy`, which `terraform test` does not see. The commit hook
+          reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
+  - Files: `server/aws/state/terraform.tfvars.example`, `server/aws/state/tests/state.tftest.hcl`, `server/aws/tests/source.sh`, `justfile`
 
 ## Findings
 

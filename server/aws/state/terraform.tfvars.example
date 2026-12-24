@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars, which git ignores.
+bucket = "example-bucket" # the same name goes into ../backend.hcl
+region = "eu-north-1"
