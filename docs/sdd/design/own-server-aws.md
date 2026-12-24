@@ -133,9 +133,9 @@ stays on the server and can be run again safely. It:
    installed.
 3. Installs Docker and the compose plugin from Ubuntu, and turns on Ubuntu's automatic security updates, with a restart
    at 03:30 UTC when one is needed.
-4. Reads the commit from `/srv/ostoja/release`. When the file is missing and there are no volumes, the disk is new and
-   the input `first_commit` is written there; when it is missing beside existing volumes, the script stops. It fetches
-   this repository at that commit into `/opt/ostoja`.
+4. Reads the commit from `/srv/ostoja/release`. When the file is missing and Docker lists no volumes, the disk is new
+   and the input `first_commit` is written there; when it is missing beside existing volumes, the script stops. It
+   fetches this repository at that commit into `/opt/ostoja`.
 5. Creates `/srv/ostoja/.env` with `new-env.sh` when there is none, and links it into `server/stack/`. It writes the
    mail settings on every run, so a replaced key arrives by running it again. The database passwords and the application
    secret are made on the server and never leave the data disk and its snapshots.
@@ -252,13 +252,13 @@ Nothing in `apps/` or `packages/` changes.
 | --- | --- | --- |
 | `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
-| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes | the same | G3, G5 |
+| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes, and with only Docker's own files | the same | G3, G5 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | Restore rehearsal; replacing the server while keeping the disk; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
 | A nightly snapshot made by the policy | On AWS, before opening | G4 |
 | A stopped service raises the alarm and the mail, and the end of it too; disk and snapshot values are right | On AWS, before opening | G6 |
 | A password reset mail arrives | On AWS | G7 |
-| Open ports seen from outside; the certificate and its value in the watch; three wrong passwords from outside are recorded under the caller's own IPv4 address and lock only that one | On AWS, right after opening, before the real account | G2, `own-server-stack` §12 |
+| Open ports seen from outside; the certificate and its value in the watch; three wrong passwords from outside are recorded under the caller's own IPv4 address and lock only that one | On AWS, right after opening, before the real account | G2, G6, `own-server-stack` §12 |
 
 Not tried on AWS: a full disk, an expiring certificate, a missed snapshot and the $30 limit. Their alarms are checked
 only in the Terraform tests, and that the budget shows a cost is looked at some days later.
