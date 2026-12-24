@@ -68,6 +68,13 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T4 code review 1 · Minor 2 — no task shows that snapshots are deleted after 30 days, and the role lacks `ec2:DescribeAvailabilityZones`, which AWS's own policy has for Local Zones (server/aws/data.tf:40) — carried to T14 and T15: T14 shows that the policy works, T15 adds the look after day 31
 - T5 code review 1 · Important 1 — wrong mail DNS entries are printed without an error in 17 regions that have their own DKIM domain (server/aws/outputs.tf:9) — fixed in T5; T11's README also says to compare the entries with SES's own page
 - T5 code review 1 · Important 2 — the comment on the DKIM block is wrong: only the plan tests need the block (server/aws/mail.tf:5) — fixed in T5
+- T6 code review 1 · Minor 1 — reading the error code crashes on botocore errors whose `response` is None (server/aws/host/claim.py:16) — fixed in T6
+- T6 code review 1 · Minor 2 — the metadata request would use a proxy from the environment (server/aws/host/claim.py:70) — fixed in T6
+- T6 code review 1 · Minor 3 — running the tests by hand leaves a `__pycache__` that git would add (.gitignore) — fixed in T6
+- T6 code review 1 · Minor 4 — no test repeats after `IncorrectState`, a disk still being created (server/aws/host/test_claim.py:119) — fixed in T6
+- T6 code review 1 · Minor 5 — two functions lack a return annotation, and test methods lack docstrings (server/aws/host/claim.py:14) — annotations fixed in T6; docstrings noted, not fixed: the test names say it
+- T6 code review 2 · Minor 1 — a comment says all of botocore's connection errors have the empty attribute, but only some do (server/aws/host/claim.py:17) — noted, not fixed: the code handles both
+- T6 code review 2 · Minor 2 — test methods lack docstrings (server/aws/host/test_claim.py) — noted, not fixed: as in review 1
 
 ## Summary
 

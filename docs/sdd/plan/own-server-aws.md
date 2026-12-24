@@ -122,7 +122,7 @@ T11. gitleaks runs on every commit.
     the user's right names both identities and the sender is limited by a condition.
   - Done when: the check passes.
 
-- [ ] **T6: `claim.py`: the disk, then the address**
+- [x] **T6: `claim.py`: the disk, then the address**
   - Traces: design §5.1 Files; §5.3 A new server (step 1, step 5 mail settings); §8 Testing approach (`claim.py`); G3;
     threat W7
   - Files: `server/aws/host/claim.py`, `server/aws/host/test_claim.py`, `justfile`
