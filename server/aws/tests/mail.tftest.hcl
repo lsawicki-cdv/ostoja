@@ -115,3 +115,20 @@ run "dns_entries" {
     error_message = "No output may hold the mail key."
   }
 }
+
+# In some regions SES signs under a zone of the region.
+run "dkim_zone_of_the_region" {
+  command = plan
+
+  variables {
+    region            = "eu-south-1"
+    availability_zone = "eu-south-1b"
+  }
+
+  assert {
+    condition = [for e in output.dns_entries : e.value if e.type == "CNAME"] == [
+      for t in ["token1", "token2", "token3"] : "${t}.dkim.eu-south-1.amazonses.com"
+    ]
+    error_message = "In eu-south-1 the CNAME entries must point into the region's DKIM zone."
+  }
+}

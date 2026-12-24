@@ -2,7 +2,7 @@
 resource "aws_sesv2_email_identity" "domain" {
   email_identity = var.domain
 
-  # Makes SES's three tokens readable.
+  # The plan tests can mock SES's three tokens only when this block is written.
   dkim_signing_attributes {
     next_signing_key_length = "RSA_2048_BIT"
   }
