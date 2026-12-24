@@ -1,6 +1,7 @@
 @startuml
 actor "Engineer" as eng
 participant "Terraform" as tf
+participant "Server group" as asg
 participant "Old server" as srv
 database "Old data disk" as old
 participant "Snapshot" as snap
@@ -14,11 +15,12 @@ srv -> srv : start the new version, database migrates
 == Way back, if it failed ==
 eng -> tf : take the old disk out of the state (it is kept)
 eng -> old : remove the backup label
-eng -> tf : apply with data_snapshot_id, replacing the server
-tf -> srv : remove
+eng -> tf : apply with data_snapshot_id
 tf -> new : create from the snapshot
-tf -> nsrv : create
-tf -> new : attach to the new server
+tf -> asg : launch template names the new disk
+eng -> srv : remove
+asg -> nsrv : start
+nsrv -> new : attach
 nsrv -> new : read release: the older commit
 nsrv -> nsrv : start the older version
 eng -> old : delete later

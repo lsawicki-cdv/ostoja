@@ -7,6 +7,7 @@ System_Ext(gh, "GitHub", "This repository")
 System_Boundary(aws, "AWS account, eu-north-1") {
   Container(fw, "Firewall", "Security group", "TCP 80, 443, 2016 when public")
   Container(host, "Server", "EC2, Ubuntu", "server/stack in Docker, watch.py")
+  Container(asg, "Server group", "Auto Scaling, target 1", "Replaces a stopped or failed server")
   ContainerDb(data, "Data disk", "EBS, encrypted", "Docker volumes, .env, release")
   ContainerDb(snap, "Snapshots", "EBS, 30 days", "Daily copies of the data disk")
   Container(dlm, "Lifecycle policy", "Data Lifecycle Manager", "Takes and deletes snapshots")
@@ -17,7 +18,8 @@ System_Boundary(aws, "AWS account, eu-north-1") {
 }
 Rel(net, fw, "Connect", "IPv4")
 Rel(fw, host, "Lets through")
-Rel(host, data, "Reads and writes")
+Rel(asg, host, "Starts and replaces")
+Rel(host, data, "Attaches, reads and writes")
 Rel(dlm, data, "Snapshots every night")
 Rel(dlm, snap, "Creates, deletes after 30 days")
 Rel(owner, ssm, "Opens a session")

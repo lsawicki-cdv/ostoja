@@ -1,14 +1,16 @@
 @startuml
-participant "Terraform" as tf
+participant "Server group" as asg
+participant "AWS (EC2)" as ec2
 participant "setup.sh" as setup
 database "Data disk" as disk
 participant "Parameter Store" as ps
 participant "GitHub" as gh
 participant "Docker" as dk
-tf -> setup : start the server
-tf -> disk : attach
-tf -> setup : give the fixed address
-setup -> setup : wait for the address and the disk
+asg -> setup : start the server
+loop until the old server has let go of the disk
+  setup -> ec2 : attach the data disk
+end
+setup -> ec2 : take the fixed address
 alt disk is blank
   setup -> disk : create the file system
 end
