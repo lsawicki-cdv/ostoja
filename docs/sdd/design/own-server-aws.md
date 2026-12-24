@@ -55,7 +55,8 @@ Non-goals:
 - The engineer's choices, 2026-12-24: EC2 with 2 GB of memory, daily snapshots kept 30 days, a separate data disk, no
   open login port, Amazon SES, a regular server now with a switch to spot, a warning at $30 a month, an existing AWS
   account that also holds other things, and a domain whose DNS zone is in Route 53 of another account.
-- The stack is `server/stack/` as it is (ADR-0025). It needs Docker with the compose plugin.
+- The stack is `server/stack/` as it is (ADR-0025), except for the mail sender check (§10). It needs Docker with the
+  compose plugin.
 - Region `eu-north-1`, as in the earlier AWS task; it is also the cheaper of the two priced.
 - SES starts restricted: it sends only to confirmed addresses, 200 mails a day. That is enough for one owner.
 - SES's SMTP access needs a long-lived key of an IAM user; a server role cannot be used for it.
@@ -324,6 +325,7 @@ certificate, AWS) is separate from deciding the values, so the decisions are tes
 | `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes, and with only Docker's own files; a failed download is repeated, a harmful case is not | the same | G3, G5 |
 | `claim.py`, with a stand-in for AWS: a disk still in use, then free; the address only after the disk; both already held | the same | G3 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
+| `just server-check` and `just server-test` with Compose 2.40.3, Ubuntu 24.04's version | Once, on the development computer | The stack with the server's Compose |
 | Restore rehearsal; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
 | The server is stopped by hand, and once deleted: a new one comes by itself with the same data and address, and the time it took is noted; a restart from inside, also during setup, does not cause a replacement and setup finishes | On AWS, before opening | G3 |
 | Switching to `spot` and back; the data is kept | On AWS, before opening | G3, the switch of §5.2 |
@@ -357,11 +359,11 @@ None. The AWS account is the engineer's own.
   without anyone watching. That is why the engineer replaces the server once after such a change.
 - After a later switch to spot: AWS may take the server back at any time. Until a new one runs, for minutes or much
   longer, devices and apps are offline and schedules are missed.
-
-- `server/stack/` no longer stops when `MAILER_DSN` is set without `SUPLA_MAILER_FROM`; mail then comes from
-  `supla@<the server's domain>`, the sender this server uses anyway. The check (`x-mailer-from-check` in `compose.yml`)
+- `server/stack/` no longer stops when `MAILER_DSN` is set without `SUPLA_MAILER_FROM`; mail then comes from `supla@<the
+  server's domain>`. For this server that address is right, because SES confirms the domain. With another mail service,
+  a sender it does not accept shows only when a mail is refused. The check (`x-mailer-from-check` in `compose.yml`)
   goes, because Compose before the change of January 2026, Ubuntu 24.04's 2.40.3 among them, applies it even without
-  `MAILER_DSN` and refuses every start without mail settings.
+  `MAILER_DSN` and refuses every start without `SUPLA_MAILER_FROM`.
 
 The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
