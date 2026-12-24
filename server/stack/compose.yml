@@ -35,6 +35,7 @@ services:
       MAILER_DSN: ${MAILER_DSN:-null://null}
       SUPLA_MAILER_FROM: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
     volumes:
+      - ./apache-proxy.conf:/etc/apache2/conf-enabled/apache-proxy.conf:ro
       - cloud-files:/var/www/cloud/var/local
       - cloud-logs:/var/www/cloud/var/log
       - supla-socket:/var/run/supla

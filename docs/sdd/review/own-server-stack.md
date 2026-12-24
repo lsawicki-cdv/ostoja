@@ -11,6 +11,13 @@ Reads: docs/sdd/plan/own-server-stack.md
   - Done: the task touched exactly these files; the three on the second line are listed here as well.
   - Why: plan-sync reads only the first line of a `Files:` entry and denied the commit for the other three.
   - Files: `server/stack/test/config.sh`, `.gitignore`, `justfile`
+- T3
+  - Planned: "Test first: `run.sh` fails because the cloud never turns healthy: Supla redirects every plain request to
+             https."
+  - Done: without `apache-proxy.conf` the cloud turns healthy, and `/` answers 200 with or without the https header.
+          Only `/api/` paths redirect to https, also through Caddy. `10-website.sh` therefore also asks
+          `https://supla.localhost/api/server-info` for 200; that failed with 301 before the file and passes with it.
+  - Why: the planned failure does not happen in the released image, so it could not prove the change.
 
 ## Findings
 
