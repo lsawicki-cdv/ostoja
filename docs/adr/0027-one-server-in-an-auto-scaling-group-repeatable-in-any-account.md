@@ -1,7 +1,7 @@
 # 0027. One server in an Auto Scaling group, repeatable in any account
 
 Date: 2026-12-24
-Status: proposed, supersedes ADR-0026
+Status: accepted, supersedes ADR-0026
 Feature: own-server-aws
 
 ## Context

@@ -1,6 +1,7 @@
 # Design — own-server-aws
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
 Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
 group and moves the remaining manual steps into Terraform, because the setup will be made again in another account; DNS
 entries are made by hand)
@@ -274,7 +275,7 @@ The engineer says yes to each `apply` after seeing its plan.
 | AWS cannot start a new server | The group keeps trying; alarm meanwhile |
 | With `spot`: AWS takes the server back | Two minutes' notice, then as for a server that stops. The outage lasts until AWS has capacity. If that takes too long, an `apply` with `spot = false` makes the group start a regular server on the same disk |
 
-ADRs: [ADR-0027](../../adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md) (proposed,
+ADRs: [ADR-0027](../../adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md) (accepted,
 supersedes ADR-0026).
 
 Diagrams (sources: the `.puml` files beside them):

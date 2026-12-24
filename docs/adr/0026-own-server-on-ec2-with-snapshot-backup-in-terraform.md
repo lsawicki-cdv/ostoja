@@ -1,7 +1,7 @@
 # 0026. Own server on EC2, in Terraform, backed up by snapshots
 
 Date: 2026-12-24
-Status: accepted
+Status: superseded by ADR-0027
 Feature: own-server-aws
 
 ## Context

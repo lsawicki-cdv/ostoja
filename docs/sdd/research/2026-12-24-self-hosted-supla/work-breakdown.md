@@ -38,5 +38,8 @@ Dependency order:
 > as daily EC2 snapshots kept 30 days, and its restore is proved on AWS before the ports open. The host is EC2, not
 > Lightsail, and `own-server-aws` follows `own-server-stack` directly.
 
+> Superseded by own-server-aws design §11 · 2026-12-24: the engineer says yes to each `apply` and adds the DNS entries.
+> Replacement servers with their system disks and the nightly snapshots follow without a further yes.
+
 Not in this breakdown: the web build against the own server, registration with Supla (push, voice assistants), moving
 real devices and the AURATON Box, and the Rust cloud (M9).
