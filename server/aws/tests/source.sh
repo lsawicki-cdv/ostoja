@@ -104,6 +104,23 @@ ways=$(grep -hE '^resource "aws_(vpc_security_group_ingress_rule|security_group_
 [ "$ways" = 'resource "aws_vpc_security_group_ingress_rule" "public" {' ] ||
     { printf 'incoming rules must be declared only once, as "public":\n%s\n' "$ways" >&2; failed=1; }
 
+# The tests see only the outputs they name, and an output is printed or kept for others to read.
+outputs=$(grep -hE '^output ' "${files[@]}" || true)
+[ "$outputs" = 'output "dns_entries" {' ] ||
+    { printf 'the only output is "dns_entries":\n%s\n' "$outputs" >&2; failed=1; }
+! grep -nE 'nonsensitive\(' "${files[@]}" /dev/null | grep -E '^[^:]+\.tf:' >&2 ||
+    { echo "a sensitive value is made public" >&2; failed=1; }
+
+# Nor another right of the mail user.
+rights=$(grep -hE '^resource "aws_(iam_user_policy|iam_policy_attachment|iam_user_group|iam_group_membership)' \
+    "${files[@]}" || true)
+[ "$rights" = 'resource "aws_iam_user_policy" "mail" {' ] ||
+    { printf 'the mail user has one right, "mail":\n%s\n' "$rights" >&2; failed=1; }
+
+# The DNS entries are added after the apply, so it must not wait for SES to see them.
+! grep -nE '^resource "aws_ses[a-z0-9_]*verification' "${files[@]}" /dev/null >&2 ||
+    { echo "a resource waits for SES's confirmation" >&2; failed=1; }
+
 # The tests do not see a lifecycle block. in_block <file> <resource> <line>: the resource has this line.
 in_block() {
     sed -n "/^resource $2 {\$/,/^}/p" "$1" | grep -qE "^[[:space:]]*$3[[:space:]]*\$" ||

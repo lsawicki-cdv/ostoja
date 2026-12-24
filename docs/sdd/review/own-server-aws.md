@@ -38,6 +38,14 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Why: the task's test names `source.sh` for `prevent_destroy`, which `terraform test` does not see. The commit hook
           reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
   - Files: `server/aws/state/terraform.tfvars.example`, `server/aws/state/tests/state.tftest.hcl`, `server/aws/tests/source.sh`, `justfile`
+- T5
+  - Planned: "Files: `server/aws/mail.tf`, `server/aws/outputs.tf`, `server/aws/tests/mail.tftest.hcl`".
+  - Done: `server/aws/tests/source.sh` changed too: it fails on another output than `dns_entries` or on
+          `nonsensitive(`, on another right of an IAM user than the mail policy, and on a resource that waits for SES's
+          confirmation.
+  - Why: `terraform test` sees only the outputs and resources it names, so an added one would pass it. The commit hook
+          reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
+  - Files: `server/aws/outputs.tf`, `server/aws/tests/mail.tftest.hcl`, `server/aws/tests/source.sh`
 
 ## Findings
 
