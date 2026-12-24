@@ -113,7 +113,7 @@ All under `server/aws/`:
 | `state/` | A small Terraform configuration of its own for the bucket that stores the state (§5.7) |
 | `terraform.tfvars.example`, `backend.hcl.example` | Every input with a placeholder; the real files are ignored by git |
 | `tests/` | `terraform test` files, plan only, with a mocked provider (§8) |
-| `host/setup.sh`, `host/claim.py` with its test | Prepares a new server; attaches the disk and takes the address (§5.3). Terraform puts their text into the server's user data |
+| `host/setup.sh`, `host/claim.py` with its test | Prepares a new server; attaches the disk and takes the address (§5.3). Terraform puts their text, compressed, into the server's user data; a test checks AWS's limit of 16 KB |
 | `host/update.sh` | Brings the server to a given commit (§5.5) |
 | `host/watch.py` with its unit file, timer and test | Reports the server's state every 5 minutes (§5.6) |
 | `README.md` | First start, access, update, restore, removal, and the manual steps |
@@ -180,7 +180,8 @@ script:
 5. Creates `/srv/ostoja/.env` with `new-env.sh` when there is none, and links it into `server/stack/`. It writes the
    mail settings on every run, so a replaced key arrives by running it again. The database passwords and the application
    secret are made on the server and never leave the data disk and its snapshots.
-6. Starts the stack and the watch.
+6. Starts the watch, then the stack. Setup is done once the containers are started; whether they are healthy is the
+   watch's concern, so setup never repeats beside an update or a repair.
 
 So the data disk holds everything that cannot be made again: all volumes, `.env` and `release`.
 
@@ -199,12 +200,15 @@ the server is created as `server/stack/README.md` says.
 - **Restore, also after a failed update:** an `apply` with `running = false` removes the old server, and the engineer
   waits until AWS shows the old data disk as free. By hand, that disk is taken out of Terraform's state and its backup
   label is removed; it is not deleted. An `apply` with `data_snapshot_id` and `running = true` makes a new disk from the
-  snapshot and a new server for it. So the two servers never run together, the old one, with its newer containers, never
-  uses the restored data, and the new one starts the version in the snapshot's `release`. It works the same when the old
-  server cannot be reached. The engineer deletes the old disk later.
+  snapshot and a new server for it. The README says to answer yes only to a plan that creates a data disk: with the old
+  disk still in the state, Terraform would ignore the snapshot and start a server on the old data. So the two servers
+  never run together, the old one, with its newer containers, never uses the restored data, and the new one starts the
+  version in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the
+  old disk later.
 - **Another account:** the old setup is removed first, then §5.7 is done from the start with new input files. Nothing in
   the code names an account. In this order the parent zone never holds two setups' `NS` entry; there is no server in
-  between.
+  between, for at least a day, because §5.7 waits for the first nightly snapshot. The `NS` entry has a lifetime of five
+  minutes, so that the change is seen soon.
 - **Remove a setup:** the data disk and the cost label are taken out of Terraform's state, then everything else is
   destroyed. The label is left on, because Terraform would switch it off for the whole account. The engineer deletes the
   disk, the snapshots and the state bucket by hand, on purpose.
@@ -226,9 +230,9 @@ download sites of Ubuntu, GitHub and Docker Hub; when one is down, setup repeats
 
 Only the first alarm treats a missing value as bad, so a lost server raises one alarm, not four; the group's own e-mails
 about the removal and the start come on top. A certificate that cannot be read is not a problem in the first value,
-because before opening there is none. An alarm also sends an e-mail when all is good again. Four values and four alarms
-fit into CloudWatch's free allowance (10 each per account); if the account already uses it, they cost under $2 a month.
-The watch does not repair anything.
+because before opening there is none. With `running = false` the first alarm is expected. An alarm also sends an e-mail
+when all is good again. Four values and four alarms fit into CloudWatch's free allowance (10 each per account); if the
+account already uses it, they cost under $2 a month. The watch does not repair anything.
 
 ### 5.7 Order of the first start
 
@@ -275,10 +279,10 @@ Diagrams (sources: the `.puml` files beside them):
 
 ## 6. Architecture
 
-The project follows approach B (Clean Architecture). This feature adds infrastructure code and three small host
-programs under `server/aws/`, outside every app layer: no use cases, entities or ports. In `watch.py`, reading
-(Docker, disk, certificate, AWS) is separate from deciding the values, so the decisions are tested without AWS.
-Nothing in `apps/` or `packages/` changes.
+The project follows approach B (Clean Architecture). This feature adds infrastructure code and four small host programs
+under `server/aws/`, outside every app layer: no use cases, entities or ports. In `watch.py`, reading (Docker, disk,
+certificate, AWS) is separate from deciding the values, so the decisions are tested without AWS. Nothing in `apps/` or
+`packages/` changes.
 
 ## 7. Security-relevant surface
 

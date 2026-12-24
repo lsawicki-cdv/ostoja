@@ -25,10 +25,12 @@ Kept from ADR-0026:
 Changed:
 
 - An Auto Scaling group for one server keeps it running. It watches the machine, not the containers.
-- The server attaches its data disk and takes its public address itself, and repeats its setup until it succeeds.
+- The server attaches its data disk and takes its public address itself, and repeats its setup until it succeeds. It
+  stops only at a disk it cannot read, or at data without a named commit.
 - Terraform makes every AWS resource and DNS entry, also the store of its own state, the entry in the parent DNS zone
   and the cost label. No account, domain or address is written in the code. By hand remain confirmation e-mails and
-  steps of operation: the snapshot around an update, the old data disk at a restore, and removing a setup.
+  steps of operation: replacing the server on purpose, the snapshot around an update, the old data disk at a restore,
+  and removing a setup.
 
 ## Consequences
 

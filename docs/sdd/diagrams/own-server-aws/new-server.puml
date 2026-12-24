@@ -7,6 +7,8 @@ participant "Parameter Store" as ps
 participant "GitHub" as gh
 participant "Docker" as dk
 asg -> setup : start the server
+group repeated each minute until it succeeds, also after a restart
+setup -> setup : install python3-boto3
 loop until the old server has let go of the disk
   setup -> ec2 : attach the data disk
 end
@@ -22,5 +24,6 @@ setup -> disk : read release
 setup -> gh : fetch that commit
 setup -> ps : read the mail settings
 setup -> disk : create .env if missing, write the mail settings
-setup -> dk : install, start the stack and the watch
+setup -> dk : install, start the watch and the stack
+end
 @enduml
