@@ -30,7 +30,7 @@ report "e-mail address" '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' "[a-z0-9._%+-]+@
 endings='com|net|org|edu|info|biz|pl|eu|de|uk|io|dev|app|cloud|xyz|online|site|tech|me|co|us|cc|tv|space|shop|store'
 report "domain" "\\b([a-z0-9-]+\\.)+($endings)\\b" "$names"
 
-# Any ending, where there are no references: texts, and the strings and comments of Terraform code.
+# Any ending, where there are no references: texts, and the strings, comments and heredocs of Terraform code.
 any='\b([a-z0-9-]+\.)+[a-z]{2,}\b'
 # File names and instance types.
 not_domains='([a-z0-9-]+\.)+(tf|tfvars|tfstate|hcl|sh|py|md|json|yml|example|service|timer|small)'
@@ -41,22 +41,55 @@ for f in "${files[@]}"; do
     *.example | *.hcl | *.md) text+=("$f") ;;
     esac
 done
-check "domain" "$names|$not_domains" < <(
-    # A grep without a match must not end this list early.
-    grep -IHnoiE -- "$any" "${text[@]}" /dev/null || true
-    grep -IHnoE '"([^"\\]|\\.)*"|(#|//).*' "${code[@]}" /dev/null |
+# The lines of block comments and heredoc bodies, which a search line by line cannot tell from code.
+blocks='
+FNR == 1 { block = 0; end = "" }
+function out(part) { print FILENAME ":" FNR ":" part }
+end != "" { word = $0; gsub(/[[:space:]]/, "", word); if (word == end) end = ""; else out($0); next }
+block { out($0); if (index($0, "*/")) block = 0; next }
+{
+    s = $0
+    gsub(/"([^"\\]|\\.)*"/, "\"\"", s)
+    while (match(s, /#|\/\/|\/\*/) && substr(s, RSTART, 2) == "/*") {
+        s = substr(s, RSTART + 2)
+        n = index(s, "*/")
+        out(n ? substr(s, 1, n - 1) : s)
+        if (!n) { block = 1; next }
+        s = substr(s, n + 2)
+    }
+    if (s !~ /#|\/\// && match(s, /<<-?[A-Za-z_][A-Za-z0-9_-]*[[:space:]]*$/)) {
+        end = substr(s, RSTART)
+        sub(/^<<-?/, "", end)
+        gsub(/[[:space:]]/, "", end)
+    }
+}'
+# A grep without a match must not end the script.
+text_hits=$(grep -IHnoiE -- "$any" "${text[@]}" /dev/null || true)
+code_hits=$(
+    {
+        grep -IHnoE '"([^"\\]|\\.)*"|(#|//).*' "${code[@]}" /dev/null || true
+        awk "$blocks" "${code[@]}" /dev/null
+    } |
         while IFS=: read -r file line part; do
             sed -E 's/\$\{[^}]*\}//g' <<<"$part" | { grep -oiE -- "$any" || true; } | sed "s|^|$file:$line:|"
         done
 )
+# Both kinds of file hold the example domain: without it the match above has stopped working.
+for hits in "$text_hits" "$code_hits"; do
+    [[ $hits == *example.org* ]] || { echo "source.sh: the any-ending match misses example.org" >&2; failed=1; }
+done
+check "domain" "$names|$not_domains" < <(printf '%s\n' "$text_hits" "$code_hits")
 
 # The real domain and address, where there is a setup, must not be anywhere in the tree.
 if [ -f server/aws/terraform.tfvars ]; then
     for name in domain owner_email; do
         value=$(sed -nE "s/^[[:space:]]*$name[[:space:]]*=[[:space:]]*\"([^\"]+)\".*/\1/p" server/aws/terraform.tfvars)
         [ -n "$value" ] || continue
+        # CLAUDE.md names the commit author's address on purpose.
+        skip=()
+        [ "$name" != owner_email ] || skip=(':(exclude)CLAUDE.md')
         # git grep answers 1 when there is no match. Only file names: the value is private.
-        hits=$(git grep --untracked -liF -e "$value") || [ $? -eq 1 ]
+        hits=$(git grep --untracked -liF -e "$value" -- "${skip[@]}") || [ $? -eq 1 ]
         [ -z "$hits" ] || { printf '%s from terraform.tfvars is in:\n%s\n' "$name" "$hits" >&2; failed=1; }
     done
 fi
