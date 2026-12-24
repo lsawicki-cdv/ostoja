@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Container>
+Person(owner, "Engineer", "AWS sign-in")
+System_Ext(net, "Browsers, Ostoja, devices")
+System_Ext(parent, "Parent DNS zone", "Route 53, other account")
+System_Ext(gh, "GitHub", "This repository")
+System_Boundary(aws, "AWS account, eu-north-1") {
+  Container(fw, "Firewall", "Security group", "TCP 80, 443, 2016 when public")
+  Container(host, "Server", "EC2 t4g.small, Ubuntu", "server/stack in Docker, watch.py")
+  ContainerDb(data, "Data disk", "EBS, encrypted", "Docker volumes and .env")
+  ContainerDb(snap, "Snapshots", "EBS, 30 days", "Daily copies of the data disk")
+  Container(dlm, "Lifecycle policy", "Data Lifecycle Manager", "Takes and deletes snapshots")
+  Container(ssm, "Session Manager", "SSM", "Administration, mail settings")
+  Container(watch, "Alarms and budget", "CloudWatch, SNS, Budgets", "E-mail warnings")
+  Container(ses, "Mail", "SES", "Supla's mail")
+  Container(dns, "DNS zone", "Route 53", "The server's domain")
+}
+Rel(net, fw, "Connect", "IPv4")
+Rel(fw, host, "Lets through")
+Rel(host, data, "Reads and writes")
+Rel(dlm, data, "Snapshots every night")
+Rel(dlm, snap, "Creates, deletes after 30 days")
+Rel(owner, ssm, "Opens a session")
+Rel(ssm, host, "Reaches, no open port")
+Rel(host, watch, "Reports every 5 minutes")
+Rel(watch, owner, "Warns", "e-mail")
+Rel(host, ses, "Sends mail", "SMTP 587")
+Rel(host, gh, "Fetches one commit", "https")
+Rel(parent, dns, "Delegates", "NS")
+@enduml

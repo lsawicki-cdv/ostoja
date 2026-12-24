@@ -1,0 +1,21 @@
+@startuml
+actor "Engineer" as eng
+participant "Terraform" as tf
+participant "Snapshots" as snap
+participant "Server" as srv
+database "Old data disk" as old
+database "New data disk" as new
+eng -> snap : choose a snapshot
+eng -> tf : take the old disk out of the state
+eng -> tf : apply with data_snapshot_id
+tf -> eng : plan
+eng -> tf : yes
+tf -> new : create from the snapshot
+tf -> srv : stop
+tf -> old : detach (kept)
+tf -> new : attach
+eng -> srv : start
+srv -> new : mount by label, start Docker
+srv -> srv : database repairs itself, stack turns healthy
+eng -> old : delete later
+@enduml
