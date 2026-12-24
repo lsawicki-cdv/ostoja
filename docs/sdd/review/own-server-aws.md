@@ -16,10 +16,15 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T2
   - Planned: "`source.sh`: no 12-digit number, no e-mail or domain outside the allowed examples and AWS's own, no public
           IPv4 address".
-  - Done: it also allows `registry.terraform.io`, looks for domains only under a list of common endings, and checks that
-          `*.tf` declares incoming rules only once, as `aws_vpc_security_group_ingress_rule.public`.
-  - Why: the lock file names the registry; a pattern for every ending would match Terraform references; `terraform test`
-          sees only the rules it names, so another rule resource would pass it.
+  - Done: it also allows `registry.terraform.io`. It looks for domains with any ending only in `*.example`, `*.hcl`,
+          `*.md` and the strings and comments of Terraform code, leaving out file names and instance types; elsewhere,
+          the `*.sh` and `*.py` files included, only under a list of common endings. It fails on a binary file, searches
+          the tree for the `domain` and `owner_email` of a real `terraform.tfvars`, and checks that `*.tf` declares
+          incoming rules only once, as `aws_vpc_security_group_ingress_rule.public`. `server.yml` also starts on a
+          change of `.gitignore`, which design §10 does not list among the triggers.
+  - Why: the lock file names the registry; a pattern for every ending would match references and names in code; a saved
+          plan is a zip, which a text search skips; `terraform test` sees only the rules it names, so another rule
+          resource would pass it; `source.sh` tests `.gitignore`.
           The commit hook reads only the first line of the task's `Files:` entry, so the task's other files are listed
           here.
   - Files: `server/aws/.terraform.lock.hcl`, `server/aws/terraform.tfvars.example`, `server/aws/backend.hcl.example`, `server/aws/tests/network.tftest.hcl`, `server/aws/tests/source.sh`, `.gitignore`, `justfile`, `.github/workflows/server.yml`

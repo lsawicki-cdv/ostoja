@@ -7,21 +7,59 @@ mapfile -d '' files < <(git ls-files -z --cached --others --exclude-standard -- 
 [ "${#files[@]}" -gt 0 ] || { echo "source.sh: no files under server/aws" >&2; exit 1; }
 failed=0
 
-# report <what> <pattern> <allowed>: every match of <pattern> must match <allowed> as a whole.
-report() {
+# A saved plan is a zip, which the searches below would skip.
+for f in "${files[@]}"; do
+    if [ -s "$f" ] && ! grep -Iq '' "$f"; then echo "binary file: $f" >&2; failed=1; fi
+done
+
+# check <what> <allowed>: every "file:line:match" read must have a match that <allowed> covers as a whole.
+check() {
     local bad
-    bad=$(grep -IHnoiE -- "$2" "${files[@]}" | grep -viE "^[^:]+:[0-9]+:[^[:alnum:]]?($3)[^[:alnum:]]?\$" || true)
+    bad=$(grep -viE "^[^:]+:[0-9]+:[^[:alnum:]]?($2)[^[:alnum:]]?\$" || true)
     [ -z "$bad" ] || { printf '%s:\n%s\n' "$1" "$bad" >&2; failed=1; }
 }
+# report <what> <pattern> <allowed>: check every match of <pattern> in the files.
+report() { check "$1" "$3" < <(grep -IHnoiE -- "$2" "${files[@]}"); }
 
 report "12-digit number" '(^|[^[:alnum:]])[0-9]{12}([^[:alnum:]]|$)' 'none'
 
 # AWS's own names, and the registry that the lock file names.
 names='([a-z0-9-]+\.)*(example\.(org|com|net)|amazonaws\.com|amazon\.com|amazonses\.com)|registry\.terraform\.io'
 report "e-mail address" '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' "[a-z0-9._%+-]+@($names)"
-# Only common endings, or every Terraform reference would count as a domain.
+# Only common endings, or every reference in code would count as a domain.
 endings='com|net|org|edu|info|biz|pl|eu|de|uk|io|dev|app|cloud|xyz|online|site|tech|me|co|us|cc|tv|space|shop|store'
 report "domain" "\\b([a-z0-9-]+\\.)+($endings)\\b" "$names"
+
+# Any ending, where there are no references: texts, and the strings and comments of Terraform code.
+any='\b([a-z0-9-]+\.)+[a-z]{2,}\b'
+# File names and instance types.
+not_domains='([a-z0-9-]+\.)+(tf|tfvars|tfstate|hcl|sh|py|md|json|yml|example|service|timer|small)'
+text=() code=()
+for f in "${files[@]}"; do
+    case $f in
+    *.tf | *.tftest.hcl) code+=("$f") ;;
+    *.example | *.hcl | *.md) text+=("$f") ;;
+    esac
+done
+check "domain" "$names|$not_domains" < <(
+    # A grep without a match must not end this list early.
+    grep -IHnoiE -- "$any" "${text[@]}" /dev/null || true
+    grep -IHnoE '"([^"\\]|\\.)*"|(#|//).*' "${code[@]}" /dev/null |
+        while IFS=: read -r file line part; do
+            sed -E 's/\$\{[^}]*\}//g' <<<"$part" | { grep -oiE -- "$any" || true; } | sed "s|^|$file:$line:|"
+        done
+)
+
+# The real domain and address, where there is a setup, must not be anywhere in the tree.
+if [ -f server/aws/terraform.tfvars ]; then
+    for name in domain owner_email; do
+        value=$(sed -nE "s/^[[:space:]]*$name[[:space:]]*=[[:space:]]*\"([^\"]+)\".*/\1/p" server/aws/terraform.tfvars)
+        [ -n "$value" ] || continue
+        # git grep answers 1 when there is no match. Only file names: the value is private.
+        hits=$(git grep --untracked -liF -e "$value") || [ $? -eq 1 ]
+        [ -z "$hits" ] || { printf '%s from terraform.tfvars is in:\n%s\n' "$name" "$hits" >&2; failed=1; }
+    done
+fi
 
 # Private, loopback, link-local, "anywhere" and documentation addresses are not public.
 private='(10|127)(\.[0-9]+){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]+){2}|(192\.168|169\.254)(\.[0-9]+){2}'
@@ -34,10 +72,14 @@ ways=$(grep -hE '^resource "aws_(vpc_security_group_ingress_rule|security_group_
     { printf 'incoming rules must be declared only once, as "public":\n%s\n' "$ways" >&2; failed=1; }
 
 for f in terraform.tfvars backend.hcl terraform.tfstate terraform.tfstate.backup server.tfplan tfplan \
-    .terraform/x .terraform-check/x state/terraform.tfvars state/terraform.tfstate state/.terraform/x; do
+    terraform.tfvars.json prod.auto.tfvars.json prod.tfvars.json terraform.tfvars.bak 'terraform.tfvars~' \
+    backend-prod.hcl prod.tfbackend state.json plan.out ostoja.plan tfplan.binary \
+    .terraform/x .terraform-check/x state/terraform.tfvars state/terraform.tfstate state/.terraform/x \
+    state/terraform.tfvars.json state/plan.out; do
     git check-ignore -q --no-index "server/aws/$f" || { echo "not ignored by git: server/aws/$f" >&2; failed=1; }
 done
-for f in terraform.tfvars.example backend.hcl.example .terraform.lock.hcl state/.terraform.lock.hcl; do
+for f in terraform.tfvars.example backend.hcl.example .terraform.lock.hcl state/.terraform.lock.hcl \
+    state/terraform.tfvars.example state/backend.hcl.example; do
     ! git check-ignore -q --no-index "server/aws/$f" || { echo "ignored by git: server/aws/$f" >&2; failed=1; }
 done
 

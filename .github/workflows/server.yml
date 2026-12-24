@@ -5,6 +5,7 @@ on:
       - server/**
       - .github/workflows/server.yml
       - justfile
+      - .gitignore
 permissions:
   contents: read
 jobs:

@@ -26,9 +26,17 @@ server/stack/.env
 
 # Server on AWS: the real inputs, state and saved plans
 server/aws/**/*.tfvars
-server/aws/**/backend.hcl
+server/aws/**/*.tfvars.json
+server/aws/**/*.tfvars.bak
+server/aws/**/*.tfvars~
+server/aws/**/backend*.hcl
+server/aws/**/*.tfbackend
 server/aws/**/*.tfstate
 server/aws/**/*.tfstate.*
+server/aws/**/state.json
 server/aws/**/*.tfplan
+server/aws/**/*.plan
+server/aws/**/plan.out
 server/aws/**/tfplan
+server/aws/**/tfplan.*
 server/aws/**/.terraform*/
