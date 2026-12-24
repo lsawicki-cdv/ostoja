@@ -47,8 +47,8 @@ services:
       supla-db:
         condition: service_healthy
     healthcheck:
-      # Without the https header Supla may answer with a redirect.
-      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://127.0.0.1/)\" = 200"]
+      # An API path: "/" answers 200 even while Supla redirects the whole API to https.
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://127.0.0.1/api/server-info)\" = 200"]
       interval: 10s
       timeout: 10s
       retries: 3

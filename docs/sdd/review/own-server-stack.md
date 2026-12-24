@@ -14,10 +14,10 @@ Reads: docs/sdd/plan/own-server-stack.md
 - T3
   - Planned: "Test first: `run.sh` fails because the cloud never turns healthy: Supla redirects every plain request to
              https."
-  - Done: without `apache-proxy.conf` the cloud turns healthy, and `/` answers 200 with or without the https header.
-          Only `/api/` paths redirect to https, also through Caddy. `10-website.sh` therefore also asks
-          `https://supla.localhost/api/server-info` for 200; that failed with 301 before the file and passes with it.
-  - Why: the planned failure does not happen in the released image, so it could not prove the change.
+  - Done: this holds because the cloud's health check now asks `/api/server-info`, not `/`. Only `/api/` paths redirect
+          to https; `/` answers 200 without `apache-proxy.conf`. `10-website.sh` also asks
+          `https://supla.localhost/api/server-info` through Caddy for 200.
+  - Why: with a check of `/` the cloud turned healthy while its whole API redirected to itself behind Caddy.
 
 ## Findings
 
