@@ -13,12 +13,14 @@ eng -> srv : update.sh <commit>
 srv -> old : write release
 srv -> srv : start the new version, database migrates
 == Way back, if it failed ==
+eng -> tf : apply with running = false
+tf -> asg : no server
+asg -> srv : remove
 eng -> tf : take the old disk out of the state (it is kept)
 eng -> old : remove the backup label
-eng -> tf : apply with data_snapshot_id
+eng -> tf : apply with data_snapshot_id, running = true
 tf -> new : create from the snapshot
-tf -> asg : launch template names the new disk
-eng -> srv : remove
+tf -> asg : one server, made for the new disk
 asg -> nsrv : start
 nsrv -> new : attach
 nsrv -> new : read release: the older commit

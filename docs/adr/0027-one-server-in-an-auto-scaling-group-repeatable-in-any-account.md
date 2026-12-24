@@ -1,33 +1,44 @@
 # 0027. One server in an Auto Scaling group, repeatable in any account
 
 Date: 2026-12-24
-Status: proposed
+Status: proposed, supersedes ADR-0026
 Feature: own-server-aws
 
 ## Context
 
 ADR-0026 puts the own server on one EC2 instance made by Terraform, with everything worth keeping on a separate data
-disk. If that instance stops or is deleted, nobody makes a new one until the engineer acts. The engineer wants it made
-again by itself. The present AWS account is also only for the first tests; the setup will be made from scratch in
-another one.
+disk and in daily snapshots. If that instance stops or is deleted, nobody makes a new one until the engineer acts. The
+engineer wants it made again by itself. The present AWS account is also only for the first tests; the setup will be
+made from scratch in another one, so the steps ADR-0026 leaves to be done by hand would have to be repeated.
 
 ## Decision
 
-- An Auto Scaling group with a target of one keeps the server running. ADR-0026 stays in force: one server, one data
-  disk, nothing of its own on the server.
-- The server attaches its data disk and takes its public address itself. The disk is the lock: only the server that
-  holds it takes the address, and no server takes it away from another.
-- The group watches the machine, not the containers. A broken stack raises an alarm.
-- Terraform also makes the store of its own state, the entry in the parent DNS zone and the cost label. No account,
-  domain or address is written in the code; they are inputs.
+Kept from ADR-0026:
+
+- One EC2 server. Everything that cannot be made again is on one separate, encrypted data disk: the Docker volumes,
+  `.env`, and the commit of this repository that the data belongs to. The server holds nothing of its own.
+- The backup is a daily snapshot of that disk, kept 30 days.
+- No SSH port; administration goes through AWS Session Manager.
+- A regular server while AWS's free hours for it last; one input switches to a spot server later.
+- Terraform's state and the real input values stay outside the repository.
+
+Changed:
+
+- An Auto Scaling group for one server keeps it running. It watches the machine, not the containers.
+- The server attaches its data disk and takes its public address itself, and repeats its setup until it succeeds.
+- Terraform makes every AWS resource and DNS entry, also the store of its own state, the entry in the parent DNS zone
+  and the cost label. No account, domain or address is written in the code. By hand remain confirmation e-mails and
+  steps of operation: the snapshot around an update, the old data disk at a restore, and removing a setup.
 
 ## Consequences
 
-- A stopped, deleted or failed server is replaced in some minutes with the same data, address and version, also after a
-  spot interruption.
-- A server cannot be stopped for a while; the group replaces it.
+- A stopped, deleted or failed server is replaced with the same data, address and version, at any time and without
+  anyone's yes. After a spot interruption this happens only when AWS has capacity.
+- A replacement depends on the download sites of Ubuntu, GitHub and Docker Hub, and uses the newest applied setup.
+- An upgrade can be undone by restoring a snapshot. Up to one day of data can be lost.
 - The server role gets two more rights, limited to the one disk and the one address.
-- A replacement can happen at any time, so it must work without anyone's help, and it depends on the download sites of
-  Ubuntu, GitHub and Docker Hub.
 - The server stays in one data centre, because the disk does.
+- Whoever controls the AWS account can read and delete the server and all backups. No copy exists elsewhere.
+- A restore can be tried only on AWS, so it is rehearsed there before the server is opened, not in CI.
 - Terraform needs a second AWS sign-in for the parent DNS zone.
+- Later packages put new data on the data disk, or it is not backed up, and add AWS resources through Terraform.
