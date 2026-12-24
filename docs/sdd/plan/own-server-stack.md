@@ -149,7 +149,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
     cloud directly, and its health check needs it. A comment in the file says so.
   - Done when: `just server-test` passes.
 
-- [ ] **T5: Mail**
+- [x] **T5: Mail**
   - Traces: design §5.5 Settings and first start; §5.7 Errors (mail); §8 Testing approach (mail); G6
   - Files: `server/stack/test/checks/30-mail.sh`
   - Test first: the check is the deliverable, through Mailpit's API:

@@ -1,5 +1,8 @@
 name: ostoja-server
 
+# Only here to stop compose: with MAILER_DSN the sender must be given, not defaulted.
+x-mailer-from-check: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
+
 x-common: &common
   restart: unless-stopped
   logging:
@@ -33,7 +36,8 @@ services:
       APP_SECRET: ${APP_SECRET:?}
       SUPLA_ACCOUNTS_REGISTRATION_ENABLED: "false"
       MAILER_DSN: ${MAILER_DSN:-null://null}
-      SUPLA_MAILER_FROM: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
+      # Never empty: Supla answers a password reset with 500 then, also when it sends nothing.
+      SUPLA_MAILER_FROM: ${SUPLA_MAILER_FROM:-supla@${SUPLA_HOST_ADDRESS}}
       # Read by apache-proxy.conf.
       WEB_SUBNET: ${WEB_SUBNET:-10.231.40.0/24}
     volumes:

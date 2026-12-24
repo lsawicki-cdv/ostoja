@@ -88,6 +88,9 @@ fi
 config=$(resolve "${required[@]}")
 expect "without mail settings MAILER_DSN is not null://null" \
     '.services["supla-cloud"].environment.MAILER_DSN == "null://null"'
+# Supla fails a password reset with 500 on an empty sender, also when nothing is sent.
+expect "without mail settings the sender is not supla@<domain>" \
+    '.services["supla-cloud"].environment.SUPLA_MAILER_FROM == "supla@supla.example.org"'
 
 git -C "$stack" check-ignore -q .env || fail "server/stack/.env is not ignored by git"
 
