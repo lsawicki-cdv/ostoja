@@ -1,6 +1,7 @@
 # Design — own-server-aws
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
 Revision: 3 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
 group and moves the remaining manual steps into Terraform, because the setup will be made again in another account; DNS
 entries are made by hand, approved 2026-12-24 by Łukasz Sawicki; revision 3 drops the stack's check for a mail sender,

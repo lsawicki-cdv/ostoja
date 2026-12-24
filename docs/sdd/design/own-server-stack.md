@@ -153,6 +153,9 @@ URL-encoded) and `SUPLA_MAILER_FROM`, then runs `docker compose up -d`. A missin
 with its name (`${VAR:?}`). `MAILER_DSN` may be left out: it defaults to `null://null`, and no mail is sent. Once it is
 set, `SUPLA_MAILER_FROM` is required too.
 
+> Superseded by own-server-aws design §11 · 2026-12-24: `SUPLA_MAILER_FROM` may be left out; the sender is then
+> `supla@<the server's domain>`.
+
 The account is created on the host with `supla:user:create`, which asks for the password, so it never lands in the
 shell history. After the first devices and apps are connected, the README tells the operator to close both registration
 windows on Supla's website. They are open for a week by default, and while one is open, an unknown device or app is
