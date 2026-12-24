@@ -54,6 +54,7 @@ server-aws-check:
     done
     (cd host && python3 -m unittest)
     host/test_setup.sh
+    host/test_update.sh
     tests/source.sh
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.
