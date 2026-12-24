@@ -89,6 +89,7 @@ services:
       SUPLA_HOST_ADDRESS: ${SUPLA_HOST_ADDRESS:?}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
     volumes:
+      - ./supervisord-server.conf:/etc/supervisor/conf.d/supervisord.conf:ro
       - server-cert:/etc/supla-server/ssl
       - supla-socket:/var/run/supla
     networks: [data]

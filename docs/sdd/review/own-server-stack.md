@@ -32,6 +32,19 @@ Reads: docs/sdd/plan/own-server-stack.md
           field keeps `SUPLA_MAILER_FROM` required with `MAILER_DSN`, and `config.sh`, which checks the default.
   - Why: with an empty sender a password reset without the mail settings answered 500, against design §5.5.
   - Files: `server/stack/compose.yml`, `server/stack/test/config.sh`
+- T6
+  - Planned: "With the image's own file the server gives up after a few seconds and this fails."
+  - Done: with a database that is only late, the image's file recovers too: each try waits 60 s before it exits, so
+          supervisord restarts it without limit. `40-start-order.sh` therefore also starts the server against a database
+          without its `migration_versions` table (renamed for 15 s), which fails with the image's file.
+          `50-dead-program.sh` waits 10 s more before it gives the permission back, else it passes with that file too.
+  - Why: supervisord gives up only when a program exits within a second, so the planned steps did not fail first.
+- T6
+  - Planned: "Files: `server/stack/supervisord-server.conf`, `server/stack/compose.yml`,
+             `server/stack/test/checks/40-start-order.sh`, `server/stack/test/checks/50-dead-program.sh`"
+  - Done: the task touched exactly these files; the two on the second line are listed here as well.
+  - Why: plan-sync reads only the first line of a `Files:` entry.
+  - Files: `server/stack/test/checks/40-start-order.sh`, `server/stack/test/checks/50-dead-program.sh`
 
 ## Findings
 
