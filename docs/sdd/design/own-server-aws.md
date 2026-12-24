@@ -150,7 +150,8 @@ All under `server/aws/`:
   domain's zone in the other account: one `A` entry with the fixed address and SES's entries that prove the domain. They
   stay the same when the server is replaced.
 - **Mail:** the domain and the owner's address as SES identities; an IAM user that may only send mail from the domain.
-  Its SMTP settings, URL-encoded, go to an encrypted Parameter Store entry, which the server reads.
+  Its SMTP settings, URL-encoded, go to an encrypted Parameter Store entry, which the server reads. Terraform does not
+  wait for SES to confirm the domain, because the DNS entries are added only after the `apply` has printed them.
 - **Warnings:** an SNS topic with the owner's address, the alarms of §5.6, and a $30 budget that also warns on the
   forecast. The budget counts what is labelled `Project = ostoja`; the server, its system disk
   and the snapshots get the label too. Terraform also switches the cost label on (§5.7).
@@ -209,13 +210,14 @@ the server is created as `server/stack/README.md` says.
   version in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the
   old disk later.
 - **Another account:** §5.7 is done there with new input files and an own state bucket, while the old setup keeps
-  running. Nothing in the code names an account. The new setup is tried closed; then the engineer changes the `A` entry,
-  which has a lifetime of five minutes, and opens it. The old setup is removed after that.
-- **Remove a setup:** the data disk and the cost label are taken out of Terraform's state, then everything else is
-  destroyed. Before that, the `A` entry is deleted or points elsewhere: AWS gives a released address to someone else,
-  who could then answer under the server's domain and get a certificate for it. The label is left on, because Terraform
-  would switch it off for the whole account. The engineer deletes the disk, the snapshots and the state bucket by hand,
-  on purpose.
+  running. Nothing in the code names an account. SES's entries of the new account are added beside the old ones, which
+  stay until the old setup is removed. The new setup is tried closed; then the engineer changes the `A` entry, which has
+  a lifetime of five minutes, and opens it. The old setup is removed after that.
+- **Remove a setup:** in this order: 1) The `A` entry is deleted or points elsewhere, and the engineer waits ten
+  minutes, longer than its lifetime. AWS gives a released address to someone else, who could otherwise answer under the
+  server's domain and get a certificate for it. 2) The data disk and the cost label are taken out of Terraform's state.
+  The label is left on, because Terraform would switch it off for the whole account. 3) Terraform destroys everything
+  else. 4) The engineer deletes the disk, the snapshots, the state bucket and SES's DNS entries by hand, on purpose.
 
 A replacement downloads Ubuntu's packages and the images (about 2 GB) again, on a server without CPU credits. Up to 30
 minutes is acceptable; the rehearsal measures it, and if it takes longer, the design is looked at again. It needs the
@@ -243,7 +245,8 @@ account already uses it, they cost under $2 a month. The watch does not repair a
 1. An `apply` in `state/` makes the state bucket (private, versioned, encrypted). Its own small state stays on the
    engineer's computer; if it is lost, the bucket is imported again. The engineer writes the private input files.
 2. `apply` with `public = false`. The engineer adds the printed DNS entries and clicks the two confirmation links (SES
-   and SNS).
+   and SNS). In a move to another account only SES's entries are added now, and the `A` entry is changed just before
+   step 6.
 3. In a session: the stack is healthy; a made-up account is created.
 4. Restore rehearsal: a snapshot, a second made-up account, a restore. The first account is there, the second is not.
    Then the checks of §8 that need no open port.
