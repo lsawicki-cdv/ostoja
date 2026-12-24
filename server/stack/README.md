@@ -3,7 +3,8 @@
 An own Supla server: Supla's official images with our own compose configuration
 ([ADR-0025](../../docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md)).
 
-**It is not yet for a public address.** The host, its firewall and its watch come with `own-server-aws`.
+**By itself it is not for a public address:** it brings no host, firewall or watch. [`../aws/`](../aws/README.md) has them
+and runs this stack on AWS; follow that file there.
 
 Run the commands below in `server/stack/`, unless a step says otherwise. They need Docker with the compose plugin
 2.24 or newer, and `openssl`; [upgrades](#upgrades) also need the buildx plugin.
@@ -88,8 +89,8 @@ and [MariaDB](https://mariadb.org/mariadb/all-releases/), and read what changed 
 by itself.
 
 **An upgrade cannot be undone without a backup.** Supla migrates its database by itself, only forwards, and the test
-below starts from an empty one. Do not upgrade a server whose data matters until `own-server-backup` gives a tested
-backup and restore.
+below starts from an empty one. Do not upgrade a server whose data matters without a tested backup and restore; on AWS
+[`../aws/`](../aws/README.md#update) takes a snapshot before the update and restores it.
 
 1. Change the images in `compose.yml`:
    - `supla-cloud` and `supla-server` together, as the pair one `supla-docker` release names;
@@ -115,9 +116,9 @@ backup and restore.
    ```
 
 3. Run `just server-test`. It starts from an empty database, so it does not show how existing data migrates.
-4. Only then update the server: bring the new files there and run `docker compose up -d --wait --force-recreate`.
-   Without `--force-recreate`, a container stays as it is when only the content of a mounted file, such as `Caddyfile`,
-   has changed.
+4. Only then update the server. On AWS, push the commit and follow [Update](../aws/README.md#update). Elsewhere, bring
+   the new files there and run `docker compose up -d --wait --force-recreate`. Without `--force-recreate`, a container
+   stays as it is when only the content of a mounted file, such as `Caddyfile`, has changed.
 
 ## Testing
 

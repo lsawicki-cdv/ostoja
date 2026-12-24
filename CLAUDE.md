@@ -46,6 +46,9 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
 - `just server-check`: checks the own server's compose file (with `.env.example`) and Caddyfile. `just server-test`:
   starts that stack under the project `ostoja-server-test`, checks it and removes it (about three minutes). Both need
   Docker with the compose plugin (2.24 or newer) and are not part of `just check`; run them after a change in `server/`.
+- `just server-aws-check`: checks `server/aws/` without an AWS account: Terraform format, validate and tests (mocked
+  provider), the host programs' tests and a search of the source for account numbers, addresses and private names. Needs
+  Terraform 1.16, Python 3, git and `systemd-analyze`; not part of `just check`; run it after a change in `server/aws/`.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
 
 A single test file or test:
@@ -272,7 +275,14 @@ at protocol 23, and the client handles both. `start` also takes `srpcActivityTim
 
 Own server (`server/stack/`, ADR-0025; design `docs/sdd/design/own-server-stack.md`): the compose configuration of
 Supla's official images behind Caddy, with its settings, upgrade order and limits in `server/stack/README.md`. It holds
-no application code, and nothing in `apps/` or `packages/` depends on it. It is not yet for a public address.
+no application code, and nothing in `apps/` or `packages/` depends on it. By itself it is not for a public address.
+
+Own server on AWS (`server/aws/`, ADR-0027; design `docs/sdd/design/own-server-aws.md`): Terraform for one server in an
+Auto Scaling group that runs that stack, with its data on a separate disk (the file `release` on it names the commit in
+use), nightly snapshots kept 30 days, alarms by e-mail and mail through SES. `host/` holds what runs on the server:
+`setup.sh` and `claim.py` (in the user data, at every boot), `update.sh`, and `watch.py` every 5 minutes. `state/` makes
+the bucket of the Terraform state. First start, restore, update and removal are in `server/aws/README.md`. `.tfvars`,
+`backend.hcl`, state and saved plans are private and ignored by git.
 
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
@@ -371,7 +381,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
 - Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as
   `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`.
 - The repository is public: never commit the own server's domain, address, account e-mail or secrets. Documents use
-  `supla.example.org` or say "the server's domain"; the settings live in `server/stack/.env`, which git ignores.
+  `supla.example.org` or say "the server's domain"; the settings live in `server/stack/.env`, which git ignores, and for
+  AWS in the ignored input files of `server/aws/` (no AWS account number in the repository either).
 
 ## Process and commits
 
@@ -384,5 +395,6 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `NO_TICKET` and is at most 72 characters, with no AI attribution trailers (the commit hook rejects them). Run
   `git commit` in its own shell call, not chained with other commands.
 - CI (`.github/workflows/ci.yml`, on push) runs `just ci`, then gitleaks and Trivy (HIGH/CRITICAL), which run even when
-  tests fail. `.github/workflows/server.yml` runs `just server-check` and `just server-test` on pushes that change
-  `server/`, the workflow itself or the `justfile`. Every action is pinned by SHA.
+  tests fail. `.github/workflows/server.yml` runs on pushes that change `server/`, the workflow itself or the
+  `justfile`: `just server-check` and `just server-test` on x86_64 and arm64, and `just server-aws-check`, with no AWS
+  access. Every action is pinned by SHA.

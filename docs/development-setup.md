@@ -220,8 +220,9 @@ but no "Other server"; it keeps the session in the tab and does not use live upd
 
 ## 10. Server stack
 
-Only `just server-check` and `just server-test` need what this section lists; no other recipe or test uses Docker. They
-check the own Supla server's configuration in [`server/stack/`](../server/stack/README.md). Install:
+Only `just server-check`, `just server-test` and `just server-aws-check` need what this section lists; no other recipe
+or test uses Docker or Terraform. The first two check the own Supla server's configuration in
+[`server/stack/`](../server/stack/README.md). Install:
 
 - Docker Engine with the compose plugin ([docs.docker.com](https://docs.docker.com/engine/install/)), 2.24 or newer
   (the test's override uses `!reset`), usable without `sudo`;
@@ -234,6 +235,16 @@ just server-test           # starts the stack with made-up data, checks it and r
 ```
 
 The first run downloads about 2 GB of images. After that `just server-test` takes about three minutes.
+
+`just server-aws-check` checks [`server/aws/`](../server/aws/README.md) and needs no Docker and no AWS account. It needs
+Terraform 1.16 ([install](https://developer.hashicorp.com/terraform/install)), Python 3, git and `systemd-analyze`
+(part of Ubuntu). Its first run downloads Terraform's AWS provider.
+
+```bash
+just server-aws-check
+```
+
+Only the work on a real server needs the AWS CLI and a sign-in, as that README says.
 
 ## 11. Verify
 

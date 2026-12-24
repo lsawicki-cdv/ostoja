@@ -87,6 +87,11 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Why: its stand-in for `docker` on `PATH` was the only guard, so a call that passed it by would have reached the
           development computer's Docker.
   - Files: `server/aws/host/test_setup.sh`
+- T11
+  - Planned: "Files: `server/aws/README.md`, `server/stack/README.md`, `README.md`, `docs/development-setup.md`,".
+  - Done: the files of the entry's second line are changed as planned.
+  - Why: the commit hook reads only the first line of the task's `Files:` entry, so the other files are listed here.
+  - Files: `docs/roadmap.md`, `CLAUDE.md`, `docs/sdd/pipeline-review.md`
 
 ## Findings
 

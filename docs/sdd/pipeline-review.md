@@ -1,10 +1,11 @@
 # Pipeline review — Ostoja
 
-Reviewed-at: d24216b4ca027072ef79de4b77d15e2451592fc4
+Reviewed-at: 2bbe3604b8a87e4aaa7ac7a41c44e730a97b7edc
 Pipeline files: justfile, .github/workflows/ci.yml, .github/workflows/ux.yml, .github/workflows/server.yml,
 .pre-commit-config.yaml,
 .git/hooks/pre-commit (installed), apps/mobile/dart_test.yaml, apps/mobile/test/unit/architecture_test.dart,
-apps/proxy/dart_test.yaml, apps/proxy/test/unit/architecture_test.dart,
+apps/proxy/dart_test.yaml, apps/proxy/test/unit/architecture_test.dart, server/stack/test/run.sh,
+server/aws/tests/source.sh, server/aws/versions.tf,
 .flutter-version, docs/adr/0006-github-actions-ci-emulator-suite-local.md, docs/adr/0011-golden-tests-with-alchemist.md,
 docs/sdd/psp.md (searched and absent: Jenkinsfile*, .gitlab-ci.yml, bitbucket-pipelines.yml, Makefile, .wizzdev/,
 .claude/settings.json; only .claude/settings.local.json exists)
@@ -16,8 +17,10 @@ Tier: L1
   project is personal and outside the company Jenkins.
   - `.github/workflows/ci.yml`: on every push — `just ci` (`just check`, then `just check-web`: format, analyze, lint-ci, tests, the web
     build and its Chrome tests; JUnit for the app, its web tests, the fake cloud and the proxy), then gitleaks and Trivy, which run even when `just ci` fails (`if: ${{ !cancelled() }}`) and still fail the job.
-  - `.github/workflows/server.yml`: on pushes that change `server/`, the workflow itself or the `justfile` —
-    `just server-check`, then `just server-test` (about 2 GB of images; 20-minute timeout).
+  - `.github/workflows/server.yml`: on pushes that change `server/`, the workflow itself or the `justfile` — two jobs.
+    `test` runs `just server-check`, then `just server-test` (about 2 GB of images; 20-minute timeout), on x86_64
+    (`ubuntu-latest`) and on arm64 (`ubuntu-24.04-arm`), `fail-fast: false`. `aws` runs `just server-aws-check` with
+    Terraform 1.16.1 and no AWS access (10-minute timeout). No workflow plans or applies anything on AWS.
   - `.github/workflows/ux.yml`: manual trigger (`workflow_dispatch`) only. The Patrol emulator suite runs locally
     with `just ux` before merging, its result written in the pull request, until a self-hosted runner exists
     (feature ci-aws-runner).
@@ -30,18 +33,19 @@ Tier: L1
 | Check | Command | Source |
 | --- | --- | --- |
 | Tests (unit, widget, integration, golden, fake cloud, proxy) | `just check` (goldens with `TZ=Europe/Warsaw`; then `dart test` in `packages/supla_fake_cloud` and `apps/proxy`) | justfile:2-7 |
-| Tests (web, Chrome) | `just check-web` (builds the web app with `just web`, then `flutter test --platform chrome` on `apps/mobile/test/web`; needs Chrome or `CHROME_EXECUTABLE`; not part of `just check`, but `just ci` runs it) | justfile:14-15, 137 |
+| Tests (web, Chrome) | `just check-web` (builds the web app with `just web`, then `flutter test --platform chrome` on `apps/mobile/test/web`; needs Chrome or `CHROME_EXECUTABLE`; not part of `just check`, but `just ci` runs it) | justfile:14-15, 157 |
 | Server stack configuration | `just server-check` (compose file with the example settings, Caddyfile; needs Docker with the compose plugin) | justfile:26-34 |
 | Server stack test | `just server-test` (starts the stack with made-up data and removes it; needs compose 2.24 or newer, `jq`, `openssl`, `setsid`; about three minutes; not part of `just check` or `just ci`) | justfile:37-38 |
+| AWS configuration and host programs | `just server-aws-check` (`terraform fmt`, `validate` and `test` with a mocked provider for `server/aws/` and `server/aws/state/`, Python and shell tests of the host programs, `tests/source.sh`; needs Terraform 1.16, Python 3, git, `systemd-analyze`; no AWS account; not part of `just check` or `just ci`) | justfile:41-58 |
 | Goldens (regenerate) | `just goldens`; commit the images with the change (ADR-0011) | justfile:22-23 |
 | Web proxy (manual run) | `just proxy` serves `apps/mobile/build/web` on `127.0.0.1:8080` (ADR-0022); not a check | justfile:18-19 |
-| Web app on the fake cloud (manual run) | `just web-fake` builds the web app and runs it through the proxy against the fake cloud; not a check | justfile:96-121 |
-| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once; passes the fake cloud's token, e-mail and password as `--dart-define`s) | justfile:68-92 |
-| Tests (live cloud, manual) | `just live`, run as `(source ~/.config/ostoja.env; just live)` (needs `OSTOJA_LIVE_TOKEN`; runs the app's live tests, then the proxy's; skipped by default via the `live` tag) | justfile:48-53; apps/mobile/dart_test.yaml:1-3; apps/proxy/dart_test.yaml:1-3 |
-| Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 41-45 |
+| Web app on the fake cloud (manual run) | `just web-fake` builds the web app and runs it through the proxy against the fake cloud; not a check | justfile:116-141 |
+| Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once; passes the fake cloud's token, e-mail and password as `--dart-define`s) | justfile:88-112 |
+| Tests (live cloud, manual) | `just live`, run as `(source ~/.config/ostoja.env; just live)` (needs `OSTOJA_LIVE_TOKEN`; runs the app's live tests, then the proxy's; skipped by default via the `live` tag) | justfile:68-73; apps/mobile/dart_test.yaml:1-3; apps/proxy/dart_test.yaml:1-3 |
+| Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 61-64 |
 | Static analysis | `flutter analyze` inside `just check` | justfile:4 |
 | Architecture check | `just check` runs the project's own `architecture_test.dart` (forbidden imports in `lib/domain`, `lib/use_cases`) for the app and for `apps/proxy` (no `dart:io` there either); the plugin's `arch-check.py` is not vendored | apps/mobile/test/unit/architecture_test.dart; apps/proxy/test/unit/architecture_test.dart |
-| Secret scan | gitleaks pre-commit hook (runs on `git commit`; `just setup-hooks` installs it) | .pre-commit-config.yaml:1-5; justfile:124-125 |
+| Secret scan | gitleaks pre-commit hook (runs on `git commit`; `just setup-hooks` installs it) | .pre-commit-config.yaml:1-5; justfile:144-145 |
 | Dependency scan | none locally — Trivy runs only in CI | .github/workflows/ci.yml:39-45 |
 | SBOM | none locally | — |
 

@@ -14,10 +14,11 @@ notifications and details, and holds the theme setting (system, light or dark) a
 | --- | --- |
 | [apps/mobile](apps/mobile/README.md) | The Flutter Android app |
 | [packages/supla_fake_cloud](packages/supla_fake_cloud/README.md) | A local fake Supla Cloud used by the tests |
-| [server/stack](server/stack/README.md) | Configuration of an own Supla server, not yet for a public address |
+| [server/stack](server/stack/README.md) | Configuration of an own Supla server |
+| [server/aws](server/aws/README.md) | Terraform and host programs that run that server on AWS |
 | `justfile` | Every build, test and check command |
 | `docs/` | Roadmap, development setup, ADRs (`docs/adr/`) and feature specs (`docs/sdd/`) |
-| `.github/workflows/` | CI on every push (`ci.yml`); the server stack's test (`server.yml`); manual emulator suite (`ux.yml`) |
+| `.github/workflows/` | CI on every push (`ci.yml`); the server's tests (`server.yml`); manual emulator suite (`ux.yml`) |
 
 ## Getting started
 
@@ -109,6 +110,8 @@ just check              # format, analyze, unit, widget, golden and integration 
 | `just goldens` | Regenerates the golden images after a deliberate UI change | Locally |
 | `just ux` | Patrol tests on a running emulator against the fake cloud (`just setup-patrol` once) | Locally, before merging; put the result in the pull request |
 | `just live` | Contract tests against the real Supla Cloud (needs `OSTOJA_LIVE_TOKEN`) | Locally, by hand |
+| `just server-check`, `just server-test` | The own server's compose file and Caddyfile; its stack with made-up data | Locally after a change in `server/`, and in CI |
+| `just server-aws-check` | The AWS setup's format, validation, tests and source check; no AWS account | Locally after a change in `server/aws/`, and in CI |
 
 CI also runs gitleaks and Trivy (HIGH/CRITICAL) on every push. Every GitHub Action is pinned to a commit SHA, and
 `just lint-ci` enforces it.
