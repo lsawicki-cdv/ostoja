@@ -20,8 +20,8 @@ Threats covered by the design:
 - (W1) **Strangers reach a server that is not ready.** Covered by `public = false` until the checks have passed, and no
   SSH port at any time; the ports are tested in Terraform and seen from outside.
 - (W2) **A break-in in a container reaches the AWS account.** Covered by a metadata service that does not answer
-  containers, and a role limited to its one disk, one address, one parameter and one metrics namespace. It cannot
-  delete or detach a disk, or read other parameters.
+  containers, and a role limited to its one disk, one address, one parameter and one metrics namespace. It cannot delete
+  or detach a disk, or read other parameters.
 - (W3) **The mail password leaks.** It can only send mail from the server's domain. A new one is made in Terraform.
 - (W4) **The domain, account number, address or a secret gets into the public repository.** Covered by ignored input
   files, a state outside the repository, a search in the tests, and gitleaks for secrets. No scan knows the domain;
@@ -33,16 +33,16 @@ Threats covered by the design:
   server at a time and `running = false` before a restore.
 - (W8) **Something stops and nobody notices.** Covered by the alarms, also when no value arrives, and the group's
   e-mails.
-- (W9) **Unwanted code is installed.** Covered by a commit named by its full SHA and images pinned by digest. Ubuntu's
+- (W9) **Unwanted code is installed.** Covered by a commit the engineer chooses and images pinned by digest. Ubuntu's
   packages are signed by Ubuntu.
-- (W10) **The address is released while the DNS entry still points to it**, and its next owner answers under the server's
-  name. Covered by the order of steps for removing a setup (design §5.5), which the README gives.
+- (W10) **The address is released while the DNS entry still points to it**, and its next owner answers under the
+  server's name. Covered by the order of steps for removing a setup (design §5.5), which the README gives.
 
 Risks that remain:
 
 - Accepted: (W11) **Whoever has the engineer's AWS sign-in has everything:** the server, the data and all backups, which
   they can also delete. No copy exists outside AWS. Limited by two-step sign-in on the account and its root login, which
-  the README asks for before the first `apply`.
+  the README asks for before the first `apply`. The engineer, 2026-12-24: it is on, and nobody else has access.
 - Accepted: (W12) **Up to one day of data can be lost.**
 - Accepted: (W13) **There is one server in one data centre.** While it is replaced, for up to about 30 minutes or longer
   when a download site is down or spot has no capacity, devices and apps are offline. A failure of the data centre lasts
@@ -50,13 +50,18 @@ Risks that remain:
 - Accepted: (W14) **A replacement runs at any time with nobody watching**, with the newest applied setup and base image.
   Limited by replacing the server on purpose after each such change.
 - Accepted: (W15) **Whoever controls the DNS zone in the other account can take over the server's name**, get a
-  certificate for it and read passwords. Limited by two-step sign-in there too, which the README asks for.
+  certificate for it and read passwords. Limited by two-step sign-in there too, which the README asks for. The engineer,
+  2026-12-24: it is on there as well, and nobody else has access.
 - Accepted: (W16) **Deleted data stays in the snapshots for up to 30 days**, in hand-made ones until they are deleted.
-- Accepted: (W17) **Security updates are uneven.** Ubuntu's and Docker's arrive by themselves and untested by us; those of
-  Supla, Caddy and MariaDB only when the engineer upgrades (S11).
+- Accepted: (W17) **Security updates are uneven.** Ubuntu's and Docker's arrive by themselves and untested by us; those
+  of Supla, Caddy and MariaDB only when the engineer upgrades (S11).
 - Accepted: (W18) **The risks S8 to S14 of `own-server-stack` now apply to a public server:** password guessing on port
   2016, an unknown device joining while a registration window is open, a flaw in Supla or Caddy, old TLS versions and a
   self-made certificate on 2016, a password reset through the owner's mailbox, and overload. Limited as named there: a
   long random password, closed registration windows, upgrades, and virtual devices only at first.
 - Accepted: (W19) **Cost can grow without a stop.** The $30 warning is an e-mail, not a limit; heavy traffic from the
   internet or servers replaced again and again cost money until the engineer acts.
+
+The engineer added no threats. The design does not change. Three points go into the plan: the README asks for two-step
+sign-in on both AWS accounts and their root logins before the first `apply` (W11, W15), gives the steps for removing a
+setup in their order (W10), and repeats the points of S8, S9 and S13 for the real account (W18).
