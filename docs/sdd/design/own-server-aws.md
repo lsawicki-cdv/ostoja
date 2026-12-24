@@ -1,10 +1,10 @@
 # Design — own-server-aws
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-24
-Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
+Status: draft
+Revision: 3 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
 group and moves the remaining manual steps into Terraform, because the setup will be made again in another account; DNS
-entries are made by hand)
+entries are made by hand, approved 2026-12-24 by Łukasz Sawicki; revision 3 drops the stack's check for a mail sender,
+which Ubuntu's version of Compose cannot read, from T1's run on arm64)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
@@ -358,7 +358,12 @@ None. The AWS account is the engineer's own.
 - After a later switch to spot: AWS may take the server back at any time. Until a new one runs, for minutes or much
   longer, devices and apps are offline and schedules are missed.
 
-The app, the fake cloud, the web proxy and `server/stack/` behave as before.
+- `server/stack/` no longer stops when `MAILER_DSN` is set without `SUPLA_MAILER_FROM`; mail then comes from
+  `supla@<the server's domain>`, the sender this server uses anyway. The check (`x-mailer-from-check` in `compose.yml`)
+  goes, because Compose before the change of January 2026, Ubuntu 24.04's 2.40.3 among them, applies it even without
+  `MAILER_DSN` and refuses every start without mail settings.
+
+The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
 ## 11. Effect on existing specs
 
@@ -367,6 +372,7 @@ The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 | docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Opening paragraph, table and Dependency order | "M8 splits into six features"; "Proposed on that basis: Lightsail"; `own-server-backup` as a package of its own, "proved locally", before `own-server-aws` | contradiction | Five packages: the backup is part of `own-server-aws`, as daily EC2 snapshots kept 30 days, and its restore is proved on AWS before the ports open; the host is EC2 |
 | docs/sdd/design/own-server-stack.md | 2 Goals and non-goals | "backup and restore (`own-server-backup`)" | stale | Backup and restore are part of `own-server-aws` |
 | docs/sdd/design/own-server-stack.md | 5.2 Services | "Named volumes let `own-server-backup` find them by name." | stale | The snapshots hold all volumes of the data disk; nothing looks them up by name |
+| docs/sdd/design/own-server-stack.md | 5.5 Settings and first start | "Once it is set, `SUPLA_MAILER_FROM` is required too." | contradiction | It may be left out; the sender is then `supla@<the server's domain>` |
 | docs/sdd/design/own-server-stack.md | 10 Behaviour changes and consequences | "Pull requests with such changes have two results to wait for." | stale | They have more: the arm64 run and the Terraform checks are added |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Decision | "The domain and all secrets stay outside the repository, in `server/stack/.env`." | stale | They stay outside the repository. On AWS the file is on the data disk and linked there; the SES key is also in Terraform's state and Parameter Store, the domain also in the ignored input files (ADR, not annotated) |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Consequences | "The later M8 packages (backup, AWS, virtual devices, live updates)" | stale | Backup is part of the AWS package (ADR, not annotated) |
