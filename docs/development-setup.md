@@ -218,7 +218,24 @@ but no "Other server"; it keeps the session in the tab and does not use live upd
 `just check-web` runs the web build and then the Chrome tests in `apps/mobile/test/web`, so it needs Chrome (set
 `CHROME_EXECUTABLE` if Flutter does not find it; `flutter doctor` shows whether it does). `just ci` runs it too.
 
-## 10. Verify
+## 10. Server stack
+
+Only `just server-check` and `just server-test` need what this section lists; no other recipe or test uses Docker. They
+check the own Supla server's configuration in [`server/stack/`](../server/stack/README.md). Install:
+
+- Docker Engine with the compose plugin ([docs.docker.com](https://docs.docker.com/engine/install/)), 2.24 or newer
+  (the test's override uses `!reset`), usable without `sudo`;
+- `jq` (`sudo apt install -y jq`), besides `openssl` from section 2 and `setsid` from util-linux (part of Ubuntu, not
+  of macOS).
+
+```bash
+just server-check          # the compose file and the Caddyfile
+just server-test           # starts the stack with made-up data, checks it and removes it
+```
+
+The first run downloads about 2 GB of images. After that `just server-test` takes about three minutes.
+
+## 11. Verify
 
 ```bash
 groups | grep -qw kvm && echo "kvm ok"

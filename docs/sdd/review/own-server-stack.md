@@ -55,6 +55,13 @@ Reads: docs/sdd/plan/own-server-stack.md
   - Why: a run takes about three minutes, not two.
   - Files: `justfile`
 
+- T8
+  - Planned: "Files: `server/stack/README.md`, `README.md`, `docs/development-setup.md`, `docs/roadmap.md`, `CLAUDE.md`,
+             `docs/sdd/pipeline-review.md`"
+  - Done: the task touched exactly these files; the one on the second line is listed here as well.
+  - Why: plan-sync reads only the first line of a `Files:` entry.
+  - Files: `docs/sdd/pipeline-review.md`
+
 ## Findings
 
 - T1 code review 1 · Minor 1 — `config.sh` accepts a health check of `["NONE"]` (server/stack/test/config.sh:73) — noted, not fixed: a removed or disabled check does fail, and the cold start in T3 needs the real ones
