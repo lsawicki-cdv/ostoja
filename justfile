@@ -22,6 +22,21 @@ proxy:
 goldens:
     cd apps/mobile && TZ=Europe/Warsaw flutter test --update-goldens test/goldens
 
+# Check the server stack's compose file (with the example settings) and Caddyfile.
+server-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd server/stack
+    . test/unset-settings.sh
+    docker compose --env-file .env.example config --quiet
+    image=$(docker compose --env-file .env.example config --images caddy)
+    docker run --rm --network none --env-file .env.example -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+        "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+# Start the server stack with made-up data, check it and remove it (about three minutes).
+server-test:
+    server/stack/test/run.sh
+
 # Fail when a workflow action is not pinned to a 40-character commit SHA.
 lint-ci:
     #!/usr/bin/env bash

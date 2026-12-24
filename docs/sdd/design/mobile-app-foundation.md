@@ -160,6 +160,9 @@ ostoja/
 > Superseded by web-build design §11 · 2026-12-14: the tree also has `apps/mobile/web/`, and the justfile also has
 > `web`, `check-web` and `web-fake` (web-build design §5.7, §5.9).
 
+> Superseded by own-server-stack design §11 · 2026-12-24: the tree also has `server/stack/`; `server.yml` runs on
+> pushes that change the server's files or the `justfile`; the `justfile` also has `server-check` and `server-test`.
+
 ### 5.2 Ports and domain types
 
 ```text

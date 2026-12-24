@@ -43,6 +43,9 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
   (`--advertise-url` a made-up `*.supla.org` name) and the proxy on `127.0.0.1:8080` with `--dev-upstream`, prints the
   fake's token, e-mail and password and the proxy URL, and stops both on exit.
 - `just lint-ci`: fails if any workflow `uses:` is not pinned to a 40-character commit SHA.
+- `just server-check`: checks the own server's compose file (with `.env.example`) and Caddyfile. `just server-test`:
+  starts that stack under the project `ostoja-server-test`, checks it and removes it (about three minutes). Both need
+  Docker with the compose plugin (2.24 or newer) and are not part of `just check`; run them after a change in `server/`.
 - `just setup-hooks`: installs the gitleaks pre-commit hook.
 
 A single test file or test:
@@ -267,6 +270,10 @@ at protocol 23, and the client handles both. `start` also takes `srpcActivityTim
 `drop`, `refuse` with `{code}`, `registration` with `{open}` and `GET clients`; hooks `sendRawSrpc(callId)` and
 `srpcPingsReceived`. `just ux` starts the fake without `--srpc`, so the app polls there.
 
+Own server (`server/stack/`, ADR-0025; design `docs/sdd/design/own-server-stack.md`): the compose configuration of
+Supla's official images behind Caddy, with its settings, upgrade order and limits in `server/stack/README.md`. It holds
+no application code, and nothing in `apps/` or `packages/` depends on it. It is not yet for a public address.
+
 Android config: `allowBackup="false"` with backup and extraction exclusions; the main network config forbids
 cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.dart` checks these.
 
@@ -363,6 +370,8 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   the token lives only in `~/.config/ostoja.env` (mode 600).
 - Never print or commit the account's e-mail or password. They live only in `~/.config/ostoja.env` as
   `OSTOJA_LIVE_EMAIL` and `OSTOJA_LIVE_PASSWORD`.
+- The repository is public: never commit the own server's domain, address, account e-mail or secrets. Documents use
+  `supla.example.org` or say "the server's domain"; the settings live in `server/stack/.env`, which git ignores.
 
 ## Process and commits
 
@@ -375,4 +384,5 @@ cleartext, and the debug one allows it only to `10.0.2.2`; `android_config_test.
   `NO_TICKET` and is at most 72 characters, with no AI attribution trailers (the commit hook rejects them). Run
   `git commit` in its own shell call, not chained with other commands.
 - CI (`.github/workflows/ci.yml`, on push) runs `just ci`, then gitleaks and Trivy (HIGH/CRITICAL), which run even when
-  tests fail. Every action is pinned by SHA.
+  tests fail. `.github/workflows/server.yml` runs `just server-check` and `just server-test` on pushes that change
+  `server/`, the workflow itself or the `justfile`. Every action is pinned by SHA.

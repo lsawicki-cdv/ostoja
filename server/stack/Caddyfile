@@ -1,0 +1,10 @@
+{
+	# No HTTP/3: no UDP port is published.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SUPLA_HOST_ADDRESS} {
+	reverse_proxy supla-cloud:80
+}

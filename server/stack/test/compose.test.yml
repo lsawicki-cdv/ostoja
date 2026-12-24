@@ -1,0 +1,46 @@
+# Test override: no published port, no network with internet access, two clients and a mail catcher.
+x-client: &client
+  image: supla/supla-cloud:26.11.02@sha256:cbc65d6e5979d4d331c7fe682942c923df9b9a3086f6015c1f20554bef56576b
+  # The image's own entrypoint would set up Supla.
+  entrypoint: [sleep, infinity]
+  # sleep as the first process ignores the stop signal.
+  init: true
+  volumes:
+    - caddy-data:/caddy-data:ro
+  networks: [clients]
+
+services:
+  caddy:
+    ports: !reset []
+    networks:
+      clients:
+        aliases: [supla.localhost]
+
+  supla-cloud:
+    healthcheck:
+      interval: 2s
+
+  supla-db:
+    healthcheck:
+      interval: 2s
+
+  supla-server:
+    ports: !reset []
+    healthcheck:
+      interval: 2s
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [data]
+
+  client-a: *client
+
+  client-b: *client
+
+networks:
+  web:
+    internal: true
+  data:
+    internal: true
+  clients:
+    internal: true

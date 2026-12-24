@@ -14,9 +14,10 @@ notifications and details, and holds the theme setting (system, light or dark) a
 | --- | --- |
 | [apps/mobile](apps/mobile/README.md) | The Flutter Android app |
 | [packages/supla_fake_cloud](packages/supla_fake_cloud/README.md) | A local fake Supla Cloud used by the tests |
+| [server/stack](server/stack/README.md) | Configuration of an own Supla server, not yet for a public address |
 | `justfile` | Every build, test and check command |
 | `docs/` | Roadmap, development setup, ADRs (`docs/adr/`) and feature specs (`docs/sdd/`) |
-| `.github/workflows/` | CI on every push (`ci.yml`); manual emulator suite (`ux.yml`) |
+| `.github/workflows/` | CI on every push (`ci.yml`); the server stack's test (`server.yml`); manual emulator suite (`ux.yml`) |
 
 ## Getting started
 
