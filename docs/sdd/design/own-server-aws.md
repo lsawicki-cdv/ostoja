@@ -107,13 +107,17 @@ All under `server/aws/`:
 - **Firewall:** incoming TCP 80, 443 and 2016 from anywhere, only when the input `public` is true. It is false at
   first (§5.7).
 - **Server:** `t4g.small` with Ubuntu 24.04, a 20 GB encrypted system disk, CPU credits in `standard` mode so that load
-  cannot add cost, and AWS's automatic recovery, which is on by default. The metadata service requires tokens and
-  answers the host only, not containers. A newer base image or a changed `setup.sh` leaves a running server alone and
-  applies to the next one. There is no protection against termination, because the server holds nothing of its own.
+  cannot add cost, and AWS's automatic recovery, which is on by default for the regular server. The metadata service
+  requires tokens and answers the host only, not containers. A newer base image or a changed `setup.sh` leaves a running
+  server alone (`ignore_changes`); a replaced server gets the current ones (tried with Terraform 1.16.1 on its built-in
+  resource). There is no protection against termination, because the server holds nothing of its own.
 - **Spot switch:** the input `spot`, false by default. When true, the server is a `t3.small` with the x86_64 image, as a
   persistent spot request that stops the server on an interruption, so AWS starts the same server again when it has
-  capacity. No maximum price is set, because that makes interruptions more frequent. Switching replaces the server, as
-  in §5.5; removing a spot server also cancels its request, or AWS would start another one.
+  capacity. No maximum price is set, because that makes interruptions more frequent. Switching either way is a
+  replacement with `-replace` (§5.5); without it Terraform could try to change the old server in place. When a spot
+  server is removed, the AWS provider first cancels its request and then terminates it (read in the provider's source),
+  or AWS would start another one. The old server is gone before the new one exists: if AWS has no spot capacity at that
+  moment, there is no server until `spot = false` is applied.
 - **Data disk:** 10 GB, encrypted, `prevent_destroy`. The input `data_snapshot_id` counts only when a disk is created;
   later changes to it are ignored.
 - **Backup:** a Data Lifecycle Manager policy that takes a snapshot of every disk labelled for it each night and deletes
@@ -165,10 +169,10 @@ the server is created as `server/stack/README.md` says.
 - **Restore, also after a failed update:** by hand, the old data disk is taken out of Terraform's state and its backup
   label is removed; it is not deleted. Then one `apply` with `data_snapshot_id` and the same `-replace` makes a new disk
   from the snapshot and a new server. Without `-replace` Terraform would attach the restored disk to the old server;
-  that server would refuse it (§5.3), and the README says to answer yes only to a plan that replaces the server. So the
-  old server, with its newer containers, never uses the restored data, and the new one starts the version in the
-  snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the old disk
-  later.
+  that server would refuse it (§5.3), and the README says to answer yes only to a plan that replaces the server, with
+  new user data. So the old server, with its newer containers, never uses the restored data, and the new one starts the
+  version in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the
+  old disk later.
 
 A replacement takes some minutes, because the images (about 2 GB) are downloaded again.
 
@@ -258,12 +262,12 @@ Nothing in `apps/` or `packages/` changes.
 
 | Check | Where | Proves |
 | --- | --- | --- |
-| `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
+| `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; type, image and spot settings for `spot` true and false; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
 | `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes, and with only Docker's own files | the same | G3, G5 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | Restore rehearsal; replacing the server while keeping the disk; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
-| Switching to `spot` and back, with the data kept and no spot request left open | On AWS, before opening | G3, the switch of §5.2 |
+| Switching to `spot` and back, the way back with the spot server stopped by hand; the data is kept and no spot request is left open | On AWS, before opening | G3, the switch of §5.2 |
 | A nightly snapshot made by the policy | On AWS, before opening | G4 |
 | A stopped service raises the alarm and the mail, and the end of it too; disk and snapshot values are right | On AWS, before opening | G6 |
 | A password reset mail arrives | On AWS | G7 |
@@ -287,6 +291,8 @@ None. The AWS account is the engineer's own.
 - Once it runs: a restart of a few minutes at 03:30 UTC when a security update needs one, and a shorter one when Docker
   itself is updated, at the time of the update. Devices and apps reconnect by themselves; a schedule due in those
   minutes may be missed.
+- After a later switch to spot: AWS may stop the server for minutes or much longer. Until it is back, devices and apps
+  are offline and schedules are missed.
 
 The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 
@@ -310,7 +316,8 @@ and `docs/sdd/pipeline-review.md` are living documents; this feature updates the
 - Ubuntu's arm64 image for AWS carries the Session Manager agent, as its documentation says for 24.04 in general.
 - Docker accepts `/var/lib/docker/volumes` as a mount of its own. The rehearsal proves it.
 - The free hours of `t4g.small` apply to this account and only to the regular price. The first bill shows it; if they do
-  not apply, the regular price is about $20 a month and the switch to spot is used earlier.
+  not apply, the regular price is about $20 a month and the switch to spot is used earlier. The $30 warning would not
+  show the end of the free hours, so the roadmap carries a reminder for December 2027.
 - The account can switch on cost by label, which an account inside an organisation cannot. If it cannot, the $30 budget
   covers the whole account and its limit is agreed again.
 - How Terraform and AWS treat a replaced server, a detached disk and labels is taken from their documentation and

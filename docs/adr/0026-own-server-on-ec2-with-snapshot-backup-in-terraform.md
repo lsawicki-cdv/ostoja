@@ -28,6 +28,7 @@ snapshots over own scripts. Lightsail's automatic snapshots are kept for seven d
 
 - The server can be replaced without a restore, and an upgrade can be undone by restoring a snapshot.
 - Up to one day of data can be lost.
+- After a switch to spot, AWS can stop the server with two minutes' notice, and it returns only when AWS has capacity.
 - Whoever controls the AWS account can read and delete the server and all backups. No copy exists elsewhere.
 - A restore can be tried only on AWS, so it is rehearsed there before the server is opened, not in CI.
 - Later packages put new data on the data disk, or it is not backed up, and add AWS resources through Terraform.
