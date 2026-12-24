@@ -87,13 +87,14 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(self.values(), {'Problems': 0, 'DiskUsedPercent': 20, 'CertificateDaysLeft': 60,
                                          'SnapshotAgeHours': 5})
 
-    def test_a_missing_stopped_or_unhealthy_service_is_a_problem(self):
+    def test_a_service_that_is_not_up_is_a_problem(self):
         for name, services, problems in (
                 ('missing', ALL_UP[1:], 1),
                 ('stopped', ALL_UP[1:] + [container('caddy', 'exited', '')], 1),
                 ('restarting', ALL_UP[1:] + [container('caddy', 'restarting', '')], 1),
                 ('unhealthy', ALL_UP[:3] + [container('supla-server', health='unhealthy')], 1),
-                ('starting is not unhealthy', ALL_UP[:3] + [container('supla-server', health='starting')], 0),
+                # A crash loop is mostly seen so: Docker resets the health at each restart.
+                ('starting', ALL_UP[:3] + [container('supla-server', health='starting')], 1),
                 ('two at once', ALL_UP[:2], 2),
                 ('a finished one-off beside the service', ALL_UP + [container('supla-cloud', 'exited', '')], 0),
                 ('none at all', [], 4)):
@@ -232,6 +233,15 @@ class RunTest(unittest.TestCase):
 
         self.assertIn('UnauthorizedOperation', self.log)
         self.assertNotIn('account details', self.log)
+
+
+class ErrorNameTest(unittest.TestCase):
+
+    def test_an_error_whose_response_is_none_is_named_by_its_type(self):
+        class ConnectionLost(Exception):
+            response = None  # As botocore's connection and timeout errors.
+
+        self.assertEqual(watch.error_name(ConnectionLost()), 'ConnectionLost')
 
 
 class AwsClientTest(unittest.TestCase):

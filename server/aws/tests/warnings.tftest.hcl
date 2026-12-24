@@ -129,6 +129,16 @@ run "money" {
     error_message = "The budget must warn on the actual and the forecast cost."
   }
 
+  # Credits would hide the cost until they run out. The others, when not set, take the provider's defaults.
+  assert {
+    condition = alltrue([for c in aws_budgets_budget.month.cost_types :
+      c.include_credit == false
+      && alltrue([for v in [c.include_discount, c.include_other_subscription, c.include_recurring, c.include_refund,
+      c.include_subscription, c.include_support, c.include_tax, c.include_upfront] : v != false])
+    && c.use_amortized != true && c.use_blended != true]) && length(aws_budgets_budget.month.cost_types) == 1
+    error_message = "The budget must count the cost before credits, and everything else as usual."
+  }
+
   # Straight to the address, so budgets need no right to publish to the topic.
   assert {
     condition = alltrue([for n in aws_budgets_budget.month.notification :

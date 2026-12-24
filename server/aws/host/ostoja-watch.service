@@ -3,8 +3,6 @@ Description=Report this server's state to CloudWatch
 
 [Service]
 Type=oneshot
-# docker looks for its settings there.
-Environment=HOME=/root
 ExecStart=/usr/bin/python3 /opt/ostoja/server/aws/host/watch.py
 # The timer starts no second run beside one; this ends a run that hangs, and what it started.
 TimeoutStartSec=240

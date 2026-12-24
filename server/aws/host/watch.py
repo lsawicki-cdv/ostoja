@@ -58,7 +58,9 @@ def read_backup(ec2, volume: str) -> tuple:
 
 def decide(services, disks, expires, backup, now: float) -> dict:
     """The values by metric name, from the readings; a reading that failed is None."""
-    up = {c['Service'] for c in services or () if c['State'] == 'running' and c['Health'] != 'unhealthy'}
+    # "starting" is not up: Docker resets the health at each restart, so a crash loop mostly shows it.
+    # A service without a health check has '' there.
+    up = {c['Service'] for c in services or () if c['State'] == 'running' and c['Health'] in ('healthy', '')}
     # A certificate that cannot be read is no problem: a closed server has none.
     values = {'Problems': len(set(SERVICES) - up) + (disks is None) + (backup is None),
               'CertificateDaysLeft': 0 if expires is None else max(0, (expires - now) / 86400)}

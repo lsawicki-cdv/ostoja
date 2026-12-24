@@ -73,9 +73,12 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T9
   - Planned: "Files: `server/aws/host/watch.py`, `server/aws/host/test_watch.py`, `server/aws/host/ostoja-watch.service`,".
   - Done: the task's other listed files are changed as planned: the timer, `warnings.tf` and its test. `justfile` needed
-          no change.
+          no change. `watch.py` counts a service whose health is `starting` as not up, although design §5.6 says "not
+          running or unhealthy". The budget leaves AWS credits out of the cost.
   - Why: the commit hook reads only the first line of the task's `Files:` entry, so the other files are listed here.
-          `server-aws-check` already runs every host test and Terraform test.
+          `server-aws-check` already runs every host test and Terraform test. Docker resets the health at each restart,
+          so a service in a crash loop is mostly seen as `starting`; credits would show a cost of about $0 until they run
+          out.
   - Files: `server/aws/host/ostoja-watch.timer`, `server/aws/warnings.tf`, `server/aws/tests/warnings.tftest.hcl`
 
 ## Findings

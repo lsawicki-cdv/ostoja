@@ -98,6 +98,11 @@ resource "aws_budgets_budget" "month" {
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
 
+  # With credits counted, the cost would show as about 0 until they run out.
+  cost_types {
+    include_credit = false
+  }
+
   cost_filter {
     name   = "TagKeyValue"
     values = ["user:Project$ostoja"]
