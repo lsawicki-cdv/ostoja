@@ -178,7 +178,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
     an hour); mount it read-only over the image's file.
   - Done when: `just server-test` passes; its run time is reported.
 
-- [ ] **T7: CI workflow**
+- [x] **T7: CI workflow**
   - Traces: design §5.6 Commands and CI; §10 Behaviour changes and consequences (CI); G7
   - Files: `.github/workflows/server.yml`
   - Test first: there is no run of `server.yml` for the branch before; after the push there is one, and it is green.
