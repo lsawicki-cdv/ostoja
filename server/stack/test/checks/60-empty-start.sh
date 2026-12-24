@@ -2,8 +2,8 @@
 # A first start as the AWS server's setup makes it: nothing waits for another container; run by run.sh.
 set -euo pipefail
 
-dc down --volumes --remove-orphans >/dev/null 2>&1
-dc up --no-start >/dev/null 2>&1
+said=$(dc down --volumes --remove-orphans 2>&1) || { echo "$said" >&2; exit 1; }
+said=$(dc up --no-start 2>&1) || { echo "$said" >&2; exit 1; }
 
 # docker, because compose would start the dependencies first.
 ids=$(dc ps -aq caddy supla-cloud supla-db supla-server)

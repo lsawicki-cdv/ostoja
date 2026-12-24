@@ -55,9 +55,11 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Planned: "Files: `server/aws/host/setup.sh`, `server/aws/host/ostoja-setup.service`, `server/aws/host/test_setup.sh`,
           `server/stack/test/checks/60-empty-start.sh`, `justfile`".
   - Done: `server/aws/tests/source.sh` changed too: it also allows `github.com`, where the server fetches the repository
-          from, and `docker.io`, the name of Ubuntu's Docker package.
+          from, and `docker.io`, the name of Ubuntu's Docker package. A failed read of the disk ends with 1 and is
+          repeated, although design §5.3 lets setup stop for good on a disk it cannot read. A server that dies during the
+          very first `mkfs` leaves an empty disk that ends with 65 and has to be wiped by hand (T11's README says how).
   - Why: the source check takes both for private domains. The commit hook reads only the first line of the task's
-          `Files:` entry, so the task's other files are listed here.
+          `Files:` entry, so the task's other files are listed here. A failed read is repeated because the error may pass.
   - Files: `server/aws/tests/source.sh`, `server/stack/test/checks/60-empty-start.sh`, `justfile`
 
 ## Findings

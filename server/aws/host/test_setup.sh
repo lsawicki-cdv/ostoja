@@ -42,7 +42,11 @@ if [ -e "$CASE/locked" ]; then
     echo "dpkg: error: dpkg frontend lock was locked by another process" >&2
     exit 2
 fi
-[ ! -e "$CASE/fail-dpkg" ] || { echo "dpkg: error: broken" >&2; exit 2; }
+[ ! -e "$CASE/fail-dpkg" ] || { echo "dpkg: dependency problems prevent configuration of libblockdev3" >&2; exit 1; }
+END
+# The real git, after the log.
+stand_in git <<'END'
+PATH=${PATH#*:} exec git "$@"
 END
 stand_in systemctl <<'END'
 [ ! -e "$CASE/fail-watch" ] || [[ $* != *ostoja-watch* ]]
@@ -135,6 +139,7 @@ before "^mount $data\$" "^mount $root/var/lib/docker/volumes\$"
 before "^mount $root/var/lib/docker/volumes\$" '^apt-get .*install .*docker.io .*docker-compose-v2'
 before '^systemctl start docker' '^docker volume ls'
 before '^docker volume ls' '^claim parameter'
+has '^git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 .* fetch '
 before '^claim parameter' '^docker compose .* up .*--no-start'
 before '^docker compose .* up .*--no-start' '^docker start c1 c2 c3 c4$'
 has_not '^docker compose .*--wait'
@@ -252,6 +257,10 @@ echo main >"$data/release"
 run fails
 [ ! -e "$root/opt/ostoja/server" ] || fail "something is checked out"
 
+new_server no-final-newline
+truncate -s -1 "$root/etc/ostoja/server.env"
+run 0
+
 # Failures that are repeated.
 new_server download
 source_url=$tmp/none run fails
@@ -273,10 +282,22 @@ new_server dpkg-locked
 run 0
 [ "$(grep -c '^dpkg --configure -a' "$CASE/log")" = 2 ] || fail "the locked dpkg is not tried again"
 
+# Cut off before a dependency was unpacked: only apt can fetch it.
+new_server dpkg-unfinished
+: >"$CASE/fail-dpkg"
+run 0
+before '^dpkg --configure -a' '^apt-get .* update'
+before '^apt-get .* update' '^apt-get .*install -y -q -f$'
+before '^apt-get .*install -y -q -f$' '^apt-get .*install .*python3-boto3'
+grep -q 'libblockdev3' "$CASE/out" || fail "dpkg's output is not shown"
+
 new_server dpkg-broken
 : >"$CASE/fail-dpkg"
+: >"$CASE/fail-apt"
 run fails
-has_not '^apt-get .*install'
+has '^apt-get .* update'
+has_not 'python3-boto3'
+grep -q 'libblockdev3' "$CASE/out" || fail "dpkg's output is not shown"
 
 new_server mail-odd
 echo '<html>first-mail-secret' >"$CASE/mail"

@@ -23,7 +23,8 @@ refuse() { echo "setup.sh: $*; nothing was changed, and setup is not repeated" >
 read_settings() {
     local key value
     volume='' domain='' first_commit=''
-    while IFS='=' read -r key value; do
+    # The second test reads a last line without a newline.
+    while IFS='=' read -r key value || [ -n "$key" ]; do
         case $key in
         DATA_VOLUME_ID) volume=$value ;;
         DOMAIN) domain=$value ;;
@@ -37,7 +38,12 @@ read_settings() {
 finish_packages() {
     local said
     until said=$(dpkg --configure -a 2>&1); do
-        [[ $said == *lock* ]] || fail "dpkg: $said"
+        if [[ $said != *'locked by another process'* ]]; then
+            echo "setup.sh: dpkg: $said" >&2
+            # A dependency that was not yet unpacked: only apt can fetch it.
+            install_packages -f
+            return
+        fi
         sleep 10
     done
 }
@@ -117,7 +123,8 @@ fetch_commit() {
     git init -q "$repo"
     # A cut-off run leaves git's lock files; setup's own lock keeps anyone else out.
     find "$repo/.git" -name '*.lock' -delete
-    git -C "$repo" fetch -q --depth 1 "$repo_url" "$commit"
+    # A hung download ends, so that it is repeated: below 1000 bytes/s for 60 s.
+    git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 -C "$repo" fetch -q --depth 1 "$repo_url" "$commit"
     git -C "$repo" checkout -q --force --detach "$commit"
     # Only after the fetch, so that a wrong commit never stays on the disk.
     if [ -n "$new_disk" ]; then
