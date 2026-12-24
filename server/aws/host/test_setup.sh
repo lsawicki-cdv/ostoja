@@ -10,6 +10,9 @@ trap 'rm -rf "$tmp"' EXIT
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# A real docker, should one ever be reached, finds no daemon.
+unset DOCKER_CONTEXT
+export DOCKER_HOST=unix://$tmp/no-docker.sock
 
 failed=0
 fail() { echo "FAIL: $case_name: $*" >&2; failed=1; }

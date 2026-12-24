@@ -80,6 +80,13 @@ Reads: docs/sdd/plan/own-server-aws.md
           so a service in a crash loop is mostly seen as `starting`; credits would show a cost of about $0 until they run
           out.
   - Files: `server/aws/host/ostoja-watch.timer`, `server/aws/warnings.tf`, `server/aws/tests/warnings.tftest.hcl`
+- T10
+  - Planned: "Files: `server/aws/host/update.sh`, `server/aws/host/test_update.sh`, `justfile`".
+  - Done: `server/aws/host/test_setup.sh` changed too: it unsets `DOCKER_CONTEXT` and sets `DOCKER_HOST` to a socket that
+          does not exist, as `test_update.sh` does.
+  - Why: its stand-in for `docker` on `PATH` was the only guard, so a call that passed it by would have reached the
+          development computer's Docker.
+  - Files: `server/aws/host/test_setup.sh`
 
 ## Findings
 
