@@ -1,9 +1,10 @@
 # Design — own-server-aws
 
-Status: draft Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an
-Auto Scaling group and moves the remaining manual steps into Terraform, because the setup will be made again in another
-account; DNS entries are made by hand) Reads: docs/sdd/psp.md, docs/roadmap.md,
-docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
+Status: draft
+Revision: 2 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
+group and moves the remaining manual steps into Terraform, because the setup will be made again in another account; DNS
+entries are made by hand)
+Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
 docs/adr/0006-github-actions-ci-emulator-suite-local.md,
@@ -296,11 +297,13 @@ certificate, AWS) is separate from deciding the values, so the decisions are tes
 - **Trust boundaries:** internet to server; server role to the AWS account (narrow rights, §5.2; new in revision 2: it
   may attach the one data disk and take the one address); containers to the metadata service (blocked); GitHub to server
   (a fixed commit; since revision 2 also fetched when the group replaces a server by itself).
-- **Secrets:** - On the data disk and in every snapshot: `.env`, private keys, the account data. Encrypted by AWS with
-  the account's standard key. - In Terraform's state and Parameter Store: the SES key, which can only send mail from the
-  domain. The state bucket is private and encrypted. - On the engineer's computer: the AWS sign-in, which controls
-  everything, the state of `state/`, which holds no secret, and in ignored files the domain, the owner's address and the
-  bucket's name.
+- **Secrets:**
+  - On the data disk and in every snapshot: `.env`, private keys, the account data. Encrypted by AWS with the account's
+    standard key.
+  - In Terraform's state and Parameter Store: the SES key, which can only send mail from the domain. The state bucket is
+    private and encrypted.
+  - On the engineer's computer: the AWS sign-in, which controls everything, the state of `state/`, which holds no
+    secret, and in ignored files the domain, the owner's address and the bucket's name.
 - **DNS:** whoever can change the domain's zone in the other account can point the server's name elsewhere. An entry
   left behind after the address is released does the same (§5.5).
 - **Deleting:** someone with the account's rights can delete server, disk and snapshots together. No copy exists
