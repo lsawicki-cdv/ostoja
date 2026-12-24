@@ -117,7 +117,8 @@ All under `server/aws/`:
   replacement with `-replace` (§5.5); without it Terraform could try to change the old server in place. When a spot
   server is removed, the AWS provider first cancels its request and then terminates it (read in the provider's source),
   or AWS would start another one. The old server is gone before the new one exists: if AWS has no spot capacity at that
-  moment, there is no server until `spot = false` is applied.
+  moment, there is no server until `spot = false` is applied the same way. The README says to answer yes only to a plan
+  that shows the other server type and image.
 - **Data disk:** 10 GB, encrypted, `prevent_destroy`. The input `data_snapshot_id` counts only when a disk is created;
   later changes to it are ignored.
 - **Backup:** a Data Lifecycle Manager policy that takes a snapshot of every disk labelled for it each night and deletes
@@ -220,7 +221,7 @@ The engineer says yes to each `apply` after seeing its plan.
 | An update fails | Restore of the snapshot taken before it |
 | SES refuses a mail | As in `own-server-stack` §5.7 |
 | The server's hardware fails | AWS moves it to other hardware by itself; alarm meanwhile |
-| With `spot`: AWS takes the server back | It stops, as in a normal shutdown, and starts again when AWS has capacity, after minutes or much longer. Alarm meanwhile. If it takes too long, `spot = false` makes a regular server on the same disk |
+| With `spot`: AWS takes the server back | It stops, as in a normal shutdown, and starts again when AWS has capacity, after minutes or much longer. Alarm meanwhile. If it takes too long, `spot = false` with `-replace` makes a regular server on the same disk |
 
 ADRs: [ADR-0026](../../adr/0026-own-server-on-ec2-with-snapshot-backup-in-terraform.md) (proposed).
 
