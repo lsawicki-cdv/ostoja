@@ -189,7 +189,7 @@ T11. gitleaks runs on every commit.
     compressed and places `setup.sh`, `claim.py`, the service and a settings file, then starts the service.
   - Done when: the check passes.
 
-- [ ] **T9: Watch and warnings**
+- [x] **T9: Watch and warnings**
   - Traces: design §5.2 Resources (Warnings); §5.6 Watch; §8 Testing approach (`watch.py`); G6; threats W8, W19
   - Files: `server/aws/host/watch.py`, `server/aws/host/test_watch.py`, `server/aws/host/ostoja-watch.service`,
     `server/aws/host/ostoja-watch.timer`, `server/aws/warnings.tf`, `server/aws/tests/warnings.tftest.hcl`, `justfile`

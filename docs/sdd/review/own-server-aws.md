@@ -112,6 +112,14 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T7 code review 2 · Minor 1 — the package repair may remove a package that the script does not name (server/aws/host/setup.sh:44) — noted, not fixed: unlikely, and apt's lines are in the journal
 - T8 code review 1 · Minor 1 — the names of the settings are written both in the map and in the template (server/aws/cloud-init.yaml.tftpl:17) — noted, not fixed: a test compares the file with the exact list
 - T8 code review 1 · Minor 2 — the test that a script reads every setting depends on the scripts' layout (server/aws/tests/server.tftest.hcl) — noted, not fixed: it can only fail too early, never pass wrongly
+- T9 code review 1 · Important 1 — a service in a crash loop is sampled as running and starting, so no alarm reports it (server/aws/host/watch.py:67) — fixed in T9
+- T9 code review 1 · Minor 1 — a lost server raises the alarm after about 25 minutes, not 15, because CloudWatch looks further back when values are missing (server/aws/warnings.tf:42) — carried to T11 (README) and T12 (measured)
+- T9 code review 1 · Minor 2 — three alarms send an all-clear also when values return or arrive for the first time (server/aws/warnings.tf:88) — carried to T11: the README says so
+- T9 code review 1 · Minor 3 — a slow replacement can send a false certificate warning, and also a false problem warning, because the watch starts before the images are there (server/aws/warnings.tf:56) — carried to T11 and T13: the README says so, the rehearsal shows it
+- T9 code review 1 · Minor 4 — two deliberate breaks pass all tests (server/aws/host/test_watch.py) — fixed in T9
+- T9 code review 1 · Minor 5 — the group probably sends its messages with its own role, so the topic's right for it may be unneeded (server/aws/warnings.tf:17) — carried to T12: the group's e-mail has to arrive
+- T9 code review 1 · Minor 6 — the budget subtracts AWS credits, so it warns only after they are used up (server/aws/warnings.tf:94) — fixed in T9
+- T9 code review 2 · Minor 1 — no test notices when the timer loses `AccuracySec` (server/aws/host/ostoja-watch.timer) — noted, not fixed: the default of one minute does no harm
 
 ## Summary
 
