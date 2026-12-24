@@ -34,6 +34,8 @@ services:
       SUPLA_ACCOUNTS_REGISTRATION_ENABLED: "false"
       MAILER_DSN: ${MAILER_DSN:-null://null}
       SUPLA_MAILER_FROM: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
+      # Read by apache-proxy.conf.
+      WEB_SUBNET: ${WEB_SUBNET:-10.231.40.0/24}
     volumes:
       - ./apache-proxy.conf:/etc/apache2/conf-enabled/apache-proxy.conf:ro
       - cloud-files:/var/www/cloud/var/local

@@ -38,6 +38,9 @@ Reads: docs/sdd/plan/own-server-stack.md
 - T3 code review 1 · Important 1 — a Ctrl-C while the cleanup runs cancels it and leaves the test stack up (server/stack/test/run.sh:44) — fixed in T3
 - T3 code review 1 · Minor 1 — the list of setting names to unset exists in four places (justfile:30) — fixed in T3
 - T3 code review 2 · Minor 1 — the fix commit also moves the unset list, which its subject does not say — noted, not fixed: both are review fixes
+- T4 code review 1 · Minor 1 — Caddy passes a visitor's `X-Real-IP` on, and Supla trusts it from the broker addresses that Autodiscover lists (server/stack/Caddyfile:9) — noted, not fixed: an ordinary visitor cannot use it, and Supla's broker is trusted by the software itself
+- T4 code review 1 · Minor 2 — no check fails when only one of the two layers against a made-up address is lost (server/stack/test/checks/20-sign-in.sh:82) — noted, not fixed: the check covers the outcome, which needs both layers to fail
+- T4 code review 1 · Minor 3 — the commit subject describes a state instead of using the imperative — noted, not fixed: wording only
 
 ## Summary
 

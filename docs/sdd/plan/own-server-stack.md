@@ -130,7 +130,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
   - Done when: `just server-test` passes, and afterwards `docker ps -a`, `docker volume ls` and `docker network ls` show
     nothing of `ostoja-server-test` and the same other entries as before.
 
-- [ ] **T4: Sign-in, sign-up and the lock**
+- [x] **T4: Sign-in, sign-up and the lock**
   - Traces: design §5.3 Website and visitor addresses (`mod_remoteip`); §8 Testing approach (sign-up, lock); G4;
     threats S1, S2, S3
   - Files: `server/stack/test/checks/20-sign-in.sh`, `server/stack/apache-proxy.conf`, `server/stack/compose.yml`
