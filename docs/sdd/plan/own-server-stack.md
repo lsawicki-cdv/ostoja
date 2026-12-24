@@ -214,6 +214,9 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
     5. `docs/sdd/pipeline-review.md`: the workflow, the two local checks, and `Reviewed-at`.
   - Done when: the greps give the results above, and the changed files hold no real host, address or credential.
 
+Feature review: PASS — 9fc38e4abe5e474c7b4cefe01a7feb636c445d04
+Consistency review: PASS — 9fc38e4abe5e474c7b4cefe01a7feb636c445d04
+
 ## Verification
 
 1. `just check`, `just server-check` and `just server-test` pass on this computer.

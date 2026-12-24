@@ -1,6 +1,6 @@
 # Review — own-server-stack
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/own-server-stack.md
 
 ## Departures
@@ -87,7 +87,27 @@ Reads: docs/sdd/plan/own-server-stack.md
 - T8 code review 1 · Minor 1 — nothing says to stay on the MariaDB 11.8 series (server/stack/README.md:86) — fixed in T8
 - T8 code review 1 · Minor 2 — the update step does not reload a changed mounted file (server/stack/README.md:113) — fixed in T8
 - T8 code review 1 · Minor 3 — the prerequisites miss the buildx plugin (server/stack/README.md:8) — fixed in T8
+- feature review 1 · Minor 1 — the README does not say that the certificate on port 2016 is self-made, lasts one year and is never renewed (server/stack/README.md:18) — noted, not fixed: accepted as S12, and `own-server-live-updates` decides on that certificate
+- feature review 1 · Minor 2 — the checks repeat the JSON request, the credentials and `fail` (server/stack/test/checks/20-sign-in.sh:11) — noted, not fixed: a few lines each, and every check reads on its own
+- feature review 1 · Minor 3 — `10-website.sh` is executable, the other checks are not (server/stack/test/checks/10-website.sh) — noted, not fixed: `run.sh` starts them all with `bash`
+- branch check 1 · Minor 1 — design §10 names only Docker with the compose plugin as needed; compose 2.24, `jq`, `openssl` and `setsid` are too — noted, not fixed: `docs/development-setup.md` §10 lists them
+- branch check 1 · Minor 2 — design §5.6 says `just server-test` takes about two minutes; it takes about three — noted, not fixed: the living documents say three
+- branch check 1 · Minor 3 — design §10 says other pushes do not change, but a tag push starts `server.yml` — noted, not fixed: see T7 code review 1, Minor 1
+- branch check 1 · Minor 4 — ADR-0003's context says a local supla-cloud needs TimescaleDB — noted, not fixed: background of a decision that still stands
 
 ## Summary
 
-—
+`server/stack/` runs an own Supla server from Supla's official images, pinned by version and digest, with Caddy in front
+for https. Sign-up is off, the sign-in lock counts each visitor's own address, and only ports 80, 443 and 2016 are
+published. `just server-test` proves this on a developer's computer with made-up data, and `server.yml` runs the same on
+GitHub. Nothing is on AWS yet, and no real account, device or domain was used.
+
+Look first at:
+
+1. `server/stack/compose.yml` and `Caddyfile`: what is published, which service gets which secret, and the health checks.
+2. `server/stack/apache-proxy.conf` with `test/checks/20-sign-in.sh`: how the visitor's address reaches Supla, and why a
+   made-up header does not get around the lock.
+3. `server/stack/README.md`, Upgrades: a server whose data matters is not upgraded before `own-server-backup` exists.
+
+Checks on 2026-12-24, with the code of T8: `just check`, `just server-check` and `just server-test` passed, and the
+computer's other containers, volumes and networks were the same before and after.
