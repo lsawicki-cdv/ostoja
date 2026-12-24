@@ -85,6 +85,12 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T6 code review 1 · Minor 5 — two functions lack a return annotation, and test methods lack docstrings (server/aws/host/claim.py:14) — annotations fixed in T6; docstrings noted, not fixed: the test names say it
 - T6 code review 2 · Minor 1 — a comment says all of botocore's connection errors have the empty attribute, but only some do (server/aws/host/claim.py:17) — noted, not fixed: the code handles both
 - T6 code review 2 · Minor 2 — test methods lack docstrings (server/aws/host/test_claim.py) — noted, not fixed: as in review 1
+- T7 code review 1 · Important 1 — any dpkg message with "lock" in it counts as the package lock, so a real failure can repeat for good without a word (server/aws/host/setup.sh:40) — fixed in T7
+- T7 code review 1 · Important 2 — an installation cut before a dependency was unpacked is not repaired (server/aws/host/setup.sh:37) — fixed in T7
+- T7 code review 1 · Minor 1 — a hung step is never repeated (server/aws/host/ostoja-setup.service:10) — fixed in T7 for the download; no time limit for the whole setup, which would cut the wait for the disk
+- T7 code review 1 · Minor 2 — a server that dies during the first `mkfs` leaves a disk that setup refuses, and a failed read is repeated instead of ending for good (server/aws/host/setup.sh:65) — recorded as a departure; carried to T11: the README says how to wipe the empty disk
+- T7 code review 1 · Minor 3 — the empty start's check shows no output of a failed command (server/stack/test/checks/60-empty-start.sh:5) — fixed in T7
+- T7 code review 2 · Minor 1 — the package repair may remove a package that the script does not name (server/aws/host/setup.sh:44) — noted, not fixed: unlikely, and apt's lines are in the journal
 
 ## Summary
 

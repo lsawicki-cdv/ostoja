@@ -137,7 +137,7 @@ T11. gitleaks runs on every commit.
     installed. Add `python3 -m unittest` to the check.
   - Done when: the check passes.
 
-- [ ] **T7: `setup.sh` and its service**
+- [x] **T7: `setup.sh` and its service**
   - Traces: design §5.3 A new server; §5.8 Errors (setup fails, disk missing); §8 Testing approach (`setup.sh`); G3, G5;
     threats W6, W9
   - Files: `server/aws/host/setup.sh`, `server/aws/host/ostoja-setup.service`, `server/aws/host/test_setup.sh`,
