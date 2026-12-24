@@ -1,0 +1,19 @@
+@startuml
+actor "Visitor" as v
+participant "caddy" as c
+participant "supla-cloud\n(Apache, mod_remoteip)" as a
+participant "supla-cloud\n(Supla)" as s
+database "supla-db" as d
+v -> c : POST /api/webapp-auth (https)
+c -> c : replace X-Forwarded-For\nwith the visitor's address
+c -> a : http, network web
+a -> a : sender in the web subnet?\ntake the address from the header
+a -> s : request with the visitor's address
+s -> d : last three attempts for\nthis e-mail and address
+alt three failures
+  s --> v : 429
+else
+  s -> d : check password, store the attempt
+  s --> v : 200 with a token, or 401
+end
+@enduml

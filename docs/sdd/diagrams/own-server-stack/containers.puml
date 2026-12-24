@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+Person(user, "User", "Browser or Ostoja")
+System_Ext(dev, "Devices and Supla apps")
+System_Ext(ca, "Certificate authority")
+System_Ext(mail, "SMTP service")
+System_Boundary(host, "One Docker host") {
+  Container(caddy, "caddy", "Caddy", "Website entry, certificate")
+  Container(cloud, "supla-cloud", "Apache, PHP, cron", "Website and REST API")
+  Container(server, "supla-server", "C++", "Device server and scheduler")
+  ContainerDb(db, "supla-db", "MariaDB 11.8", "Accounts, devices, history")
+}
+Rel(user, caddy, "Uses", "https 443, http 80 redirect")
+Rel(dev, server, "Connect", "TLS 2016")
+Rel(caddy, ca, "Gets and renews the certificate", "ACME")
+Rel(caddy, cloud, "Forwards", "http, network web")
+Rel(cloud, server, "Controls", "Unix socket")
+Rel(cloud, db, "Reads and writes", "network data")
+Rel(server, db, "Reads and writes", "network data")
+Rel(cloud, mail, "Sends mail", "SMTP")
+@enduml
