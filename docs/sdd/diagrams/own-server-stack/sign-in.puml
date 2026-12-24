@@ -5,15 +5,21 @@ participant "supla-cloud\n(Apache, mod_remoteip)" as a
 participant "supla-cloud\n(Supla)" as s
 database "supla-db" as d
 v -> c : POST /api/webapp-auth (https)
-c -> c : replace X-Forwarded-For\nwith the visitor's address
+c -> c : set X-Forwarded-For and\nX-Forwarded-Proto
 c -> a : http, network web
-a -> a : sender in the web subnet?\ntake the address from the header
+a -> a : sender in the web subnet?\ntake the address from the header,\nand mark the request as https
 a -> s : request with the visitor's address
 s -> d : last three attempts for\nthis e-mail and address
-alt three failures
+alt already three failures
   s --> v : 429
 else
   s -> d : check password, store the attempt
-  s --> v : 200 with a token, or 401
+  alt right password
+    s --> v : 200 with a token
+  else wrong, first or second time
+    s --> v : 401
+  else wrong, third time
+    s --> v : 429
+  end
 end
 @enduml

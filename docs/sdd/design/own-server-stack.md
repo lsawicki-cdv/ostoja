@@ -4,7 +4,7 @@ Status: draft
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/adr/0001-monorepo-layout-with-root-justfile.md, docs/adr/0006-github-actions-ci-emulator-suite-local.md,
-docs/adr/0021-live-values-over-srpc-trusting-supla-ca.md
+docs/adr/0024-read-scopes-in-pat-password-unlock-for-management-writes.md
 
 ## 1. Problem
 
@@ -78,7 +78,7 @@ All under `server/stack/`:
 | --- | --- |
 | `compose.yml` | The four services, networks, volumes, pins, health checks, log limits |
 | `Caddyfile` | The one website: the server's domain, forwarded to the cloud |
-| `apache-remoteip.conf` | Loads Apache's `mod_remoteip` and takes the visitor's address from Caddy only |
+| `apache-proxy.conf` | Takes the visitor's address and the https flag from Caddy (§5.3) |
 | `supervisord-server.conf` | Starts the device server and the scheduler, and keeps retrying |
 | `.env.example` | Every setting with a placeholder and one line of explanation |
 | `new-env.sh` | Writes `.env` (mode 600) with random secrets; refuses to overwrite one |
@@ -92,12 +92,13 @@ All under `server/stack/`:
 | Service | Image | Published | Notes |
 | --- | --- | --- | --- |
 | `caddy` | `caddy` 2, pinned | 80/tcp, 443/tcp | Certificates in a volume; no HTTP/3, so no UDP port; admin API stays inside the container |
-| `supla-cloud` | `supla/supla-cloud:26.11.02` | none | `SUPLA_PROTOCOL=http`, `SUPLA_URL=https://<domain>`, `SUPLA_ACCOUNTS_REGISTRATION_ENABLED=false`, mail settings |
-| `supla-db` | `mariadb:11.8.10` | none | Random root password that nobody keeps; the `supla` user has its own |
-| `supla-server` | `supla/supla-server:26.11.01` | 2016/tcp | 2015 stays inside; `SUPLA_URL` as for the cloud |
+| `supla-cloud` | `supla/supla-cloud:26.11.02` | none | `SUPLA_HOST_ADDRESS`, `SUPLA_ACCOUNTS_REGISTRATION_ENABLED=false`, mail settings; `SUPLA_PROTOCOL` and `SUPLA_URL` stay unset, so every address Supla builds is `https://<domain>` |
+| `supla-db` | `mariadb:11.8.10` | none | Root password random, in `.env`, given to this container only, and root may sign in from inside it only; the `supla` user has its own |
+| `supla-server` | `supla/supla-server:26.11.01` | 2016/tcp | 2015 stays inside; `SUPLA_HOST_ADDRESS` as for the cloud |
 
-- Networks: `web` holds only `caddy` and `supla-cloud` and has a fixed subnet; `data` holds the cloud, the database
-  and the server.
+- Networks: `web` holds only `caddy` and `supla-cloud`; `data` holds the cloud, the database and the server. The subnet
+  of `web` is the setting `WEB_SUBNET`, by default `172.30.40.0/24`. Compose and Apache both read it, so it is written
+  once. If the range is taken, Docker refuses to start and names the overlap; the operator sets another one.
 - Each service gets only the variables it uses. The mail password goes to the cloud only, the database password to the
   database, the cloud and the server.
 - Data in named volumes: database, cloud files, cloud logs, website certificate files, the 2016 certificate, the shared
@@ -107,9 +108,20 @@ All under `server/stack/`:
 ### 5.3 Website and visitor addresses
 
 Caddy answers for the one domain in `SUPLA_HOST_ADDRESS`, gets its certificate from a public authority, redirects port
-80 and forwards to the cloud over `web`. It replaces any `X-Forwarded-For` that the visitor sent with the real address.
-Apache's `mod_remoteip` accepts that header only from the `web` subnet, so Supla's lock and audit entries see the
-visitor. For a name ending in `.localhost` Caddy uses its own local authority, so the local test needs no other setting.
+80 and forwards to the cloud over `web`. It replaces any `X-Forwarded-For` and `X-Forwarded-Proto` that the visitor sent
+with the real values. For a name ending in `.localhost` Caddy uses its own local authority, so the local test needs no
+other setting.
+
+`apache-proxy.conf` is mounted into the cloud and does two things:
+
+- `mod_remoteip` with `RemoteIPHeader X-Forwarded-For` and `RemoteIPInternalProxy ${WEB_SUBNET}`: Supla's lock and audit
+  entries see the visitor. `RemoteIPInternalProxy` is used because `RemoteIPTrustedProxy` ignores private visitor
+  addresses, which the local test has.
+- `SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on`: Supla knows that the visitor came over https. So its default
+  `SUPLA_PROTOCOL=https` can stay, its sign-in cookie is marked secure, and the links in mail that cron sends start with
+  `https://`. Cron does not see the container's variables, so a separate `SUPLA_URL` would not reach it.
+
+Both were tried in the released cloud image on 2026-12-24 with a small test page: address and https flag came through.
 
 The domain gets an IPv4 record only. With IPv6 the sign-in lock would not count (§3).
 
@@ -120,26 +132,29 @@ The domain gets an IPv4 record only. With IPv6 the sign-in lock would not count 
 - For that case `supervisord-server.conf` replaces the image's file: the same two programs, `autorestart`, and enough
   retries to last about half an hour instead of a few seconds.
 - Health checks: the database with the image's own script, the cloud with a request to its website, the server with a
-  check that both programs run and port 2016 accepts a connection.
+  check, in plain `bash`, that both programs run and port 2016 accepts a connection.
 - All services restart unless stopped. A container that Docker reports as unhealthy is not restarted by Docker;
   watching it belongs to `own-server-aws`.
 
 ### 5.5 Settings and first start
 
-`new-env.sh <domain>` creates `.env`. The operator adds `MAILER_DSN` (`smtp://`, with the user name and password
+`new-env.sh <domain>` creates `.env` with the required settings: `SUPLA_HOST_ADDRESS`, `DATABASE_PASSWORD`,
+`DATABASE_ROOT_PASSWORD` and `APP_SECRET`. The operator adds `MAILER_DSN` (`smtp://`, with the user name and password
 URL-encoded) and `SUPLA_MAILER_FROM`, then runs `docker compose up -d`. A missing required setting stops compose
-with its name (`${VAR:?}`). `MAILER_DSN` may be left out: it defaults to `null://null`, and no mail is sent.
+with its name (`${VAR:?}`). `MAILER_DSN` may be left out: it defaults to `null://null`, and no mail is sent. Once it is
+set, `SUPLA_MAILER_FROM` is required too.
 
 The account is created on the host with `supla:user:create`, which asks for the password, so it never lands in the
 shell history. After the first devices and apps are connected, the README tells the operator to close both registration
-windows on Supla's website; they are open for a week by default.
+windows on Supla's website. They are open for a week by default, and while one is open, an unknown device or app is
+accepted on the account's e-mail address alone.
 
 ### 5.6 Commands and CI
 
 - `just server-check`: `docker compose config` with the example settings, and `caddy validate`. Seconds.
 - `just server-test`: the full local proof (§8). About two minutes with the images present.
 - `.github/workflows/server.yml` runs both on a push that changes `server/`, the workflow or the `justfile`.
-  `just check` and `ci.yml` stay as they are, so app work does not wait for it.
+  `just check` and `ci.yml` stay as they are, so app work waits for it only when it changes the `justfile`.
 
 ### 5.7 Errors
 
@@ -148,12 +163,13 @@ windows on Supla's website; they are open for a week by default.
 | Certificate cannot be obtained (DNS, port 80 closed) | Caddy retries by itself; the website stays unreachable over https; port 2016 is not affected |
 | Database not ready | Cloud restarts, server and scheduler retry; both recover without help |
 | Schema and server version differ | The server keeps failing and shows unhealthy; the upgrade order in the README avoids it |
-| Mail service refuses | Supla queues mail in its database; sign-in and devices are not affected |
+| Mail service refuses or is slow, password reset | Supla sends this mail inside the web request, so the request itself fails or waits; the user tries again |
+| Mail service refuses, warnings (failed sign-in, new device or app) | Supla queues them in its database; cron sends them within a minute, retries a few times and then drops them. Sign-in and devices are not affected |
 
 ADRs: [ADR-0025](../../adr/0025-own-supla-server-from-official-images-behind-caddy.md) (proposed).
 
-Diagrams: [containers](../diagrams/own-server-stack/containers.puml),
-[sign-in through Caddy](../diagrams/own-server-stack/sign-in.puml).
+Diagrams: [containers](../diagrams/own-server-stack/containers.svg),
+[sign-in through Caddy](../diagrams/own-server-stack/sign-in.svg). Sources: the `.puml` files beside them.
 
 ## 6. Architecture
 
@@ -169,9 +185,14 @@ ports. Nothing in `apps/` or `packages/` changes, and nothing there depends on `
   the server.
 - **Secrets:** `.env` holds the database password, the application secret and the mail password. The volumes hold the
   private keys and all account data. None is committed; gitleaks runs on every commit.
-- **Known gaps of the software that this package does not close:** password checks on 2016 have no lock (research K5),
-  so the account password must be long and random; the server accepts old TLS versions; its 2016 certificate is
-  self-made for a year and not renewed.
+- **Known gaps of the software that this package does not close:**
+  - Password checks on 2016 have no lock (research K5), and the website's lock counts per address, so guesses from many
+    addresses are not added up. Defence: a long random account password.
+  - While a registration window is open, an unknown device or app is accepted on the account's e-mail alone. Defence:
+    close both windows after connecting (§5.5).
+  - Supla's request limits only write to the log. They stay that way: blocking would hold the
+    whole account to 1000 requests an hour, which Ostoja's refresh every 10 s on a few phones and tabs could reach.
+  - The device server accepts old TLS versions, and its 2016 certificate is self-made for a year and not renewed.
 - **Outgoing:** certificate authority, SMTP service, and Supla: an unregistered server asks `autodiscover.supla.org`
   for push tokens every minute, and the cloud asks it for lists. Supla sees the server's address, no account data.
 - **PSP:** the PSP's data table is still empty. This feature will hold account data, device identities, measurement
@@ -181,7 +202,8 @@ ports. Nothing in `apps/` or `packages/` changes, and nothing there depends on `
 
 `just server-test` uses its own project name, volumes and generated secrets, and a `.localhost` name. It publishes no
 port at all: its networks have no internet access, and small client containers on an extra test network call Caddy, each
-from its own address. A local mail catcher (Mailpit, pinned) stands in for the mail service. Everything is removed on
+from its own address and with the name mapped to Caddy, since `.localhost` names otherwise mean the client itself. The
+test sets its own `WEB_SUBNET`. A local mail catcher (Mailpit, pinned) stands in for the mail service. Everything is removed on
 exit, also after a failure. The checks:
 
 | Check | Proves |
@@ -189,11 +211,11 @@ exit, also after a failure. The checks:
 | Cold start: all services healthy, on empty volumes | G1, G5 |
 | The resolved `compose.yml` publishes exactly 80, 443 and 2016 | G2 |
 | https with Caddy's local authority works, http redirects | G3 (the part that can be proved without a domain) |
-| Sign-up answers 423; a created account signs in, and `target_url` and a new token name the https address | G4 |
+| Sign-up answers 423; a created account signs in; `target_url` and a new token name the https address; the session cookie is marked secure | G4 |
 | Three wrong passwords from one address lock that address; the owner at another address still signs in; a made-up `X-Forwarded-For` does not change the result | G4 |
 | Cloud, database and server started in the wrong order, with the database held back for 30 s: all recover | G5 |
-| Scheduler or server killed for good: the container turns unhealthy | G5 |
-| A password reset request arrives in the mail catcher | G6 |
+| A program that cannot start again (its file made not executable, then the process killed): the container turns unhealthy, once for the server and once for the scheduler | G5 |
+| A password reset mail (sent in the web request) and an account deletion mail (sent through the queue and cron) arrive in the mail catcher, both with `https://` links | G6 |
 | `new-env.sh` writes mode 600, random values, and refuses to overwrite | G1 |
 
 Not provable locally: a certificate from the public authority and its renewal. `own-server-aws` checks the first; the
@@ -215,15 +237,17 @@ The app, the fake cloud, the web proxy and the live suite behave as before.
 
 ## 11. Effect on existing specs
 
-Effect on existing specs: none
+| Artifact | Section | Statement | Kind | What holds now |
+| --- | --- | --- | --- | --- |
+| docs/sdd/design/mobile-app-foundation.md | 5.1 | The repository tree: no `server/`; "`ci.yml` (push), `ux.yml` (manual)"; the `justfile` recipes | stale | The tree also has `server/stack/`; `server.yml` runs on pushes that change the server's files or the `justfile`; the `justfile` also has `server-check` and `server-test` |
+| docs/adr/0001-monorepo-layout-with-root-justfile.md | Decision | "Top-level directories by kind: `apps/`, `packages/`, `cloud/`, `devices/`" | stale | `server/` also exists, for the configuration of the own Supla server (ADR, not annotated) |
 
-ADR-0006 lists what runs on every push; that stays true, and `server.yml` only adds a workflow for the server's files.
 `docs/roadmap.md` (M8 row, "Official `supla-docker`"), `CLAUDE.md` (commands) and `docs/sdd/pipeline-review.md` (CI
 workflows) are living documents; this feature updates them.
 
 ## 12. Assumptions
 
-- `mod_remoteip` sets the address that PHP reports, so Supla's lock sees it (Apache's documentation; checked by §8).
-- Supla works behind a proxy with `SUPLA_PROTOCOL=http` and an https `SUPLA_URL`, as `supla-docker`'s proxy mode does.
+- Cron's commands use the image's default `DATABASE_VERSION`, since cron does not see ours. In the trial they worked
+  with MariaDB 11.8 and 12.2.
 - Docker keeps the visitor's IPv4 address on published ports on the AWS host. `own-server-aws` verifies it.
 - The images run on the host's processor type; only x86_64 was tried.
