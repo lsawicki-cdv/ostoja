@@ -1,7 +1,7 @@
 # 0025. Own Supla server from the official images, behind Caddy
 
 Date: 2026-12-24
-Status: proposed
+Status: accepted
 Feature: own-server-stack
 
 ## Context

@@ -1,6 +1,7 @@
 # Design — own-server-stack
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/adr/0001-monorepo-layout-with-root-justfile.md, docs/adr/0006-github-actions-ci-emulator-suite-local.md,
@@ -168,7 +169,7 @@ accepted on the account's e-mail address alone.
 | Mail service refuses or is slow, password reset | Supla sends this mail inside the web request, so the request itself fails or waits; the user tries again |
 | Mail service refuses, warnings (failed sign-in, new device or app) | Supla queues them in its database; cron sends them within a minute, retries a few times and then drops them. Sign-in and devices are not affected |
 
-ADRs: [ADR-0025](../../adr/0025-own-supla-server-from-official-images-behind-caddy.md) (proposed).
+ADRs: [ADR-0025](../../adr/0025-own-supla-server-from-official-images-behind-caddy.md) (accepted).
 
 Diagrams (sources: the `.puml` files beside them):
 
