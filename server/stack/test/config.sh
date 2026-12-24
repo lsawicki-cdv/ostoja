@@ -79,10 +79,12 @@ for setting in "${required[@]}"; do
     fi
 done
 
-if resolve "${required[@]}" "${mail[0]}" >/dev/null 2>"$tmp/err"; then
-    fail "compose starts with MAILER_DSN and no SUPLA_MAILER_FROM"
-elif ! grep -q SUPLA_MAILER_FROM "$tmp/err"; then
-    fail "compose does not name the missing SUPLA_MAILER_FROM: $(cat "$tmp/err")"
+# Compose before January 2026 cannot require the sender only with a mail service, so it may be left out.
+if config=$(resolve "${required[@]}" "${mail[0]}" 2>"$tmp/err"); then
+    expect "with a mail service and no sender, the sender is not supla@<domain>" \
+        '.services["supla-cloud"].environment.SUPLA_MAILER_FROM == "supla@supla.example.org"'
+else
+    fail "compose does not start with MAILER_DSN and no SUPLA_MAILER_FROM: $(cat "$tmp/err")"
 fi
 
 config=$(resolve "${required[@]}")

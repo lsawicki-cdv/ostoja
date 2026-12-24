@@ -1,8 +1,5 @@
 name: ostoja-server
 
-# Only here to stop compose: with MAILER_DSN the sender must be given, not defaulted.
-x-mailer-from-check: ${MAILER_DSN:+${SUPLA_MAILER_FROM:?is required with MAILER_DSN}}
-
 x-common: &common
   restart: unless-stopped
   logging:

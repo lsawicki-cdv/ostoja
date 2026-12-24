@@ -34,16 +34,16 @@ secret.
 
 ### Mail
 
-Add both to `.env`:
+Add to `.env`:
 
 ```bash
 MAILER_DSN=smtp://user:password@smtp.example.org:587
 SUPLA_MAILER_FROM=supla@example.org
 ```
 
-URL-encode the user name and the password in `MAILER_DSN` (`@` is `%40`). With `MAILER_DSN` set,
-`SUPLA_MAILER_FROM` is required. Without `MAILER_DSN` no mail is sent, a password reset still answers as usual, and the
-default sender is `supla@<domain>`.
+URL-encode the user name and the password in `MAILER_DSN` (`@` is `%40`). `SUPLA_MAILER_FROM` may be left out; the
+sender is then `supla@<domain>`, and a mail service that does not accept it refuses the mail. Without `MAILER_DSN` no
+mail is sent, and a password reset still answers as usual.
 
 ## DNS
 
