@@ -18,10 +18,10 @@ domain's DNS zone. Whoever signs in to the first has the server and every backup
 over the server's name and read passwords.
 
 On your computer you need Terraform 1.16, the AWS CLI, and a sign-in to the AWS account that both use. In every new
-terminal, from the repository:
+terminal, anywhere in the repository:
 
 ```bash
-cd server/aws
+cd "$(git rev-parse --show-toplevel)/server/aws"
 export AWS_REGION=eu-north-1        # the region of terraform.tfvars
 aws sts get-caller-identity         # check that this is the account you mean
 ```
@@ -35,6 +35,8 @@ Commands run there unless a step says "in a session" (on the server, see [Access
   quiet moment. The running server does not change by itself, and the new setup must not be tried first by a failure.
 - `terraform.tfvars`, `backend.hcl`, state files and saved plans hold private values and are ignored by git. A saved
   plan also holds the mail password: if you save one, name it `tfplan` and delete it after use. Do not print the state.
+- `terraform state rm` also writes a copy of the whole state, the mail password included, into the current directory
+  (`terraform.tfstate.<time>.backup`). The steps below delete it at once.
 
 ## First start
 
@@ -89,17 +91,8 @@ aws sns list-subscriptions --query "Subscriptions[?Protocol=='email'].Subscripti
 
 ### 3. Check the server
 
-Open a session on the server: in the browser (EC2 console, the running instance, Connect, Session Manager) or, with the
-Session Manager plugin, from your computer:
-
-```bash
-ID=$(aws ec2 describe-instances --filters Name=tag:Project,Values=ostoja Name=instance-state-name,Values=running \
-  --query 'Reservations[].Instances[].InstanceId' --output text)
-aws ssm start-session --target "$ID"
-```
-
-A new server takes some minutes to appear, and an idle session ends after 20 minutes. Setup takes long, because the
-server starts with no CPU credits. In the session:
+Open a session on the server ([Access](#access)). Setup takes long, because the server starts with no CPU credits. In
+the session:
 
 ```bash
 sudo journalctl -u ostoja-setup -f                              # Ctrl-C stops following, not setup
@@ -123,8 +116,6 @@ On your computer, the disk must be encrypted (`True` for both), and after some m
 must be `0.0`:
 
 ```bash
-ID=$(aws ec2 describe-instances --filters Name=tag:Project,Values=ostoja Name=instance-state-name,Values=running \
-  --query 'Reservations[].Instances[].InstanceId' --output text)
 aws ec2 describe-volumes --filters Name=tag:Project,Values=ostoja Name=status,Values=in-use \
   --query 'Volumes[].[Size,Encrypted]' --output text
 aws cloudwatch get-metric-statistics --namespace Ostoja --metric-name Problems --statistics Maximum --period 300 \
@@ -201,8 +192,14 @@ own domain:
 curl -s -o /dev/null -w '%{http_code}\n' https://supla.example.org/api/server-info    # 200, certificate accepted
 ```
 
-Only TCP 80, 443 and 2016 may answer. Enter three wrong passwords on the website for a made-up account: that locks your
-own address, and the account still signs in from another network.
+Only TCP 80, 443 and 2016 may answer. From outside, try every port (about a quarter of an hour):
+
+```bash
+seq 65535 | xargs -P 200 -I{} sh -c 'nc -z -w 2 supla.example.org {} && echo {}' | sort -n    # 80, 443, 2016 only
+```
+
+Enter three wrong passwords on the website for a made-up account: that locks your own address, and the account still
+signs in from another network.
 
 ### 7. The real account
 
@@ -213,6 +210,9 @@ cd /opt/ostoja/server/stack
 sudo docker compose exec -u www-data supla-cloud php bin/console supla:user:delete you@example.org
 sudo docker compose exec -u www-data supla-cloud php bin/console supla:user:delete second@example.org   # if it is there
 ```
+
+For the real account, use an address that SES may send to: while SES is restricted, a password reset mail reaches only
+confirmed addresses, such as `owner_email`.
 
 Make a random password of 32 characters in your password manager: port 2016 has no lock on wrong passwords, so only a
 long random password stops guessing. Create the real account and paste the password at the prompt, never into the
@@ -233,13 +233,7 @@ step 5).
 
 Use this to go back to a snapshot, also after a failed update. It works when the old server cannot be reached.
 Everything saved after the snapshot is gone. The new server runs the version that the snapshot's `release` names. Keep
-one terminal for all steps, signed in to the server's AWS account:
-
-```bash
-cd server/aws
-export AWS_REGION=eu-north-1        # the region of terraform.tfvars
-aws sts get-caller-identity         # check that this is the account you mean
-```
+one terminal for steps 1 to 5, prepared as in [Before anything](#before-anything).
 
 **1. Choose the snapshot.** State `completed`; after a failed update, the one you took before it.
 
@@ -248,6 +242,13 @@ OLD=$(aws ec2 describe-volumes --filters Name=tag:Backup,Values=ostoja --query '
 echo "$OLD"             # exactly one id, the disk in use now; write it down
 aws ec2 describe-snapshots --owner-ids self --filters Name=volume-id,Values="$OLD" \
   --query 'sort_by(Snapshots,&StartTime)[].[SnapshotId,StartTime,State,Description]' --output table
+```
+
+After an earlier restore, the snapshots of older disks are not in this list. All of this setup's, each with its disk:
+
+```bash
+aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Project,Values=ostoja \
+  --query 'sort_by(Snapshots,&StartTime)[].[SnapshotId,VolumeId,StartTime,State,Description]' --output table
 ```
 
 **2. Remove the server.** Set `running = false` in `terraform.tfvars`, then `terraform apply` (0 to destroy). Wait until
@@ -264,6 +265,7 @@ removal at once, and the problem alarm follows: both are expected.
 
 ```bash
 terraform state rm aws_ebs_volume.data
+rm -f terraform.tfstate.*.backup        # the copy of the state, with the mail password
 aws ec2 delete-tags --resources "$OLD" --tags Key=Backup        # changes: removes the backup label
 ```
 
@@ -281,14 +283,7 @@ terraform apply
 - **Answer `no`** if no data disk is created (Terraform would start a server on the old data: repeat step 3), if the
   `snapshot_id` is another one, or if anything is to be destroyed or replaced.
 
-**5. Check.** Setup runs on the new server and takes long. Open a session (in the browser, or as here with the Session
-Manager plugin; a new server takes some minutes to appear):
-
-```bash
-ID=$(aws ec2 describe-instances --filters Name=tag:Project,Values=ostoja Name=instance-state-name,Values=running \
-  --query 'Reservations[].Instances[].InstanceId' --output text)
-aws ssm start-session --target "$ID"
-```
+**5. Check.** Setup runs on the new server and takes long. Open a session ([Access](#access)).
 
 In the session:
 
@@ -305,15 +300,39 @@ If the snapshot is from before you closed the registration windows, close them a
 file; it counts only when a disk is created.
 
 **6. Later, when the restored server has proved itself and has a nightly snapshot of its own.** The old disk still costs
-money, and **the policy no longer deletes the old disk's snapshots**, about 30 of them. List them with the command of
-step 1, with the old disk's id as `OLD`, then delete each, and the disk. Both are for good:
+money, and **the policy no longer deletes the old disk's snapshots**, about 30 of them. Delete them and the disk, both
+for good. In a terminal prepared as in [Before anything](#before-anything), put in the old disk's id that you wrote down
+in step 1. This lists what will go, and only for a free disk that is not the one in use:
 
 ```bash
-aws ec2 delete-snapshot --snapshot-id snap-...
-aws ec2 delete-volume --volume-id "$OLD"
+OLD=vol-...             # the old disk
+old_disk_is_free() {
+  [[ $OLD =~ ^vol-[0-9a-f]{8,}$ ]] && [ "$(aws ec2 describe-volumes --volume-ids "$OLD" --output text \
+    --query "Volumes[].[State, Tags[?Key=='Project'] | [0].Value, Tags[?Key=='Backup'] | [0].Value]")" \
+    = $'available\tostoja\tNone' ]
+}
+if old_disk_is_free; then
+  aws ec2 describe-snapshots --owner-ids self --filters Name=volume-id,Values="$OLD" \
+    --query 'sort_by(Snapshots,&StartTime)[].[SnapshotId,StartTime,Description]' --output table
+else
+  echo "Stop: '$OLD' is not a free old disk of this setup."
+fi
 ```
 
-AWS keeps the last snapshot of a deleted disk: check the list once more and delete what is left.
+Read the list. Then, in the same terminal:
+
+```bash
+if old_disk_is_free && SNAPS=$(aws ec2 describe-snapshots --owner-ids self --filters Name=volume-id,Values="$OLD" \
+  --query 'Snapshots[].SnapshotId' --output text); then
+  KEPT=
+  for SNAP in $SNAPS; do aws ec2 delete-snapshot --snapshot-id "$SNAP" || KEPT=yes; done
+  [ -n "$KEPT" ] || aws ec2 delete-volume --volume-id "$OLD"     # the disk stays while a snapshot is left
+else
+  echo "Nothing was deleted."
+fi
+```
+
+If a snapshot could not be deleted, fix the cause and run the second block again.
 
 ## Access
 
@@ -344,7 +363,7 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name ostoja-ser
 | E-mail | Means | Do first |
 | --- | --- | --- |
 | `ostoja-problems` | A service is not running or not healthy, the disk or snapshot reading failed, or no value arrives: server gone, setup not finished, or watch not running | Is there a server (commands above)? In a session: `sudo docker compose ps`, then `logs <service>`; `journalctl -u ostoja-setup` and `-u ostoja-watch` (with `sudo`) |
-| `ostoja-disk` | The system disk or the data disk is over 80% full | `df -h / /srv/ostoja`. System disk: `sudo docker image prune -a` removes unused images. Data disk: find what grows with `sudo du -sh /srv/ostoja/volumes/*`; a bigger disk is a change of `size` in `data.tf` and its test, an apply, and `sudo resize2fs "$(findmnt -no SOURCE /srv/ostoja)"` |
+| `ostoja-disk` | The system disk or the data disk is over 80% full | `df -h / /srv/ostoja`. System disk: `sudo docker image prune -a` removes unused images. Data disk: find what grows with `sudo sh -c 'du -sh /srv/ostoja/volumes/*'`; a bigger disk is a change of `size` in `data.tf` and its test, an apply, and `sudo resize2fs "$(findmnt -no SOURCE /srv/ostoja)"` |
 | `ostoja-certificate` | The website's certificate has less than 14 days, or cannot be read (only when `public = true`) | `sudo docker compose logs caddy`; check the `A` entry; `sudo docker compose restart caddy` |
 | `ostoja-snapshot` | The newest finished snapshot of the data disk is over 30 hours old | The policy's state and the list ([step 5](#5-the-next-day)); take a snapshot by hand ([Update](#update)) |
 | Auto Scaling launch or termination | The group started or removed a server | Expected after your own action or a failure. Again and again: set `running = false`, apply, and find the cause |
@@ -379,17 +398,43 @@ sudo journalctl -u ostoja-setup -n 50
 If the server died while setup made the file system on a **new** disk, setup now says `the data disk holds something
 unknown`, and Terraform will not replace the disk (`prevent_destroy`).
 
-**Wipe only a disk that never held data.** All of this must be true: it is the first setup of this disk, with
-`data_snapshot_id = null`; setup never finished and no account was ever made; and `blkid` below prints nothing. If
-in doubt, do not wipe. In a session:
+**This is only for a server whose setup has not finished a single time.** A damaged file system that begins with zeros
+is data, and `blkid` does not see it. All of this must be true; if one is not, do not wipe, [restore](#restore):
+
+- It is your first start: the disk was made by your first `apply` (`CreateTime` below), with `data_snapshot_id = null`.
+- Nobody ever signed in on the server's website, and no account was ever made.
+- The disk has no snapshot. Only a failed first start that stood over 01:00 UTC may have one, from after the failure.
+
+On your computer:
+
+```bash
+VOL=$(aws ec2 describe-volumes --filters Name=tag:Backup,Values=ostoja --query 'Volumes[].VolumeId' --output text)
+aws ec2 describe-volumes --volume-ids "$VOL" --query 'Volumes[].CreateTime' --output text
+aws ec2 describe-snapshots --owner-ids self --filters Name=volume-id,Values="$VOL" \
+  --query 'Snapshots[].[SnapshotId,StartTime]' --output text
+```
+
+Then in a session, look at the disk:
 
 ```bash
 . /etc/ostoja/server.env
 DISK=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$(echo "$DATA_VOLUME_ID" | tr -d -)
 findmnt /srv/ostoja          # must print nothing
 sudo blkid -p "$DISK"        # must print nothing
-sudo dd if=/dev/zero of="$DISK" bs=4M count=2560 status=progress    # destroys the 10 GB disk's content
-sudo systemctl start --no-block ostoja-setup
+```
+
+Only if both printed nothing and the list above holds, wipe it, in the same session. The command checks the disk once
+more:
+
+```bash
+if [ -n "$DATA_VOLUME_ID" ] && [ -b "$DISK" ] && ! findmnt /srv/ostoja && ! findmnt --source "$DISK" &&
+  { sudo blkid -p "$DISK"; [ $? -eq 2 ]; }      # 2: blkid knows nothing on it
+then
+  sudo dd if=/dev/zero of="$DISK" bs=4M count=2560 status=progress &&    # destroys the 10 GB disk's content
+    sudo systemctl start --no-block ostoja-setup
+else
+  echo "Nothing was wiped."
+fi
 ```
 
 ## Update
@@ -503,9 +548,10 @@ No data moves: the new setup starts empty. The old one keeps running until the e
    setup's files and state stay as they are.
 2. In it, do the [first start](#first-start) steps 1 to 5 with new input files and a new bucket name. Add only SES's
    `CNAME` entries, beside the old ones; leave the `A` entry.
-3. Point the `A` entry (lifetime 5 minutes) to the new address, wait, then open the new setup
+3. Point the `A` entry (lifetime 5 minutes) to the new address, wait ten minutes, then open the new setup
    ([step 6](#6-open)) and create the accounts ([step 7](#7-the-real-account)).
-4. Remove the old setup (below), from the old clone, signed in to the old account. Keep the new account's `CNAME`s.
+4. Remove the old setup (below), from the old clone, signed in to the old account. The `A` entry stays: it points to the
+   new server, so step 1 of Removal is already done. Keep the new account's `CNAME`s.
 
 ## Removal
 
@@ -519,6 +565,7 @@ In this order:
    ```bash
    terraform state list        # the label is listed only if cost_label was true
    terraform state rm aws_ebs_volume.data 'aws_ce_cost_allocation_tag.project[0]'
+   rm -f terraform.tfstate.*.backup    # the copy of the state, with the mail password
    ```
 
    Without the label in the list, give only `aws_ebs_volume.data`.

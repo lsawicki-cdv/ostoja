@@ -89,7 +89,9 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Files: `server/aws/host/test_setup.sh`
 - T11
   - Planned: "Files: `server/aws/README.md`, `server/stack/README.md`, `README.md`, `docs/development-setup.md`,".
-  - Done: the files of the entry's second line are changed as planned.
+  - Done: the files of the entry's second line are changed as planned. `supla:user:delete` was tried on the local test
+          stack before the README named it: it shows the account with its counts and asks `[y/N]`; Enter cancels, `y`
+          deletes; an unknown address ends with 1.
   - Why: the commit hook reads only the first line of the task's `Files:` entry, so the other files are listed here.
   - Files: `docs/roadmap.md`, `CLAUDE.md`, `docs/sdd/pipeline-review.md`
 

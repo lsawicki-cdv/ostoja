@@ -90,7 +90,7 @@ by itself.
 
 **An upgrade cannot be undone without a backup.** Supla migrates its database by itself, only forwards, and the test
 below starts from an empty one. Do not upgrade a server whose data matters without a tested backup and restore; on AWS
-[`../aws/`](../aws/README.md#update) takes a snapshot before the update and restores it.
+you take a snapshot before the update and, if it fails, restore it, both by hand ([`../aws/`](../aws/README.md#update)).
 
 1. Change the images in `compose.yml`:
    - `supla-cloud` and `supla-server` together, as the pair one `supla-docker` release names;
