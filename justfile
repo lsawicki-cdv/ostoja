@@ -37,7 +37,7 @@ server-check:
 server-test:
     server/stack/test/run.sh
 
-# Check the AWS configuration without an AWS account: format, validate, plan-only tests and the source.
+# Check the AWS configuration and host programs without an AWS account: format, validate, tests and the source.
 server-aws-check:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -52,6 +52,8 @@ server-aws-check:
         terraform -chdir="$dir" validate
         terraform -chdir="$dir" test
     done
+    # -B: no __pycache__ in the tree.
+    (cd host && python3 -B -m unittest)
     tests/source.sh
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.
