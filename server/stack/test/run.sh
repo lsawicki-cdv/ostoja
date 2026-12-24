@@ -4,9 +4,7 @@ set -euo pipefail
 
 test_dir=$(cd "$(dirname "$0")" && pwd)
 
-# The shell's variables would override the env file written below.
-unset SUPLA_HOST_ADDRESS DATABASE_PASSWORD DATABASE_ROOT_PASSWORD APP_SECRET \
-    MAILER_DSN SUPLA_MAILER_FROM WEB_SUBNET COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+. "$test_dir/unset-settings.sh"
 
 "$test_dir/config.sh"
 "$test_dir/new-env.sh"
@@ -41,7 +39,10 @@ wait_health() {
 }
 export -f dc request wait_health
 
-down() { dc down --volumes --remove-orphans >"$tmp/down" 2>&1 || { cat "$tmp/down" >&2; return 1; }; }
+# compose stops on Ctrl-C even where the shell ignores it, so it gets a session the terminal does not signal.
+down() {
+    setsid -w bash -c 'dc down --volumes --remove-orphans' >"$tmp/down" 2>&1 || { cat "$tmp/down" >&2; return 1; }
+}
 
 cleanup() {
     local status=$?

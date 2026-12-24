@@ -18,15 +18,26 @@ Reads: docs/sdd/plan/own-server-stack.md
           to https; `/` answers 200 without `apache-proxy.conf`. `10-website.sh` also asks
           `https://supla.localhost/api/server-info` through Caddy for 200.
   - Why: with a check of `/` the cloud turned healthy while its whole API redirected to itself behind Caddy.
+- T3
+  - Planned: "Files: `server/stack/test/run.sh`, `server/stack/test/compose.test.yml`,
+             `server/stack/test/checks/10-website.sh`, `server/stack/apache-proxy.conf`, `server/stack/compose.yml`,
+             `justfile`"
+  - Done: the task also adds `server/stack/test/unset-settings.sh`, which holds the setting names to unset, and sources
+          it in `run.sh`, `justfile`, `config.sh` and `test/new-env.sh`.
+  - Why: a review found the same list in four places.
+  - Files: `server/stack/test/unset-settings.sh`, `server/stack/test/config.sh`, `server/stack/test/new-env.sh`
 
 ## Findings
 
 - T1 code review 1 · Minor 1 — `config.sh` accepts a health check of `["NONE"]` (server/stack/test/config.sh:73) — noted, not fixed: a removed or disabled check does fail, and the cold start in T3 needs the real ones
-- T1 code review 1 · Minor 2 — `just server-check` does not unset the settings' names, so the caller's shell can override `.env.example` (justfile:26) — noted, not fixed: carried to T3, which changes the justfile
+- T1 code review 1 · Minor 2 — `just server-check` does not unset the settings' names, so the caller's shell can override `.env.example` (justfile:26) — fixed in T3
 - T1 code review 1 · Minor 3 — without `MAILER_DSN` the sender is empty, so a request that sends mail may fail instead of sending nothing (server/stack/compose.yml:44) — noted, not fixed: carried to T5, which runs without the mail settings once
 - T2 code review 1 · Minor 1 — a kill at the wrong moment leaves a temporary file with secrets that git does not ignore (server/stack/new-env.sh:21) — fixed in T2
 - T2 code review 1 · Minor 2 — the domain check accepts `--help`, `-`, `.` and `a..b` (server/stack/new-env.sh:9) — fixed in T2
 - T2 code review 2 · Minor 1 — a target that is a symlink to a device is followed instead of refused (server/stack/new-env.sh:19) — noted, not fixed: needs a deliberately odd target and loses no data
+- T3 code review 1 · Important 1 — a Ctrl-C while the cleanup runs cancels it and leaves the test stack up (server/stack/test/run.sh:44) — fixed in T3
+- T3 code review 1 · Minor 1 — the list of setting names to unset exists in four places (justfile:30) — fixed in T3
+- T3 code review 2 · Minor 1 — the fix commit also moves the unset list, which its subject does not say — noted, not fixed: both are review fixes
 
 ## Summary
 

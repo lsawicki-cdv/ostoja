@@ -27,9 +27,7 @@ server-check:
     #!/usr/bin/env bash
     set -euo pipefail
     cd server/stack
-    # The shell's variables would override the example settings.
-    unset SUPLA_HOST_ADDRESS DATABASE_PASSWORD DATABASE_ROOT_PASSWORD APP_SECRET \
-        MAILER_DSN SUPLA_MAILER_FROM WEB_SUBNET COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+    . test/unset-settings.sh
     docker compose --env-file .env.example config --quiet
     image=$(docker compose --env-file .env.example config --images caddy)
     docker run --rm --network none --env-file .env.example -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \

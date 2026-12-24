@@ -6,9 +6,7 @@ stack=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# The shell's variables would override the env files written below.
-unset SUPLA_HOST_ADDRESS DATABASE_PASSWORD DATABASE_ROOT_PASSWORD APP_SECRET \
-    MAILER_DSN SUPLA_MAILER_FROM WEB_SUBNET COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+. "$stack/test/unset-settings.sh"
 
 required=(SUPLA_HOST_ADDRESS=supla.example.org DATABASE_PASSWORD=db-marker
     DATABASE_ROOT_PASSWORD=root-marker APP_SECRET=secret-marker)

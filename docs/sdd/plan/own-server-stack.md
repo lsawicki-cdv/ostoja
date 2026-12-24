@@ -101,7 +101,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
     holds a character that compose or Supla's files would read differently.
   - Done when: the test passes.
 
-- [ ] **T3: Local test: cold start, https and redirect**
+- [x] **T3: Local test: cold start, https and redirect**
   - Traces: design §5.3 Website and visitor addresses (https flag); §5.4 Start order and health; §5.6 Commands and CI;
     §8 Testing approach (cold start, https); G1, G3, G5, G7; threats S6, S7
   - Files: `server/stack/test/run.sh`, `server/stack/test/compose.test.yml`, `server/stack/test/checks/10-website.sh`,
