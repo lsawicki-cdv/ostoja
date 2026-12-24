@@ -7,7 +7,7 @@ System_Ext(gh, "GitHub", "This repository")
 System_Boundary(aws, "AWS account, eu-north-1") {
   Container(fw, "Firewall", "Security group", "TCP 80, 443, 2016 when public")
   Container(host, "Server", "EC2 t4g.small, Ubuntu", "server/stack in Docker, watch.py")
-  ContainerDb(data, "Data disk", "EBS, encrypted", "Docker volumes and .env")
+  ContainerDb(data, "Data disk", "EBS, encrypted", "Docker volumes, .env, release")
   ContainerDb(snap, "Snapshots", "EBS, 30 days", "Daily copies of the data disk")
   Container(dlm, "Lifecycle policy", "Data Lifecycle Manager", "Takes and deletes snapshots")
   Container(ssm, "Session Manager", "SSM", "Administration, mail settings")

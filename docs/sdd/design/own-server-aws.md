@@ -19,13 +19,15 @@ own; this package covers it.
 
 Goals:
 
-- **G1: described in Terraform.** Every AWS resource except the store of Terraform's own state is created, changed and
-  removed by Terraform. What must be done by hand is listed in one place.
+- **G1: described in Terraform.** AWS resources are created and changed by Terraform. The exceptions are listed in one
+  place, the README: the store of Terraform's own state, the `NS` entry in the other account, switching on the cost
+  label, snapshots taken by hand, and deleting a data disk.
 - **G2: small public surface.** Only TCP 80, 443 and 2016 are open to the internet. There is no SSH port.
 - **G3: server and data apart.** The server can be replaced without losing data, and Terraform cannot delete the data
   disk.
 - **G4: daily backup, kept 30 days.** At most one day of data is lost. The copies outlive the server and the data disk.
-- **G5: a proven restore.** A restore from a snapshot is carried out on AWS before any port is opened.
+- **G5: a proven restore.** A restore from a snapshot is carried out on AWS before any port is opened. A restore brings
+  back the software version that belongs to the data.
 - **G6: a warning by e-mail** when a service is unhealthy or the server is gone, a disk fills up, the website's
   certificate is about to expire, the last snapshot is too old, or the month's cost passes $30.
 - **G7: mail.** Supla's mail goes out through Amazon SES.
@@ -76,6 +78,10 @@ Processor:
 
 ## 5. Chosen design
 
+Two ideas carry the design. The server is disposable: it is never repaired or moved back, only replaced. And the data
+disk names the version that belongs to it: the file `release` on it holds the commit of this repository that the data
+was last used with, so every snapshot carries its own version.
+
 ### 5.1 Files
 
 All under `server/aws/`:
@@ -84,67 +90,75 @@ All under `server/aws/`:
 | --- | --- |
 | `*.tf`, `.terraform.lock.hcl` | The resources of §5.2; providers pinned |
 | `terraform.tfvars.example`, `backend.hcl.example` | Every input with a placeholder; the real files are ignored by git |
-| `tests/` | `terraform test` files with a mocked provider (§8) |
-| `host/setup.sh` | Prepares the server at its first start (§5.3) |
-| `host/update.sh` | Brings the server to a given commit of this repository |
+| `tests/` | `terraform test` files, plan only, with a mocked provider (§8) |
+| `host/setup.sh` | Prepares a new server (§5.3); Terraform puts its text into the server's user data |
+| `host/update.sh` | Brings the server to a given commit (§5.5) |
 | `host/watch.py` with its unit file, timer and test | Reports the server's state every 5 minutes (§5.6) |
-| `README.md` | First start, access, update, restore, removal, and the list of manual steps |
+| `README.md` | First start, access, update, restore, removal, and the manual steps |
 
 ### 5.2 Resources
 
 - **Network:** an own VPC with one public subnet, so nothing is shared with the rest of the account. IPv4 only (the
-  sign-in lock does not count IPv6). A fixed public address (Elastic IP).
+  sign-in lock does not count IPv6). A fixed public address (Elastic IP) that outlives the server.
 - **Firewall:** incoming TCP 80, 443 and 2016 from anywhere, only when the input `public` is true. It is false at
   first (§5.7).
-- **Server:** `t4g.small` with Ubuntu 24.04, a 20 GB encrypted system disk, protection against termination, CPU credits
-  in `standard` mode so that load cannot add cost, and AWS's automatic recovery, which is on by default. The metadata
-  service requires tokens and answers the host only, not containers. A newer base image does not replace a running
-  server.
-- **Data disk:** 10 GB, encrypted, `prevent_destroy`.
-- **Backup:** a Data Lifecycle Manager policy that takes a snapshot of the data disk every night and deletes it after
-  30 days.
-- **DNS:** a zone for the server's domain with one `A` record and SES's records. The parent zone, in the other account,
-  gets one `NS` entry by hand.
+- **Server:** `t4g.small` with Ubuntu 24.04, a 20 GB encrypted system disk, CPU credits in `standard` mode so that load
+  cannot add cost, and AWS's automatic recovery, which is on by default. The metadata service requires tokens and
+  answers the host only, not containers. A newer base image or a changed `setup.sh` leaves a running server alone and
+  applies to the next one. There is no protection against termination, because the server holds nothing of its own.
+- **Data disk:** 10 GB, encrypted, `prevent_destroy`. The input `data_snapshot_id` counts only when a disk is created;
+  later changes to it are ignored.
+- **Backup:** a Data Lifecycle Manager policy that takes a snapshot of every disk labelled for it each night and deletes
+  it after 30 days.
+- **DNS:** a zone for the server's domain with one `A` record and SES's records.
 - **Mail:** the domain and the owner's address as SES identities; an IAM user that may only send mail from the domain.
-  Its SMTP settings go to a Parameter Store entry (encrypted), which the server reads.
+  Its SMTP settings, URL-encoded, go to an encrypted Parameter Store entry, which the server reads.
 - **Warnings:** an SNS topic with the owner's address, the alarms of §5.6, and a $30 budget that also warns on the
-  forecast. The budget counts only resources labelled `Project = ostoja`.
+  forecast. The budget counts what is labelled `Project = ostoja`; the system disk and the snapshots get the label too.
 - **Server role:** Session Manager, the one Parameter Store entry, writing the metrics of one namespace, and listing
-  snapshots. AWS's ready-made Session Manager policy is not used, because it also lets the server read every parameter
-  in the account.
+  snapshots and disks. AWS's ready-made Session Manager policy is not used, because it also lets the server read every
+  parameter in the account.
 
-### 5.3 First start of a server
+### 5.3 A new server
 
-`setup.sh` runs once, from the server's user data, and is safe to run again:
+Terraform attaches the data disk and the fixed address after the server has started. `setup.sh` runs once by itself; it
+stays on the server and can be run again safely. It:
 
-1. Waits for the data disk. It creates a file system only when the disk is completely blank; anything unreadable stops
-   the script.
-2. Mounts the disk by its label at `/srv/ostoja` and mounts its `volumes/` directory at `/var/lib/docker/volumes`.
-   Docker does not start without that mount, so it can never run on empty volumes by accident.
-3. Installs Docker and the compose plugin from Ubuntu, and turns on Ubuntu's automatic security updates with a restart
+1. Waits until the server has its fixed address and the data disk, which it knows by the disk's id. It creates a file
+   system only when the disk is completely blank. Anything it cannot read stops it.
+2. Mounts the disk at `/srv/ostoja` and its `volumes/` directory at `/var/lib/docker/volumes`. A missing disk does not
+   stop the boot, but Docker does not start without the mount, so it can never run on empty volumes by accident.
+   The rule is in place before Docker is installed.
+3. Installs Docker and the compose plugin from Ubuntu, and turns on Ubuntu's automatic security updates, with a restart
    at 03:30 UTC when one is needed.
-4. Fetches this repository at the commit given as input into `/opt/ostoja`.
-5. Creates `/srv/ostoja/.env` with `new-env.sh` when there is none, adds the mail settings, and links it into
-   `server/stack/`. The database passwords and the application secret are made on the server and never leave its disk
-   and snapshots.
-6. Starts the stack and the watch timer.
+4. Reads the commit from `/srv/ostoja/release`. Only on a new disk it writes the input `first_commit` there. It fetches
+   this repository at that commit into `/opt/ostoja`.
+5. Creates `/srv/ostoja/.env` with `new-env.sh` when there is none, and links it into `server/stack/`. It writes the
+   mail settings on every run, so a replaced key arrives by running it again. The database passwords and the application
+   secret are made on the server and never leave the data disk and its snapshots.
+6. Starts the stack and the watch.
 
-So the data disk holds everything that cannot be made again: all volumes and `.env`.
+So the data disk holds everything that cannot be made again: all volumes, `.env` and `release`.
 
 ### 5.4 Access
 
 `aws ssm start-session` or the browser console, with the engineer's AWS sign-in. No key pair is created. The account on
 the server is created as `server/stack/README.md` says.
 
-### 5.5 Update and restore
+### 5.5 Update, restore, replace
 
-- **Update:** take a snapshot by hand, then run `update.sh <commit>` in a session. It checks out the commit and starts
-  the stack with `--force-recreate --wait`. Going back after a failed database migration is a restore of that snapshot
-  with the old commit.
-- **Restore:** the old data disk is taken out of Terraform's state, not deleted. The input `data_snapshot_id` names the
-  snapshot; Terraform makes a new disk from it and attaches it in place of the old one, with the server stopped. After
-  the start the stack comes up on the restored data. The engineer deletes the old disk later.
-- **Server lost, disk intact:** Terraform makes a new server and attaches the existing disk.
+- **Update:** take a snapshot by hand, then run `update.sh <commit>` in a session. It checks out the commit, writes it
+  to `release`, starts the stack with `--force-recreate --wait` and renews the watch. The snapshot is deleted by hand
+  once the update has proved itself; the 30-day rule does not cover it.
+- **Replace the server:** Terraform stops the old server, detaches the disk, and makes a new server with it. The new one
+  starts the version in `release`.
+- **Restore, also after a failed update:** the old data disk is taken out of Terraform's state and loses its backup
+  label, but is not deleted. Then one `apply` with `data_snapshot_id` makes a new disk from the snapshot and a new
+  server. The old server, with its newer containers, never sees the restored disk, and the new one starts the version
+  in the snapshot's `release`. It works the same when the old server cannot be reached. The engineer deletes the old
+  disk later.
+
+A replacement takes some minutes, because the images (about 2 GB) are downloaded again.
 
 ### 5.6 Watch
 
@@ -152,23 +166,28 @@ the server is created as `server/stack/README.md` says.
 
 | Value | Alarm |
 | --- | --- |
-| Services that are not running or unhealthy | Above 0 for 15 minutes, or no value at all (the server is gone) |
+| Problems: services not running or unhealthy, plus readings below that failed | Above 0 for 15 minutes, or no value at all (the server is gone) |
 | Fullest disk, in percent | Above 80 |
-| Days left on the certificate, read over https at the public name | Below 14, or no value for a day; exists only when `public` is true |
-| Age of the newest finished snapshot, in hours | Above 30 |
+| Days left on the certificate, read over https at the public name; 0 when it cannot be read | Below 14; the alarm exists only when `public` is true |
+| Hours since the newest finished snapshot of the attached data disk; the disk's own age when it has none | Above 30 |
 
-A changed state sends one e-mail, also when it is good again. Four values and four alarms stay within CloudWatch's free
-allowance (10 each). The watch does not repair anything.
+Only the first alarm treats a missing value as bad, so a lost server sends one e-mail, not four. An alarm also sends one
+when all is good again. Four values and four alarms fit into CloudWatch's free allowance (10 each per account); if the
+account already uses it, they cost under $2 a month. The watch does not repair anything.
 
 ### 5.7 Order of the first start
 
-1. By hand: the state bucket (private, versioned, encrypted), the two private input files.
-2. `terraform apply` with `public = false`. The engineer clicks the two confirmation links (SES and SNS).
-3. The engineer adds the `NS` entry in the other account.
-4. In a session: the stack is healthy; a made-up account is created.
-5. Restore rehearsal: snapshot, a change after the snapshot, restore (§5.5). The account is there and the later change
-   is not. The made-up account is then removed.
-6. `public = true`: Caddy gets the certificate. The real account is created.
+1. By hand: the state bucket (private, versioned, encrypted) and the two private input files.
+2. `apply` with `public = false`. The engineer clicks the two confirmation links (SES and SNS) and adds the `NS` entry
+   in the other account.
+3. In a session: the stack is healthy; a made-up account is created.
+4. Restore rehearsal: a snapshot, a second made-up account, a restore. The first account is there, the second is not.
+   Then the checks of §8 that need no open port.
+5. The next day: the policy's own nightly snapshot is there. The cost label, which AWS shows only by then, is switched
+   on; until then the budget counts nothing.
+6. `public = true`, then Caddy is restarted, because its earlier attempts to get a certificate have failed and it would
+   wait longer and longer. Then the checks of §8 from outside.
+7. The made-up accounts are removed and the real one is created.
 
 The engineer says yes to each `apply` after seeing its plan.
 
@@ -176,10 +195,11 @@ The engineer says yes to each `apply` after seeing its plan.
 
 | Case | Behaviour |
 | --- | --- |
-| Setup fails | The watch never reports, so the first alarm fires; the log is in the session (`cloud-init`) |
+| Setup fails | No values arrive, so the first alarm fires. The log is `cloud-init`'s, read in a session; `setup.sh` is run again |
 | Snapshot taken while the database writes | It holds the state of one moment, as after a power cut; InnoDB repairs this at start. All data is on one disk, so the volumes match each other |
 | Data disk missing at boot | Docker does not start; alarm; the session still works |
 | A nightly snapshot fails | Alarm after 30 hours |
+| An update fails | Restore of the snapshot taken before it |
 | SES refuses a mail | As in `own-server-stack` §5.7 |
 | The server's hardware fails | AWS moves it to other hardware by itself; alarm meanwhile |
 
@@ -189,7 +209,9 @@ Diagrams (sources: the `.puml` files beside them):
 
 ![AWS resources](../diagrams/own-server-aws/containers.svg)
 
-![Restore](../diagrams/own-server-aws/restore.svg)
+![A new server](../diagrams/own-server-aws/new-server.svg)
+
+![Update and the way back](../diagrams/own-server-aws/update-and-restore.svg)
 
 ## 6. Architecture
 
@@ -210,7 +232,8 @@ Nothing in `apps/` or `packages/` changes.
     standard key.
   - In Terraform's state and Parameter Store: the SES key, which can only send mail from the domain. The state bucket is
     private and encrypted.
-  - In ignored files on the engineer's computer: domain, owner's address, bucket name.
+  - On the engineer's computer: the AWS sign-in, which controls everything, and in ignored files the domain, the owner's
+    address and the bucket's name.
 - **Deleting:** someone with the account's rights can delete server, disk and snapshots together. No copy exists
   elsewhere (non-goal).
 - **PSP:** its data table is still empty. From this feature on, real account data, home history and access tokens are
@@ -220,11 +243,18 @@ Nothing in `apps/` or `packages/` changes.
 
 | Check | Where | Proves |
 | --- | --- | --- |
-| `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, `prevent_destroy`'s disk apart from the server, 30 days, the role's rights, labels | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
+| `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
-| `setup.sh`: the decision to create a file system, on image files: blank, labelled, foreign and damaged | the same | G3 |
+| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` | the same | G3, G5 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
-| Restore rehearsal, replacing the server while keeping the disk, a stopped service raises the alarm and the mail, a password reset mail arrives, open ports seen from outside | On AWS, by hand with a checklist, before use | G2, G3, G5, G6, G7 |
+| Restore rehearsal; replacing the server while keeping the disk; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
+| A nightly snapshot made by the policy | On AWS, before opening | G4 |
+| A stopped service raises the alarm and the mail, and the end of it too; the other three values arrive and are right | On AWS, before opening | G6 |
+| A password reset mail arrives | On AWS | G7 |
+| Open ports seen from outside; the certificate; three wrong passwords from outside are recorded under the caller's own IPv4 address and lock only that one | On AWS, right after opening, before the real account | G2, `own-server-stack` §12 |
+
+Not tried on AWS: a full disk, an expiring certificate, a missed snapshot and the $30 limit. Their alarms are checked
+only in the Terraform tests, and that the budget shows a cost is looked at some days later.
 
 The results on AWS are recorded in `docs/sdd/evidence/own-server-aws/` without names or addresses.
 
@@ -236,11 +266,13 @@ The results on AWS are recorded in `docs/sdd/evidence/own-server-aws/` without n
 
 ## 10. Behaviour changes and consequences
 
-- CI: a push that changes the server's files now runs the server test twice, on x86_64 and on arm64, and the Terraform
-  checks. The runs are parallel, so the wait stays about the same; there are more results to look at.
+- CI: a push that starts `server.yml` (server files, the workflow or the `justfile`) now runs the server test twice, on
+  x86_64 and on arm64, and the Terraform checks. The runs are parallel, so the wait stays about the same; there are more
+  results to look at.
 - Development machine: `just server-aws-check` needs Terraform and Python 3. No existing recipe changes.
-- Once it runs: a restart of a few minutes at 03:30 UTC when a security update needs one. Devices and apps reconnect by
-  themselves; a schedule due in those minutes may be missed.
+- Once it runs: a restart of a few minutes at 03:30 UTC when a security update needs one, and a shorter one when Docker
+  itself is updated, at the time of the update. Devices and apps reconnect by themselves; a schedule due in those
+  minutes may be missed.
 
 The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 
@@ -248,14 +280,15 @@ The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Table and Dependency order | `own-server-backup` as a package of its own, "proved locally"; `own-server-aws` on "Lightsail", after `own-server-backup` | contradiction | Five packages: the backup is part of `own-server-aws`, as daily EC2 snapshots kept 30 days, and its restore is proved on AWS before the ports open; the host is EC2 |
+| docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Opening paragraph, table and Dependency order | "M8 splits into six features"; "Proposed on that basis: Lightsail"; `own-server-backup` as a package of its own, "proved locally", before `own-server-aws` | contradiction | Five packages: the backup is part of `own-server-aws`, as daily EC2 snapshots kept 30 days, and its restore is proved on AWS before the ports open; the host is EC2 |
 | docs/sdd/design/own-server-stack.md | 2 Goals and non-goals | "backup and restore (`own-server-backup`)" | stale | Backup and restore are part of `own-server-aws` |
 | docs/sdd/design/own-server-stack.md | 5.2 Services | "Named volumes let `own-server-backup` find them by name." | stale | The snapshots hold all volumes of the data disk; nothing looks them up by name |
-| docs/sdd/design/own-server-stack.md | 5.6 Commands and CI | "`.github/workflows/server.yml` runs both on a push" | stale | The workflow also runs the test on arm64 and `just server-aws-check` |
+| docs/sdd/design/own-server-stack.md | 10 Behaviour changes and consequences | "Pull requests with such changes have two results to wait for." | stale | They have more: the arm64 run and the Terraform checks are added |
+| docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Decision | "The domain and all secrets stay outside the repository, in `server/stack/.env`." | stale | They stay outside the repository. On AWS the file is on the data disk and linked there; the SES key is also in Terraform's state and Parameter Store, the domain also in the ignored input files (ADR, not annotated) |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Consequences | "The later M8 packages (backup, AWS, virtual devices, live updates)" | stale | Backup is part of the AWS package (ADR, not annotated) |
 
-`docs/roadmap.md`, `CLAUDE.md`, `server/stack/README.md` (Upgrades), `docs/development-setup.md` and
-`docs/sdd/pipeline-review.md` are living documents; this feature updates them.
+`docs/roadmap.md`, `CLAUDE.md`, `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
+and `docs/sdd/pipeline-review.md` are living documents; this feature updates them.
 
 ## 12. Assumptions
 
@@ -263,4 +296,6 @@ The app, the fake cloud, the web proxy and `server/stack/` behave as before.
 - Ubuntu's arm64 image for AWS carries the Session Manager agent, as its documentation says for 24.04 in general.
 - Docker accepts `/var/lib/docker/volumes` as a mount of its own. The rehearsal proves it.
 - The free hours of `t4g.small` apply to this account. If not, the cost is about $20 a month.
+- How Terraform and AWS treat a replaced server, a detached disk and labels is taken from their documentation and
+  experience; the rehearsal shows it before real data is there.
 - Prices are those of the research of 2026-12-24, with 20 GB of stored snapshots.

@@ -1,0 +1,24 @@
+@startuml
+actor "Engineer" as eng
+participant "Terraform" as tf
+participant "Old server" as srv
+database "Old data disk" as old
+participant "Snapshot" as snap
+database "New data disk" as new
+participant "New server" as nsrv
+== Update ==
+eng -> snap : take one of the data disk
+eng -> srv : update.sh <commit>
+srv -> old : write release
+srv -> srv : start the new version, database migrates
+== Way back, if it failed ==
+eng -> tf : forget the old disk (it is kept)
+eng -> tf : apply with data_snapshot_id
+tf -> srv : remove
+tf -> new : create from the snapshot
+tf -> nsrv : create
+tf -> new : attach to the new server
+nsrv -> new : read release: the older commit
+nsrv -> nsrv : start the older version
+eng -> old : delete later
+@enduml
