@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars, which git ignores.
+domain       = "supla.example.org"
+owner_email  = "owner@example.org"
+first_commit = "0000000000000000000000000000000000000000" # a pushed commit
+
+public            = false # true opens TCP 80, 443 and 2016
+running           = true  # false: no server
+spot              = false
+cost_label        = false
+data_snapshot_id  = null # a snapshot id, only for a new data disk
+region            = "eu-north-1"
+availability_zone = "eu-north-1a"

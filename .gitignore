@@ -23,3 +23,12 @@ coverage/
 
 # Server stack settings (secrets)
 server/stack/.env
+
+# Server on AWS: the real inputs, state and saved plans
+server/aws/**/*.tfvars
+server/aws/**/backend.hcl
+server/aws/**/*.tfstate
+server/aws/**/*.tfstate.*
+server/aws/**/*.tfplan
+server/aws/**/tfplan
+server/aws/**/.terraform*/

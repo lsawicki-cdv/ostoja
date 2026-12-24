@@ -37,6 +37,20 @@ server-check:
 server-test:
     server/stack/test/run.sh
 
+# Check the AWS configuration without an AWS account: format, validate, plan-only tests and the source.
+server-aws-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for v in $(compgen -e); do case $v in AWS_*|TF_VAR_*) unset "$v" ;; esac; done
+    # Its own data directory: a real setup's .terraform/ is never touched.
+    export TF_DATA_DIR=.terraform-check
+    cd server/aws
+    terraform fmt -check -recursive
+    terraform init -backend=false -lockfile=readonly -input=false
+    terraform validate
+    terraform test
+    tests/source.sh
+
 # Fail when a workflow action is not pinned to a 40-character commit SHA.
 lint-ci:
     #!/usr/bin/env bash

@@ -13,6 +13,16 @@ Reads: docs/sdd/plan/own-server-aws.md
           `just server-test` were also run once with Compose 2.40.3 on the development computer.
   - Why: Ubuntu 24.04, which the server gets, has Compose 2.40.3, so the stack would not start without a sender.
   - Files: `server/stack/compose.yml`, `server/stack/test/config.sh`, `server/stack/.env.example`, `server/stack/README.md`
+- T2
+  - Planned: "`source.sh`: no 12-digit number, no e-mail or domain outside the allowed examples and AWS's own, no public
+          IPv4 address".
+  - Done: it also allows `registry.terraform.io`, looks for domains only under a list of common endings, and checks that
+          `*.tf` declares incoming rules only once, as `aws_vpc_security_group_ingress_rule.public`.
+  - Why: the lock file names the registry; a pattern for every ending would match Terraform references; `terraform test`
+          sees only the rules it names, so another rule resource would pass it.
+          The commit hook reads only the first line of the task's `Files:` entry, so the task's other files are listed
+          here.
+  - Files: `server/aws/.terraform.lock.hcl`, `server/aws/terraform.tfvars.example`, `server/aws/backend.hcl.example`, `server/aws/tests/network.tftest.hcl`, `server/aws/tests/source.sh`, `.gitignore`, `justfile`, `.github/workflows/server.yml`
 
 ## Findings
 

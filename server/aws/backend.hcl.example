@@ -1,0 +1,4 @@
+# Copy to backend.hcl, which git ignores: terraform init -backend-config=backend.hcl
+bucket = "example-bucket"
+key    = "ostoja/terraform.tfstate"
+region = "eu-north-1"
