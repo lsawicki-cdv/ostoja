@@ -110,6 +110,8 @@ in_block() {
         { echo "$1: $2 lacks: $3" >&2; failed=1; }
 }
 in_block server/aws/state/main.tf '"aws_s3_bucket" "state"' 'prevent_destroy *= *true'
+in_block server/aws/data.tf '"aws_ebs_volume" "data"' 'prevent_destroy *= *true'
+in_block server/aws/data.tf '"aws_ebs_volume" "data"' 'ignore_changes *= *\[snapshot_id\]'
 
 for f in terraform.tfvars backend.hcl terraform.tfstate terraform.tfstate.backup server.tfplan tfplan \
     terraform.tfvars.json prod.auto.tfvars.json prod.tfvars.json terraform.tfvars.bak 'terraform.tfvars~' \
