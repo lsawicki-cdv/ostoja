@@ -92,13 +92,14 @@ All under `server/stack/`:
 | Service | Image | Published | Notes |
 | --- | --- | --- | --- |
 | `caddy` | `caddy` 2, pinned | 80/tcp, 443/tcp | Certificates in a volume; no HTTP/3, so no UDP port; admin API stays inside the container |
-| `supla-cloud` | `supla/supla-cloud:26.11.02` | none | `SUPLA_HOST_ADDRESS`, `SUPLA_ACCOUNTS_REGISTRATION_ENABLED=false`, mail settings; `SUPLA_PROTOCOL` and `SUPLA_URL` stay unset, so every address Supla builds is `https://<domain>` |
+| `supla-cloud` | `supla/supla-cloud:26.11.02` | none | `SUPLA_HOST_ADDRESS`, `DATABASE_VERSION=mariadb-11.8.10` (fixed in `compose.yml`, changed together with the database image), `SUPLA_ACCOUNTS_REGISTRATION_ENABLED=false`, mail settings; `SUPLA_PROTOCOL` and `SUPLA_URL` stay unset, so every address Supla builds is `https://<domain>` |
 | `supla-db` | `mariadb:11.8.10` | none | Root password random, in `.env`, given to this container only, and root may sign in from inside it only; the `supla` user has its own |
 | `supla-server` | `supla/supla-server:26.11.01` | 2016/tcp | 2015 stays inside; `SUPLA_HOST_ADDRESS` as for the cloud |
 
 - Networks: `web` holds only `caddy` and `supla-cloud`; `data` holds the cloud, the database and the server. The subnet
-  of `web` is the setting `WEB_SUBNET`, by default `172.30.40.0/24`. Compose and Apache both read it, so it is written
-  once. If the range is taken, Docker refuses to start and names the overlap; the operator sets another one.
+  of `web` is the setting `WEB_SUBNET`, by default `10.231.40.0/24`, outside the ranges Docker picks from by
+  itself. Compose and Apache both read it, so it is written once. If the range is taken, Docker refuses to start and
+  names the overlap; the operator sets another one.
 - Each service gets only the variables it uses. The mail password goes to the cloud only, the database password to the
   database, the cloud and the server.
 - Data in named volumes: database, cloud files, cloud logs, website certificate files, the 2016 certificate, the shared
@@ -131,8 +132,9 @@ The domain gets an IPv4 record only. With IPv6 the sign-in lock would not count 
   only when it starts the containers; after a reboot Docker starts them in any order.
 - For that case `supervisord-server.conf` replaces the image's file: the same two programs, `autorestart`, and enough
   retries to last about half an hour instead of a few seconds.
-- Health checks: the database with the image's own script, the cloud with a request to its website, the server with a
-  check, in plain `bash`, that both programs run and port 2016 accepts a connection.
+- Health checks: the database with the image's own script, the cloud with a request to its website
+  that carries `X-Forwarded-Proto: https` and must get 200 (without the header Supla may answer with a redirect), the
+  server with a check, in plain `bash`, that both programs run and port 2016 accepts a connection.
 - All services restart unless stopped. A container that Docker reports as unhealthy is not restarted by Docker;
   watching it belongs to `own-server-aws`.
 
@@ -168,8 +170,11 @@ accepted on the account's e-mail address alone.
 
 ADRs: [ADR-0025](../../adr/0025-own-supla-server-from-official-images-behind-caddy.md) (proposed).
 
-Diagrams: [containers](../diagrams/own-server-stack/containers.svg),
-[sign-in through Caddy](../diagrams/own-server-stack/sign-in.svg). Sources: the `.puml` files beside them.
+Diagrams (sources: the `.puml` files beside them):
+
+![Containers](../diagrams/own-server-stack/containers.svg)
+
+![Sign-in through Caddy](../diagrams/own-server-stack/sign-in.svg)
 
 ## 6. Architecture
 
@@ -183,7 +188,7 @@ ports. Nothing in `apps/` or `packages/` changes, and nothing there depends on `
 - **Trust boundaries:** internet to Caddy; Caddy to the cloud over `web`, clear text inside one host; the `web` subnet
   as the only source of a visitor address; cloud to server over the socket, where control of the cloud means control of
   the server.
-- **Secrets:** `.env` holds the database password, the application secret and the mail password. The volumes hold the
+- **Secrets:** `.env` holds both database passwords, the application secret and the mail password. The volumes hold the
   private keys and all account data. None is committed; gitleaks runs on every commit.
 - **Known gaps of the software that this package does not close:**
   - Password checks on 2016 have no lock (research K5), and the website's lock counts per address, so guesses from many
@@ -191,7 +196,8 @@ ports. Nothing in `apps/` or `packages/` changes, and nothing there depends on `
   - While a registration window is open, an unknown device or app is accepted on the account's e-mail alone. Defence:
     close both windows after connecting (§5.5).
   - Supla's request limits only write to the log. They stay that way: blocking would hold the
-    whole account to 1000 requests an hour, which Ostoja's refresh every 10 s on a few phones and tabs could reach.
+    whole account to 1000 requests an hour, which Ostoja's refresh every 10 s on a few phones and tabs could reach. A
+    higher blocking limit is possible, but is not worth its upkeep for one household.
   - The device server accepts old TLS versions, and its 2016 certificate is self-made for a year and not renewed.
 - **Outgoing:** certificate authority, SMTP service, and Supla: an unregistered server asks `autodiscover.supla.org`
   for push tokens every minute, and the cloud asks it for lists. Supla sees the server's address, no account data.
@@ -239,8 +245,8 @@ The app, the fake cloud, the web proxy and the live suite behave as before.
 
 | Artifact | Section | Statement | Kind | What holds now |
 | --- | --- | --- | --- | --- |
-| docs/sdd/design/mobile-app-foundation.md | 5.1 | The repository tree: no `server/`; "`ci.yml` (push), `ux.yml` (manual)"; the `justfile` recipes | stale | The tree also has `server/stack/`; `server.yml` runs on pushes that change the server's files or the `justfile`; the `justfile` also has `server-check` and `server-test` |
-| docs/adr/0001-monorepo-layout-with-root-justfile.md | Decision | "Top-level directories by kind: `apps/`, `packages/`, `cloud/`, `devices/`" | stale | `server/` also exists, for the configuration of the own Supla server (ADR, not annotated) |
+| docs/sdd/design/mobile-app-foundation.md | 5.1 Repository layout | "ci.yml (push), ux.yml (manual)"; "check, ux, live, record-fixtures, setup-hooks"; the tree has no `server/` | stale | The tree also has `server/stack/`; `server.yml` runs on pushes that change the server's files or the `justfile`; the `justfile` also has `server-check` and `server-test` |
+| docs/adr/0001-monorepo-layout-with-root-justfile.md | Decision | "Top-level directories by kind: `apps/` (Flutter apps; `apps/mobile` first), `packages/` (shared Dart packages), `cloud/` (Rust cloud, from M9), `devices/` (Rust devices, from M11)." | stale | `server/` also exists, for the configuration of the own Supla server (ADR, not annotated) |
 
 `docs/roadmap.md` (M8 row, "Official `supla-docker`"), `CLAUDE.md` (commands) and `docs/sdd/pipeline-review.md` (CI
 workflows) are living documents; this feature updates them.
