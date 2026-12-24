@@ -203,8 +203,8 @@ ports. Nothing in `apps/` or `packages/` changes, and nothing there depends on `
 `just server-test` uses its own project name, volumes and generated secrets, and a `.localhost` name. It publishes no
 port at all: its networks have no internet access, and small client containers on an extra test network call Caddy, each
 from its own address and with the name mapped to Caddy, since `.localhost` names otherwise mean the client itself. The
-test sets its own `WEB_SUBNET`. A local mail catcher (Mailpit, pinned) stands in for the mail service. Everything is removed on
-exit, also after a failure. The checks:
+test sets its own `WEB_SUBNET`. A local mail catcher (Mailpit, pinned) stands in for the mail service. Everything is
+removed on exit, also after a failure. The checks:
 
 | Check | Proves |
 | --- | --- |
