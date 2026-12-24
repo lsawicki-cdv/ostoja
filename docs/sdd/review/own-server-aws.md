@@ -31,7 +31,13 @@ Reads: docs/sdd/plan/own-server-aws.md
 
 ## Findings
 
-none
+- T2 code review 1 · Important 1 — common names of input files and saved plans are not ignored, and a binary plan passes the source check (.gitignore:28) — fixed in T2
+- T2 code review 1 · Minor 1 — domains are found only under a list of common endings (server/aws/tests/source.sh:24) — fixed in T2
+- T2 code review 1 · Minor 2 — a change to `.gitignore` alone does not start the workflow (.github/workflows/server.yml:4) — fixed in T2, see code review 2 · Important 1
+- T2 code review 2 · Important 1 — design change: `.gitignore` starts the workflow, which design §10 does not list (.github/workflows/server.yml:8) — design change pending
+- T2 code review 2 · Minor 1 — block comments and heredocs in Terraform code are not matched with any ending, and the departure says more (server/aws/tests/source.sh:47) — to fix in T2
+- T2 code review 2 · Minor 2 — nothing fails when the any-ending match stops matching (server/aws/tests/source.sh:47) — to fix in T2
+- T2 code review 2 · Minor 3 — the check always fails when `owner_email` is the commit author's address, which `CLAUDE.md` names (server/aws/tests/source.sh:53) — to fix in T2
 
 ## Summary
 
