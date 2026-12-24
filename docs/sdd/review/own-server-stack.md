@@ -82,6 +82,11 @@ Reads: docs/sdd/plan/own-server-stack.md
 - T6 code review 1 · Important 2 — the recipe comment gives an outdated run time (justfile:36) — fixed in T6
 - T6 code review 1 · Minor 1 — nothing asserts that the server failed while the table was renamed (server/stack/test/checks/40-start-order.sh:31) — fixed in T6
 - T7 code review 1 · Minor 1 — a tag push also starts the workflow, because GitHub does not apply path filters to tags (.github/workflows/server.yml:3) — noted, not fixed: the repository has no tags, and an extra test run does no harm
+- T8 code review 1 · Important 1 — the upgrade check's `grep -r` skips the symlinks of Apache's enabled files (server/stack/README.md:108) — fixed in T8
+- T8 code review 1 · Important 2 — the upgrade steps do not say that a migration cannot be undone and needs a backup first (server/stack/README.md:83) — fixed in T8
+- T8 code review 1 · Minor 1 — nothing says to stay on the MariaDB 11.8 series (server/stack/README.md:86) — fixed in T8
+- T8 code review 1 · Minor 2 — the update step does not reload a changed mounted file (server/stack/README.md:113) — fixed in T8
+- T8 code review 1 · Minor 3 — the prerequisites miss the buildx plugin (server/stack/README.md:8) — fixed in T8
 
 ## Summary
 

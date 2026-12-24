@@ -6,7 +6,7 @@ An own Supla server: Supla's official images with our own compose configuration
 **It is not yet for a public address.** The host, its firewall and its watch come with `own-server-aws`.
 
 Run the commands below in `server/stack/`, unless a step says otherwise. They need Docker with the compose plugin
-2.24 or newer, and `openssl`.
+2.24 or newer, and `openssl`; [upgrades](#upgrades) also need the buildx plugin.
 
 ## What runs
 
@@ -87,9 +87,14 @@ The versions are pinned, so security fixes arrive only when you upgrade. Watch t
 and [MariaDB](https://mariadb.org/mariadb/all-releases/), and read what changed in `supla-docker`: nothing takes it over
 by itself.
 
+**An upgrade cannot be undone without a backup.** Supla migrates its database by itself, only forwards, and the test
+below starts from an empty one. Do not upgrade a server whose data matters until `own-server-backup` gives a tested
+backup and restore.
+
 1. Change the images in `compose.yml`:
    - `supla-cloud` and `supla-server` together, as the pair one `supla-docker` release names;
-   - the database image together with `DATABASE_VERSION`;
+   - the database image together with `DATABASE_VERSION`. Stay on MariaDB's 11.8 long-term series: 12.3.3 fails a
+     fresh install, and a change of series needs more than new image versions;
    - a new digest for every new version (`docker buildx imagetools inspect <name:version>`);
    - the cloud image also in `test/compose.test.yml`.
 2. Compare what our files replace or extend. A difference in the first command's output is a change to carry over to
@@ -105,12 +110,14 @@ by itself.
    `mod_remoteip` or the `X-Forwarded-` headers (today only two comment lines match):
 
    ```bash
-   docker run --rm --entrypoint grep <new cloud image> -rniE 'remoteip|x-forwarded' \
+   docker run --rm --entrypoint grep <new cloud image> -RniE 'remoteip|x-forwarded' \
        /etc/apache2/apache2.conf /etc/apache2/conf-enabled /etc/apache2/mods-enabled /etc/apache2/sites-enabled
    ```
 
 3. Run `just server-test`. It starts from an empty database, so it does not show how existing data migrates.
-4. Only then update the server: bring the new files there and run `docker compose up -d --wait`.
+4. Only then update the server: bring the new files there and run `docker compose up -d --wait --force-recreate`.
+   Without `--force-recreate`, a container stays as it is when only the content of a mounted file, such as `Caddyfile`,
+   has changed.
 
 ## Testing
 

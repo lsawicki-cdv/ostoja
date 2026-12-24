@@ -188,7 +188,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
   - Done when: `just lint-ci` passes, `server.yml` and `ci.yml` are green on the branch, and the push that records this
     task, which changes only documents, starts `ci.yml` alone.
 
-- [ ] **T8: Documents**
+- [x] **T8: Documents**
   - Traces: design §5.1 Files (`README.md`); §5.5 Settings and first start; §5.7 Errors; §7 Security-relevant surface;
     §10 Behaviour changes and consequences; §11 Effect on existing specs (living documents); threats S8, S9, S11, S13
   - Files: `server/stack/README.md`, `README.md`, `docs/development-setup.md`, `docs/roadmap.md`, `CLAUDE.md`,
