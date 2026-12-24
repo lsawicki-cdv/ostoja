@@ -111,7 +111,7 @@ T11. gitleaks runs on every commit.
   - Steps: write the tests; write the disk, the lifecycle policy and its role.
   - Done when: the check passes.
 
-- [ ] **T5: Mail and the printed DNS entries**
+- [x] **T5: Mail and the printed DNS entries**
   - Traces: design §5.2 Resources (Mail, DNS); G1, G7, G8; threats W3, W10
   - Files: `server/aws/mail.tf`, `server/aws/outputs.tf`, `server/aws/tests/mail.tftest.hcl`
   - Test first: the domain and the owner's address are identities; the user may only send, only from addresses of the

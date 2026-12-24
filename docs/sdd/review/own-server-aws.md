@@ -61,6 +61,8 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T3 code review 1 · Minor 1 — `prevent_destroy = true` inside a block comment would still count (server/aws/tests/source.sh:109) — noted, not fixed: unlikely, and a review would see it
 - T4 code review 1 · Minor 1 — after a restore the policy no longer deletes the old disk's snapshots, because the label that selects the disk is removed (design §5.5; server/aws/data.tf:9) — carried to T11: the restore steps in `server/aws/README.md` say to delete them by hand
 - T4 code review 1 · Minor 2 — no task shows that snapshots are deleted after 30 days, and the role lacks `ec2:DescribeAvailabilityZones`, which AWS's own policy has for Local Zones (server/aws/data.tf:40) — carried to T14 and T15: T14 shows that the policy works, T15 adds the look after day 31
+- T5 code review 1 · Important 1 — wrong mail DNS entries are printed without an error in 17 regions that have their own DKIM domain (server/aws/outputs.tf:9) — fixed in T5; T11's README also says to compare the entries with SES's own page
+- T5 code review 1 · Important 2 — the comment on the DKIM block is wrong: only the plan tests need the block (server/aws/mail.tf:5) — fixed in T5
 
 ## Summary
 
