@@ -1,6 +1,8 @@
 # Threats — own-server-stack
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
+Risk-accepted-by: Łukasz Sawicki · 2026-12-24
 Reads: docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
 docs/sdd/psp.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md
 
