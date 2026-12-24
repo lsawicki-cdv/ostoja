@@ -54,7 +54,7 @@ T11. gitleaks runs on every commit.
 
 ## Tasks
 
-- [ ] **T1: Server test on arm64**
+- [x] **T1: Server test on arm64**
   - Traces: design §8 Testing approach (`just server-test` on arm64); §10 Behaviour changes and consequences (CI); §12
     Assumptions (images on arm64)
   - Files: `.github/workflows/server.yml`
