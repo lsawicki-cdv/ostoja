@@ -70,6 +70,13 @@ Reads: docs/sdd/plan/own-server-aws.md
           template would otherwise be searched only for common endings, and its file name was taken for a domain. The
           commit hook reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
   - Files: `server/aws/tests/server.tftest.hcl`, `server/aws/tests/role.tftest.hcl`, `server/aws/tests/source.sh`
+- T9
+  - Planned: "Files: `server/aws/host/watch.py`, `server/aws/host/test_watch.py`, `server/aws/host/ostoja-watch.service`,".
+  - Done: the task's other listed files are changed as planned: the timer, `warnings.tf` and its test. `justfile` needed
+          no change.
+  - Why: the commit hook reads only the first line of the task's `Files:` entry, so the other files are listed here.
+          `server-aws-check` already runs every host test and Terraform test.
+  - Files: `server/aws/host/ostoja-watch.timer`, `server/aws/warnings.tf`, `server/aws/tests/warnings.tftest.hcl`
 
 ## Findings
 

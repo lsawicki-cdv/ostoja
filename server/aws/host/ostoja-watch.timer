@@ -1,0 +1,10 @@
+[Unit]
+Description=Report this server's state every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+# One value in each of the alarms' periods.
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
