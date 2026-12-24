@@ -1,6 +1,7 @@
 # Design — own-server-aws
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
@@ -223,7 +224,7 @@ The engineer says yes to each `apply` after seeing its plan.
 | The server's hardware fails | AWS moves it to other hardware by itself; alarm meanwhile |
 | With `spot`: AWS takes the server back | It stops, as in a normal shutdown, and starts again when AWS has capacity, after minutes or much longer. Alarm meanwhile. If it takes too long, `spot = false` with `-replace` makes a regular server on the same disk |
 
-ADRs: [ADR-0026](../../adr/0026-own-server-on-ec2-with-snapshot-backup-in-terraform.md) (proposed).
+ADRs: [ADR-0026](../../adr/0026-own-server-on-ec2-with-snapshot-backup-in-terraform.md) (accepted).
 
 Diagrams (sources: the `.puml` files beside them):
 

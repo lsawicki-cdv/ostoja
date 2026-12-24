@@ -39,6 +39,9 @@ Non-goals:
 - Registration with Supla, an MQTT broker, TimescaleDB.
 - Choosing the mail service; the engineer picks it with the host.
 
+> Superseded by own-server-aws design §11 · 2026-12-24: backup and restore are part of `own-server-aws`; there is no
+> package `own-server-backup`.
+
 ## 3. Constraints
 
 - The stack is cloud 26.11.02, server 26.11.01 and MariaDB. The two Supla versions change only together: the server
@@ -106,6 +109,9 @@ All under `server/stack/`:
 - Data in named volumes: database, cloud files, cloud logs, website certificate files, the 2016 certificate, the shared
   socket. Named volumes let `own-server-backup` find them by name.
 - Container logs: 10 MB, three files each.
+
+> Superseded by own-server-aws design §11 · 2026-12-24: the snapshots hold all volumes of the data disk; nothing looks
+> them up by name.
 
 ### 5.3 Website and visitor addresses
 
@@ -239,6 +245,9 @@ None that block this package. Which mail service to use is decided in `own-serve
   change.
 - Development machine: `just server-check` and `just server-test` need Docker with the compose plugin, which no recipe
   needed so far. `just check`, `just ci` and the other recipes do not use it. The setup guide gets a section on it.
+
+> Superseded by own-server-aws design §11 · 2026-12-24: such pull requests have more than two results to wait for; the
+> server test on arm64 and the Terraform checks are added.
 
 The app, the fake cloud, the web proxy and the live suite behave as before.
 

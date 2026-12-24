@@ -34,5 +34,9 @@ Dependency order:
   that the virtual devices meet.
 - own-server-live-suite: after own-server-live-updates (shared trust setting).
 
+> Superseded by own-server-aws design §11 · 2026-12-24: five packages, not six. The backup is part of `own-server-aws`,
+> as daily EC2 snapshots kept 30 days, and its restore is proved on AWS before the ports open. The host is EC2, not
+> Lightsail, and `own-server-aws` follows `own-server-stack` directly.
+
 Not in this breakdown: the web build against the own server, registration with Supla (push, voice assistants), moving
 real devices and the AURATON Box, and the Rust cloud (M9).
