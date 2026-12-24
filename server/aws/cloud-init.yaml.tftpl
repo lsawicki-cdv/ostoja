@@ -1,0 +1,22 @@
+#cloud-config
+# A JSON string is a YAML string, so a file's text needs no indenting.
+write_files:
+  - path: /usr/local/lib/ostoja/setup.sh
+    permissions: "0755"
+    content: ${jsonencode(setup)}
+  - path: /usr/local/lib/ostoja/claim.py
+    permissions: "0644"
+    content: ${jsonencode(claim)}
+  - path: /etc/systemd/system/ostoja-setup.service
+    permissions: "0644"
+    content: ${jsonencode(service)}
+  - path: /etc/ostoja/server.env
+    permissions: "0644"
+    content: |
+%{ for key in ["REGION", "DATA_VOLUME_ID", "ADDRESS_ID", "MAIL_PARAMETER", "DOMAIN", "FIRST_COMMIT"] ~}
+      ${key}=${settings[key]}
+%{ endfor ~}
+runcmd:
+  # Not waiting: the service repeats until it succeeds.
+  - [systemctl, enable, ostoja-setup.service]
+  - [systemctl, start, --no-block, ostoja-setup.service]

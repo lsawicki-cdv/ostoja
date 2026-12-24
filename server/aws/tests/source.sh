@@ -34,12 +34,12 @@ report "domain" "\\b([a-z0-9-]+\\.)+($endings)\\b" "$names"
 # Any ending, where there are no references: texts, and the strings, comments and heredocs of Terraform code.
 any='\b([a-z0-9-]+\.)+[a-z]{2,}\b'
 # File names and instance types.
-not_domains='([a-z0-9-]+\.)+(tf|tfvars|tfstate|hcl|sh|py|md|json|yml|example|service|timer|small)'
+not_domains='([a-z0-9-]+\.)+(tf|tfvars|tfstate|tftpl|hcl|sh|py|md|json|yml|env|example|service|timer|small)'
 text=() code=()
 for f in "${files[@]}"; do
     case $f in
     *.tf | *.tftest.hcl) code+=("$f") ;;
-    *.example | *.hcl | *.md) text+=("$f") ;;
+    *.example | *.hcl | *.md | *.tftpl) text+=("$f") ;;
     esac
 done
 # The lines of block comments and heredoc bodies, which a search line by line cannot tell from code.
@@ -117,6 +117,12 @@ rights=$(grep -hE '^resource "aws_(iam_user_policy|iam_policy_attachment|iam_use
     "${files[@]}" || true)
 [ "$rights" = 'resource "aws_iam_user_policy" "mail" {' ] ||
     { printf 'the mail user has one right, "mail":\n%s\n' "$rights" >&2; failed=1; }
+
+# Nor another right of a role: the tests see only the policies they name.
+rights=$(grep -hE '^resource "aws_iam_(role_polic|policy_attachment)|^[[:space:]]*(managed_policy_arns|inline_policy)\b' \
+    "${files[@]}" | sort || true)
+[ "$rights" = $'resource "aws_iam_role_policy" "backup" {\nresource "aws_iam_role_policy" "server" {' ] ||
+    { printf 'each role has one right, its own policy:\n%s\n' "$rights" >&2; failed=1; }
 
 # The DNS entries are added after the apply, so it must not wait for SES to see them.
 ! grep -nE '^resource "aws_ses[a-z0-9_]*verification' "${files[@]}" /dev/null >&2 ||

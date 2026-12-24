@@ -61,6 +61,15 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Why: the source check takes both for private domains. The commit hook reads only the first line of the task's
           `Files:` entry, so the task's other files are listed here. A failed read is repeated because the error may pass.
   - Files: `server/aws/tests/source.sh`, `server/stack/test/checks/60-empty-start.sh`, `justfile`
+- T8
+  - Planned: "Files: `server/aws/role.tf`, `server/aws/server.tf`, `server/aws/cloud-init.yaml.tftpl`,
+          `server/aws/tests/server.tftest.hcl`, `server/aws/tests/role.tftest.hcl`".
+  - Done: `server/aws/tests/source.sh` changed too: it fails on another right of a role than the two policies, on
+          `tftpl` files it looks for domains with any ending, and it takes `*.tftpl` and `*.env` for file names.
+  - Why: `terraform test` sees only the policies it names, so an attached ready-made policy would pass it; the new
+          template would otherwise be searched only for common endings, and its file name was taken for a domain. The
+          commit hook reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
+  - Files: `server/aws/tests/server.tftest.hcl`, `server/aws/tests/role.tftest.hcl`, `server/aws/tests/source.sh`
 
 ## Findings
 
