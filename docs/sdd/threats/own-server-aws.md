@@ -1,6 +1,8 @@
 # Threats — own-server-aws
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
+Risk-accepted-by: Łukasz Sawicki · 2026-12-24
 Reads: docs/sdd/design/own-server-aws.md, docs/sdd/threats/own-server-stack.md, docs/sdd/psp.md,
 docs/adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md,
 docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md
