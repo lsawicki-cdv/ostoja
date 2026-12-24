@@ -100,6 +100,8 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T7 code review 1 · Minor 2 — a server that dies during the first `mkfs` leaves a disk that setup refuses, and a failed read is repeated instead of ending for good (server/aws/host/setup.sh:65) — recorded as a departure; carried to T11: the README says how to wipe the empty disk
 - T7 code review 1 · Minor 3 — the empty start's check shows no output of a failed command (server/stack/test/checks/60-empty-start.sh:5) — fixed in T7
 - T7 code review 2 · Minor 1 — the package repair may remove a package that the script does not name (server/aws/host/setup.sh:44) — noted, not fixed: unlikely, and apt's lines are in the journal
+- T8 code review 1 · Minor 1 — the names of the settings are written both in the map and in the template (server/aws/cloud-init.yaml.tftpl:17) — noted, not fixed: a test compares the file with the exact list
+- T8 code review 1 · Minor 2 — the test that a script reads every setting depends on the scripts' layout (server/aws/tests/server.tftest.hcl) — noted, not fixed: it can only fail too early, never pass wrongly
 
 ## Summary
 

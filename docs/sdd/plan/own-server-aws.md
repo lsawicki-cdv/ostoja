@@ -169,7 +169,7 @@ T11. gitleaks runs on every commit.
   - Done when: `just server-aws-check` and `just server-test` pass, the latter also in CI on arm64 within the workflow's
     time limit, which is raised if needed.
 
-- [ ] **T8: Server role, launch template and group**
+- [x] **T8: Server role, launch template and group**
   - Traces: design §5.2 Resources (Server group, Server, Spot switch, Server role); §5.4 Access; §8 Testing approach
     (first row); G1, G2, G3; threats W2, W7, W14
   - Files: `server/aws/role.tf`, `server/aws/server.tf`, `server/aws/cloud-init.yaml.tftpl`,
