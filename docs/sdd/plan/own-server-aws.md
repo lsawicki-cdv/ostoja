@@ -218,7 +218,7 @@ T11. gitleaks runs on every commit.
   - Steps: write the test, then the script.
   - Done when: the check passes.
 
-- [ ] **T11: Documents**
+- [x] **T11: Documents**
   - Traces: design §5.4 Access; §5.5 Update, restore, replace; §5.7 Order of the first start; §5.8 Errors; §10 Behaviour
     changes and consequences; §11 Effect on existing specs (living documents); §12 Assumptions; threats W3, W10, W11,
     W14, W15, W17, W18

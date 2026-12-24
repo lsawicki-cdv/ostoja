@@ -138,6 +138,18 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T10 code review 1 · Minor 1 — a failed checkout or a failed write of `release` does not say what state is left (server/aws/host/update.sh:64) — fixed in T10
 - T10 code review 1 · Minor 2 — a question from compose would stop the update until its time limit (server/aws/host/update.sh:41) — fixed in T10
 - T10 code review 2 · Minor 1 — no test notices when a failed write of `release` no longer stops the rename (server/aws/host/update.sh:36) — noted, not fixed: the code is right, and the case needs a full disk at that moment
+- T11 code review 1 · Important 1 — following Restore step 6 again selects the live disk's snapshots for deletion (server/aws/README.md:307) — fixed in T11
+- T11 code review 1 · Important 2 — the checks before wiping an empty disk do not stop the wipe (server/aws/README.md:386) — fixed in T11
+- T11 code review 1 · Important 3 — `terraform state rm` leaves a copy of the state with the mail secret, and the README does not say so (server/aws/README.md:266) — fixed in T11
+- T11 code review 1 · Minor 1 — an older disk's snapshots are not listed for a second restore (server/aws/README.md:244) — fixed in T11
+- T11 code review 1 · Minor 2 — a command cannot read the volumes directory as the normal user (server/aws/README.md:347) — fixed in T11
+- T11 code review 1 · Minor 3 — the text reads as if the update took the snapshot by itself (server/stack/README.md:92) — fixed in T11
+- T11 code review 1 · Minor 4 — after a move, removal would delete the `A` entry of the new server (server/aws/README.md:514) — fixed in T11
+- T11 code review 1 · Minor 5 — it is not said which address the real account takes while SES is restricted (server/aws/README.md:207) — fixed in T11
+- T11 code review 1 · Minor 6 — a `cd` fails for a reader who is already there (server/aws/README.md:239) — fixed in T11
+- T11 code review 1 · Minor 7 — repeated and confusing passages (server/aws/README.md:238) — fixed in T11
+- T11 code review 1 · Minor 8 — no command checks the open ports from outside (server/aws/README.md:188) — fixed in T11
+- T11 code review 2 · Minor 1 — the full port scan takes a quarter of an hour and proves less than it seems; a short list serves better (server/aws/README.md:195) — carried to T14 and T15: T14 uses the short list, T15 corrects the README
 
 ## Summary
 
