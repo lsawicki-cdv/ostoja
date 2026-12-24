@@ -1,6 +1,7 @@
 # Work breakdown — M8 self-hosted Supla on AWS
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-24
 Reads: docs/sdd/research/2026-12-24-self-hosted-supla/research.md, docs/sdd/spikes/self-hosted-supla-local-trial.md
 
 M8 splits into six features, each run through the SDD phases on its own. The engineer's choices of 2026-12-24: AWS with

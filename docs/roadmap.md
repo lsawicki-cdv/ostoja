@@ -7,7 +7,7 @@ engineer's choice: app parity first, then the cloud, then Mill, then devices. Ev
 `docs/sdd/research/2026-11-11-mobile-app-foundation/research.md` (K1–K18).
 
 Milestone IDs stay fixed because ADRs and designs cite them; the table lists milestones in the order they are
-planned. M1–M5 are merged to `main`, M7b is in progress, and M8 is in research. Small app requests are tracked as
+planned. M1–M5 are merged to `main`, M7b and M8 are in progress. Small app requests are tracked as
 GitHub issues and listed under Backlog below.
 
 | # | Milestone | Content | Depends on | Status |
@@ -24,7 +24,7 @@ GitHub issues and listed under Backlog below.
 | M6 | Notifications | Notification log and push. Risk: Supla push for third-party apps goes through Supla's own FCM project and Autodiscover tokens; realistic only with M8/M9 | M5, M8 | Planned |
 | M7 | Remaining app parity | Multiple profiles/accounts, PIN/biometric lock, home-screen widgets, NFC tags, Android Auto, add-device wizard (device AP `192.168.4.1`), localisation (PL/EN first), location ordering, iOS build | M2–M5 | Planned |
 | M7b | Web app and cloud management | The same Flutter app (`apps/mobile`) built for the web target too, one codebase (engineer's choice, 2026-12-10). The web build comes close to the Supla Cloud web UI: managing devices, channels, locations, access IDs, client apps, schedules, scenes, groups, reactions, direct links and icons, not only control. Management features that fit a phone go into the mobile build too, so Ostoja does more than the official Supla app (#24; research #27, web build of today's app #28). Open points: wider token scopes (resolved: read scopes in the PAT and a password unlock for writes, `management-token`, ADR-0024), Supla Cloud CORS (resolved: a same-origin proxy, feature `cloud-proxy`, ADR-0022; it sees the token, so it runs locally first and forwards only to `*.supla.org`), token storage in the browser (resolved: tab `sessionStorage`, web-build, ADR-0023), history store without files (resolved: in memory, web-build, ADR-0023), hosting | M1–M4b | In progress: four of eleven packages merged (see "M7b packages" below) |
-| M8 | Self-hosted Supla | Official `supla-docker` on AWS with a public address (engineer's choice, 2026-12-24; before: a home server); virtual devices first; register with Autodiscover; app and live suite pointed at the own instance; the AURATON Box is switched later, once the instance has proved itself | M1 | In research (branch `self-hosted-supla`) |
+| M8 | Self-hosted Supla | Official `supla-docker` on AWS with a public address (engineer's choice, 2026-12-24; before: a home server); virtual devices first; register with Autodiscover; app and live suite pointed at the own instance; the AURATON Box is switched later, once the instance has proved itself | M1 | In progress: research, local trial and work breakdown (six packages) done, `own-server-stack` next |
 | M9 | Rust Supla Cloud | REST-compatible subset first (verified by the M1–M4 contract tests and fake-cloud fixtures), then the SRPC server for clients and devices; replaces M8's instance | M8 | Planned |
 | M10 | Mill devices | Mill socket (Gen3 local API if the socket is Gen3, otherwise the Mill cloud) and air purifier (Mill cloud, payloads to be captured); where the integration lives (app or Rust cloud) decided then | M9 (or M1 for an app-only variant) | Planned |
 | M11 | Rust devices | Device firmware in Rust speaking the Supla device protocol to the Rust cloud | M9 | Planned |
