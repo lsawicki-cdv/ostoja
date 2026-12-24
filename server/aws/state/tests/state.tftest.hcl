@@ -42,3 +42,17 @@ run "state_bucket" {
     error_message = "The bucket must be encrypted."
   }
 }
+
+# A second name, so that a name written into main.tf cannot pass.
+run "other_bucket_name" {
+  command = plan
+
+  variables {
+    bucket = "example-bucket-2"
+  }
+
+  assert {
+    condition     = aws_s3_bucket.state.bucket == "example-bucket-2"
+    error_message = "The bucket's name must come from the input."
+  }
+}
