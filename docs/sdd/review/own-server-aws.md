@@ -49,6 +49,8 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T2 code review 2 · Minor 2 — nothing fails when the any-ending match stops matching (server/aws/tests/source.sh:47) — fixed in T2
 - T2 code review 2 · Minor 3 — the check always fails when `owner_email` is the commit author's address, which `CLAUDE.md` names (server/aws/tests/source.sh:53) — fixed in T2
 - T2 code review 3 · Minor 1 — nothing fails when block comments and heredocs alone stop being matched (server/aws/tests/source.sh:80) — noted, not fixed: no Terraform file has one yet; the first task that adds one checks it
+- T3 code review 1 · Important 1 — the test cannot tell the bucket's input from a hard-coded name (server/aws/state/tests/state.tftest.hcl:27) — fixed in T3
+- T3 code review 1 · Minor 1 — `prevent_destroy = true` inside a block comment would still count (server/aws/tests/source.sh:109) — noted, not fixed: unlikely, and a review would see it
 
 ## Summary
 

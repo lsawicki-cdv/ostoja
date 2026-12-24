@@ -92,7 +92,7 @@ T11. gitleaks runs on every commit.
     3. A second job in `server.yml` runs it, with `hashicorp/setup-terraform` pinned by SHA and no AWS access.
   - Done when: `just server-aws-check` and `just lint-ci` pass here and in CI.
 
-- [ ] **T3: The bucket for the state**
+- [x] **T3: The bucket for the state**
   - Traces: design §5.1 Files (`state/`); §5.7 Order of the first start (step 1); §7 Security-relevant surface
     (Secrets); G1
   - Files: `server/aws/state/main.tf`, `server/aws/state/.terraform.lock.hcl`,
