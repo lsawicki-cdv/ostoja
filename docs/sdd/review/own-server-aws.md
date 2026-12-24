@@ -46,6 +46,11 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Why: `terraform test` sees only the outputs and resources it names, so an added one would pass it. The commit hook
           reads only the first line of the task's `Files:` entry, so the task's other files are listed here.
   - Files: `server/aws/outputs.tf`, `server/aws/tests/mail.tftest.hcl`, `server/aws/tests/source.sh`
+- T6
+  - Planned: "Files: `server/aws/host/claim.py`, `server/aws/host/test_claim.py`, `justfile`".
+  - Done: `.gitignore` changed too: it ignores `__pycache__/`, and the check runs `python3 -m unittest` without `-B`.
+  - Why: running the tests by hand leaves `__pycache__/`, which git would add.
+  - Files: `.gitignore`
 
 ## Findings
 

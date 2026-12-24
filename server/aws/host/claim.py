@@ -3,6 +3,7 @@
 import sys
 import time
 import urllib.request
+from collections.abc import Callable
 
 SETTINGS = '/etc/ostoja/server.env'
 METADATA = 'http://169.254.169.254/latest'
@@ -11,12 +12,13 @@ TRANSIENT = {'VolumeInUse', 'IncorrectState', 'IncorrectInstanceState'}
 WAIT_SECONDS = 10
 
 
-def error_code(error: Exception):
+def error_code(error: Exception) -> str | None:
     """AWS's name of a refusal, or None for any other error."""
-    return getattr(error, 'response', {}).get('Error', {}).get('Code')
+    # botocore's connection and timeout errors have the attribute, set to None.
+    return (getattr(error, 'response', None) or {}).get('Error', {}).get('Code')
 
 
-def reporter():
+def reporter() -> Callable[[str], None]:
     """A log that leaves out a line equal to the one before it, so a long wait fills no journal."""
     last = None
 
@@ -67,8 +69,10 @@ def claim_address(ec2, allocation: str, instance: str, sleep) -> None:
     report('address: held by this server')
 
 
-def instance_id(urlopen=urllib.request.urlopen) -> str:
+def instance_id(urlopen=None) -> str:
     """This server's id, from the metadata service (IMDSv2)."""
+    # Without proxies: one named in the environment would get the token.
+    urlopen = urlopen or urllib.request.build_opener(urllib.request.ProxyHandler({})).open
 
     def ask(method: str, path: str, headers: dict) -> str:
         request = urllib.request.Request(f'{METADATA}/{path}', headers=headers, method=method)

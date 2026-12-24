@@ -52,8 +52,7 @@ server-aws-check:
         terraform -chdir="$dir" validate
         terraform -chdir="$dir" test
     done
-    # -B: no __pycache__ in the tree.
-    (cd host && python3 -B -m unittest)
+    (cd host && python3 -m unittest)
     tests/source.sh
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.

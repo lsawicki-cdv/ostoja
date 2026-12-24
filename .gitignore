@@ -18,6 +18,7 @@ coverage/
 
 # Tooling
 .wizzdev-sdd/
+__pycache__/
 .DS_Store
 **/patrol_test/test_bundle.dart
 

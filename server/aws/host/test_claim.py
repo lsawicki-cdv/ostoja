@@ -3,6 +3,9 @@ import io
 import os
 import tempfile
 import unittest
+import urllib.request
+import urllib.response
+from unittest import mock
 
 import claim
 
@@ -86,6 +89,7 @@ class ClaimTest(unittest.TestCase):
 
     def test_disk_of_another_server_is_tried_until_free(self):
         aws = FakeAws(holder=OTHER)
+        aws.refusals['attach_volume'] = ['IncorrectState']
 
         def clock(count):
             if count == 3:
@@ -100,8 +104,9 @@ class ClaimTest(unittest.TestCase):
         self.assertEqual(set(aws.names()),
                          {'describe_volumes', 'attach_volume', 'describe_addresses', 'associate_address'})
         self.assertIn(('attach_volume', {'VolumeId': 'vol-data', 'InstanceId': SELF, 'Device': '/dev/sdf'}), aws.calls)
-        self.assertEqual(log.splitlines(), ['disk: waiting, VolumeInUse', 'disk: waiting, attaching',
-                                            'disk: held by this server', 'address: held by this server'])
+        self.assertEqual(log.splitlines(), ['disk: waiting, IncorrectState', 'disk: waiting, VolumeInUse',
+                                            'disk: waiting, attaching', 'disk: held by this server',
+                                            'address: held by this server'])
 
     def test_address_only_once_the_disk_is_held(self):
         aws = FakeAws(address_holder=OTHER)
@@ -160,6 +165,22 @@ class ClaimTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.run_claim(aws)
 
+    def test_an_error_without_a_response_is_raised_as_it_is(self):
+        # botocore's connection and timeout errors carry response = None.
+        class ReadTimeout(Exception):
+            response = None
+
+        def time_out(**arguments):
+            raise ReadTimeout
+
+        for call, holder in (('describe_volumes', None), ('attach_volume', None), ('associate_address', SELF)):
+            with self.subTest(call):
+                aws = FakeAws(holder=holder)
+                setattr(aws, call, time_out)
+
+                with self.assertRaises(ReadTimeout):
+                    self.run_claim(aws)
+
     def test_parameter_prints_the_value_and_logs_nothing_of_it(self):
         aws = FakeAws()
 
@@ -193,6 +214,23 @@ class InstanceIdTest(unittest.TestCase):
             ('PUT', base + 'api/token', {'X-aws-ec2-metadata-token-ttl-seconds': '60'}),
             ('GET', base + 'meta-data/instance-id', {'X-aws-ec2-metadata-token': 'made-up-token'}),
         ])
+
+    def test_the_token_never_goes_to_a_proxy(self):
+        hosts = []
+
+        def do_open(handler, connection, request):
+            """In place of the connection: notes where it would go."""
+            hosts.append(request.host)
+            response = urllib.response.addinfourl(io.BytesIO(b'made-up'), {}, request.full_url, 200)
+            response.msg = 'OK'
+            return response
+
+        with mock.patch.dict(os.environ, {'http_proxy': 'http://proxy.example.org:3128'}, clear=True), \
+                mock.patch.object(urllib.request, '_opener', None), \
+                mock.patch.object(urllib.request.AbstractHTTPHandler, 'do_open', do_open):
+            claim.instance_id()
+
+        self.assertEqual(hosts, ['169.254.169.254', '169.254.169.254'])
 
 
 if __name__ == '__main__':
