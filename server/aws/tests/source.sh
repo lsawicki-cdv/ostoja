@@ -23,8 +23,9 @@ report() { check "$1" "$3" < <(grep -IHnoiE -- "$2" "${files[@]}"); }
 
 report "12-digit number" '(^|[^[:alnum:]])[0-9]{12}([^[:alnum:]]|$)' 'none'
 
-# AWS's own names, and the registry that the lock file names.
-names='([a-z0-9-]+\.)*(example\.(org|com|net)|amazonaws\.com|amazon\.com|amazonses\.com)|registry\.terraform\.io'
+# AWS's own names, the registry that the lock file names, where the server fetches the repository from, and Ubuntu's
+# package of Docker.
+names='([a-z0-9-]+\.)*(example\.(org|com|net)|amazonaws\.com|amazon\.com|amazonses\.com)|registry\.terraform\.io|github\.com|docker\.io'
 report "e-mail address" '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' "[a-z0-9._%+-]+@($names)"
 # Only common endings, or every reference in code would count as a domain.
 endings='com|net|org|edu|info|biz|pl|eu|de|uk|io|dev|app|cloud|xyz|online|site|tech|me|co|us|cc|tv|space|shop|store'

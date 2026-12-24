@@ -53,6 +53,7 @@ server-aws-check:
         terraform -chdir="$dir" test
     done
     (cd host && python3 -m unittest)
+    host/test_setup.sh
     tests/source.sh
 
 # Fail when a workflow action is not pinned to a 40-character commit SHA.

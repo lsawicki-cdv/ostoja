@@ -51,6 +51,14 @@ Reads: docs/sdd/plan/own-server-aws.md
   - Done: `.gitignore` changed too: it ignores `__pycache__/`, and the check runs `python3 -m unittest` without `-B`.
   - Why: running the tests by hand leaves `__pycache__/`, which git would add.
   - Files: `.gitignore`
+- T7
+  - Planned: "Files: `server/aws/host/setup.sh`, `server/aws/host/ostoja-setup.service`, `server/aws/host/test_setup.sh`,
+          `server/stack/test/checks/60-empty-start.sh`, `justfile`".
+  - Done: `server/aws/tests/source.sh` changed too: it also allows `github.com`, where the server fetches the repository
+          from, and `docker.io`, the name of Ubuntu's Docker package.
+  - Why: the source check takes both for private domains. The commit hook reads only the first line of the task's
+          `Files:` entry, so the task's other files are listed here.
+  - Files: `server/aws/tests/source.sh`, `server/stack/test/checks/60-empty-start.sh`, `justfile`
 
 ## Findings
 

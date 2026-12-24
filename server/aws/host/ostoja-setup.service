@@ -1,0 +1,19 @@
+[Unit]
+Description=Prepare this server and start the Supla stack
+Wants=network-online.target
+After=network-online.target
+# No limit: a download that fails is tried until it works.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# git and docker look for their settings there.
+Environment=HOME=/root
+ExecStart=/usr/local/lib/ostoja/setup.sh
+Restart=on-failure
+RestartSec=60
+# setup.sh: repeating could do harm.
+RestartPreventExitStatus=65
+
+[Install]
+WantedBy=multi-user.target
