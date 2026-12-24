@@ -54,7 +54,11 @@ cp "$first" "$tmp/before"
 cmp -s "$tmp/before" "$first" || fail "an existing file is changed"
 [ "$(ls -A "$tmp/first")" = env ] || fail "a refusal leaves a file behind"
 
-for bad in "" "https://$domain" "$domain:443" "$domain/path" "supla example.org" "$domain"$'\n'"X=1"; do
+run supla.localhost "$tmp/refused/env" || fail "supla.localhost is refused"
+rm -f "$tmp/refused/env"
+
+for bad in --help - . a..b .example.org example.org. -supla.example.org supla-.example.org \
+    "" "https://$domain" "$domain:443" "$domain/path" "supla example.org" "$domain"$'\n'"X=1"; do
     ! run "$bad" "$tmp/refused/env" || fail "domain '$bad' is accepted"
     [ -z "$(ls -A "$tmp/refused")" ] || { fail "domain '$bad' leaves a file"; rm -f "$tmp/refused"/{*,.[!.]*}; }
 done
@@ -63,6 +67,16 @@ printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/openssl"
 chmod +x "$tmp/bin/openssl"
 ! PATH=$tmp/bin:$PATH run "$domain" "$tmp/refused/env" || fail "a failing openssl is not reported"
 [ -z "$(ls -A "$tmp/refused")" ] || fail "a failure leaves a file"
+
+mkdir "$tmp/link"
+ln -s "$tmp/nowhere" "$tmp/link/env"
+! run "$domain" "$tmp/link/env" || fail "a dangling symlink is not refused"
+[ "$(readlink "$tmp/link/env")" = "$tmp/nowhere" ] && [ ! -e "$tmp/nowhere" ] || fail "a dangling symlink is changed"
+
+# No file may grow, so the write fails after the file is created, as on a full disk.
+! (trap '' XFSZ; ulimit -f 0; "$stack/new-env.sh" "$domain" "$tmp/refused/env" >/dev/null 2>&1) \
+    || fail "a failed write is not reported"
+[ -z "$(ls -A "$tmp/refused")" ] || fail "a failed write leaves a file"
 
 # A copy, so that the default path never touches a real .env.
 cp "$stack/new-env.sh" "$tmp/copy/"

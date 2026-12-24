@@ -86,7 +86,7 @@ are not on this computer yet. The Supla and MariaDB images are. Accepting the pl
 
   - Done when: `config.sh` and `just server-check` pass and `just lint-ci` is green.
 
-- [ ] **T2: `new-env.sh`**
+- [x] **T2: `new-env.sh`**
   - Traces: design §5.1 Files; §5.5 Settings and first start; §8 Testing approach (`new-env.sh`); G1; threat S5
   - Files: `server/stack/new-env.sh`, `server/stack/test/new-env.sh`
   - Test first: `test/new-env.sh`, in a temporary directory:

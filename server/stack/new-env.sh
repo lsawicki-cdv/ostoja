@@ -5,7 +5,8 @@ export LC_ALL=C
 
 domain=${1:-}
 file=${2:-$(dirname "$0")/.env}
-if ! [[ $domain =~ ^[A-Za-z0-9.-]+$ ]]; then
+label='[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?'
+if ! [[ $domain =~ ^$label(\.$label)*$ ]]; then
     echo "usage: new-env.sh <domain> [file]; the domain without scheme, port, path or spaces" >&2
     exit 64
 fi
@@ -15,9 +16,10 @@ database=$(openssl rand -hex 16)
 root=$(openssl rand -hex 16)
 app=$(openssl rand -hex 32)
 
-new=$(mktemp "$file.XXXXXX")
-trap 'rm -f "$new"' EXIT
-cat > "$new" <<END
+# noclobber: an existing file or a symlink is refused, so only a file made here is ever removed.
+set -C
+exec 3> "$file"
+cat >&3 <<END || { rm -f "$file"; exit 1; }
 SUPLA_HOST_ADDRESS=$domain
 DATABASE_PASSWORD=$database
 DATABASE_ROOT_PASSWORD=$root
@@ -27,6 +29,4 @@ APP_SECRET=$app
 #MAILER_DSN=
 #SUPLA_MAILER_FROM=
 END
-# A link appears complete and never replaces an existing file.
-ln -T "$new" "$file"
 echo "Wrote $file"
