@@ -102,7 +102,7 @@ T11. gitleaks runs on every commit.
   - Steps: write the test and the configuration; add the directory to `just server-aws-check`.
   - Done when: the check passes.
 
-- [ ] **T4: Data disk and nightly snapshots**
+- [x] **T4: Data disk and nightly snapshots**
   - Traces: design §5.2 Resources (Data disk, Backup); G3, G4; threats W5, W6
   - Files: `server/aws/data.tf`, `server/aws/tests/data.tftest.hcl`, `server/aws/tests/source.sh`
   - Test first: 10 GB, encrypted, in the subnet's zone, with the backup label; the policy takes one snapshot a day of

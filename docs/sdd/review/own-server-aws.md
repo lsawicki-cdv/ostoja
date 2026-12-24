@@ -51,6 +51,8 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T2 code review 3 · Minor 1 — nothing fails when block comments and heredocs alone stop being matched (server/aws/tests/source.sh:80) — noted, not fixed: no Terraform file has one yet; the first task that adds one checks it
 - T3 code review 1 · Important 1 — the test cannot tell the bucket's input from a hard-coded name (server/aws/state/tests/state.tftest.hcl:27) — fixed in T3
 - T3 code review 1 · Minor 1 — `prevent_destroy = true` inside a block comment would still count (server/aws/tests/source.sh:109) — noted, not fixed: unlikely, and a review would see it
+- T4 code review 1 · Minor 1 — after a restore the policy no longer deletes the old disk's snapshots, because the label that selects the disk is removed (design §5.5; server/aws/data.tf:9) — carried to T11: the restore steps in `server/aws/README.md` say to delete them by hand
+- T4 code review 1 · Minor 2 — no task shows that snapshots are deleted after 30 days, and the role lacks `ec2:DescribeAvailabilityZones`, which AWS's own policy has for Local Zones (server/aws/data.tf:40) — carried to T14 and T15: T14 shows that the policy works, T15 adds the look after day 31
 
 ## Summary
 
