@@ -44,8 +44,8 @@ Non-goals:
 ## 3. Constraints
 
 - The engineer's choices, 2026-12-24: EC2 with 2 GB of memory, daily snapshots kept 30 days, a separate data disk, no
-  open login port, Amazon SES, a warning at $30 a month, an existing AWS account that also holds other things, and a
-  domain whose DNS zone is in Route 53 of another account.
+  open login port, Amazon SES, a regular server now with a switch to spot, a warning at $30 a month, an existing AWS
+  account that also holds other things, and a domain whose DNS zone is in Route 53 of another account.
 - The stack is `server/stack/` as it is (ADR-0025). It needs Docker with the compose plugin.
 - Region `eu-north-1`, as in the earlier AWS task; it is also the cheaper of the two priced.
 - SES starts restricted: it sends only to confirmed addresses, 200 mails a day. That is enough for one owner.
@@ -70,12 +70,15 @@ Host (the engineer chose A):
 | B. One disk for everything | Fewer parts | Replacing the server always means a restore |
 | C. ECS on EC2 | Ready for automatic deployment | The tested compose file would be rewritten |
 
-Processor:
+Server type and price model (the engineer first asked for spot, and chose A on 2026-12-24 after seeing the prices;
+monthly totals in `eu-north-1`, with disk, snapshots, address and zone):
 
 | Option | For | Against |
 | --- | --- | --- |
-| **A. `t4g.small`, arm64 (chosen)** | About $20 a month; AWS announces 750 free hours a month until the end of 2027 | The stack was tried on x86_64 only, so CI tests arm64 first (§8) |
-| B. `t3.small`, x86_64 | As tested so far | About $23 a month, no free trial |
+| **A. `t4g.small`, arm64, regular price, with a switch to spot (chosen)** | About $8 while AWS's free 750 hours a month last (announced until the end of 2027), about $20 without them; AWS does not take it away | The stack was tried on x86_64 only, so CI tests arm64 first (§8) |
+| B. `t3.small`, x86_64, spot, from the start | About $10; as tested so far | AWS may stop it with two minutes' notice and starts it again only when it has capacity; listed at 5-10 % interruptions a month |
+| C. `t4g.small`, spot | About $10 | Listed at more than 20 % interruptions a month; the free hours seem to cover the regular price only |
+| D. Regular price only | No switch | About $20 from 2028 |
 
 ## 5. Chosen design
 
@@ -107,6 +110,10 @@ All under `server/aws/`:
   cannot add cost, and AWS's automatic recovery, which is on by default. The metadata service requires tokens and
   answers the host only, not containers. A newer base image or a changed `setup.sh` leaves a running server alone and
   applies to the next one. There is no protection against termination, because the server holds nothing of its own.
+- **Spot switch:** the input `spot`, false by default. When true, the server is a `t3.small` with the x86_64 image, as a
+  persistent spot request that stops the server on an interruption, so AWS starts the same server again when it has
+  capacity. No maximum price is set, because that makes interruptions more frequent. Switching replaces the server, as
+  in §5.5; removing a spot server also cancels its request, or AWS would start another one.
 - **Data disk:** 10 GB, encrypted, `prevent_destroy`. The input `data_snapshot_id` counts only when a disk is created;
   later changes to it are ignored.
 - **Backup:** a Data Lifecycle Manager policy that takes a snapshot of every disk labelled for it each night and deletes
@@ -209,6 +216,7 @@ The engineer says yes to each `apply` after seeing its plan.
 | An update fails | Restore of the snapshot taken before it |
 | SES refuses a mail | As in `own-server-stack` §5.7 |
 | The server's hardware fails | AWS moves it to other hardware by itself; alarm meanwhile |
+| With `spot`: AWS takes the server back | It stops, as in a normal shutdown, and starts again when AWS has capacity, after minutes or much longer. Alarm meanwhile. If it takes too long, `spot = false` makes a regular server on the same disk |
 
 ADRs: [ADR-0026](../../adr/0026-own-server-on-ec2-with-snapshot-backup-in-terraform.md) (proposed).
 
@@ -255,6 +263,7 @@ Nothing in `apps/` or `packages/` changes.
 | `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes, and with only Docker's own files | the same | G3, G5 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | Restore rehearsal; replacing the server while keeping the disk; an update and the way back to the older commit; a refused `terraform plan -destroy` | On AWS, before opening | G3, G5 |
+| Switching to `spot` and back, with the data kept and no spot request left open | On AWS, before opening | G3, the switch of §5.2 |
 | A nightly snapshot made by the policy | On AWS, before opening | G4 |
 | A stopped service raises the alarm and the mail, and the end of it too; disk and snapshot values are right | On AWS, before opening | G6 |
 | A password reset mail arrives | On AWS | G7 |
@@ -267,9 +276,7 @@ The results on AWS are recorded in `docs/sdd/evidence/own-server-aws/` without n
 
 ## 9. Open questions
 
-- Is the AWS account part of an organisation? Then only its main account can switch on cost by label, which the $30
-  warning needs. If it cannot be switched on, the budget covers the whole account and its limit is agreed again. The
-  engineer answers this before the first `apply`.
+None. The AWS account is the engineer's own.
 
 ## 10. Behaviour changes and consequences
 
@@ -302,7 +309,11 @@ and `docs/sdd/pipeline-review.md` are living documents; this feature updates the
 - The Supla images work on arm64. They are published for it but were not run; CI shows it before anything is created.
 - Ubuntu's arm64 image for AWS carries the Session Manager agent, as its documentation says for 24.04 in general.
 - Docker accepts `/var/lib/docker/volumes` as a mount of its own. The rehearsal proves it.
-- The free hours of `t4g.small` apply to this account. If not, the cost is about $20 a month.
+- The free hours of `t4g.small` apply to this account and only to the regular price. The first bill shows it; if they do
+  not apply, the regular price is about $20 a month and the switch to spot is used earlier.
+- The account can switch on cost by label, which an account inside an organisation cannot. If it cannot, the $30 budget
+  covers the whole account and its limit is agreed again.
 - How Terraform and AWS treat a replaced server, a detached disk and labels is taken from their documentation and
   experience; the rehearsal shows it before real data is there.
-- Prices are those of the research of 2026-12-24, with 20 GB of stored snapshots.
+- Prices are those of the research of 2026-12-24, with 20 GB of stored snapshots; spot prices and interruption rates are
+  from AWS's public files of the same day and change.
