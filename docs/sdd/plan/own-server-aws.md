@@ -65,7 +65,7 @@ T11. gitleaks runs on every commit.
     on it.
   - Done when: both jobs are green; their run times are reported.
 
-- [ ] **T2: Terraform base, network and firewall, `just server-aws-check`**
+- [x] **T2: Terraform base, network and firewall, `just server-aws-check`**
   - Traces: design §5.1 Files; §5.2 Resources (Network, Firewall); §8 Testing approach (first row); G1, G2, G8; threats
     W1, W4
   - Files: `server/aws/versions.tf`, `server/aws/variables.tf`, `server/aws/network.tf`,
