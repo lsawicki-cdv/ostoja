@@ -1,7 +1,8 @@
 # Design — ostoja-branding
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-29
+Status: draft
+Revision: 2 (revision 1 approved 2026-12-29 by Łukasz Sawicki; revision 2 takes the letter spacing out of the bottom
+bar's labels, because "Schedules" did not fit in Inter at 320 dp, found in T1)
 Reads: docs/sdd/psp.md, docs/roadmap.md, GitHub issue #40 with its attachment "House-O brand kit" (v1, one page),
 docs/adr/0010-ostoja-ui-kit-and-theme.md, docs/adr/0023-web-build-keeps-session-only-state-on-one-origin.md,
 docs/sdd/design/ux-refresh.md, docs/sdd/design/web-build.md, docs/sdd/design/management-read-views.md
@@ -119,6 +120,9 @@ Both schemes start as `ColorScheme.fromSeed(seedColor: Ostoja Green)`. In the li
 - Theme: Inter for the whole text theme, then Space Grotesk 500 for the display and headline styles and `titleLarge`
   (the app bar title). Section headers (`titleMedium`) are small and stay Inter. Sizes stay Material's. Fallback for
   both: Inter, then Roboto.
+- The bottom bar's labels have no letter spacing (Material's is 0.5 dp). Font, weight, size, colours and the limit on
+  large text stay. With the spacing, "Schedules" is 64.6 dp wide at 320 dp and has room for 64.0; without it, 60.1.
+  The rail and all other labels keep Material's spacing.
 - Roboto Regular stays for two reasons: the web engine then makes no request for it, and it may draw a character that
   the other two lack.
 - The files come from the projects' own releases, unchanged, with version and SHA-256 noted beside them. The licence
@@ -183,7 +187,7 @@ None.
   colour; in the dark theme they stay darker than the others. All get the outline. Nobody depends on the colour: a
   channel says "offline", a scene "Disabled", a schedule "Off", and a group's summary tells that no member is online.
 - **Font.** Was Roboto, is Inter with Space Grotesk headings, on all platforms. Inter is a little wider, so some texts
-  wrap earlier. If the bottom bar's labels no longer fit at 320 dp, the work stops and comes back to this design.
+  wrap earlier. The bottom bar's labels are set a little tighter and stay on one line from 320 dp, as today.
 - **Sign-in and About.** The heading "Ostoja" becomes the logo. The screen reader still says "Ostoja".
 - **Size.** The app and the web build grow by up to 1 MB for the fonts.
 - **Licence page.** Lists Inter and Space Grotesk besides Roboto.
@@ -217,4 +221,3 @@ fonts, `just icons`), `README.md` (font credits), `docs/development-setup.md` (l
 - Inter and Space Grotesk have static TrueType files for these weights in their official releases, with the characters
   of §8.
 - The two font files of Inter are about 0.4 MB each, those of Space Grotesk about 0.1 MB.
-- The bottom bar's labels fit in one line with Inter at 320 dp. The first task that brings the fonts checks it.
