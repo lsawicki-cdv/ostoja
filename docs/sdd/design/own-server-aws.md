@@ -382,6 +382,7 @@ None. The AWS account is the engineer's own.
     more than half of the disk.
 - A first start that is cut off while the file system is made is now repaired by the next run when no header was written
   yet. When a copy was written already, setup still stops, and the empty disk is wiped by hand (README).
+- A failed read of the data disk does not stop setup for good. It is repeated each minute, and the alarm fires.
 
 The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
@@ -397,6 +398,7 @@ The app, the fake cloud and the web proxy behave as before, and so does the rest
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Decision | "The domain and all secrets stay outside the repository, in `server/stack/.env`." | stale | They stay outside the repository. On AWS the file is on the data disk and linked there; the SES key is also in Terraform's state and Parameter Store, the domain also in the ignored input files (ADR, not annotated) |
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Consequences | "The later M8 packages (backup, AWS, virtual devices, live updates)" | stale | Backup is part of the AWS package (ADR, not annotated) |
 | docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Dependency order | "Every AWS resource, DNS record and account needs the engineer's yes before it is created." | contradiction | The engineer says yes to each `apply` and adds the DNS entries. Replacement servers with their system disks and the nightly snapshots follow without a further yes |
+| docs/adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md | Decision | "It stops only at a disk it cannot read, or at data without a named commit." | stale | It stops at a disk with other content or with a copy of its own header, or at volumes without `release`; a failed read is repeated (ADR, not annotated) |
 
 `docs/roadmap.md`, `CLAUDE.md`, `server/aws/README.md` (with revision 4: Setup does not finish, and its part on an empty
 disk), `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
