@@ -184,6 +184,15 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
        design if it differs from it.
   - Done when: the evidence file has a result for each point and the engineer has seen the app in both themes.
 
+- [ ] **T9: Two references to the superseded ADR-0010**
+  - Traces: feature review; consistency review; ADR-0028
+  - Files: `apps/mobile/README.md`, `apps/mobile/lib/entry/flutter/ui/hue_track.dart`
+  - Test first: none (docs and a comment). The check is a grep: no `ADR-0010` outside `docs/`.
+  - Steps: 1. The "Code structure" table names ADR-0028 for the UI kit. 2. `hueColor`'s comment names ADR-0028 and no
+    longer says that these are the only colours outside the theme besides the temperature scale, because the logo in
+    `ui/ostoja_logo.dart` takes its colours directly too. No code changes.
+  - Done when: `just check` passes with no changed golden image.
+
 ## Verification
 
 1. `just check` and `just check-web` pass here and in CI; `just ux` passes on the emulator.

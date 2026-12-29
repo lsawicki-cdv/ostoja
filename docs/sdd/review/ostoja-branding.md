@@ -65,6 +65,8 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T5 code review 1 · Minor 2 — the icon test reads only sizes, not transparency or content, `icon_asset_test.dart:36-58` — noted, not fixed: design §8 asks for sizes, and the reviewer checked the pictures by hand
 - T6 code review 1 · Minor 1 — with the keyboard open on a phone the taller logo pushes the "Sign in" button below the fold, `sign_in_screen.dart:248` — noted, not fixed: it stays reachable by scrolling and follows from design §5.4; the engineer sees it in T8
 - T7 code review 1 · Minor 1 — `apps/mobile/README.md` still names ADR-0010 for the UI kit, now superseded by ADR-0028 — noted, not fixed: outside the task's files, left to the branch check
+- feature review 1 · Minor 1 — `hue_track.dart:4` still cites ADR-0010, like `apps/mobile/README.md:65` (T7 Minor 1) — added as T9, both together
+- consistency review 1 · Minor 1 — the same comment calls the hue colours the only ones outside the theme besides the temperature scale, but `ostoja_logo.dart` takes white and Ostoja Green directly — added as T9
 
 ## Summary
 
