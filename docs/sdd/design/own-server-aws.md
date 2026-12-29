@@ -167,8 +167,8 @@ All under `server/aws/`:
 
 The group starts the server. A systemd service then runs `setup.sh` at every boot and repeats it each minute until it
 succeeds, so a download that fails or a restart in the middle needs nobody. Every step can be repeated safely. It stops
-for good, with the alarm, only where repeating could do harm: a disk it cannot read, or volumes without `release`. The
-script:
+for good, with the alarm, only where repeating could do harm: a disk with content it does not accept, or volumes
+without `release`. The script:
 
 1. Installs `python3-boto3` from Ubuntu, because the image brings no tool for AWS. `claim.py` then attaches the data
    disk named in the user data and repeats this until AWS allows it; AWS attaches the disk to one server at a time, and
@@ -378,8 +378,8 @@ None. The AWS account is the engineer's own.
   - An own disk that lost its header and every copy of it. Before, setup stopped and the alarm fired. Now it formats the
     disk, which overwrites what was left, and starts an empty server with `first_commit`. That server is healthy, so
     **no alarm tells that the data is gone**: the owner notices it, because no account can sign in. The way back is a
-    snapshot, and the last good one is deleted after 30 days. This is very unlikely, because the copies lie across the
-    whole disk.
+    snapshot, and the last good one is deleted after 30 days. This is very unlikely, because the copies are spread over
+    more than half of the disk.
 - A first start that is cut off while the file system is made is now repaired by the next run when no header was written
   yet. When a copy was written already, setup still stops, and the empty disk is wiped by hand (README).
 
