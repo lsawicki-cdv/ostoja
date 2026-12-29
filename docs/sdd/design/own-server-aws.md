@@ -1,11 +1,11 @@
 # Design — own-server-aws
 
-Status: approved
-Approved-by: Łukasz Sawicki · 2026-12-24
-Revision: 3 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
+Status: draft
+Revision: 4 (revision 1 approved 2026-12-24 by Łukasz Sawicki; revision 2 keeps the server running with an Auto Scaling
 group and moves the remaining manual steps into Terraform, because the setup will be made again in another account; DNS
 entries are made by hand, approved 2026-12-24 by Łukasz Sawicki; revision 3 drops the stack's check for a mail sender,
-which Ubuntu's version of Compose cannot read, from T1's run on arm64)
+which Ubuntu's version of Compose cannot read, from T1's run on arm64, approved 2026-12-24 by Łukasz Sawicki; revision 4
+says what a blank disk is, from T12's first start on AWS)
 Reads: docs/sdd/psp.md, docs/roadmap.md, docs/sdd/research/2026-12-24-self-hosted-supla/research.md,
 docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md, docs/sdd/spikes/self-hosted-supla-local-trial.md,
 docs/sdd/design/own-server-stack.md, docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md,
@@ -174,7 +174,11 @@ script:
    disk named in the user data and repeats this until AWS allows it; AWS attaches the disk to one server at a time, and
    the script never takes it away from another. After that it takes the fixed address over, also from an old server that
    still has it, and repeats until it has it. A disk or address it already holds counts as done. A file system is
-   created only when the disk is completely blank.
+   created only when the disk is blank: `blkid` finds nothing on it, and nowhere on it is a copy of the header
+   (superblock) of a file system with the label `ostoja`. What the other bytes are does not matter, because AWS gives
+   out a new encrypted disk full of random-looking bytes. ext4 keeps copies of its header across the disk, so an own
+   disk with a destroyed start is still recognised and left alone. The search reads the whole disk, once, and only when
+   `blkid` finds nothing.
 2. Mounts the disk at `/srv/ostoja` and its `volumes/` directory at `/var/lib/docker/volumes`. The mount names the
    disk's id, so a server uses only the disk it was made for. A missing disk does not stop the boot, but Docker does not
    start without the mount, so it can never run on empty volumes by accident. The rule is in place before Docker is
@@ -323,7 +327,7 @@ certificate, AWS) is separate from deciding the values, so the decisions are tes
 | --- | --- | --- |
 | `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; type, image and spot settings for `spot` true and false; a group of one server, or none with `running = false`, in the disk's subnet; no account number, domain or address in the code; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
-| `setup.sh`: the decision to create a file system, on image files: blank, own, foreign and damaged; which commit is used, with and without `release` and volumes, and with only Docker's own files; a failed download is repeated, a harmful case is not | the same | G3, G5 |
+| `setup.sh`: the decision to create a file system, on image files: blank (zeros, and random bytes), own, foreign, and own with a destroyed start; which commit is used, with and without `release` and volumes, and with only Docker's own files; a failed download is repeated, a harmful case is not | the same | G3, G5 |
 | `claim.py`, with a stand-in for AWS: a disk still in use, then free; the address only after the disk; both already held | the same | G3 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | `just server-check` and `just server-test` with Compose 2.40.3, Ubuntu 24.04's version | Once, on the development computer | The stack with the server's Compose |
@@ -365,6 +369,11 @@ None. The AWS account is the engineer's own.
   a sender it does not accept shows only when a mail is refused. The check (`x-mailer-from-check` in `compose.yml`)
   goes, because Compose before the change of January 2026, Ubuntu 24.04's 2.40.3 among them, applies it even without
   `MAILER_DSN` and refuses every start without `SUPLA_MAILER_FROM`.
+- Setup makes a file system on a disk with bytes that neither `blkid` nor the search for the own header recognises.
+  Until revision 4 it refused any byte that is not zero, and so every new encrypted disk. What is no longer refused is
+  unknown content of another kind, and an own disk that lost its header and every copy of it. The first cannot get
+  there by itself: setup touches only the disk with the id Terraform gave it, made empty or from an own snapshot. The
+  second cannot be mounted either way, and is restored from a snapshot.
 
 The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
@@ -388,6 +397,8 @@ and `docs/sdd/pipeline-review.md` are living documents; this feature updates the
 
 - The Supla images work on arm64. They are published for it but were not run; CI shows it before anything is created.
 - Ubuntu's arm64 image for AWS carries the Session Manager agent, as its documentation says for 24.04 in general.
+- A new encrypted disk reads as random-looking bytes. Seen on AWS on 2026-12-29: all 10,240 MiB held such bytes, and
+  `blkid` found nothing.
 - Docker accepts `/var/lib/docker/volumes` as a mount of its own. The rehearsal proves it.
 - The free hours of `t4g.small` apply to this account and only to the regular price. The first bill shows it; if they do
   not apply, the regular price is about $20 a month and the switch to spot is used earlier. The $30 warning would not
