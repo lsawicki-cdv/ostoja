@@ -184,7 +184,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
        design if it differs from it.
   - Done when: the evidence file has a result for each point and the engineer has seen the app in both themes.
 
-- [ ] **T9: Two references to the superseded ADR-0010**
+- [x] **T9: Two references to the superseded ADR-0010**
   - Traces: feature review; consistency review; ADR-0028
   - Files: `apps/mobile/README.md`, `apps/mobile/lib/entry/flutter/ui/hue_track.dart`
   - Test first: none (docs and a comment). The check is a grep: no `ADR-0010` outside `docs/`.
