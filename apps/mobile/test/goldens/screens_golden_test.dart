@@ -1469,6 +1469,7 @@ void main() {
   goldenTest(
     'about',
     fileName: 'about',
+    pumpBeforeTest: precacheImages,
     builder: () => GoldenTestGroup(
       columns: 2,
       columnWidthBuilder: (_) => const FixedColumnWidth(_width),
@@ -1618,6 +1619,7 @@ void main() {
   goldenTest(
     'sign in, e-mail',
     fileName: 'sign_in_email',
+    pumpBeforeTest: precacheImages,
     builder: () {
       final controller = SignInController(
         decodeCloudAccount: const DecodeCloudAccount(),
@@ -1644,6 +1646,7 @@ void main() {
   goldenTest(
     'sign in',
     fileName: 'sign_in',
+    pumpBeforeTest: precacheImages,
     builder: () {
       final controller = SignInController(
         decodeCloudAccount: const DecodeCloudAccount(),

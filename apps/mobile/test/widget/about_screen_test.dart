@@ -18,10 +18,17 @@ void main() {
   testWidgets('shows the name, version, licence and credit', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-    expect(find.text('Ostoja'), findsOneWidget);
+    expect(find.text('ostoja'), findsOneWidget);
     expect(find.text('Version $appVersion'), findsOneWidget);
     expect(find.text('Licence: GPL-3.0-or-later'), findsOneWidget);
     expect(find.textContaining('AC SOFTWARE SP. Z O.O.'), findsOneWidget);
+  });
+
+  testWidgets('shows the logo with a 40 dp mark and one label', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
+
+    expect(find.bySemanticsLabel('Ostoja'), findsOneWidget);
+    expect(tester.getSize(find.byType(Image)).width, 40);
   });
 
   testWidgets('the repository address is selectable and opens nothing', (

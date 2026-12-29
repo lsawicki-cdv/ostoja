@@ -36,6 +36,16 @@ Reads: docs/sdd/plan/ostoja-branding.md
   - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
   - Why: the plan-sync hook did not match the plan's forms and refused the commit.
   - Files: `apps/mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`, `apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/values/ic_launcher_background.xml`, `apps/mobile/assets/branding/2.0x/mark.png`, `apps/mobile/assets/branding/2.0x/mark_reversed.png`, `apps/mobile/assets/branding/3.0x/mark.png`, `apps/mobile/assets/branding/3.0x/mark_reversed.png`, `apps/mobile/assets/branding/4.0x/mark.png`, `apps/mobile/assets/branding/4.0x/mark_reversed.png`, `apps/mobile/assets/branding/mark.png`, `apps/mobile/assets/branding/mark_reversed.png`, `apps/mobile/branding/icons.sh`, `apps/mobile/branding/mark.svg`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/unit/icon_asset_test.dart`, `apps/mobile/web/favicon.png`, `apps/mobile/web/icons/Icon-192.png`, `apps/mobile/web/icons/Icon-512.png`, `apps/mobile/web/icons/Icon-maskable-192.png`, `apps/mobile/web/icons/Icon-maskable-512.png`, `apps/mobile/web/index.html`, `apps/mobile/web/manifest.json`, `justfile`
+- T6
+  - Planned: the `Files:` line, which does not list the app's widget test.
+  - Done: `app_test.dart` scrolls to the sign-in screen's buttons before tapping them.
+  - Why: the logo is taller than the old heading, so the buttons start below the 800 x 600 test window.
+  - Files: `apps/mobile/test/widget/app_test.dart`
+- T6
+  - Planned: the `Files:` line, with paths relative to `apps/mobile/`.
+  - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
+  - Why: the plan-sync hook did not match the plan's forms and refused the commit.
+  - Files: `apps/mobile/lib/entry/flutter/about/about_screen.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/ui/ostoja_logo.dart`, `apps/mobile/test/goldens/goldens/ci/about.png`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/widget/about_screen_test.dart`, `apps/mobile/test/widget/ostoja_logo_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
 
 ## Findings
 
@@ -48,6 +58,7 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T4 code review 1 · Minor 2 — the strip's `IgnorePointer` is not needed, since nothing under it can be tapped, `home_screen.dart:117` — noted, not fixed: harmless
 - T5 code review 1 · Minor 1 — `icons.sh` depends on how `mark.svg` is written (line breaks, spelling of the green, view box), and would make wrong pictures without a message, `icons.sh:19-37` — noted, not fixed: today's pictures are right, and a redrawn mark is looked at before it is committed
 - T5 code review 1 · Minor 2 — the icon test reads only sizes, not transparency or content, `icon_asset_test.dart:36-58` — noted, not fixed: design §8 asks for sizes, and the reviewer checked the pictures by hand
+- T6 code review 1 · Minor 1 — with the keyboard open on a phone the taller logo pushes the "Sign in" button below the fold, `sign_in_screen.dart:248` — noted, not fixed: it stays reachable by scrolling and follows from design §5.4; the engineer sees it in T8
 
 ## Summary
 

@@ -141,7 +141,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
        square, favicon at 16 px). **The engineer says whether the mark is right before T6 starts.**
   - Done when: `just check` and `just check-web` pass and the engineer has accepted the mark.
 
-- [ ] **T6: The logo on the sign-in and About screens**
+- [x] **T6: The logo on the sign-in and About screens**
   - Traces: design §5.4 Logo in the app; §8 Testing approach (Logo); §10 Behaviour changes and consequences (Sign-in and
     About); G4, G5
   - Files: `lib/entry/flutter/ui/ostoja_logo.dart` (new), `lib/entry/flutter/sign_in/sign_in_screen.dart`,
