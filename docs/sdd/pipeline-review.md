@@ -1,6 +1,6 @@
 # Pipeline review — Ostoja
 
-Reviewed-at: 95dcf48689769dbd869f6fc9bf6a0b7f64c48ff1
+Reviewed-at: 1384eb303fa280e491b391152d7bcc8db2957515
 Pipeline files: justfile, .github/workflows/ci.yml, .github/workflows/ux.yml, .github/workflows/server.yml,
 .pre-commit-config.yaml,
 .git/hooks/pre-commit (installed), apps/mobile/dart_test.yaml, apps/mobile/test/unit/architecture_test.dart,

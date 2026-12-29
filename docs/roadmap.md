@@ -82,7 +82,7 @@ Small changes to existing features, not milestones of their own:
 - #36 Move tiles, and show a list instead of tiles. Not started.
 - #37 Demo account, without a Supla account. Not started.
 - #38 Zoom and move the temperature charts. Not started.
-- #40 New Ostoja icon. Implemented, not yet merged.
+- ~~#40 New Ostoja icon.~~ Done (merged to `main`, PR #45).
 - #42 Scheduled CI run that checks whether Supla introduced a breaking change in its API. Not started.
 
 ## Open questions
