@@ -140,8 +140,9 @@ size and is declared. There is no new error handling.
 ## 6. Architecture
 
 Approach B (Clean Architecture, ADR-0005). Everything is in the framework layer: `entry/flutter/ui/` (`theme.dart`, new
-`ostoja_logo.dart`), `entry/flutter/about/` (font licences), the two screens, and files outside `lib/`. `domain/`,
-`use_cases/` and the adapters do not change, and there is no new UseCase, port or package.
+`ostoja_logo.dart`), `entry/flutter/about/` (font licences, logo), `sign_in/sign_in_screen.dart` (logo),
+`home/home_screen.dart` (the strip above the rail), `thermostat/schedule_screen.dart` ("Save"), and files outside
+`lib/`. `domain/`, `use_cases/` and the adapters do not change, and there is no new UseCase, port or package.
 
 ## 7. Security-relevant surface
 
@@ -158,6 +159,7 @@ official releases and pinned by SHA-256.
 | Fonts (G3) | Unit: files, weights and licences declared; text styles name the right family. The bundled fonts together have the Polish letters and "°", "²", "³", "·", "—", "–", "…" and "’" |
 | Fit (G5) | Widget, with Inter and Space Grotesk loaded instead of Roboto: the bottom bar's labels take one line at 320, 360 and 416 dp with large text, as today for Roboto; no overflow on a channel card |
 | Icons (G1) | Unit: each file has its size; the adaptive icon names existing resources |
+| Status bar (G5) | Widget, wide window: with a top inset the strip above the rail has the app bar's colour in both themes; without one, as on the web, there is no strip |
 | Logo (G4) | Widget: one label "Ostoja", the right picture per theme, on both screens |
 | Look | All reference images made again and looked at; they draw text as blocks, so they show colours and layout but not the fonts. The engineer compares the mark with the kit and sees the app in both themes before the merge |
 | Web | `just check-web`; in Chrome no request leaves the origin, none asks for a font under `/font-fallback/` on a normal screen, and there is no CSP message |
@@ -172,9 +174,10 @@ None.
 - **App icon.** Was Flutter's logo, is the House-O mark. On an installed app the icon changes with the update; an
   installed web app may keep the old one for a while.
 - **Colours.** Were derived from teal, are the kit's. In the light theme the app bar is solid green, cards and dialogs
-  are white on Paper, and cards have a thin outline. In the dark theme the app bar is Green Dark. A switch that is on is
-  amber in both. The installed web app's title bar and start screen are Ostoja Green and Paper. Users have to get used
-  to it once; nothing moves.
+  are white on Paper, and cards have a thin outline. In the dark theme the app bar is Green Dark. A switch that is on
+  and can be used is amber in both. The status bar's icons become white, and in the wide layout the strip above the rail
+  has the app bar's colour. The installed web app's title bar and start screen are Ostoja Green and Paper. Users have to
+  get used to it once; nothing moves.
 - **Offline and disabled cards.** In the light theme they were lighter than the others and now have the background's
   colour; in the dark theme they stay darker than the others. All get the outline. Nobody depends on the colour: a
   channel says "offline", a scene "Disabled", a schedule "Off", and a group's summary tells that no member is online.
@@ -192,10 +195,10 @@ None.
 | --- | --- | --- | --- | --- |
 | docs/sdd/design/ux-refresh.md | 2 Goals and non-goals, G1 | "a theme built from one Ostoja seed colour" | stale | Seed Ostoja Green, with the brand kit's colours set for the roles it names (ostoja-branding §5.2) |
 | docs/sdd/design/ux-refresh.md | 2 Goals and non-goals, non-goals | "custom fonts" are left out | stale | Inter and Space Grotesk are bundled (ostoja-branding §5.3) |
-| docs/sdd/design/ux-refresh.md | 5.1 Theme | "`ColorScheme.fromSeed(seedColor: 0xFF2E7D74, brightness: …)` (a deep teal; the engineer may change the seed)" | stale | As above; cards keep their corners and also have a thin outline, and the text theme uses Inter and Space Grotesk (ostoja-branding §5.2, §5.3) |
+| docs/sdd/design/ux-refresh.md | 5.1 Theme | "`ColorScheme.fromSeed(seedColor: 0xFF2E7D74, brightness: …)` (a deep teal; the engineer may change the seed)" | stale | Seed Ostoja Green, with the kit's colours set for the roles it names; cards keep their corners and also have a thin outline, and the text theme uses Inter and Space Grotesk (ostoja-branding §5.2, §5.3) |
 | docs/sdd/design/ux-refresh.md | 5.5, sign-in | "with the app name above" | stale | The logo, whose wordmark is the app's name (ostoja-branding §5.4) |
 | docs/sdd/design/ux-refresh.md | 10 Behaviour changes, Theme and dark mode | "it now uses the Ostoja teal theme" | stale | The House-O brand kit's green theme (ostoja-branding §5.2) |
-| docs/sdd/plan/ux-refresh.md | Summary | "an own teal theme in light and dark" | stale | As above |
+| docs/sdd/plan/ux-refresh.md | Opening paragraph | "an own teal theme in light and dark" | stale | The House-O brand kit's green theme (ostoja-branding §5.2) |
 | docs/sdd/design/thermostat-refinements.md | 5.3 Card | "Offline cards keep today's offline style with no icon or border." | stale | No red or blue border; every card has a thin outline (ostoja-branding §5.2) |
 | docs/sdd/design/web-build.md | 5.7 Same origin | "Roboto (regular, medium, bold) is bundled as the font family `Roboto`" | stale | Only Roboto Regular, as the last fallback; Inter and Space Grotesk are bundled too (ostoja-branding §5.3) |
 | docs/sdd/design/web-build.md | 5.7 Same origin | "For a character outside Roboto (an emoji in a caption) the engine looks for a fallback font." | stale | For a character outside all three bundled fonts |
