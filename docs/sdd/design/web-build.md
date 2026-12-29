@@ -329,8 +329,8 @@ None.
   the same, so this is not the "custom fonts" ux-refresh §2 rules out; the APK grows by the three font files, and
   golden images are regenerated if they change.
 
-  > Superseded by ostoja-branding design §11 · 2026-12-29: Inter and Space Grotesk are used on all platforms, with Roboto
-  > Regular as the fallback (ostoja-branding design §5.3).
+  > Superseded by ostoja-branding design §11 · 2026-12-29: Inter and Space Grotesk are used on all platforms, with
+  > Roboto Regular as the fallback (ostoja-branding design §5.3).
 - **CI.** `just ci` also runs `just check-web`, adding about a minute and needing Chrome on the runner
   (`CHROME_EXECUTABLE` if it is not found). `just check` is unchanged.
 - **App package dependencies.** `apps/mobile` depends on `ostoja_proxy` (path) for `CloudHostRule` and on

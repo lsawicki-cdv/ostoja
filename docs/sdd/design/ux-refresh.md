@@ -22,8 +22,8 @@ Goals:
 
 - G1 An own look: a theme built from one Ostoja seed colour, light and dark, following the system setting.
 
-  > Superseded by ostoja-branding design §11 · 2026-12-29: the seed is Ostoja Green, with the House-O brand kit's colours
-  > set for the roles it names (ostoja-branding design §5.2).
+  > Superseded by ostoja-branding design §11 · 2026-12-29: the seed is Ostoja Green, with the House-O brand kit's
+  > colours set for the roles it names (ostoja-branding design §5.2).
 - G2 Home screen: channels grouped by location (room), each room a section with a grid of cards; each card shows the
   icon, caption, a large primary value and a small secondary line, and its controls.
 - G3 Temperature tint: thermometer, humidity-and-temperature and thermostat cards tinted on an own cool-to-warm scale
@@ -63,8 +63,8 @@ Non-goals:
   > same destinations replaces the bar (web-build design §5.8).
 - Wallpaper-based dynamic colour, custom fonts, illustrations, and animation beyond Flutter's defaults.
 
-  > Superseded by ostoja-branding design §11 · 2026-12-29: the fonts Inter and Space Grotesk are bundled (ostoja-branding
-  > design §5.3).
+  > Superseded by ostoja-branding design §11 · 2026-12-29: the fonts Inter and Space Grotesk are bundled
+  > (ostoja-branding design §5.3).
 - The `material_ui` migration (research K14); it waits until the Flutter upgrade that deprecates the old import.
 - Anything of tado's: name, logo, orange colouring, its green / yellow-orange / grey mapping, "Skills", Quick Actions
   (research K7).
@@ -395,8 +395,8 @@ Domain, use cases and adapters are unchanged; `architecture_test.dart` still app
   > Superseded by management-read-views design §11 · 2026-12-23: the app follows the system setting by default; the user
   > can choose light or dark (management-read-views design §5.7).
   >
-  > Superseded by ostoja-branding design §11 · 2026-12-29: the theme is the House-O brand kit's green one (ostoja-branding
-  > design §5.2).
+  > Superseded by ostoja-branding design §11 · 2026-12-29: the theme is the House-O brand kit's green one
+  > (ostoja-branding design §5.2).
 - **Home layout.** Channels were `ListTile`s in one column; they are now cards in a two- or three-column grid per
   location, with the value split into a large primary and a small secondary line. Relied on by
   `channel_list_screen_test.dart` (finders on `ListTile`, `Opacity`, combined value strings, vertical order) and

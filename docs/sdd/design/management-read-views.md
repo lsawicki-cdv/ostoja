@@ -95,8 +95,8 @@ From the `supla-cloud` source at 099f50f73, read and not run:
 - Material 3 allows three to five destinations in a navigation bar, so this tab is the last that fits.
 - UI text keeps to Roboto's glyphs (web build).
 
-  > Superseded by ostoja-branding design §11 · 2026-12-29: UI text keeps to the glyphs of the bundled fonts, Inter, Space
-  > Grotesk and Roboto (ostoja-branding design §5.3).
+  > Superseded by ostoja-branding design §11 · 2026-12-29: UI text keeps to the glyphs of the bundled fonts, Inter,
+  > Space Grotesk and Roboto (ostoja-branding design §5.3).
 
 ## 4. Options considered
 
