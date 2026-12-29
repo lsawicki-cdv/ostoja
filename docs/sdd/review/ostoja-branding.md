@@ -1,6 +1,6 @@
 # Review — ostoja-branding
 
-Status: open
+Status: done
 Reads: docs/sdd/plan/ostoja-branding.md
 
 ## Departures
@@ -70,4 +70,24 @@ Reads: docs/sdd/plan/ostoja-branding.md
 
 ## Summary
 
-—
+Ostoja has its House-O brand (GitHub issue #40): the kit's mark as the Android and web icons, its colours in both
+themes, Space Grotesk for headings and big values and Inter for the rest, and the logo on the sign-in and About screens.
+No screen, flow, port or use case changed.
+
+Look first at:
+
+1. `apps/mobile/lib/entry/flutter/ui/theme.dart`: the brand constants, the roles the kit names, the app bar, the amber
+   switches and the text theme. The contrast tests are in `test/unit/entry/theme_test.dart`.
+2. `apps/mobile/branding/mark.svg` and `icons.sh` (`just icons`): every icon and picture of the mark comes from them.
+3. `apps/mobile/assets/fonts/README.md`: where each font file comes from, with its SHA-256.
+4. The golden images: nearly all change, because colours and fonts do.
+
+Checks on 2026-12-29:
+
+- `just check` passed with the code of T9; `just check-web` with that of T8 (T9 changes a comment and a document).
+- `just ux`: 29 of 29 passed, with the code of T7.
+- The app in both themes on the emulator and in Chrome: `docs/sdd/evidence/ostoja-branding/look.md`. The engineer
+  accepted the mark and the look, including that the "Sign in" button is behind the keyboard until the user scrolls.
+- The Inter and Space Grotesk files and their licence texts are byte-identical to those of the official release archives
+  (compared by the coordinator in T1).
+- `just live` was not run: no request to the cloud changes.

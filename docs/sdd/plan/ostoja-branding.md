@@ -193,6 +193,9 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
     `ui/ostoja_logo.dart` takes its colours directly too. No code changes.
   - Done when: `just check` passes with no changed golden image.
 
+Feature review: PASS — bdb2dd05a66b0a78653bde72c01ae69376df31a1
+Consistency review: PASS — bdb2dd05a66b0a78653bde72c01ae69376df31a1
+
 ## Verification
 
 1. `just check` and `just check-web` pass here and in CI; `just ux` passes on the emulator.
