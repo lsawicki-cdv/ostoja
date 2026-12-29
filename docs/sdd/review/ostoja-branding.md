@@ -5,11 +5,27 @@ Reads: docs/sdd/plan/ostoja-branding.md
 
 ## Departures
 
-none
+- T1
+  - Planned: "**If a label of the bottom bar needs two lines, or a card overflows, stop and report:** design §10 sends
+    that back to the design. Do not change a size or a limit."
+  - Done: the task stopped ("Schedules" took two lines at 320 and 360 dp with Inter); after design revision 2 was
+    approved, `theme.dart` takes the letter spacing out of the bottom bar's labels, tested in `theme_test.dart`.
+  - Why: design §5.3, revision 2.
+- T1
+  - Planned: the `Files:` line, which does not list the error banner.
+  - Done: `ErrorBanner` gives `MaterialBanner` the `bodyMedium` style in the error colour, tested in `theme_test.dart`.
+  - Why: the banner replaces the ambient text style, so a colour-only style drew its text outside Inter (G3).
+  - Files: `apps/mobile/lib/entry/flutter/error_banner.dart`
+- T1
+  - Planned: the `Files:` line, with paths relative to `apps/mobile/`, shortened names and wrapped over several lines.
+  - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
+  - Why: the plan-sync hook matched none of the plan's forms and refused the commit.
+  - Files: `apps/mobile/assets/fonts/Inter-Medium.ttf`, `apps/mobile/assets/fonts/Inter-Regular.ttf`, `apps/mobile/assets/fonts/Inter_LICENSE.txt`, `apps/mobile/assets/fonts/README.md`, `apps/mobile/assets/fonts/Roboto-Bold.ttf`, `apps/mobile/assets/fonts/Roboto-Medium.ttf`, `apps/mobile/assets/fonts/SpaceGrotesk-Bold.ttf`, `apps/mobile/assets/fonts/SpaceGrotesk-Medium.ttf`, `apps/mobile/assets/fonts/SpaceGrotesk_LICENSE.txt`, `apps/mobile/lib/entry/flutter/about/font_licence.dart`, `apps/mobile/lib/entry/flutter/ui/theme.dart`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/app_fonts.dart`, `apps/mobile/test/goldens/goldens/ci/about.png`, `apps/mobile/test/goldens/goldens/ci/confirm_dialog.png`, `apps/mobile/test/goldens/goldens/ci/cover.png`, `apps/mobile/test/goldens/goldens/ci/error_banner.png`, `apps/mobile/test/goldens/goldens/ci/group_card.png`, `apps/mobile/test/goldens/goldens/ci/groups.png`, `apps/mobile/test/goldens/goldens/ci/history.png`, `apps/mobile/test/goldens/goldens/ci/history_chart.png`, `apps/mobile/test/goldens/goldens/ci/home_channels.png`, `apps/mobile/test/goldens/goldens/ci/home_groups.png`, `apps/mobile/test/goldens/goldens/ci/home_scenes.png`, `apps/mobile/test/goldens/goldens/ci/home_schedules.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked.png`, `apps/mobile/test/goldens/goldens/ci/home_unlocked_wide.png`, `apps/mobile/test/goldens/goldens/ci/home_wide.png`, `apps/mobile/test/goldens/goldens/ci/light.png`, `apps/mobile/test/goldens/goldens/ci/list.png`, `apps/mobile/test/goldens/goldens/ci/manage.png`, `apps/mobile/test/goldens/goldens/ci/manage_access_id.png`, `apps/mobile/test/goldens/goldens/ci/manage_account.png`, `apps/mobile/test/goldens/goldens/ci/manage_device.png`, `apps/mobile/test/goldens/goldens/ci/manage_devices.png`, `apps/mobile/test/goldens/goldens/ci/meter.png`, `apps/mobile/test/goldens/goldens/ci/open_close.png`, `apps/mobile/test/goldens/goldens/ci/rename_dialog.png`, `apps/mobile/test/goldens/goldens/ci/scene_card.png`, `apps/mobile/test/goldens/goldens/ci/scenes.png`, `apps/mobile/test/goldens/goldens/ci/schedule.png`, `apps/mobile/test/goldens/goldens/ci/schedule_card.png`, `apps/mobile/test/goldens/goldens/ci/schedules.png`, `apps/mobile/test/goldens/goldens/ci/set_hours_dialog.png`, `apps/mobile/test/goldens/goldens/ci/setpoint_dialog.png`, `apps/mobile/test/goldens/goldens/ci/settings.png`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/test/goldens/goldens/ci/signal_card.png`, `apps/mobile/test/goldens/goldens/ci/thermostat.png`, `apps/mobile/test/goldens/goldens/ci/thermostat_card.png`, `apps/mobile/test/goldens/goldens/ci/unlock_dialog.png`, `apps/mobile/test/unit/entry/theme_test.dart`, `apps/mobile/test/unit/font_asset_test.dart`, `apps/mobile/test/widget/about_screen_test.dart`, `apps/mobile/test/widget/channel_card_test.dart`, `apps/mobile/test/widget/home_screen_test.dart`
 
 ## Findings
 
-none
+- T1 code review 1 · Minor 1 — the bar's label style has no branch for a disabled destination, `theme.dart:45-53` — noted, not fixed: the app has no disabled destination
+- T1 code review 1 · Minor 2 — the glyph test takes all fonts together, so Roboto would hide a gap in Inter or Space Grotesk, `font_asset_test.dart:112-117` — noted, not fixed: design §8 asks for the fonts together, and the files are pinned
 
 ## Summary
 

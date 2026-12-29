@@ -40,7 +40,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
 
 ## Tasks
 
-- [ ] **T1: Inter and Space Grotesk**
+- [x] **T1: Inter and Space Grotesk**
   - Traces: design §5.3 Type; §8 Testing approach (Fonts, Fit, Web); §10 Behaviour changes and consequences (Font); §12
     Assumptions; G3, G5; threats B1, B3, B4
   - Files: `assets/fonts/Inter-Regular.ttf`, `Inter-Medium.ttf`, `Inter_LICENSE.txt`, `SpaceGrotesk-Medium.ttf`,

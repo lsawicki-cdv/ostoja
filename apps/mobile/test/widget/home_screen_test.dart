@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/cloud_account.dart';
 import 'package:ostoja_mobile/domain/entities/personal_token.dart';
@@ -12,6 +9,7 @@ import 'package:ostoja_mobile/entry/flutter/poll_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
+import '../app_fonts.dart';
 import '../unit/use_cases/fake_password_sign_in.dart';
 
 void main() {
@@ -401,17 +399,10 @@ void main() {
     });
   }
 
-  // Last: the loaded font stays for the rest of the file.
-  group('with Roboto', () {
-    // The test font is about twice as wide as Roboto.
-    setUpAll(() async {
-      final loader = FontLoader('Roboto');
-      for (final weight in ['Regular', 'Medium', 'Bold']) {
-        final font = File('assets/fonts/Roboto-$weight.ttf').readAsBytesSync();
-        loader.addFont(Future.value(ByteData.sublistView(font)));
-      }
-      await loader.load();
-    });
+  // Last: the loaded fonts stay for the rest of the file.
+  group('with the app fonts', () {
+    // The test font is about twice as wide as Inter.
+    setUpAll(loadAppFonts);
 
     // The width, the system's text scale and the one the labels get.
     for (final (width, scale, drawn) in [

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
 void main() {
@@ -34,6 +36,136 @@ void main() {
 
       test('uses Typography.material2021', () {
         expect(theme.typography, Typography.material2021());
+      });
+
+      testWidgets('headings are Space Grotesk 500, the rest Inter', (
+        tester,
+      ) async {
+        late TextTheme text;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Builder(
+              builder: (context) {
+                text = Theme.of(context).textTheme;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        final material = Typography.material2021().englishLike;
+        for (final (name, style, sized, heading) in [
+          ('displayLarge', text.displayLarge, material.displayLarge, true),
+          ('displayMedium', text.displayMedium, material.displayMedium, true),
+          ('displaySmall', text.displaySmall, material.displaySmall, true),
+          ('headlineLarge', text.headlineLarge, material.headlineLarge, true),
+          (
+            'headlineMedium',
+            text.headlineMedium,
+            material.headlineMedium,
+            true,
+          ),
+          ('headlineSmall', text.headlineSmall, material.headlineSmall, true),
+          ('titleLarge', text.titleLarge, material.titleLarge, true),
+          ('titleMedium', text.titleMedium, material.titleMedium, false),
+          ('titleSmall', text.titleSmall, material.titleSmall, false),
+          ('bodyLarge', text.bodyLarge, material.bodyLarge, false),
+          ('bodyMedium', text.bodyMedium, material.bodyMedium, false),
+          ('bodySmall', text.bodySmall, material.bodySmall, false),
+          ('labelLarge', text.labelLarge, material.labelLarge, false),
+          ('labelMedium', text.labelMedium, material.labelMedium, false),
+          ('labelSmall', text.labelSmall, material.labelSmall, false),
+        ]) {
+          expect(
+            style!.fontFamily,
+            heading ? 'SpaceGrotesk' : 'Inter',
+            reason: name,
+          );
+          if (heading) {
+            expect(style.fontWeight, FontWeight.w500, reason: name);
+          }
+          expect(style.fontFamilyFallback, ['Inter', 'Roboto'], reason: name);
+          expect(style.fontSize, sized!.fontSize, reason: name);
+        }
+      });
+
+      testWidgets('only the bottom bar labels lose their letter spacing', (
+        tester,
+      ) async {
+        const labels = ['One', 'Two'];
+        // The first label is the selected one.
+        Future<List<TextStyle>> drawn(ThemeData data, Widget home) async {
+          await tester.pumpWidget(
+            MaterialApp(key: UniqueKey(), theme: data, home: home),
+          );
+          return [
+            for (final label in labels)
+              tester
+                  .renderObject<RenderParagraph>(find.text(label))
+                  .text
+                  .style!,
+          ];
+        }
+
+        final bar = Scaffold(
+          bottomNavigationBar: NavigationBar(
+            destinations: [
+              for (final label in labels)
+                NavigationDestination(
+                  icon: const Icon(Icons.tune),
+                  label: label,
+                ),
+            ],
+          ),
+        );
+        final ours = await drawn(theme, bar);
+        final material = await drawn(
+          theme.copyWith(navigationBarTheme: const NavigationBarThemeData()),
+          bar,
+        );
+        for (final (i, style) in ours.indexed) {
+          expect(style, material[i].copyWith(letterSpacing: 0));
+          expect(style.fontFamily, 'Inter');
+          expect(style.fontSize, 12);
+          expect(style.fontWeight, FontWeight.w500);
+        }
+        expect(ours[0].color, theme.colorScheme.onSurface);
+        expect(ours[1].color, theme.colorScheme.onSurfaceVariant);
+
+        final rail = await drawn(
+          theme,
+          Scaffold(
+            body: NavigationRail(
+              selectedIndex: 0,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final label in labels)
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.tune),
+                    label: Text(label),
+                  ),
+              ],
+            ),
+          ),
+        );
+        for (final style in rail) {
+          expect(style.letterSpacing, 0.5);
+        }
+      });
+
+      // MaterialBanner replaces the ambient text style with the one it is given.
+      testWidgets('the error banner text is Inter', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(body: ErrorBanner(message: 'failed')),
+          ),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text('failed'),
+        );
+        expect(paragraph.text.style!.fontFamily, 'Inter');
+        expect(paragraph.text.style!.color, theme.colorScheme.onErrorContainer);
       });
     });
   }

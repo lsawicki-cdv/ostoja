@@ -34,16 +34,26 @@ flutter:
   uses-material-design: true
   assets:
     - assets/certs/supla_org_ca.crt
+    - assets/fonts/Inter_LICENSE.txt
     - assets/fonts/Roboto_LICENSE.txt
+    - assets/fonts/SpaceGrotesk_LICENSE.txt
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Roboto-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Roboto-Bold.ttf
-          weight: 700
 
 patrol:
   app_name: Ostoja
