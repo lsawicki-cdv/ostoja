@@ -153,6 +153,7 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T12 first start on AWS, 2026-12-29 — setup refuses the new encrypted data disk, because AWS gives it out full of random-looking bytes and not zeros (server/aws/host/setup.sh:67) — design revision 4, added as T16
 - T16 code review 1 · Minor 1 — the comment on exit code 65 does not name a disk with only a copy of the own header (server/aws/host/setup.sh:3) — left: a comment only; corrected with the next change of the file
 - T16 code review 1 · Minor 2 — `label` in the inline script would be `LABEL` after PEP 8 (server/aws/host/setup.sh:72) — left: style only
+- T12, carried points — the group's messages reach the topic's subscriber (T9 review 1, Minor 5): confirmed by the topic's delivery counts; the time until a lost server raises the alarm (T9 review 1, Minor 1) — not measured in T12, carried to T13
 
 ## Summary
 

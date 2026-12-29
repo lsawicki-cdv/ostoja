@@ -259,7 +259,7 @@ T11. gitleaks runs on every commit.
        wipe must still work on such a disk.
   - Done when: `just server-aws-check` and `just server-check` pass here and in CI.
 
-- [ ] **T12: First start on AWS, closed**
+- [x] **T12: First start on AWS, closed**
   - Traces: design §5.7 Order of the first start (steps 1 to 3); §8 Testing approach (alarm, mail, refused destroy); §12
     Assumptions; G1, G2, G6, G7
   - Files: `docs/sdd/evidence/own-server-aws/first-start.md`
