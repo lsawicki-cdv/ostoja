@@ -1,25 +1,14 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
+import '../../contrast.dart';
+
 const _blue = Color(0xFF1E88E5);
 const _teal = Color(0xFF26A69A);
 const _amber = Color(0xFFFFB300);
 const _red = Color(0xFFE53935);
-
-double _luminance(Color c) {
-  double ch(double v) =>
-      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-}
-
-double _contrast(Color a, Color b) {
-  final la = _luminance(a), lb = _luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
 
 void main() {
   group('temperatureTint', () {
@@ -78,7 +67,7 @@ void main() {
       test('$brightness: onSurface keeps 4.5:1 on every stop', () {
         for (final c in [16.0, 19.0, 24.0, 27.0]) {
           expect(
-            _contrast(scheme.onSurface, tintedSurface(scheme, c)),
+            contrast(scheme.onSurface, tintedSurface(scheme, c)),
             greaterThanOrEqualTo(4.5),
             reason: '$c °C',
           );

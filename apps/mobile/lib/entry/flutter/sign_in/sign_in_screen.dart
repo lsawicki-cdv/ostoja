@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../use_cases/decode_cloud_account.dart';
+import '../ui/ostoja_logo.dart';
 import 'sign_in_controller.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -244,11 +245,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Ostoja',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
+                    const OstojaLogo(),
                     const SizedBox(height: 16),
                     Card(
                       child: Padding(

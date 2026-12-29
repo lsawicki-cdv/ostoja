@@ -339,6 +339,7 @@ void main() {
   Future<void> signIn(WidgetTester tester, [CloudAccount? who]) async {
     final toToken = find.text('Sign in with an access token instead');
     if (toToken.evaluate().isNotEmpty) {
+      await tester.ensureVisible(toToken);
       await tester.tap(toToken);
       await tester.pump();
     }
@@ -347,6 +348,7 @@ void main() {
       (who ?? account).token,
     );
     await tester.pump();
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Confirm and sign in'));
@@ -370,6 +372,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
       await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
       await tester.pump();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsOneWidget);
@@ -492,7 +495,9 @@ void main() {
     await pump(tester);
     expect(find.text('Confirm and sign in'), findsNothing);
     expect(find.widgetWithText(TextField, 'E-mail'), findsOneWidget);
-    await tester.tap(find.text('Sign in with an access token instead'));
+    final toToken = find.text('Sign in with an access token instead');
+    await tester.ensureVisible(toToken);
+    await tester.tap(toToken);
     await tester.pump();
     expect(find.widgetWithText(TextField, 'Access token'), findsOneWidget);
     expect(created, isEmpty);
@@ -1203,6 +1208,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'E-mail'), 'a@b.c');
       await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
       await tester.pump();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.pumpAndSettle();
       expect(fake.signInServers, [Uri.parse('https://cloud.supla.org')]);

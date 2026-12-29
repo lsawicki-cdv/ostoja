@@ -160,3 +160,7 @@ ci:
     done
     [ -f apps/mobile/build/test-results/results-web.json ] && tojunit --input apps/mobile/build/test-results/results-web.json --output apps/mobile/build/test-results/junit-web.xml
     exit $status
+
+# Make the app's and the web's pictures from apps/mobile/branding/mark.svg (needs rsvg-convert).
+icons:
+    apps/mobile/branding/icons.sh

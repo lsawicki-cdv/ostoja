@@ -14,7 +14,9 @@ class ErrorBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return MaterialBanner(
       backgroundColor: scheme.errorContainer,
-      contentTextStyle: TextStyle(color: scheme.onErrorContainer),
+      // This replaces the ambient style, so it must carry the font.
+      contentTextStyle: Theme.of(context).textTheme.bodyMedium!
+          .copyWith(color: scheme.onErrorContainer),
       content: Text(message),
       actions: const [SizedBox.shrink()],
     );

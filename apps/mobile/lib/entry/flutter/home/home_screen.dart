@@ -88,18 +88,39 @@ class _HomeScreenState extends State<HomeScreen> {
       return Scaffold(
         body: Row(
           children: [
-            NavigationRail(
-              // Five destinations are taller than a landscape phone.
-              scrollable: true,
-              selectedIndex: _selected,
-              onDestinationSelected: _select,
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final (icon, selectedIcon, label) in _destinations)
-                  NavigationRailDestination(
-                    icon: Icon(icon),
-                    selectedIcon: Icon(selectedIcon),
-                    label: Text(label),
+            Stack(
+              children: [
+                NavigationRail(
+                  // Five destinations are taller than a landscape phone.
+                  scrollable: true,
+                  selectedIndex: _selected,
+                  onDestinationSelected: _select,
+                  labelType: NavigationRailLabelType.all,
+                  destinations: [
+                    for (final (icon, selectedIcon, label) in _destinations)
+                      NavigationRailDestination(
+                        icon: Icon(icon),
+                        selectedIcon: Icon(selectedIcon),
+                        label: Text(label),
+                      ),
+                  ],
+                ),
+                // The app bars turn the status bar's icons white, and the rail's
+                // own background is too light for them.
+                if (MediaQuery.paddingOf(context).top case final top
+                    when top > 0)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: top,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).appBarTheme.backgroundColor,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),

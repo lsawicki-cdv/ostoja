@@ -62,7 +62,7 @@ only `https://`.
 | `domain/` | Entities, channel actions, domain errors and ports; no Flutter or HTTP imports |
 | `use_cases/` | One class per use case over the ports |
 | `entry/adapters/` | The Supla Cloud REST client and the stores for the token, settings and history |
-| `entry/flutter/` | Screens and controllers, polling, the pending tracker, the UI kit (`ui/`, ADR-0010) |
+| `entry/flutter/` | Screens and controllers, polling, the pending tracker, the UI kit (`ui/`, ADR-0028) |
 | `entry/config/` | `OstojaApp`, which wires everything together for each signed-in account |
 
 `test/unit/architecture_test.dart` fails the build if the inner layers import Flutter, `package:http` or `entry/`.
