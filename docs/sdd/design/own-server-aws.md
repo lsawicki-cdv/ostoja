@@ -177,8 +177,9 @@ script:
    created only when the disk is blank: `blkid` finds nothing on it, and nowhere on it is a copy of the header
    (superblock) of a file system with the label `ostoja`. What the other bytes are does not matter, because AWS gives
    out a new encrypted disk full of random-looking bytes. ext4 keeps copies of its header across the disk, so an own
-   disk with a destroyed start is still recognised and left alone. The search reads the whole disk, once, and only when
-   `blkid` finds nothing.
+   disk with a destroyed start is still recognised. The search reads the whole disk, once, and only when `blkid` finds
+   nothing. Other content, or a header copy, stops setup for good (exit code 65) and leaves the disk unchanged. A
+   disk that cannot be read to its end is never blank: that is an ordinary failure, and setup is repeated.
 2. Mounts the disk at `/srv/ostoja` and its `volumes/` directory at `/var/lib/docker/volumes`. The mount names the
    disk's id, so a server uses only the disk it was made for. A missing disk does not stop the boot, but Docker does not
    start without the mount, so it can never run on empty volumes by accident. The rule is in place before Docker is
@@ -327,7 +328,7 @@ certificate, AWS) is separate from deciding the values, so the decisions are tes
 | --- | --- | --- |
 | `terraform fmt -check`, `validate`, and `terraform test` with a mocked provider: exact ports for `public` true and false, no SSH, encryption, 30 days, the role's rights, labels; type, image and spot settings for `spot` true and false; a group of one server, or none with `running = false`, in the disk's subnet; no account number, domain or address in the code; a search of the source for `prevent_destroy` | `just server-aws-check`, CI; no AWS access | G1 to G4, G6 |
 | `watch.py`: unit tests of every value, including missing and odd input | the same | G6 |
-| `setup.sh`: the decision to create a file system, on image files: blank (zeros, and random bytes), own, foreign, and own with a destroyed start; which commit is used, with and without `release` and volumes, and with only Docker's own files; a failed download is repeated, a harmful case is not | the same | G3, G5 |
+| `setup.sh`: the decision to create a file system, on image files: blank (zeros, and random bytes), own, foreign, own with a destroyed start, and a disk whose only known content is a header copy far from the start; a read that fails; which commit is used, with and without `release` and volumes, and with only Docker's own files; a failed download is repeated, a harmful case is not | the same | G3, G5 |
 | `claim.py`, with a stand-in for AWS: a disk still in use, then free; the address only after the disk; both already held | the same | G3 |
 | `just server-test` on an arm64 runner, beside the existing one | CI | The stack on the server's processor |
 | `just server-check` and `just server-test` with Compose 2.40.3, Ubuntu 24.04's version | Once, on the development computer | The stack with the server's Compose |
@@ -370,10 +371,17 @@ None. The AWS account is the engineer's own.
   goes, because Compose before the change of January 2026, Ubuntu 24.04's 2.40.3 among them, applies it even without
   `MAILER_DSN` and refuses every start without `SUPLA_MAILER_FROM`.
 - Setup makes a file system on a disk with bytes that neither `blkid` nor the search for the own header recognises.
-  Until revision 4 it refused any byte that is not zero, and so every new encrypted disk. What is no longer refused is
-  unknown content of another kind, and an own disk that lost its header and every copy of it. The first cannot get
-  there by itself: setup touches only the disk with the id Terraform gave it, made empty or from an own snapshot. The
-  second cannot be mounted either way, and is restored from a snapshot.
+  Until revision 4 it refused any byte that is not zero, and so every new encrypted disk. Two cases are no longer
+  refused:
+  - Unknown content of another kind, also a foreign file system without its header. It cannot get there by itself:
+    setup touches only the disk with the id Terraform gave it, made empty or from an own snapshot.
+  - An own disk that lost its header and every copy of it. Before, setup stopped and the alarm fired. Now it formats the
+    disk, which overwrites what was left, and starts an empty server with `first_commit`. That server is healthy, so
+    **no alarm tells that the data is gone**: the owner notices it, because no account can sign in. The way back is a
+    snapshot, and the last good one is deleted after 30 days. This is very unlikely, because the copies lie across the
+    whole disk.
+- A first start that is cut off while the file system is made is now repaired by the next run when no header was written
+  yet. When a copy was written already, setup still stops, and the empty disk is wiped by hand (README).
 
 The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
@@ -390,15 +398,16 @@ The app, the fake cloud and the web proxy behave as before, and so does the rest
 | docs/adr/0025-own-supla-server-from-official-images-behind-caddy.md | Consequences | "The later M8 packages (backup, AWS, virtual devices, live updates)" | stale | Backup is part of the AWS package (ADR, not annotated) |
 | docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Dependency order | "Every AWS resource, DNS record and account needs the engineer's yes before it is created." | contradiction | The engineer says yes to each `apply` and adds the DNS entries. Replacement servers with their system disks and the nightly snapshots follow without a further yes |
 
-`docs/roadmap.md`, `CLAUDE.md`, `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
+`docs/roadmap.md`, `CLAUDE.md`, `server/aws/README.md` (with revision 4: Setup does not finish, and its part on an empty
+disk), `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
 and `docs/sdd/pipeline-review.md` are living documents; this feature updates them.
 
 ## 12. Assumptions
 
 - The Supla images work on arm64. They are published for it but were not run; CI shows it before anything is created.
 - Ubuntu's arm64 image for AWS carries the Session Manager agent, as its documentation says for 24.04 in general.
-- A new encrypted disk reads as random-looking bytes. Seen on AWS on 2026-12-29: all 10,240 MiB held such bytes, and
-  `blkid` found nothing.
+- A new encrypted disk reads as random-looking bytes. Seen on AWS on 2026-12-29: every one of the 10,240 MiB held
+  such bytes (only the first 4 KiB were zero), and `blkid` found nothing.
 - Docker accepts `/var/lib/docker/volumes` as a mount of its own. The rehearsal proves it.
 - The free hours of `t4g.small` apply to this account and only to the regular price. The first bill shows it; if they do
   not apply, the regular price is about $20 a month and the switch to spot is used earlier. The $30 warning would not
