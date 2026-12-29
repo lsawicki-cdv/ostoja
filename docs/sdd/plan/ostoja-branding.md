@@ -109,7 +109,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
   - Done when: `just check` passes. If a dark tint gives less than 3:1, stop and report; the design has no outline
     there.
 
-- [ ] **T4: The strip above the navigation rail**
+- [x] **T4: The strip above the navigation rail**
   - Traces: design §5.2 Colours (Wide layout); §6 Architecture; §8 Testing approach (Status bar); §10 Behaviour changes
     and consequences (Colours); G5
   - Files: `lib/entry/flutter/home/home_screen.dart`, `test/widget/home_screen_test.dart`

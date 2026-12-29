@@ -399,6 +399,74 @@ void main() {
     });
   }
 
+  // A status bar, and a cutout left of the rail; the view is 1 px per dp.
+  Future<void> pumpUnderStatusBar(
+    WidgetTester tester,
+    Brightness brightness, {
+    double width = 880,
+    double top = 24,
+  }) async {
+    tester.view.physicalSize = Size(width, 360);
+    tester.view.devicePixelRatio = 1;
+    final padding = FakeViewPadding(top: top, left: 40);
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
+    addTearDown(tester.view.reset);
+    await pump(tester, theme: ostojaTheme(brightness));
+  }
+
+  Finder stripOf(Brightness brightness) {
+    final colour = ostojaTheme(brightness).appBarTheme.backgroundColor;
+    return find.byWidgetPredicate(
+      (w) => w is DecoratedBox && w.decoration == BoxDecoration(color: colour),
+    );
+  }
+
+  for (final brightness in Brightness.values) {
+    final theme = brightness.name;
+
+    testWidgets('the strip above the rail has the app bar colour, $theme', (
+      tester,
+    ) async {
+      await pumpUnderStatusBar(tester, brightness);
+      final rail = tester.getRect(find.byType(NavigationRail));
+      expect(
+        tester.getRect(stripOf(brightness)),
+        Rect.fromLTWH(0, 0, rail.width, 24),
+      );
+      // It takes no taps, and the destinations still do.
+      expect(stripOf(brightness).hitTestable(), findsNothing);
+      for (final (label, tab) in [
+        ('Groups', 'group tab'),
+        ('Scenes', 'scene tab'),
+        ('Schedules', 'schedule tab'),
+        ('Manage', 'manage tab'),
+        ('Channels', 'channel tab'),
+      ]) {
+        await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(find.text(tab), findsOneWidget);
+      }
+      await finish(tester);
+    });
+
+    testWidgets('no strip without a top inset, $theme', (tester) async {
+      await pumpUnderStatusBar(tester, brightness, top: 0);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(stripOf(brightness), findsNothing);
+      await finish(tester);
+    });
+
+    testWidgets('no strip in a narrow window, $theme', (tester) async {
+      await pumpUnderStatusBar(tester, brightness, width: wideWindow - 1);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(stripOf(brightness), findsNothing);
+      await finish(tester);
+    });
+  }
+
   // Last: the loaded fonts stay for the rest of the file.
   group('with the app fonts', () {
     // The test font is about twice as wide as Inter.

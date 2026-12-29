@@ -26,6 +26,11 @@ Reads: docs/sdd/plan/ostoja-branding.md
   - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
   - Why: the plan-sync hook did not match the plan's forms and refused the commit.
   - Files: `apps/mobile/lib/entry/flutter/thermostat/schedule_screen.dart`, `apps/mobile/test/contrast.dart`, `apps/mobile/test/unit/entry/temperature_tint_test.dart`, `apps/mobile/test/widget/schedule_screen_test.dart`
+- T4
+  - Planned: the `Files:` line, with paths relative to `apps/mobile/`.
+  - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
+  - Why: the plan-sync hook did not match the plan's forms and refused the commit.
+  - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/test/widget/home_screen_test.dart`
 
 ## Findings
 
@@ -34,6 +39,8 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T2 code review 1 · Important 1 — the typography was built without the colour scheme, so primary text was pure black or white instead of `onSurface` (Ink), `theme.dart:23` — fixed in T2
 - T2 code review 1 · Minor 1 — `primary` was not checked on `surfaceContainerHigh`, where dialog buttons sit, `theme_test.dart:131-132` — fixed in T2
 - T3 code review 1 · Minor 1 — in the dark theme the pressed ripple of a switch that is on is nearly invisible (1.05:1), because Flutter derives it from the thumb's colour, `theme.dart:92-98` — noted, not fixed: the thumb still grows while pressed, focus and hover are unchanged, and the design does not ask for it
+- T4 code review 1 · Minor 1 — the strip's comment gives a reason that holds only in the light theme, `home_screen.dart:108-109` — noted, not fixed: wording only
+- T4 code review 1 · Minor 2 — the strip's `IgnorePointer` is not needed, since nothing under it can be tapped, `home_screen.dart:117` — noted, not fixed: harmless
 
 ## Summary
 
