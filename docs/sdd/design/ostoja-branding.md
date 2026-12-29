@@ -18,14 +18,15 @@ Goals:
 - **G1: icons.** The Android launcher icon, the favicon and the installed web app's icons show the House-O mark.
 - **G2: colours.** The light theme shows the kit's exact colours in the roles that the kit names; the dark theme belongs
   to the same family.
-- **G3: type.** Space Grotesk for headings and big readings, Inter for the rest, on Android and the web.
+- **G3: type.** Space Grotesk for the logo, app bar titles, big headings and big readings; Inter for the rest, section
+  headers included, on Android and the web.
 - **G4: logo in the app.** The sign-in and About screens show the mark with the wordmark "ostoja".
 - **G5: still readable.** Text keeps a contrast of at least 4.5:1, and signs and controls that carry meaning 3:1, in
   both themes. Text that had to fit in one line still does.
 
-Non-goals: a new layout or new screens; the app's name, which stays "Ostoja" in text; iOS icons (there is no iOS
-build); Android's themed (one-colour) icon; the Android launch screen's own background; the temperature colours, which
-carry a meaning of their own; the README, the own server's pages and devices.
+Non-goals: a new layout or new screens; the app's name, which stays "Ostoja" in text; iOS icons (there is no iOS build);
+Android's themed (one-colour) icon; the Android launch screen's own background; the temperature colours, which carry a
+meaning of their own; a logo in the README, on the own server's pages or on devices.
 
 ## 3. Constraints
 
@@ -57,15 +58,15 @@ The mark in the app: a picture made from the one SVG (chosen); an SVG package, a
 
 ## 5. Chosen design
 
-ADRs: [ADR-0028](../../adr/0028-house-o-brand-in-the-ui-kit.md), which supersedes ADR-0010.
-No diagrams: no runtime structure or flow changes.
+ADRs: [ADR-0028](../../adr/0028-house-o-brand-in-the-ui-kit.md), which supersedes ADR-0010. No diagrams: no runtime
+structure or flow changes.
 
 ### 5.1 The mark and the icons
 
-- `apps/mobile/branding/` holds the sources: `mark.svg` (house in Ostoja Green, the O cut out, amber dot),
-  `mark-reversed.svg` (white house) and `icon.svg` (the reversed mark on an Ostoja Green square). The proportions are
-  measured from the kit. The two marks have the same outline and differ only in colour, which a test checks.
-- `just icons` makes all pictures from them with `rsvg-convert`. They are committed; CI does not make them.
+- `apps/mobile/branding/mark.svg` is the one source: the house in Ostoja Green, the O cut out, the amber dot. Its
+  proportions are measured from the kit.
+- `just icons` makes every picture from it with `rsvg-convert`: the reversed mark by turning the green white, an icon by
+  placing the reversed mark on an Ostoja Green square. The pictures are committed; CI does not make them.
 
 | Output | What |
 | --- | --- |
@@ -77,8 +78,8 @@ No diagrams: no runtime structure or flow changes.
 | `web/favicon.png` | 64 × 64, as in the kit; the browser scales it down |
 | `assets/branding/mark.png`, `mark_reversed.png` | for the app, with 2x, 3x and 4x variants |
 
-- `manifest.json`: `theme_color` Ostoja Green, `background_color` Paper. `apple-touch-icon` points to the maskable
-  192 px icon, because iOS fills transparent corners with black.
+- `manifest.json`: `theme_color` Ostoja Green, `background_color` Paper. `apple-touch-icon` points to the maskable 192
+  px icon, because iOS fills transparent corners with black.
 
 ### 5.2 Colours (`ui/theme.dart`)
 
@@ -90,38 +91,46 @@ Both schemes start as `ColorScheme.fromSeed(seedColor: Ostoja Green)`. In the li
 | `secondaryContainer` / `onSecondaryContainer` | Green Soft / Green Dark | selection, chips, the management banner |
 | `surface` / `onSurface` | Paper / Ink | app background, primary text |
 | `onSurfaceVariant` | Stone | secondary text |
-| `surfaceContainer` | White | cards, bottom bar |
+| `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh` | White | cards, bottom bar, sheets, dialogs |
 | `surfaceContainerLowest` | Paper | the card of an offline or disabled item, which falls back into the background |
 
-- App bar: Ostoja Green with white text and icons; in the dark theme Green Dark with white. It keeps its colour when
-  the list scrolls under it. The schedule screen's text button in the app bar takes the bar's text colour; as a normal
-  text button it would be green on green.
+- App bar: Ostoja Green with white text and icons; in the dark theme Green Dark with white. It keeps its colour when the
+  list scrolls under it. The schedule screen's "Save" in the app bar is white, and white at 60 % while disabled, as it
+  is when the screen opens; a normal text button would be green, or dark grey, on green.
+- Wide layout: the green app bar makes the status bar's icons white, also above the navigation rail, which is Paper. The
+  strip behind the status bar above the rail therefore gets the app bar's colour.
 - Cards get a thin outline (`outlineVariant`), since white on Paper is only 1.1:1 and an offline card has the
   background's colour. The red or blue border of a heating or cooling thermostat replaces it, as today.
-- Switches that are on: Amber track with a dark green thumb, the mark's own colours. In the light theme the track has an
-  Amber Dark outline (3.8:1 on white). The thumb's place still tells on from off without colour. Off is unchanged.
+- Switches that are on: Amber track with an Ostoja Green thumb (4.8:1), the mark's own colours. In the light theme the
+  track also has an Ostoja Green outline, because amber, and Amber Dark too, is too weak on a card tinted by its
+  temperature. The thumb's place still tells on from off without colour. A disabled switch, on or off, keeps Material's
+  grey, so the last known "on" of an offline device is not amber. Off is unchanged.
+- Green Soft is a faint fill (1.1:1 on Paper), as the kit wants it. Selection also shows by a check mark, a filled icon
+  or the label, as today.
 - Dark theme: only the app bar and the switches are set. The rest, such as lighter green buttons, is derived.
-- Unchanged: the temperature tint and the heating and cooling accents, error colours, the warning colour and the
-  colours of the schedule programs, which follow the scheme.
+- Unchanged: the temperature tint's colours and strengths (in the light theme they now lie over White), the heating and
+  cooling accents, error colours, the warning colour and the colours of the schedule programs, which follow the scheme.
 
 ### 5.3 Type
 
-- Bundled in `assets/fonts/`: Inter 400, 500 and 600; Space Grotesk 500 and 700; Roboto 400. Roboto 500 and 700 go.
+- Bundled in `assets/fonts/`: Inter 400 and 500; Space Grotesk 500 and 700; Roboto 400. Roboto 500 and 700 go. The kit
+  also allows Inter 600, but no text of the app uses it.
 - Theme: Inter for the whole text theme, then Space Grotesk 500 for the display and headline styles and `titleLarge`
-  (the app bar title). Sizes stay Material's. Fallback for both: Inter, then Roboto.
-- Roboto Regular stays for two reasons: the web engine then makes no request for it, and it draws a character that the
-  other two lack.
+  (the app bar title). Section headers (`titleMedium`) are small and stay Inter. Sizes stay Material's. Fallback for
+  both: Inter, then Roboto.
+- Roboto Regular stays for two reasons: the web engine then makes no request for it, and it may draw a character that
+  the other two lack.
 - The files come from the projects' own releases, unchanged, with version and SHA-256 noted beside them. The licence
-  page
-  lists all three fonts with their licences (`registerFontLicence`).
+  page lists all three fonts with their licences (`registerFontLicence`).
 
 ### 5.4 Logo in the app (`ui/ostoja_logo.dart`)
 
 - `OstojaLogo` shows the mark and the wordmark: "ostoja" in Space Grotesk 700, lower case as in the kit. Light theme:
   mark and text in Ostoja Green. Dark theme: reversed mark and white text. The mark keeps a clear space of a quarter of
-  its width.
+  its width. The wordmark follows the system's text size, the mark does not.
 - One screen-reader label, "Ostoja"; the picture itself has none.
-- Sign-in uses it stacked instead of the text "Ostoja"; About uses it in one row instead of its heading.
+- Sign-in uses it stacked instead of the text "Ostoja": mark 72 dp, wordmark `headlineMedium`. About uses it in one row
+  instead of its heading: mark 40 dp, wordmark `headlineSmall`.
 
 ### 5.5 Errors
 
@@ -145,14 +154,14 @@ official releases and pinned by SHA-256.
 | What | How |
 | --- | --- |
 | Colours (G2) | Unit: each role of §5.2 has the kit's value in the light theme; the app bar and switches in both |
-| Contrast (G5) | Unit, both themes: text pairs of §5.2, the app bar and the tinted card at least 4.5:1; the switch's outline or track against the card, and its thumb against the track, at least 3:1 |
-| Fonts (G3) | Unit: files, weights and licences declared; text styles name the right family. The fonts have the Polish letters, "°", "²", "³" and "·" |
-| Fit (G5) | Widget, with the real fonts loaded: the bottom bar's labels take one line at 320, 360 and 416 dp with large text, as today for Roboto; no overflow on a channel card |
-| Icons (G1) | Unit: each file has its size; the adaptive icon names existing resources; the two marks have the same outline |
+| Contrast (G5) | Unit, both themes: text pairs of §5.2, the app bar and the tinted card at least 4.5:1; "Save" in the app bar when disabled, the outline (light) or track (dark) of a switch that is on against a plain card and every temperature tint, and its thumb against the track, at least 3:1 |
+| Fonts (G3) | Unit: files, weights and licences declared; text styles name the right family. The bundled fonts together have the Polish letters and "°", "²", "³", "·", "—", "–", "…" and "’" |
+| Fit (G5) | Widget, with Inter and Space Grotesk loaded instead of Roboto: the bottom bar's labels take one line at 320, 360 and 416 dp with large text, as today for Roboto; no overflow on a channel card |
+| Icons (G1) | Unit: each file has its size; the adaptive icon names existing resources |
 | Logo (G4) | Widget: one label "Ostoja", the right picture per theme, on both screens |
-| Look | All reference images made again and looked at. The engineer compares the mark with the kit and sees the app in both themes before the merge |
+| Look | All reference images made again and looked at; they draw text as blocks, so they show colours and layout but not the fonts. The engineer compares the mark with the kit and sees the app in both themes before the merge |
 | Web | `just check-web`; in Chrome no request leaves the origin, none asks for a font under `/font-fallback/` on a normal screen, and there is no CSP message |
-| Android | `just ux`; the icon seen on the emulator, round and square |
+| Android | `just ux`; on the emulator the icon, round and square, and the status bar in the phone and the wide layout |
 
 ## 9. Open questions
 
@@ -162,14 +171,17 @@ None.
 
 - **App icon.** Was Flutter's logo, is the House-O mark. On an installed app the icon changes with the update; an
   installed web app may keep the old one for a while.
-- **Colours.** Were derived from teal, are the kit's. The app bar becomes solid green, cards white on Paper with a thin
-  outline, and a switch that is on turns amber. Users have to get used to it once; nothing moves.
-- **Offline and disabled cards.** Were lighter than the others, now have the background's colour with an outline. The
-  word "offline" stays, so nobody depends on the colour.
+- **Colours.** Were derived from teal, are the kit's. In the light theme the app bar is solid green, cards and dialogs
+  are white on Paper, and cards have a thin outline. In the dark theme the app bar is Green Dark. A switch that is on is
+  amber in both. The installed web app's title bar and start screen are Ostoja Green and Paper. Users have to get used
+  to it once; nothing moves.
+- **Offline and disabled cards.** In the light theme they were lighter than the others and now have the background's
+  colour; in the dark theme they stay darker than the others. All get the outline. Nobody depends on the colour: a
+  channel says "offline", a scene "Disabled", a schedule "Off", and a group's summary tells that no member is online.
 - **Font.** Was Roboto, is Inter with Space Grotesk headings, on all platforms. Inter is a little wider, so some texts
   wrap earlier. If the bottom bar's labels no longer fit at 320 dp, the work stops and comes back to this design.
 - **Sign-in and About.** The heading "Ostoja" becomes the logo. The screen reader still says "Ostoja".
-- **Size.** The app and the web build grow by about 1 MB for the fonts.
+- **Size.** The app and the web build grow by up to 1 MB for the fonts.
 - **Licence page.** Lists Inter and Space Grotesk besides Roboto.
 - **Reference images.** Nearly all change, once. Branches with their own new images must make them again.
 - **Development.** `just icons` needs `rsvg-convert` (librsvg), only when the mark changes.
@@ -180,7 +192,11 @@ None.
 | --- | --- | --- | --- | --- |
 | docs/sdd/design/ux-refresh.md | 2 Goals and non-goals, G1 | "a theme built from one Ostoja seed colour" | stale | Seed Ostoja Green, with the brand kit's colours set for the roles it names (ostoja-branding §5.2) |
 | docs/sdd/design/ux-refresh.md | 2 Goals and non-goals, non-goals | "custom fonts" are left out | stale | Inter and Space Grotesk are bundled (ostoja-branding §5.3) |
-| docs/sdd/design/ux-refresh.md | 5.1 Theme | "`ColorScheme.fromSeed(seedColor: 0xFF2E7D74, …)`" and cards with "no elevation, surface container colour" | stale | As above; cards also have a thin outline, and the text theme uses Inter and Space Grotesk (ostoja-branding §5.2, §5.3) |
+| docs/sdd/design/ux-refresh.md | 5.1 Theme | "`ColorScheme.fromSeed(seedColor: 0xFF2E7D74, brightness: …)` (a deep teal; the engineer may change the seed)" | stale | As above; cards keep their corners and also have a thin outline, and the text theme uses Inter and Space Grotesk (ostoja-branding §5.2, §5.3) |
+| docs/sdd/design/ux-refresh.md | 5.5, sign-in | "with the app name above" | stale | The logo, whose wordmark is the app's name (ostoja-branding §5.4) |
+| docs/sdd/design/ux-refresh.md | 10 Behaviour changes, Theme and dark mode | "it now uses the Ostoja teal theme" | stale | The House-O brand kit's green theme (ostoja-branding §5.2) |
+| docs/sdd/plan/ux-refresh.md | Summary | "an own teal theme in light and dark" | stale | As above |
+| docs/sdd/design/thermostat-refinements.md | 5.3 Card | "Offline cards keep today's offline style with no icon or border." | stale | No red or blue border; every card has a thin outline (ostoja-branding §5.2) |
 | docs/sdd/design/web-build.md | 5.7 Same origin | "Roboto (regular, medium, bold) is bundled as the font family `Roboto`" | stale | Only Roboto Regular, as the last fallback; Inter and Space Grotesk are bundled too (ostoja-branding §5.3) |
 | docs/sdd/design/web-build.md | 5.7 Same origin | "For a character outside Roboto (an emoji in a caption) the engine looks for a fallback font." | stale | For a character outside all three bundled fonts |
 | docs/sdd/design/web-build.md | 10 Behaviour changes, Font | "the bundled `Roboto` in three static weights … is used on all platforms now" | stale | Inter and Space Grotesk are used on all platforms, Roboto Regular as fallback |
@@ -189,13 +205,12 @@ None.
 | docs/adr/0023-web-build-keeps-session-only-state-on-one-origin.md | Consequences | "characters outside Roboto show as empty boxes" | stale | Characters outside the three bundled fonts (ADR, not annotated) |
 
 ADR-0010 is superseded by ADR-0028 and has no row. Living documents that change with the code: `CLAUDE.md` (theme,
-fonts,
-`just icons`), `README.md` (font credits), `docs/development-setup.md` (librsvg), `docs/roadmap.md` (#40).
+fonts, `just icons`), `README.md` (font credits), `docs/development-setup.md` (librsvg), `docs/roadmap.md` (#40).
 
 ## 12. Assumptions
 
 - ADR numbers 0026 and 0027 are taken by the open branch `own-server-aws`, hence 0028.
 - Inter and Space Grotesk have static TrueType files for these weights in their official releases, with the characters
   of §8.
-- The three added font files of Inter are about 0.4 MB each.
+- The two font files of Inter are about 0.4 MB each, those of Space Grotesk about 0.1 MB.
 - The bottom bar's labels fit in one line with Inter at 320 dp. The first task that brings the fonts checks it.

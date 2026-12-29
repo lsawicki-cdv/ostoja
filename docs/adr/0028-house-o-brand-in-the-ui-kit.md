@@ -20,16 +20,16 @@ app also has a dark theme.
   Flutter upgrade deprecates it.
 - `theme.dart` holds the brand colours as constants. Each scheme is derived from Ostoja Green, and the roles that the
   kit names are then set to the kit's exact colours. In the dark theme only the app bar and the switches are set.
-- Amber means "a device or schedule that is on". On a light surface it never carries text or a meaning by itself,
-  because its contrast is 2:1.
+- Amber means "a device or schedule that is on". On a light surface it never carries text or a
+  meaning by itself, because its contrast is 2:1.
 - Headings, app bar titles and big readings use Space Grotesk; everything else uses Inter. Both are bundled, with
   Roboto Regular as the last fallback, and no font is fetched at run time.
-- The mark is one SVG in the repository. Every icon and in-app picture of it is made from that file by a recipe and
-  committed. The app gets no SVG package.
+- The mark is one SVG in the repository. Every icon and in-app picture of it, the reversed
+  one included, is made from that file by a recipe and committed. The app gets no SVG package.
 
 ## Consequences
 
 - One place still changes the look, and a new role is either the kit's or derived, never invented in a screen.
 - A pair of colours set by hand has no contrast guarantee from Material, so tests check them.
-- The app is about 1 MB larger. A font update is a file change with a licence check.
+- The app is up to 1 MB larger. A font update is a file change with a licence check.
 - Later Ostoja parts (the Rust cloud's pages, devices) can take the mark and the colours from here.
