@@ -1,6 +1,7 @@
 # Design — ostoja-branding
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-29
 Revision: 2 (revision 1 approved 2026-12-29 by Łukasz Sawicki; revision 2 takes the letter spacing out of the bottom
 bar's labels, because "Schedules" did not fit in Inter at 320 dp, found in T1)
 Reads: docs/sdd/psp.md, docs/roadmap.md, GitHub issue #40 with its attachment "House-O brand kit" (v1, one page),
