@@ -1,6 +1,7 @@
 # Design — ostoja-branding
 
-Status: draft
+Status: approved
+Approved-by: Łukasz Sawicki · 2026-12-29
 Reads: docs/sdd/psp.md, docs/roadmap.md, GitHub issue #40 with its attachment "House-O brand kit" (v1, one page),
 docs/adr/0010-ostoja-ui-kit-and-theme.md, docs/adr/0023-web-build-keeps-session-only-state-on-one-origin.md,
 docs/sdd/design/ux-refresh.md, docs/sdd/design/web-build.md, docs/sdd/design/management-read-views.md

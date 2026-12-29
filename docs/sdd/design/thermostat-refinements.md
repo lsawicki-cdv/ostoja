@@ -126,6 +126,9 @@ No diagrams: no new component or data flow. One more pair of keys is read in the
 
 > Superseded by management-read-views design §11 · 2026-12-23: in the card's semantics label the signal follows
 > ", heating" or ", cooling" when the card shows one (management-read-views design §5.6).
+>
+> Superseded by ostoja-branding design §11 · 2026-12-29: an offline card has no red or blue border, but every card has a
+> thin outline (ostoja-branding design §5.2).
 
 ### 5.4 Thermostat screen (`thermostat/thermostat_screen.dart`)
 

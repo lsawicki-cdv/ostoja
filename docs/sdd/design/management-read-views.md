@@ -95,6 +95,9 @@ From the `supla-cloud` source at 099f50f73, read and not run:
 - Material 3 allows three to five destinations in a navigation bar, so this tab is the last that fits.
 - UI text keeps to Roboto's glyphs (web build).
 
+  > Superseded by ostoja-branding design §11 · 2026-12-29: UI text keeps to the glyphs of the bundled fonts, Inter, Space
+  > Grotesk and Roboto (ostoja-branding design §5.3).
+
 ## 4. Options considered
 
 **Entry point** (the engineer's choice, 2026-12-23): a fifth tab (chosen); a menu in the app bar, harder to find; or a
@@ -257,6 +260,9 @@ selectable text, and "Open-source licences", which opens Flutter's `showLicenseP
 - The version is the existing `appVersion` (`entry/config/app_version.dart`), which a test already compares with
   `pubspec.yaml`.
 - Flutter collects the packages' licences. The app adds the licence of the bundled Roboto font, which becomes an asset.
+
+  > Superseded by ostoja-branding design §11 · 2026-12-29: the app adds the licences of Inter, Space Grotesk and Roboto
+  > (ostoja-branding design §5.3).
 
 ### 5.9 Fake cloud and live suite
 

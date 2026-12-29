@@ -16,6 +16,9 @@ integration, golden and fake-cloud tests, including `architecture_test.dart`) be
 `just ux`; gitleaks runs on every commit. Order: tooling for goldens first (A1), then the kit (theme, tint, texts,
 helper, icon, card, dial), then each screen, then accessibility, goldens, Patrol and docs.
 
+> Superseded by ostoja-branding design §11 · 2026-12-29: the theme is the House-O brand kit's green one (ostoja-branding
+> design §5.2).
+
 Conventions for every task: widget tests use in-memory fakes, never HTTP, files or fixtures; tests find widgets by
 text, keys or semantics, not by recorded ids; value texts and labels stay as they are unless a task says otherwise;
 colours and text styles come only from the theme, with no colour literal outside `lib/entry/flutter/ui/` (ADR-0010);

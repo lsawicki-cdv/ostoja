@@ -1,7 +1,7 @@
 # 0028. The House-O brand kit in the UI kit: exact kit colours, Space Grotesk and Inter
 
 Date: 2026-12-29
-Status: proposed, supersedes ADR-0010
+Status: accepted, supersedes ADR-0010
 Feature: ostoja-branding
 
 ## Context
