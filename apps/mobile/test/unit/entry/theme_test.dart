@@ -1,32 +1,150 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
+
+import '../../contrast.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
     group('ostojaTheme($brightness)', () {
       final theme = ostojaTheme(brightness);
 
+      final seeded = ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1F4D3A),
+        brightness: brightness,
+      );
+      final light = brightness == Brightness.light;
+      final barColour = Color(light ? 0xFF1F4D3A : 0xFF163828);
+
       test('is Material 3 with the Ostoja scheme', () {
-        final scheme = ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E7D74),
-          brightness: brightness,
-        );
+        const white = Color(0xFFFFFFFF);
+        const paper = Color(0xFFF4F2EC);
+        final scheme = light
+            ? seeded.copyWith(
+                primary: const Color(0xFF1F4D3A),
+                onPrimary: white,
+                secondaryContainer: const Color(0xFFDCE8E1),
+                onSecondaryContainer: const Color(0xFF163828),
+                surface: paper,
+                onSurface: const Color(0xFF1B1F1D),
+                onSurfaceVariant: const Color(0xFF5B625E),
+                surfaceContainerLow: white,
+                surfaceContainer: white,
+                surfaceContainerHigh: white,
+                surfaceContainerLowest: paper,
+              )
+            : seeded;
         expect(theme.useMaterial3, isTrue);
         expect(theme.colorScheme, scheme);
         expect(theme.brightness, brightness);
       });
 
-      test('cards have 12 dp corners and no elevation', () {
+      test('cards have 12 dp corners, an outline and no elevation', () {
         final card = theme.cardTheme;
         expect(card.elevation, 0);
         expect(
           card.shape,
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
         );
         expect(card.color, theme.colorScheme.surfaceContainer);
+      });
+
+      testWidgets('the app bar is green with white, also when scrolled under', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              appBar: AppBar(
+                title: const Text('Title'),
+                actions: [
+                  IconButton(icon: const Icon(Icons.refresh), onPressed: () {}),
+                ],
+              ),
+              body: ListView(children: const [SizedBox(height: 2000)]),
+            ),
+          ),
+        );
+        Material bar() => tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(AppBar),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        Color? colourOf(Finder text) => tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: text, matching: find.byType(RichText)),
+            )
+            .text
+            .style!
+            .color;
+        void check() {
+          expect(bar().color, barColour);
+          // A tint would change the colour under the elevation.
+          expect(bar().surfaceTintColor, Colors.transparent);
+          expect(colourOf(find.text('Title')), Colors.white);
+          expect(colourOf(find.byIcon(Icons.refresh)), Colors.white);
+        }
+
+        check();
+        await tester.drag(find.byType(ListView), const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(bar().elevation, greaterThan(0));
+        check();
+        final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          ),
+        );
+        expect(overlay.value.statusBarIconBrightness, Brightness.light);
+      });
+
+      test('text keeps 4.5:1', () {
+        final s = theme.colorScheme;
+        final surfaces = {
+          'surface': s.surface,
+          'surfaceContainerLowest': s.surfaceContainerLowest,
+          'surfaceContainerLow': s.surfaceContainerLow,
+          'surfaceContainer': s.surfaceContainer,
+          'surfaceContainerHigh': s.surfaceContainerHigh,
+        };
+        final pairs = [
+          ('onPrimary', s.onPrimary, s.primary),
+          (
+            'onSecondaryContainer',
+            s.onSecondaryContainer,
+            s.secondaryContainer,
+          ),
+          for (final MapEntry(:key, :value) in surfaces.entries) ...[
+            ('onSurface on $key', s.onSurface, value),
+            ('onSurfaceVariant on $key', s.onSurfaceVariant, value),
+          ],
+          ('onSurface on Highest', s.onSurface, s.surfaceContainerHighest),
+          ('primary on surface', s.primary, s.surface),
+          ('primary on surfaceContainer', s.primary, s.surfaceContainer),
+          (
+            'app bar',
+            theme.appBarTheme.foregroundColor!,
+            theme.appBarTheme.backgroundColor!,
+          ),
+        ];
+        for (final (name, text, surface) in pairs) {
+          expect(
+            contrast(text, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: name,
+          );
+        }
       });
 
       test('themes segmented buttons and chips', () {

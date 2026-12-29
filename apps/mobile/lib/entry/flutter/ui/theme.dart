@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
-const _seed = Color(0xFF2E7D74);
+/// The brand kit's colours.
+const ostojaGreen = Color(0xFF1F4D3A);
+const greenDark = Color(0xFF163828);
+const greenSoft = Color(0xFFDCE8E1);
+const ink = Color(0xFF1B1F1D);
+const stone = Color(0xFF5B625E);
+const paper = Color(0xFFF4F2EC);
+
 const _textFamily = 'Inter';
 const _headingFamily = 'SpaceGrotesk';
 
-/// The Ostoja theme for one brightness, from a single seed colour.
+/// The Ostoja theme for one brightness.
 ThemeData ostojaTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: _seed, brightness: brightness);
+  final scheme = _scheme(brightness);
   final theme = ThemeData(
     useMaterial3: true,
     fontFamily: _textFamily,
@@ -14,10 +21,20 @@ ThemeData ostojaTheme(Brightness brightness) {
     fontFamilyFallback: const [_textFamily, 'Roboto'],
     colorScheme: scheme,
     typography: Typography.material2021(),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: brightness == Brightness.light ? ostojaGreen : greenDark,
+      foregroundColor: Colors.white,
+      // Material's tint would change the colour once content scrolls under.
+      surfaceTintColor: Colors.transparent,
+    ),
     cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      // White cards on paper differ too little without it.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -32,6 +49,29 @@ ThemeData ostojaTheme(Brightness brightness) {
   return theme.copyWith(
     textTheme: _withHeadings(theme.textTheme),
     navigationBarTheme: _barLabels(theme.textTheme, scheme),
+  );
+}
+
+/// Seeded from Ostoja Green; the light scheme takes the kit's exact colours in
+/// the roles the kit names.
+ColorScheme _scheme(Brightness brightness) {
+  final seeded = ColorScheme.fromSeed(
+    seedColor: ostojaGreen,
+    brightness: brightness,
+  );
+  if (brightness == Brightness.dark) return seeded;
+  return seeded.copyWith(
+    primary: ostojaGreen,
+    onPrimary: Colors.white,
+    secondaryContainer: greenSoft,
+    onSecondaryContainer: greenDark,
+    surface: paper,
+    onSurface: ink,
+    onSurfaceVariant: stone,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: Colors.white,
+    surfaceContainerHigh: Colors.white,
+    surfaceContainerLowest: paper,
   );
 }
 
