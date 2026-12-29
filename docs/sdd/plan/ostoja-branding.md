@@ -119,7 +119,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
   - Steps: write the test, then lay the strip over the rail's top inset. The rail keeps its own safe area.
   - Done when: `just check` passes with no changed golden image.
 
-- [ ] **T5: The mark and the icons**
+- [x] **T5: The mark and the icons**
   - Traces: design §5.1 The mark and the icons; §5.5 Errors; §8 Testing approach (Icons); §10 Behaviour changes and
     consequences (App icon, Colours); G1
   - Files: `branding/mark.svg`, `branding/icons.sh`, `assets/branding/` (eight pictures; all new), `pubspec.yaml`,

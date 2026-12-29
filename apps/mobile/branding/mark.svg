@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The House-O mark, the source of every picture (`just icons`). Proportions are measured from the brand kit. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="308" viewBox="0 0 288 308">
+  <!-- The house; the O is a hole in it. -->
+  <path fill="#1F4D3A" fill-rule="evenodd" d="M134.3 3.52A15 15 0 0 1 153.7 3.52L283.76 113.74A12 12 0 0 1 288 122.89V273A35 35 0 0 1 253 308H35A35 35 0 0 1 0 273V122.89A12 12 0 0 1 4.24 113.74ZM79 185a65 65 0 1 0 130 0a65 65 0 1 0 -130 0Z"/>
+  <circle cx="144" cy="185" r="24" fill="#F2A93B"/>
+</svg>

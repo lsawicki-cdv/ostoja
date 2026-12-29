@@ -31,6 +31,11 @@ Reads: docs/sdd/plan/ostoja-branding.md
   - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
   - Why: the plan-sync hook did not match the plan's forms and refused the commit.
   - Files: `apps/mobile/lib/entry/flutter/home/home_screen.dart`, `apps/mobile/test/widget/home_screen_test.dart`
+- T5
+  - Planned: the `Files:` line, with paths relative to `apps/mobile/`, directories and wildcards.
+  - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
+  - Why: the plan-sync hook did not match the plan's forms and refused the commit.
+  - Files: `apps/mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`, `apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`, `apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png`, `apps/mobile/android/app/src/main/res/values/ic_launcher_background.xml`, `apps/mobile/assets/branding/2.0x/mark.png`, `apps/mobile/assets/branding/2.0x/mark_reversed.png`, `apps/mobile/assets/branding/3.0x/mark.png`, `apps/mobile/assets/branding/3.0x/mark_reversed.png`, `apps/mobile/assets/branding/4.0x/mark.png`, `apps/mobile/assets/branding/4.0x/mark_reversed.png`, `apps/mobile/assets/branding/mark.png`, `apps/mobile/assets/branding/mark_reversed.png`, `apps/mobile/branding/icons.sh`, `apps/mobile/branding/mark.svg`, `apps/mobile/pubspec.yaml`, `apps/mobile/test/unit/icon_asset_test.dart`, `apps/mobile/web/favicon.png`, `apps/mobile/web/icons/Icon-192.png`, `apps/mobile/web/icons/Icon-512.png`, `apps/mobile/web/icons/Icon-maskable-192.png`, `apps/mobile/web/icons/Icon-maskable-512.png`, `apps/mobile/web/index.html`, `apps/mobile/web/manifest.json`, `justfile`
 
 ## Findings
 
@@ -41,6 +46,8 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T3 code review 1 · Minor 1 — in the dark theme the pressed ripple of a switch that is on is nearly invisible (1.05:1), because Flutter derives it from the thumb's colour, `theme.dart:92-98` — noted, not fixed: the thumb still grows while pressed, focus and hover are unchanged, and the design does not ask for it
 - T4 code review 1 · Minor 1 — the strip's comment gives a reason that holds only in the light theme, `home_screen.dart:108-109` — noted, not fixed: wording only
 - T4 code review 1 · Minor 2 — the strip's `IgnorePointer` is not needed, since nothing under it can be tapped, `home_screen.dart:117` — noted, not fixed: harmless
+- T5 code review 1 · Minor 1 — `icons.sh` depends on how `mark.svg` is written (line breaks, spelling of the green, view box), and would make wrong pictures without a message, `icons.sh:19-37` — noted, not fixed: today's pictures are right, and a redrawn mark is looked at before it is committed
+- T5 code review 1 · Minor 2 — the icon test reads only sizes, not transparency or content, `icon_asset_test.dart:36-58` — noted, not fixed: design §8 asks for sizes, and the reviewer checked the pictures by hand
 
 ## Summary
 
