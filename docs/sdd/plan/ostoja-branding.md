@@ -93,7 +93,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
     4. `just goldens`; look at each changed image, above all dialogs, the schedule grid, chips and offline cards.
   - Done when: `just check` passes and the report names what the images show.
 
-- [ ] **T3: Amber switches**
+- [x] **T3: Amber switches**
   - Traces: design §5.2 Colours (Switches that are on); §8 Testing approach (Contrast); §10 Behaviour changes and
     consequences (Colours); G2, G5; threat B2
   - Files: `lib/entry/flutter/ui/theme.dart`, `test/unit/entry/theme_test.dart`, `test/widget/channel_card_test.dart`,

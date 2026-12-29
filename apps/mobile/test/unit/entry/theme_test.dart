@@ -1,11 +1,26 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
 import '../../contrast.dart';
+
+/// The paints of a switch's rounded shapes: the track first, the thumb last.
+List<Paint> _switchShapes(WidgetTester tester) {
+  final shapes = <Paint>[];
+  expect(
+    find.byType(Switch),
+    paints..everything((method, args) {
+      if (method == #drawRRect) shapes.add(args[1] as Paint);
+      return true;
+    }),
+  );
+  return shapes;
+}
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -311,6 +326,160 @@ void main() {
         );
         for (final style in rail) {
           expect(style.letterSpacing, 0.5);
+        }
+      });
+
+      const amberColour = Color(0xFFF2A93B);
+      const green = Color(0xFF1F4D3A);
+      final outline = light ? green : null;
+
+      test('a switch is coloured only when on and enabled', () {
+        final switches = theme.switchTheme;
+        for (final states in <Set<WidgetState>>[
+          {WidgetState.selected},
+          {WidgetState.selected, WidgetState.pressed},
+          {WidgetState.selected, WidgetState.hovered},
+          {WidgetState.selected, WidgetState.focused},
+        ]) {
+          expect(switches.trackColor?.resolve(states), amberColour);
+          expect(switches.thumbColor?.resolve(states), green);
+          expect(switches.trackOutlineColor?.resolve(states), outline);
+        }
+        for (final states in <Set<WidgetState>>[
+          {},
+          {WidgetState.disabled},
+          {WidgetState.disabled, WidgetState.selected},
+        ]) {
+          expect(switches.trackColor?.resolve(states), isNull);
+          expect(switches.thumbColor?.resolve(states), isNull);
+          expect(switches.trackOutlineColor?.resolve(states), isNull);
+        }
+        expect(switches.trackOutlineWidth, isNull);
+      });
+
+      // Material falls back to its own colour where the theme gives none.
+      testWidgets('a switch draws its colours, else Material\'s', (
+        tester,
+      ) async {
+        Future<List<Paint>> drawn(
+          ThemeData data, {
+          required bool value,
+          required bool enabled,
+        }) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: UniqueKey(),
+              theme: data,
+              home: Material(
+                child: Center(
+                  child: Switch(
+                    value: value,
+                    onChanged: enabled ? (_) {} : null,
+                  ),
+                ),
+              ),
+            ),
+          );
+          return _switchShapes(tester);
+        }
+
+        List<(int, PaintingStyle)> colours(List<Paint> paints) => [
+          for (final p in paints) (p.color.toARGB32(), p.style),
+        ];
+
+        final on = await drawn(theme, value: true, enabled: true);
+        expect(on.first.color.toARGB32(), amberColour.toARGB32());
+        expect(on.last.color.toARGB32(), green.toARGB32());
+        final stroke = on.singleWhere((p) => p.style == PaintingStyle.stroke);
+        expect(
+          stroke.color.toARGB32(),
+          (outline ?? Colors.transparent).toARGB32(),
+        );
+        expect(stroke.strokeWidth, 2);
+
+        final material = theme.copyWith(switchTheme: const SwitchThemeData());
+        for (final (value, enabled) in [
+          (false, true),
+          (false, false),
+          (true, false),
+        ]) {
+          expect(
+            colours(await drawn(theme, value: value, enabled: enabled)),
+            colours(await drawn(material, value: value, enabled: enabled)),
+            reason: 'value $value, enabled $enabled',
+          );
+        }
+      });
+
+      testWidgets('a pressed, hovered or focused switch keeps its thumb', (
+        tester,
+      ) async {
+        tester.binding.focusManager.highlightStrategy =
+            FocusHighlightStrategy.alwaysTraditional;
+        addTearDown(
+          () => tester.binding.focusManager.highlightStrategy =
+              FocusHighlightStrategy.automatic,
+        );
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Material(
+              child: Center(
+                child: Switch(value: true, focusNode: focus, onChanged: (_) {}),
+              ),
+            ),
+          ),
+        );
+        Future<void> check(String state) async {
+          await tester.pumpAndSettle();
+          final shapes = _switchShapes(tester);
+          expect(
+            shapes.first.color.toARGB32(),
+            amberColour.toARGB32(),
+            reason: state,
+          );
+          expect(shapes.last.color.toARGB32(), green.toARGB32(), reason: state);
+        }
+
+        final press = await tester.startGesture(
+          tester.getCenter(find.byType(Switch)),
+        );
+        await check('pressed');
+        await press.cancel();
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        await mouse.moveTo(tester.getCenter(find.byType(Switch)));
+        await check('hovered');
+        await mouse.removePointer();
+
+        focus.requestFocus();
+        await check('focused');
+        expect(focus.hasPrimaryFocus, isTrue);
+      });
+
+      test('a switch that is on keeps 3:1', () {
+        const selected = {WidgetState.selected};
+        final switches = theme.switchTheme;
+        final track = switches.trackColor!.resolve(selected)!;
+        expect(
+          contrast(switches.thumbColor!.resolve(selected)!, track),
+          greaterThanOrEqualTo(3),
+        );
+        // What separates the switch from its card.
+        final edge = light
+            ? switches.trackOutlineColor!.resolve(selected)!
+            : track;
+        for (final celsius in <double?>[
+          null, 10, 16, 17.5, 19, 20, 22, 24, 25.5, 27, 35, //
+        ]) {
+          expect(
+            contrast(edge, tintedSurface(theme.colorScheme, celsius)),
+            greaterThanOrEqualTo(3),
+            reason: '$celsius °C',
+          );
         }
       });
 

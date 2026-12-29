@@ -993,6 +993,29 @@ void main() {
     });
   });
 
+  for (final b in _modes) {
+    testWidgets('$b: an offline switch last seen on is disabled, not amber', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.powerSwitch,
+          const SwitchState(on: true),
+          online: false,
+        ),
+        brightness: b,
+      );
+      final control = tester.widget<Switch>(find.byType(Switch));
+      expect(control.value, isTrue);
+      expect(control.onChanged, isNull);
+      expect(
+        find.byType(Switch),
+        isNot(paints..rrect(color: const Color(0xFFF2A93B))),
+      );
+    });
+  }
+
   group('long press', () {
     testWidgets('calls onLongPress, also when offline', (tester) async {
       var pressed = 0;

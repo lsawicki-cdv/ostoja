@@ -33,6 +33,7 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T1 code review 1 · Minor 2 — the glyph test takes all fonts together, so Roboto would hide a gap in Inter or Space Grotesk, `font_asset_test.dart:112-117` — noted, not fixed: design §8 asks for the fonts together, and the files are pinned
 - T2 code review 1 · Important 1 — the typography was built without the colour scheme, so primary text was pure black or white instead of `onSurface` (Ink), `theme.dart:23` — fixed in T2
 - T2 code review 1 · Minor 1 — `primary` was not checked on `surfaceContainerHigh`, where dialog buttons sit, `theme_test.dart:131-132` — fixed in T2
+- T3 code review 1 · Minor 1 — in the dark theme the pressed ripple of a switch that is on is nearly invisible (1.05:1), because Flutter derives it from the thumb's colour, `theme.dart:92-98` — noted, not fixed: the thumb still grows while pressed, focus and hover are unchanged, and the design does not ask for it
 
 ## Summary
 

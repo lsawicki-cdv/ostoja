@@ -7,6 +7,7 @@ const greenSoft = Color(0xFFDCE8E1);
 const ink = Color(0xFF1B1F1D);
 const stone = Color(0xFF5B625E);
 const paper = Color(0xFFF4F2EC);
+const amber = Color(0xFFF2A93B);
 
 const _textFamily = 'Inter';
 const _headingFamily = 'SpaceGrotesk';
@@ -36,6 +37,7 @@ ThemeData ostojaTheme(Brightness brightness) {
         side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
+    switchTheme: _switches(brightness),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         selectedBackgroundColor: scheme.secondaryContainer,
@@ -72,6 +74,27 @@ ColorScheme _scheme(Brightness brightness) {
     surfaceContainer: Colors.white,
     surfaceContainerHigh: Colors.white,
     surfaceContainerLowest: paper,
+  );
+}
+
+/// The mark's colours for a switch that is on and enabled; null elsewhere
+/// leaves Material's own, so an offline "on" stays grey.
+SwitchThemeData _switches(Brightness brightness) {
+  WidgetStateProperty<Color?> whenOn(Color? colour) =>
+      WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) &&
+                !states.contains(WidgetState.disabled)
+            ? colour
+            : null,
+      );
+  return SwitchThemeData(
+    thumbColor: whenOn(ostojaGreen),
+    trackColor: whenOn(amber),
+    // Amber alone is too weak on a light card.
+    trackOutlineColor: whenOn(
+      brightness == Brightness.light ? ostojaGreen : null,
+    ),
   );
 }
 
