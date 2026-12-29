@@ -59,6 +59,7 @@ Reads: docs/sdd/plan/ostoja-branding.md
 - T5 code review 1 · Minor 1 — `icons.sh` depends on how `mark.svg` is written (line breaks, spelling of the green, view box), and would make wrong pictures without a message, `icons.sh:19-37` — noted, not fixed: today's pictures are right, and a redrawn mark is looked at before it is committed
 - T5 code review 1 · Minor 2 — the icon test reads only sizes, not transparency or content, `icon_asset_test.dart:36-58` — noted, not fixed: design §8 asks for sizes, and the reviewer checked the pictures by hand
 - T6 code review 1 · Minor 1 — with the keyboard open on a phone the taller logo pushes the "Sign in" button below the fold, `sign_in_screen.dart:248` — noted, not fixed: it stays reachable by scrolling and follows from design §5.4; the engineer sees it in T8
+- T7 code review 1 · Minor 1 — `apps/mobile/README.md` still names ADR-0010 for the UI kit, now superseded by ADR-0028 — noted, not fixed: outside the task's files, left to the branch check
 
 ## Summary
 

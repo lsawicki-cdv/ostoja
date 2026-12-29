@@ -158,7 +158,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
     test notices. `just goldens`, then look at the three images: the mark is there in both themes. `just check-web`.
   - Done when: `just check` and `just check-web` pass.
 
-- [ ] **T7: Documents**
+- [x] **T7: Documents**
   - Traces: design §11 Effect on existing specs (living documents); §10 Behaviour changes and consequences
     (Development); threat B4
   - Files: `CLAUDE.md`, `README.md`, `docs/development-setup.md`, `docs/roadmap.md`, `docs/sdd/pipeline-review.md`

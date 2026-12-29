@@ -141,8 +141,13 @@ Credits to Supla (AC SOFTWARE SP. Z O.O.):
   under GPL-3.0-or-later;
 - `assets/certs/supla_org_ca.crt`, Supla's CA certificate, comes from `supla-android` (GPL-2.0-or-later).
 
-Credits to Google: `apps/mobile/assets/fonts/` holds Roboto (regular, medium, bold) under Apache-2.0, with its
-licence text, compatible with GPL-3.0-or-later.
+Fonts in `apps/mobile/assets/fonts/`, each with its licence text:
+
+- Inter (regular, medium), by The Inter Project Authors (<https://github.com/rsms/inter>), under the SIL Open Font
+  License 1.1;
+- Space Grotesk (medium, bold), by The Space Grotesk Project Authors
+  (<https://github.com/floriankarsten/space-grotesk>), under the SIL Open Font License 1.1;
+- Roboto (regular), credited to Google, under Apache-2.0, compatible with GPL-3.0-or-later.
 
 Dependencies (direct and transitive, checked in the pub cache) are under BSD-3-Clause, MIT or Apache-2.0 licences,
 and the Flutter SDK is BSD-3-Clause. All dependencies are under licences compatible with GPL-3.0.
