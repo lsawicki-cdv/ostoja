@@ -151,6 +151,8 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T11 code review 1 · Minor 8 — no command checks the open ports from outside (server/aws/README.md:188) — fixed in T11
 - T11 code review 2 · Minor 1 — the full port scan takes a quarter of an hour and proves less than it seems; a short list serves better (server/aws/README.md:195) — carried to T14 and T15: T14 uses the short list, T15 corrects the README
 - T12 first start on AWS, 2026-12-29 — setup refuses the new encrypted data disk, because AWS gives it out full of random-looking bytes and not zeros (server/aws/host/setup.sh:67) — design revision 4, added as T16
+- T16 code review 1 · Minor 1 — the comment on exit code 65 does not name a disk with only a copy of the own header (server/aws/host/setup.sh:3) — left: a comment only; corrected with the next change of the file
+- T16 code review 1 · Minor 2 — `label` in the inline script would be `LABEL` after PEP 8 (server/aws/host/setup.sh:72) — left: style only
 
 ## Summary
 

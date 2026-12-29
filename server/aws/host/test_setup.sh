@@ -198,16 +198,36 @@ grep -qx 'LABEL=cloudimg-rootfs / ext4 defaults 0 1' "$root/etc/fstab" || fail "
     fail "the volumes' line"
 [ "$(sum "$disk")" = "$(sum "$own_image")" ] || fail "the own file system is changed"
 
+# A new encrypted disk of AWS holds random-looking bytes, not zeros; the start is left to blkid.
+python3 -c 'import random, sys
+random.seed(1)
+sys.stdout.buffer.write(bytes(4096) + random.randbytes((16 << 20) - 4096))' >"$tmp/random.img"
+truncate -s 16M "$tmp/end.img"
+printf x | dd of="$tmp/end.img" bs=1 seek=$((16 * 1024 * 1024 - 1)) conv=notrunc status=none
+for kind in random end; do
+    new_server "disk-$kind" "$tmp/$kind.img"
+    run 0
+    own_disk || fail "no file system on the disk"
+done
+
 # Disks that must not be touched.
 truncate -s 16M "$tmp/foreign.img"
 mkfs.ext4 -q -L other "$tmp/foreign.img"
 truncate -s 16M "$tmp/swap.img"
 mkswap "$tmp/swap.img" >/dev/null 2>&1
-cp "$own_image" "$tmp/damaged.img"
+# Large enough for ext4 to keep a copy of its header: the second block group starts at 128 MiB.
+truncate -s 200M "$tmp/damaged.img"
+mkfs.ext4 -q -L ostoja "$tmp/damaged.img"
 dd if=/dev/zero of="$tmp/damaged.img" bs=64K count=1 conv=notrunc status=none
-truncate -s 16M "$tmp/end.img"
-printf x | dd of="$tmp/end.img" bs=1 seek=$((16 * 1024 * 1024 - 1)) conv=notrunc status=none
-for kind in foreign swap damaged end; do
+# header_copy <image> <offset>: zeros but for the own disk's header, which ext4 starts at byte 1024.
+header_copy() {
+    truncate -s 16M "$1"
+    dd if="$own_image" of="$1" bs=1 skip=1024 count=1024 seek="$2" conv=notrunc status=none
+}
+header_copy "$tmp/copy.img" $((12 << 20))
+# The worst place for a search in 4 MiB chunks: only the last byte of the label, 135 bytes in, is in the second.
+header_copy "$tmp/across.img" $(((4 << 20) - 135))
+for kind in foreign swap damaged copy across; do
     new_server "disk-$kind" "$tmp/$kind.img"
     run 65
     [ "$(sum "$disk")" = "$(sum "$tmp/$kind.img")" ] || fail "the disk is changed"
@@ -221,6 +241,28 @@ run fails
 new_server disk-unreadable
 chmod 0 "$disk"
 [ -r "$disk" ] || run fails
+
+# The disk's second read fails: Python loads this file at its start.
+new_server disk-read-fails
+mkdir "$CASE/python"
+cat >"$CASE/python/sitecustomize.py" <<'END'
+import builtins, io
+
+class FailingDisk(io.BufferedReader):
+    def read(self, size=-1):
+        if self.tell():
+            raise OSError(5, 'Input/output error')
+        return super().read(size)
+
+real_open = builtins.open
+builtins.open = lambda path, *args, **kwargs: (
+    FailingDisk(io.FileIO(path)) if '/dev/disk/' in str(path) else real_open(path, *args, **kwargs))
+END
+id=$(sum "$disk")
+PYTHONPATH=$CASE/python run fails
+grep -q 'Input/output error' "$CASE/out" || fail "the read did not fail"
+[ "$(sum "$disk")" = "$id" ] || fail "a file system is made on a disk that was not read"
+has_not '^mount '
 
 new_server mount-fails
 : >"$CASE/fail-mount"

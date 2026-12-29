@@ -390,16 +390,23 @@ sudo journalctl -u ostoja-setup -n 50
 
 - A commit that cannot be fetched at the very first start: correct `first_commit`, apply, replace the server.
 - `there are volumes but no /srv/ostoja/release` (ends with status 65): do not touch the disk; [restore](#restore).
-- `the data disk holds ...` (status 65): setup found something it will not overwrite; [restore](#restore), except in
-  the one case below.
+- `the data disk holds something else` (status 65): `blkid` knows what is on the disk, and it is not the server's own
+  file system; [restore](#restore).
+- `the data disk holds a copy of an ostoja file system's header` (status 65): `blkid` finds nothing, but somewhere on
+  the disk is a header of the server's own file system, which may be damaged; [restore](#restore), except in the one
+  case below.
+- `the data disk cannot be read` (repeated, so the alarm fires): a read failed, and nothing was written. If it does not
+  pass, [restore](#restore).
 
 ### An empty disk left by a cut first start
 
-If the server died while setup made the file system on a **new** disk, setup now says `the data disk holds something
-unknown`, and Terraform will not replace the disk (`prevent_destroy`).
+If the server died while setup made the file system on a **new** disk, the next run makes it again when no header was
+written yet. When a copy was written already, setup says `the data disk holds a copy of an ostoja file system's header`,
+and Terraform will not replace the disk (`prevent_destroy`).
 
-**This is only for a server whose setup has not finished a single time.** A damaged file system that begins with zeros
-is data, and `blkid` does not see it. All of this must be true; if one is not, do not wipe, [restore](#restore):
+**This is only for a server whose setup has not finished a single time.** The copy may be real data: a damaged file
+system that lost its start gives the same message. All of this must be true; if one is not, do not wipe,
+[restore](#restore):
 
 - It is your first start: the disk was made by your first `apply` (`CreateTime` below), with `data_snapshot_id = null`.
 - Nobody ever signed in on the server's website, and no account was ever made.

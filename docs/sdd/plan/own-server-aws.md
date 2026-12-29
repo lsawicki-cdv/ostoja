@@ -240,7 +240,7 @@ T11. gitleaks runs on every commit.
   - Done when: the greps give the results above, every command in the README names files and inputs that exist, and
     `just check` passes.
 
-- [ ] **T16: What a blank disk is (before T12 goes on)**
+- [x] **T16: What a blank disk is (before T12 goes on)**
   - Traces: design revision 4 §5.3 A new server (step 1); §8 Testing approach (`setup.sh`); §10 Behaviour changes and
     consequences; §11 Effect on existing specs (`server/aws/README.md`); G3, G5; threat W6; found in T12's first start
   - Files: `server/aws/host/setup.sh`, `server/aws/host/test_setup.sh`, `server/aws/README.md`

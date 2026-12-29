@@ -64,16 +64,25 @@ prepare_disk() {
     # 8: more than one kind of content. 2: none that blkid knows.
     [ "$status" != 8 ] || refuse "the data disk holds something else"
     [ "$status" = 2 ] || fail "blkid ended with $status"
-    # The whole disk, because a damaged file system can begin with zeros. A failed read ends with 1.
+    # A new encrypted disk is full of random-looking bytes. A damaged own one still has copies of its header, anywhere
+    # on the disk: the magic number at byte 56 of it, the label at byte 120. A failed read ends with 1.
     status=0
     python3 - "$disk" <<'PY' || status=$?
 import sys
+label = b'ostoja'.ljust(16, b'\0')
+tail = b''
 with open(sys.argv[1], 'rb') as disk:
     while chunk := disk.read(1 << 22):
-        if chunk != bytes(len(chunk)):
-            sys.exit(3)
+        data = tail + chunk
+        at = data.find(label)
+        while at >= 0:
+            if at >= 64 and data[at - 64:at - 62] == b'\x53\xef':
+                sys.exit(3)
+            at = data.find(label, at + 1)
+        # One byte less than from the magic number to the label's end.
+        tail = data[-79:]
 PY
-    [ "$status" != 3 ] || refuse "the data disk holds something unknown"
+    [ "$status" != 3 ] || refuse "the data disk holds a copy of an ostoja file system's header"
     [ "$status" = 0 ] || fail "the data disk cannot be read"
     mkfs.ext4 -q -L ostoja "$disk"
 }
