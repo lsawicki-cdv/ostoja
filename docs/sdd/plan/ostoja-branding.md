@@ -170,7 +170,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
     is a manual recipe, not a check; correct the `justfile:` line numbers of the recipes below it.
   - Done when: the greps give the results above and `just check` passes.
 
-- [ ] **T8: A look at the running app**
+- [x] **T8: A look at the running app**
   - Traces: design §8 Testing approach (Look, Web, Android); G1, G2, G3, G4, G5; threats B2, B3
   - Files: `docs/sdd/evidence/ostoja-branding/look.md`
   - Test first: none; this task runs checks that no automatic test covers.

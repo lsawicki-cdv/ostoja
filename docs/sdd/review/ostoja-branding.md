@@ -46,6 +46,11 @@ Reads: docs/sdd/plan/ostoja-branding.md
   - Done: the same files, as full paths on one line; no file beyond the task's list is added by this entry.
   - Why: the plan-sync hook did not match the plan's forms and refused the commit.
   - Files: `apps/mobile/lib/entry/flutter/about/about_screen.dart`, `apps/mobile/lib/entry/flutter/sign_in/sign_in_screen.dart`, `apps/mobile/lib/entry/flutter/ui/ostoja_logo.dart`, `apps/mobile/test/goldens/goldens/ci/about.png`, `apps/mobile/test/goldens/goldens/ci/sign_in.png`, `apps/mobile/test/goldens/goldens/ci/sign_in_email.png`, `apps/mobile/test/goldens/screens_golden_test.dart`, `apps/mobile/test/widget/about_screen_test.dart`, `apps/mobile/test/widget/ostoja_logo_test.dart`, `apps/mobile/test/widget/sign_in_screen_test.dart`
+- T8
+  - Planned: "`just web-fake` in Chrome"
+  - Done: the recipe built the app, but port 8080 was taken by another program; the fake cloud and the proxy were
+    started with the recipe's own commands, the proxy on port 18080.
+  - Why: the other program is not part of this work.
 
 ## Findings
 
