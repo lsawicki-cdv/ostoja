@@ -72,7 +72,7 @@ relative to `apps/mobile/` unless they start with `docs/` or name a file of the 
   - Done when: `just check` and `just check-web` pass, and the coordinator has checked the committed font files against
     the archives.
 
-- [ ] **T2: The kit's colours, app bar and card outline**
+- [x] **T2: The kit's colours, app bar and card outline**
   - Traces: design §5.2 Colours; §8 Testing approach (Colours, Contrast); §10 Behaviour changes and consequences
     (Colours, Offline and disabled cards); G2, G5; threat B2
   - Files: `lib/entry/flutter/ui/theme.dart`, `lib/entry/flutter/thermostat/schedule_screen.dart`, `test/contrast.dart`

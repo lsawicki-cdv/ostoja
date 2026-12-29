@@ -20,7 +20,7 @@ ThemeData ostojaTheme(Brightness brightness) {
     // Roboto is bundled, so the web never fetches it for a missing glyph.
     fontFamilyFallback: const [_textFamily, 'Roboto'],
     colorScheme: scheme,
-    typography: Typography.material2021(),
+    typography: Typography.material2021(colorScheme: scheme),
     appBarTheme: AppBarThemeData(
       backgroundColor: brightness == Brightness.light ? ostojaGreen : greenDark,
       foregroundColor: Colors.white,

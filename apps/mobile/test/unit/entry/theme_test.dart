@@ -132,6 +132,8 @@ void main() {
           ('onSurface on Highest', s.onSurface, s.surfaceContainerHighest),
           ('primary on surface', s.primary, s.surface),
           ('primary on surfaceContainer', s.primary, s.surfaceContainer),
+          // Dialog buttons.
+          ('primary on High', s.primary, s.surfaceContainerHigh),
           (
             'app bar',
             theme.appBarTheme.foregroundColor!,
@@ -152,8 +154,49 @@ void main() {
         expect(theme.chipTheme.shape, isNotNull);
       });
 
-      test('uses Typography.material2021', () {
-        expect(theme.typography, Typography.material2021());
+      test('uses Typography.material2021 of its scheme', () {
+        expect(
+          theme.typography,
+          Typography.material2021(colorScheme: theme.colorScheme),
+        );
+      });
+
+      testWidgets('text is onSurface', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(body: Text('plain')),
+          ),
+        );
+        final onSurface = theme.colorScheme.onSurface;
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.text('plain'))
+              .text
+              .style!
+              .color,
+          onSurface,
+        );
+        final text = Theme.of(tester.element(find.text('plain'))).textTheme;
+        for (final (name, style) in [
+          ('displayLarge', text.displayLarge),
+          ('displayMedium', text.displayMedium),
+          ('displaySmall', text.displaySmall),
+          ('headlineLarge', text.headlineLarge),
+          ('headlineMedium', text.headlineMedium),
+          ('headlineSmall', text.headlineSmall),
+          ('titleLarge', text.titleLarge),
+          ('titleMedium', text.titleMedium),
+          ('titleSmall', text.titleSmall),
+          ('bodyLarge', text.bodyLarge),
+          ('bodyMedium', text.bodyMedium),
+          ('bodySmall', text.bodySmall),
+          ('labelLarge', text.labelLarge),
+          ('labelMedium', text.labelMedium),
+          ('labelSmall', text.labelSmall),
+        ]) {
+          expect(style!.color, onSurface, reason: name);
+        }
       });
 
       testWidgets('headings are Space Grotesk 500, the rest Inter', (
