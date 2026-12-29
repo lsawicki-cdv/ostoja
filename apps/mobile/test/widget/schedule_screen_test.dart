@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
 import 'package:ostoja_mobile/domain/entities/channel_action.dart';
@@ -29,6 +29,7 @@ import 'package:ostoja_mobile/use_cases/rename_channel.dart';
 import 'package:ostoja_mobile/use_cases/save_schedule.dart';
 import 'package:ostoja_mobile/use_cases/set_thermostat_temperature.dart';
 
+import '../contrast.dart';
 import '../support/channel_actions.dart';
 
 class _Repo implements ChannelRepository, UserIconRepository {
@@ -112,6 +113,7 @@ void main() {
     WidgetTester tester, {
     WeeklySchedule? schedule,
     Size size = const Size(800, 900),
+    Brightness brightness = Brightness.light,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -135,7 +137,7 @@ void main() {
     controller.poll.onCovered();
     await tester.pumpWidget(
       MaterialApp(
-        theme: ostojaTheme(Brightness.light),
+        theme: ostojaTheme(brightness),
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
@@ -209,6 +211,29 @@ void main() {
     expect(find.byKey(const Key('palette-3')), findsNothing);
     expect(saveEnabled(tester), isFalse);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('Save is white, faded while disabled ($brightness)', (
+      tester,
+    ) async {
+      await pump(tester, brightness: brightness);
+      Color colour() => tester
+          .renderObject<RenderParagraph>(find.text('Save'))
+          .text
+          .style!
+          .color!;
+      final bar = ostojaTheme(brightness).appBarTheme.backgroundColor!;
+      expect(colour(), Colors.white.withValues(alpha: 0.6));
+      expect(
+        contrast(Color.alphaBlend(colour(), bar), bar),
+        greaterThanOrEqualTo(3),
+      );
+      await brush(tester, 1);
+      await tester.tapAt(cell(tester, 0, 5));
+      await tester.pumpAndSettle();
+      expect(colour(), Colors.white);
+    });
+  }
 
   testWidgets('a tap paints one quarter and enables Save', (tester) async {
     await pump(tester);

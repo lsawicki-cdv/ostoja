@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostoja_mobile/domain/entities/action_kind.dart';
 import 'package:ostoja_mobile/domain/entities/channel.dart';
@@ -17,6 +14,7 @@ import 'package:ostoja_mobile/entry/flutter/ui/layout.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/temperature_tint.dart';
 import 'package:ostoja_mobile/entry/flutter/ui/theme.dart';
 
+import '../app_fonts.dart';
 import '../support/channel_actions.dart';
 
 Channel _ch(
@@ -953,14 +951,9 @@ void main() {
       handle.dispose();
     });
 
-    group('with the app font', () {
-      // The test font is about twice as wide as Roboto.
-      setUpAll(() async {
-        final font = File('assets/fonts/Roboto-Regular.ttf').readAsBytesSync();
-        await (FontLoader(
-          'Roboto',
-        )..addFont(Future.value(ByteData.sublistView(font)))).load();
-      });
+    group('with the app fonts', () {
+      // The test font is about twice as wide as Inter.
+      setUpAll(loadAppFonts);
 
       testWidgets('fits the narrowest column with battery, switch and arrow', (
         tester,
@@ -999,6 +992,29 @@ void main() {
       });
     });
   });
+
+  for (final b in _modes) {
+    testWidgets('$b: an offline switch last seen on is disabled, not amber', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _ch(
+          ChannelFunction.powerSwitch,
+          const SwitchState(on: true),
+          online: false,
+        ),
+        brightness: b,
+      );
+      final control = tester.widget<Switch>(find.byType(Switch));
+      expect(control.value, isTrue);
+      expect(control.onChanged, isNull);
+      expect(
+        find.byType(Switch),
+        isNot(paints..rrect(color: const Color(0xFFF2A93B))),
+      );
+    });
+  }
 
   group('long press', () {
     testWidgets('calls onLongPress, also when offline', (tester) async {

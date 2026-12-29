@@ -18,6 +18,9 @@ All entry points are in the root `justfile` (ADR-0001). Flutter's version is pin
 - `just goldens`: regenerates the golden images in `apps/mobile/test/goldens/` (alchemist, ADR-0011); commit them with
   the change. `just check` runs them too, with `TZ=Europe/Warsaw`. Goldens use only in-memory fakes with made-up data,
   never the fake cloud or its fixtures (`golden_fixture_guard_test.dart` enforces it).
+- `just icons`: makes every icon of the app and the web and the in-app mark from `apps/mobile/branding/mark.svg`
+  (`branding/icons.sh`); needs `rsvg-convert` (librsvg). Run it only when the mark changes and commit the pictures;
+  neither `just check` nor CI runs it.
 - `just proxy`: runs the local web proxy (`apps/proxy`) on `127.0.0.1:8080`, serving `apps/mobile/build/web`. Extra
   flags: `dart run apps/proxy/bin/proxy.dart --port <p> --web-dir <dir> --dev-upstream <url>`.
 - `just ux`: Patrol suite on a running emulator against a freshly started fake cloud. Needs `just setup-patrol` once.
@@ -140,7 +143,8 @@ library beyond `ChangeNotifier`:
   `localStorage`), under the key `ostoja.settings.theme`. It survives sign-out. `OstojaApp` draws nothing until the
   stored choice is read; later changes cross-fade. The Android launch screen still follows the system.
 - About (`entry/flutter/about/`): name, `appVersion`, licence, credit to Supla, repository address and Flutter's licence
-  page, to which `registerFontLicence` (both `main`s) adds Roboto's (`assets/fonts/Roboto_LICENSE.txt`).
+  page, to which `registerFontLicence` (both `main`s) adds those of Inter, Space Grotesk and Roboto
+  (`assets/fonts/*_LICENSE.txt`). Its heading is the logo.
 - Management unlock (`entry/flutter/management/`, ADR-0024; design `docs/sdd/design/management-token.md`):
   `ManagementLock`, one per signed-in session, holds at most one `WebappSession` in memory, until its lifetime minus
   60 s counted from before the request. `lock()` and `dispose()` (sign-out, lost access) drop it, then revoke it best
@@ -150,20 +154,27 @@ library beyond `ChangeNotifier`:
   unlocked" with "Lock"), above the navigation bar or, in a wide window, at the bottom beside the rail. Rule for later
   features: a management request that the cloud answers with 401 calls `lock()` and shows its error; it does not sign
   the user out, because the PAT may still be valid.
-- UI kit (`entry/flutter/ui/`, ADR-0010): `ostojaTheme(Brightness)` builds the light and dark themes from one seed
-  colour (`OstojaApp` picks the mode from the theme setting). `temperatureTint` / `tintedSurface` colour thermometer,
-  humidity-and-temperature and thermostat cards by the measured temperature; a thermostat card also shows a flame or snowflake icon and a red or blue border while
-  `ThermostatState.activity` (`heating` or `cooling`, from the flags and the mode; heating wins) is set.
-  `ChannelCard` is the list's card, `TemperatureDial` is the thermostat's target dial (`stepTemperature` steps 0.1 °C,
-  `dialSnapStep` is the 0.5 °C drag snap),
-  and the `ChannelScreenState` mixin gives a channel screen its `channel` and the `onTopRoute` call.
+- UI kit (`entry/flutter/ui/`, ADR-0028): `ostojaTheme(Brightness)` builds the light and dark themes (`OstojaApp` picks
+  the mode from the theme setting). Both schemes are seeded from Ostoja Green; the light one then takes the brand kit's
+  colours (constants in `theme.dart`: green, green dark, green soft, ink, stone, paper, amber) for the roles the kit
+  names. The app bar is Ostoja Green (dark theme: Green Dark) with white, and `HomeScreen` gives the strip behind the
+  status bar above the rail the same colour. Cards have a thin outline, and an enabled switch that is on has an amber
+  track and a green thumb. Text is Inter; display, headline and `titleLarge` styles are Space Grotesk 500; the bottom
+  bar's labels have no letter spacing, so that "Schedules" fits at 320 dp. `OstojaLogo` (`ostoja_logo.dart`) is the mark
+  and the wordmark, stacked on the sign-in screen and in one row on About, with the screen-reader label "Ostoja".
+  `temperatureTint` / `tintedSurface` colour thermometer, humidity-and-temperature and thermostat cards by the measured
+  temperature; a thermostat card also shows a flame or snowflake icon and a red or blue border while
+  `ThermostatState.activity` (`heating` or `cooling`, from the flags and the mode; heating wins) is set. `ChannelCard`
+  is the list's card, `TemperatureDial` is the thermostat's target dial (`stepTemperature` steps 0.1 °C, `dialSnapStep`
+  is the 0.5 °C drag snap), and the `ChannelScreenState` mixin gives a channel screen its `channel` and the `onTopRoute`
+  call.
 - History: `HistoryScreen` (`entry/flutter/history/`, `HistoryController`, fl_chart) opens from climate cards and from
   the meter screen's "History" button, and shows a chart for a range. `FileHistoryStore` keeps `<app support
   dir>/history/<channelId>.json`, one file per channel, 30 days. `SignOut` clears it (so does losing access), and
   `PruneHistory` runs after the first channel load to drop files of gone channels and samples older than 30 days.
 - `entry/config/app.dart` (`OstojaApp`) wires everything per account: one HTTP client per account, reused from
   verification to the signed-in screens (the tabs and management screens) and closed on sign-out. `main.dart` registers
-  the font licence, picks the production stores (with `settingsStore`, which `OstojaApp` requires) and the
+  the font licences, picks the production stores (with `settingsStore`, which `OstojaApp` requires) and the
   `restClientFactory`, sets `allowCleartext: kDebugMode`, and resolves the app support directory for
   `historyStoreFactory`. `OstojaApp` also requires `passwordSignInFactory` (a new `PasswordSignIn` per attempt, closed
   by the controller) and takes `defaultSignInServer` (default `suplaCloud`). `AccessTokenStore.installId()` returns a
@@ -199,14 +210,15 @@ earlier PAT and the first tab's next request gets `Unauthorized`). Both go throu
 means no live updates: the web app polls. `allowOtherServer: false` hides "Other server" on the sign-in screen, and
 `allowCleartext` is false. `web/index.html` carries a Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`,
 no inline script), so the page can reach only its own origin; the web build uses no CDN and no fallback fonts (the
-fallback-font fetch is same-origin and 404s, so a glyph Roboto lacks, such as an arrow, shows as an empty box: keep
-UI text to Roboto's glyphs). The layout is wide from `wideWindow` = 840 dp (`ui/layout.dart`): `HomeScreen` shows a
-navigation rail instead of the bottom bar, the card lists use 3 to 6 columns, and the Schedules list, channel screens,
-Manage screens, Settings and About are capped at 720 dp; Android tablets and landscape phones that wide get it too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every platform
-(Roboto has no arrow glyph). `Roboto`
-is bundled in three weights (regular, medium, bold; `fonts:` in `apps/mobile/pubspec.yaml`, files in
-`apps/mobile/assets/fonts/`, Apache-2.0, README credits Google) and used on Android too, so goldens and the web render
-the same typeface. Browser tests are in `test/web` (Chrome only); the other new adapters are tested on the VM.
+fallback-font fetch is same-origin and 404s, so a glyph none of the bundled fonts has, such as an emoji, shows as an
+empty box: keep UI text to their glyphs). The layout is wide from `wideWindow` = 840 dp (`ui/layout.dart`): `HomeScreen`
+shows a navigation rail instead of the bottom bar, the card lists use 3 to 6 columns, and the Schedules list, channel
+screens, Manage screens, Settings and About are capped at 720 dp; Android tablets and landscape phones that wide get it
+too. Below 840 dp the layout is unchanged. The sign-in help text reads "Security > Personal access tokens" on every
+platform. The bundled fonts are Inter (regular, medium), Space Grotesk (medium, bold), both OFL 1.1, and Roboto Regular
+(Apache-2.0) as the last fallback (`fonts:` in `apps/mobile/pubspec.yaml`; files, versions and hashes in
+`apps/mobile/assets/fonts/`; README credits them). Android uses them too, so goldens and the web render the same
+typefaces. Browser tests are in `test/web` (Chrome only); the other new adapters are tested on the VM.
 
 Live updates (SRPC, ADR-0020 and ADR-0021): `SuplaSrpcClient` (`entry/adapters/srpc/`, with `srpc_frame.dart`,
 `srpc_values.dart` and `srpc_proto.dart`, a port of `supla-core`'s `proto.h`) implements `LiveRegistration` and

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../config/app_version.dart';
 import '../ui/layout.dart';
+import '../ui/ostoja_logo.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -14,7 +15,7 @@ class AboutScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(sidePadding),
           children: [
-            Text('Ostoja', style: Theme.of(context).textTheme.headlineSmall),
+            const OstojaLogo.row(),
             const Text('Version $appVersion'),
             const SizedBox(height: sidePadding),
             const Text('Licence: GPL-3.0-or-later'),

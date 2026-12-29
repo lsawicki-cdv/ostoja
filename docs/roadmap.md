@@ -1,6 +1,6 @@
 # Ostoja roadmap
 
-Status: draft (proposed with the mobile-app-foundation design, 2026-11-11; progress updated 2026-12-24)
+Status: draft (proposed with the mobile-app-foundation design, 2026-11-11; progress updated 2026-12-29)
 
 Each milestone becomes its own feature with its own design, threat model and plan. The order follows the
 engineer's choice: app parity first, then the cloud, then Mill, then devices. Evidence for the feature list:
@@ -61,7 +61,7 @@ Small changes to existing features, not milestones of their own:
 - #36 Move tiles, and show a list instead of tiles. Not started.
 - #37 Demo account, without a Supla account. Not started.
 - #38 Zoom and move the temperature charts. Not started.
-- #40 New Ostoja icon. Not started.
+- #40 New Ostoja icon. Implemented, not yet merged.
 - #42 Scheduled CI run that checks whether Supla introduced a breaking change in its API. Not started.
 
 ## Open questions

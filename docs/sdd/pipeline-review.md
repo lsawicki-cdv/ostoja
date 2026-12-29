@@ -1,6 +1,6 @@
 # Pipeline review — Ostoja
 
-Reviewed-at: d24216b4ca027072ef79de4b77d15e2451592fc4
+Reviewed-at: 95dcf48689769dbd869f6fc9bf6a0b7f64c48ff1
 Pipeline files: justfile, .github/workflows/ci.yml, .github/workflows/ux.yml, .github/workflows/server.yml,
 .pre-commit-config.yaml,
 .git/hooks/pre-commit (installed), apps/mobile/dart_test.yaml, apps/mobile/test/unit/architecture_test.dart,
@@ -36,6 +36,7 @@ Tier: L1
 | Goldens (regenerate) | `just goldens`; commit the images with the change (ADR-0011) | justfile:22-23 |
 | Web proxy (manual run) | `just proxy` serves `apps/mobile/build/web` on `127.0.0.1:8080` (ADR-0022); not a check | justfile:18-19 |
 | Web app on the fake cloud (manual run) | `just web-fake` builds the web app and runs it through the proxy against the fake cloud; not a check | justfile:96-121 |
+| Pictures (manual run) | `just icons` makes the app's and the web's pictures from `apps/mobile/branding/mark.svg` (needs `rsvg-convert`); not a check | justfile:145-146 |
 | Tests (emulator UX, Patrol) | `just ux` (needs a running emulator; `just setup-patrol` once; passes the fake cloud's token, e-mail and password as `--dart-define`s) | justfile:68-92 |
 | Tests (live cloud, manual) | `just live`, run as `(source ~/.config/ostoja.env; just live)` (needs `OSTOJA_LIVE_TOKEN`; runs the app's live tests, then the proxy's; skipped by default via the `live` tag) | justfile:48-53; apps/mobile/dart_test.yaml:1-3; apps/proxy/dart_test.yaml:1-3 |
 | Lint | `just check` (`dart format --set-exit-if-changed` on the Dart files tracked in git, `flutter analyze`, `just lint-ci`) | justfile:2-4, 41-45 |

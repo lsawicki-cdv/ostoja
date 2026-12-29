@@ -18,10 +18,17 @@ void main() {
   testWidgets('shows the name, version, licence and credit', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-    expect(find.text('Ostoja'), findsOneWidget);
+    expect(find.text('ostoja'), findsOneWidget);
     expect(find.text('Version $appVersion'), findsOneWidget);
     expect(find.text('Licence: GPL-3.0-or-later'), findsOneWidget);
     expect(find.textContaining('AC SOFTWARE SP. Z O.O.'), findsOneWidget);
+  });
+
+  testWidgets('shows the logo with a 40 dp mark and one label', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
+
+    expect(find.bySemanticsLabel('Ostoja'), findsOneWidget);
+    expect(tester.getSize(find.byType(Image)).width, 40);
   });
 
   testWidgets('the repository address is selectable and opens nothing', (
@@ -57,17 +64,26 @@ void main() {
     expect(page.applicationVersion, appVersion);
   });
 
-  test('registers the Apache licence of Roboto', () async {
+  test('registers one licence for each bundled font', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     LicenseRegistry.reset();
     addTearDown(LicenseRegistry.reset);
 
     registerFontLicence();
-    final entry = (await LicenseRegistry.licenses.toList()).single;
+    final entries = await LicenseRegistry.licenses.toList();
+    final texts = {
+      for (final entry in entries)
+        entry.packages.single: entry.paragraphs.map((p) => p.text).join('\n'),
+    };
 
-    expect(entry.packages, ['Roboto']);
-    final text = entry.paragraphs.map((p) => p.text).join('\n');
-    expect(text, contains('Apache License'));
-    expect(text, contains('Version 2.0, January 2004'));
+    expect(entries, hasLength(3));
+    expect(texts.keys, {'Roboto', 'Inter', 'Space Grotesk'});
+    expect(texts['Roboto'], contains('Apache License'));
+    expect(texts['Roboto'], contains('Version 2.0, January 2004'));
+    for (final font in ['Inter', 'Space Grotesk']) {
+      expect(texts[font], contains('SIL OPEN FONT LICENSE'), reason: font);
+      expect(texts[font], contains('The $font Project Authors'), reason: font);
+      expect(texts[font], isNot(contains('\r')), reason: font);
+    }
   });
 }

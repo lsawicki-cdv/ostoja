@@ -210,6 +210,10 @@ token form takes any token, whose cloud then has to pass 5.2; a token for a clou
   the character shows as an empty box, and no request leaves the origin or breaks the CSP. `index.html` only loads
   `flutter_bootstrap.js` with `<script src>`.
 
+> Superseded by ostoja-branding design §11 · 2026-12-29: of Roboto only the regular weight is bundled, as the last
+> fallback; Inter and Space Grotesk are bundled too. The engine looks for a fallback font for a character outside all
+> three (ostoja-branding design §5.3).
+
 ### 5.8 Wide layout
 
 "Wide" means the window is at least 840 dp wide (`MediaQuery.sizeOf(context).width`), whatever part of it a screen
@@ -324,6 +328,9 @@ None.
   static weights (regular, medium, bold, the only ones the app uses) is used on all platforms now. The typeface is
   the same, so this is not the "custom fonts" ux-refresh §2 rules out; the APK grows by the three font files, and
   golden images are regenerated if they change.
+
+  > Superseded by ostoja-branding design §11 · 2026-12-29: Inter and Space Grotesk are used on all platforms, with
+  > Roboto Regular as the fallback (ostoja-branding design §5.3).
 - **CI.** `just ci` also runs `just check-web`, adding about a minute and needing Chrome on the runner
   (`CHROME_EXECUTABLE` if it is not found). `just check` is unchanged.
 - **App package dependencies.** `apps/mobile` depends on `ostoja_proxy` (path) for `CloudHostRule` and on

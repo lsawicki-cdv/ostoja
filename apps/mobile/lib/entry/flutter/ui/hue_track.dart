@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Full-saturation, full-value colour of a hue in degrees (0-359). The only
-/// colours outside the theme besides the temperature scale (ADR-0010).
+/// Full-saturation, full-value colour of a hue in degrees (0-359), not taken
+/// from the theme (ADR-0028).
 Color hueColor(int hue) => HSVColor.fromAHSV(1, hue.toDouble(), 1, 1).toColor();
 
 const _hueMax = 359;

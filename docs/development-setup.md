@@ -122,6 +122,7 @@ sed -i 's/^hw.gpu.enabled=.*/hw.gpu.enabled=yes/; s/^hw.gpu.mode=.*/hw.gpu.mode=
 | Trivy | release binary from <https://github.com/aquasecurity/trivy/releases> (`Linux-64bit`), checked against the release `checksums.txt`, into `~/.local/bin` | CI dependency scan |
 | pre-commit | `pipx install pre-commit` | gitleaks hook (`just setup-hooks`) |
 | patrol_cli | `just setup-patrol` (pinned version) | `just ux` |
+| librsvg (`rsvg-convert`) | `sudo apt install -y librsvg2-bin` | only `just icons`, when the mark changes |
 
 Ubuntu's `apt` packages of gitleaks and `just` are older; the release binaries avoid that. Example for gitleaks,
 pinned to the verified version (the same pattern works for `just` and Trivy with their file names):

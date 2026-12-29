@@ -185,6 +185,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     final error = _error;
+    // A text button's own colours would be green, or dark grey, on the bar.
+    final onBar = Theme.of(context).appBarTheme.foregroundColor;
     return PopScope(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, _) {
@@ -196,6 +198,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           actions: [
             TextButton(
               key: const Key('schedule-save'),
+              style: TextButton.styleFrom(
+                foregroundColor: onBar,
+                disabledForegroundColor: onBar?.withValues(alpha: 0.6),
+              ),
               onPressed: _dirty && !_saving ? _save : null,
               child: const Text('Save'),
             ),

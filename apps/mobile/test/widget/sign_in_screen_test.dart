@@ -12,6 +12,7 @@ import 'package:ostoja_mobile/domain/repositories/password_sign_in.dart';
 import 'package:ostoja_mobile/entry/flutter/error_banner.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_controller.dart';
 import 'package:ostoja_mobile/entry/flutter/sign_in/sign_in_screen.dart';
+import 'package:ostoja_mobile/entry/flutter/ui/ostoja_logo.dart';
 import 'package:ostoja_mobile/use_cases/decode_cloud_account.dart';
 import 'package:ostoja_mobile/use_cases/save_access_token.dart';
 
@@ -153,11 +154,17 @@ void main() {
       find.descendant(of: card, matching: find.text('Continue')),
       findsOneWidget,
     );
-    expect(find.text('Ostoja'), findsOneWidget);
     expect(
-      tester.getBottomLeft(find.text('Ostoja')).dy,
+      tester.getBottomLeft(find.byType(OstojaLogo)).dy,
       lessThan(tester.getTopLeft(card).dy),
     );
+  });
+
+  testWidgets('shows the logo with a 72 dp mark and one label', (tester) async {
+    await pumpEmail(tester);
+
+    expect(find.bySemanticsLabel('Ostoja'), findsOneWidget);
+    expect(tester.getSize(find.byType(Image)).width, 72);
   });
 
   testWidgets('the error banner uses the error container colours', (
