@@ -240,6 +240,25 @@ T11. gitleaks runs on every commit.
   - Done when: the greps give the results above, every command in the README names files and inputs that exist, and
     `just check` passes.
 
+- [ ] **T16: What a blank disk is (before T12 goes on)**
+  - Traces: design revision 4 §5.3 A new server (step 1); §8 Testing approach (`setup.sh`); §10 Behaviour changes and
+    consequences; §11 Effect on existing specs (`server/aws/README.md`); G3, G5; threat W6; found in T12's first start
+  - Files: `server/aws/host/setup.sh`, `server/aws/host/test_setup.sh`, `server/aws/README.md`
+  - Test first (`test_setup.sh`, image files):
+    - a disk of random bytes, its first 4 KiB zero, gets a file system; so does the present `end` image, which ended
+      with 65 until now;
+    - refused with 65 and unchanged: foreign, swap, own with a destroyed start, and a disk whose only known content is
+      one header copy far from the start; the same with the header across the border of two read chunks;
+    - a read that fails, also part way through, ends with another code than 65, and makes no file system.
+  - Steps:
+    1. Write the tests, see them fail, then change `prepare_disk`: after `blkid` finds nothing, search the whole disk
+       for an ext4 header with the label `ostoja` (the magic number and the full 16-byte label field at their places in
+       it). The read chunks overlap. The whole disk is read to its end before it counts as blank.
+    2. `server/aws/README.md`, "Setup does not finish" and "An empty disk left by a cut first start": the new messages,
+       when they appear, and that a header copy may be real data, so the conditions before the wipe stay strict. The
+       wipe must still work on such a disk.
+  - Done when: `just server-aws-check` and `just server-check` pass here and in CI.
+
 - [ ] **T12: First start on AWS, closed**
   - Traces: design §5.7 Order of the first start (steps 1 to 3); §8 Testing approach (alarm, mail, refused destroy); §12
     Assumptions; G1, G2, G6, G7
