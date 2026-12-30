@@ -295,6 +295,24 @@ T11. gitleaks runs on every commit.
     4. The old data disk and the hand-made snapshot are deleted after the engineer's yes.
   - Done when: every row of design §8 that needs no open port, except the nightly snapshot, has its result.
 
+- [ ] **T17: The budget counts the region (before T14)**
+  - Traces: design revision 5 §5.2 Resources (Warnings); §5.5 Update, restore, replace (Remove a setup); §5.7 Order of
+    the first start (step 5); §10 Behaviour changes and consequences; §11 Effect on existing specs
+    (`server/aws/README.md`); G1, G6; threat W19
+  - Files: `server/aws/warnings.tf`, `server/aws/variables.tf`, `server/aws/terraform.tfvars.example`, `server/aws/README.md`, `server/aws/tests/warnings.tftest.hcl`, `server/aws/tests/data.tftest.hcl`, `server/aws/tests/mail.tftest.hcl`, `server/aws/tests/network.tftest.hcl`, `server/aws/tests/role.tftest.hcl`, `server/aws/tests/server.tftest.hcl`
+  - Test first (`warnings.tftest.hcl`): the budget's only filter is `Region` with the input `region`, also when the input
+    is another region; the rest of the budget stays as tested today. The run and the check for the cost label go.
+  - Steps:
+    1. Write the test, see it fail, then change the filter and remove `cost_label` and its resource everywhere,
+       the example input file and the test inputs included.
+    2. `server/aws/README.md`: the step after the nightly snapshot no longer sets a label; the budget's row under Alarms
+       says that it counts everything in the region, before tax and credits; Removal takes only the data disk out of the
+       state.
+    3. The coordinator removes the line from the private input file, shows the engineer the plan (one change in place:
+       the budget) and applies it after a yes.
+  - Done when: `just server-aws-check` passes here and in CI, no `cost_label` is left under `server/`, and the new budget
+    is in place on AWS.
+
 - [ ] **T14: Nightly snapshot, cost label and opening**
   - Traces: design §5.7 Order of the first start (steps 5 to 7); §8 Testing approach (nightly snapshot, open ports,
     lock); G2, G4, G6; threats W1, W18
