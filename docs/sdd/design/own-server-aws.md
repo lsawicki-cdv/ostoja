@@ -157,9 +157,11 @@ All under `server/aws/`:
   Its SMTP settings, URL-encoded, go to an encrypted Parameter Store entry, which the server reads. Terraform does not
   wait for SES to confirm the domain, because the DNS entries are added only after the `apply` has printed them.
 - **Warnings:** an SNS topic with the owner's address, the alarms of §5.6, and a $30 budget that also warns on the
-  forecast. The budget counts everything in the account that belongs to the setup's region, before credits. It needs no
-  cost label: in an account that belongs to an organisation, only the main account can switch one on. The label `Project = ostoja` stays on every
-  resource, also on the server, its system disk and the snapshots: the role's rights and the README's commands use it.
+  forecast. The budget counts everything in the account that belongs to the setup's region (the input `region`), before
+  credits. The region keeps the account's other projects elsewhere out of it. A cost label would do that better, but in
+  an account that belongs to an organisation only the main account can switch one on. The label `Project = ostoja` stays
+  on every resource, also on the server, its system disk and the snapshots: the role's rights and the README's commands
+  use it.
 - **Server role:** Session Manager, the one Parameter Store entry, writing the metrics of one namespace, listing
   snapshots and disks, attaching this one data disk and taking this one public address, both only for servers labelled
   `Project = ostoja`. It may not detach or delete a disk. AWS's ready-made Session Manager policy is not used, because
@@ -225,8 +227,9 @@ the server is created as `server/stack/README.md` says.
   a lifetime of five minutes, and opens it. The old setup is removed after that.
 - **Remove a setup:** in this order: 1) The `A` entry is deleted or points elsewhere, and the engineer waits ten
   minutes, longer than its lifetime. AWS gives a released address to someone else, who could otherwise answer under the
-  server's domain and get a certificate for it. 2) The data disk is taken out of Terraform's state. 3) Terraform destroys everything
-  else. 4) The engineer deletes the disk, the snapshots, the state bucket and SES's DNS entries by hand, on purpose.
+  server's domain and get a certificate for it. 2) The data disk is taken out of Terraform's state. 3) Terraform
+  destroys everything else. 4) The engineer deletes the disk, the snapshots, the state bucket and SES's DNS entries by
+  hand, on purpose.
 
 A replacement downloads Ubuntu's packages and the images (about 2 GB) again, on a server without CPU credits. Up to 30
 minutes is acceptable; the rehearsal measures it, and if it takes longer, the design is looked at again. It needs the
@@ -383,9 +386,10 @@ None. The AWS account is the engineer's own.
 - A first start that is cut off while the file system is made is now repaired by the next run when no header was written
   yet. When a copy was written already, setup still stops, and the empty disk is wiped by hand (README).
 - A failed read of the data disk does not stop setup for good. It is repeated each minute, and the alarm fires.
-- The cost warning counts the whole region from the first `apply` on, whoever caused the cost. Until revision 5 it
-  counted only what carries the label, and nothing before the label was switched on. The input `cost_label` is gone, and
-  a removal of the setup no longer has to keep the cost label.
+- The cost warning counts the whole region from the first `apply` on. Another project in that region can therefore set
+  it off, and cost that belongs to no region, such as tax, is not counted. Until revision 5 it counted only what carries
+  the label, and nothing before the label was switched on. The input `cost_label` is gone, and a removal
+  of the setup no longer has to keep the cost label.
 
 The app, the fake cloud and the web proxy behave as before, and so does the rest of `server/stack/`.
 
@@ -403,10 +407,13 @@ The app, the fake cloud and the web proxy behave as before, and so does the rest
 | docs/sdd/research/2026-12-24-self-hosted-supla/work-breakdown.md | Dependency order | "Every AWS resource, DNS record and account needs the engineer's yes before it is created." | contradiction | The engineer says yes to each `apply` and adds the DNS entries. Replacement servers with their system disks and the nightly snapshots follow without a further yes |
 | docs/adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md | Decision | "It stops only at a disk it cannot read, or at data without a named commit." | stale | It stops at a disk with other content or with a copy of its own header, or at volumes without `release`; a failed read is repeated (ADR, not annotated) |
 | docs/adr/0027-one-server-in-an-auto-scaling-group-repeatable-in-any-account.md | Decision | "Terraform makes every AWS resource, also the store of its own state and the cost label." | stale | Terraform switches no cost label on; the budget counts the setup's region (ADR, not annotated) |
+| docs/sdd/plan/own-server-aws.md | Tasks, T2, Steps | "`cost_label` (false)" | contradiction | There is no input `cost_label` |
+| docs/sdd/plan/own-server-aws.md | Tasks, T9, Test first and Steps | "the budget is $30, filtered by the label"; "the cost label exists only with `cost_label = true`" | contradiction | The budget is filtered by the setup's region; there is no cost label |
+| docs/sdd/plan/own-server-aws.md | Tasks, T14, title and Steps | "Nightly snapshot, cost label and opening"; "`cost_label = true`." | contradiction | T14 has no such step. The new budget is applied before the opening |
 
 `docs/roadmap.md`, `CLAUDE.md`, `server/aws/README.md` (with revision 4: Setup does not finish, and its part on an empty
-disk; with revision 5: First start, Alarms and Removal), `server/stack/README.md` (its opening note and Upgrades), `docs/development-setup.md`
-and `docs/sdd/pipeline-review.md` are living documents; this feature updates them.
+disk; with revision 5: First start, Alarms and Removal), `server/stack/README.md` (its opening note and Upgrades),
+`docs/development-setup.md` and `docs/sdd/pipeline-review.md` are living documents; this feature updates them.
 
 ## 12. Assumptions
 
@@ -420,9 +427,9 @@ and `docs/sdd/pipeline-review.md` are living documents; this feature updates the
   show the end of the free hours, so the roadmap carries a reminder for December 2027.
 - The Ubuntu image named in the launch template still exists when the group needs it. Each `apply` takes the newest one;
   if an old one is withdrawn, the new server cannot start, the alarm fires, and an `apply` repairs it.
-- Only this setup costs money in its region: on 2026-12-30 its server and disks were the only ones in the account, in
-  any region. Another project there would count too and could set off the warning. The later account is checked for the
-  same.
+- Almost only this setup costs money in its region. On 2026-12-30 its server and disks were the only ones in the
+  account, in any region; other services of the account's other projects (§3) were not checked. The later account is
+  checked for the same.
 - AWS counts the setup's servers, disks, snapshots, address and mail under its region. Tax belongs to no region, so the
   warning is about $30 before tax. That the budget shows a cost is looked at some days later (§8).
 - How Terraform and AWS treat a replaced server, a disk that is still attached, labels and the role's narrow rights is
