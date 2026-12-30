@@ -90,7 +90,8 @@ resource "aws_autoscaling_notification" "server" {
   depends_on = [aws_sns_topic_policy.warnings]
 }
 
-# Counts only once the Project cost label is on. It writes to the address itself, not through the topic.
+# Counts everything in the region: an account in an organisation cannot switch a cost label on. It writes to the address
+# itself, not through the topic.
 resource "aws_budgets_budget" "month" {
   name         = "ostoja"
   budget_type  = "COST"
@@ -104,8 +105,8 @@ resource "aws_budgets_budget" "month" {
   }
 
   cost_filter {
-    name   = "TagKeyValue"
-    values = ["user:Project$ostoja"]
+    name   = "Region"
+    values = [var.region]
   }
 
   dynamic "notification" {
@@ -118,12 +119,4 @@ resource "aws_budgets_budget" "month" {
       subscriber_email_addresses = [var.owner_email]
     }
   }
-}
-
-# AWS knows the label only a day after the first resource carries it.
-resource "aws_ce_cost_allocation_tag" "project" {
-  count = var.cost_label ? 1 : 0
-
-  tag_key = "Project"
-  status  = "Active"
 }

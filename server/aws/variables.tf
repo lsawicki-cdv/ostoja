@@ -46,12 +46,6 @@ variable "spot" {
   default     = false
 }
 
-variable "cost_label" {
-  description = "Switch the Project cost label on."
-  type        = bool
-  default     = false
-}
-
 variable "data_snapshot_id" {
   description = "Snapshot for a new data disk; counts only when the disk is created."
   type        = string

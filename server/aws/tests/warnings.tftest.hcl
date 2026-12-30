@@ -19,7 +19,6 @@ variables {
   public            = false
   running           = true
   spot              = false
-  cost_label        = false
   data_snapshot_id  = null
   region            = "eu-west-1"
   availability_zone = "eu-west-1b"
@@ -31,11 +30,6 @@ run "closed" {
   assert {
     condition     = sort(keys(aws_cloudwatch_metric_alarm.watch)) == tolist(["disk", "problems", "snapshot"])
     error_message = "A closed server has no certificate alarm."
-  }
-
-  assert {
-    condition     = length(aws_ce_cost_allocation_tag.project) == 0
-    error_message = "The cost label must not exist before cost_label is true."
   }
 }
 
@@ -118,9 +112,9 @@ run "money" {
 
   assert {
     condition = jsonencode([for f in aws_budgets_budget.month.cost_filter : [f.name, f.values]]) == jsonencode([
-      ["TagKeyValue", ["user:Project$ostoja"]],
+      ["Region", ["eu-west-1"]],
     ])
-    error_message = "The budget must count what is labelled Project = ostoja."
+    error_message = "The budget must count what belongs to the setup's region, and filter by nothing else."
   }
 
   assert {
@@ -149,17 +143,18 @@ run "money" {
   }
 }
 
-run "cost_label" {
+run "money_in_another_region" {
   command = plan
 
   variables {
-    cost_label = true
+    region            = "eu-south-1"
+    availability_zone = "eu-south-1a"
   }
 
   assert {
-    condition = (length(aws_ce_cost_allocation_tag.project) == 1
-      && aws_ce_cost_allocation_tag.project[0].tag_key == "Project"
-    && aws_ce_cost_allocation_tag.project[0].status == "Active")
-    error_message = "The Project cost label must be switched on."
+    condition = jsonencode([for f in aws_budgets_budget.month.cost_filter : [f.name, f.values]]) == jsonencode([
+      ["Region", ["eu-south-1"]],
+    ])
+    error_message = "The budget's region must be the input region."
   }
 }

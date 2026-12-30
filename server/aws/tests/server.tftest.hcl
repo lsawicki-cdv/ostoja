@@ -35,7 +35,6 @@ variables {
   public            = false
   running           = true
   spot              = false
-  cost_label        = false
   data_snapshot_id  = null
   region            = "eu-north-1"
   availability_zone = "eu-north-1b"

@@ -173,9 +173,6 @@ aws ec2 describe-snapshots --owner-ids self --filters Name=volume-id,Values="$VO
 aws dlm get-lifecycle-policies --query 'Policies[].[PolicyId,State]' --output text
 ```
 
-Then set `cost_label = true` and `terraform apply` (1 to add). Until then the budget counts nothing. If AWS does not
-know the label yet, apply again a day later. An account inside an organisation cannot switch it on.
-
 ### 6. Open
 
 Set `public = true` and `terraform apply`: three incoming rules and the certificate alarm are added. Then in a session,
@@ -367,7 +364,7 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name ostoja-ser
 | `ostoja-certificate` | The website's certificate has less than 14 days, or cannot be read (only when `public = true`) | `sudo docker compose logs caddy`; check the `A` entry; `sudo docker compose restart caddy` |
 | `ostoja-snapshot` | The newest finished snapshot of the data disk is over 30 hours old | The policy's state and the list ([step 5](#5-the-next-day)); take a snapshot by hand ([Update](#update)) |
 | Auto Scaling launch or termination | The group started or removed a server | Expected after your own action or a failure. Again and again: set `running = false`, apply, and find the cause |
-| Budget `ostoja` | The month's cost, or its forecast, is over $30 (AWS credits not counted) | Look at the group's activities and the bill; `running = false` stops the server |
+| Budget `ostoja` | The month's cost, or its forecast, is over $30. It counts everything in the setup's region, other projects there too, before tax and credits | Look at the group's activities and the bill; `running = false` stops the server |
 
 For a stopped or unhealthy service: `sudo docker compose start <service>`, or `restart <service>`. A device server that
 gave up during a slow first start: `sudo docker compose restart supla-server`.
@@ -566,16 +563,13 @@ In this order:
 
 1. **Delete the `A` entry or point it elsewhere, then wait ten minutes.** AWS gives a released address to someone else,
    who could otherwise answer under your domain and get a certificate for it.
-2. Take what must survive `destroy` out of the state. The cost label stays on, because removing it would switch it off
-   for the whole account:
+2. Take the data disk, which must survive `destroy`, out of the state:
 
    ```bash
-   terraform state list        # the label is listed only if cost_label was true
-   terraform state rm aws_ebs_volume.data 'aws_ce_cost_allocation_tag.project[0]'
+   terraform state rm aws_ebs_volume.data
    rm -f terraform.tfstate.*.backup    # the copy of the state, with the mail password
    ```
 
-   Without the label in the list, give only `aws_ebs_volume.data`.
 3. Destroy the rest. The data disk must not be in the plan:
 
    ```bash

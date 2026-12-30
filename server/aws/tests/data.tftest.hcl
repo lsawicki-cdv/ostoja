@@ -18,7 +18,6 @@ variables {
   public            = false
   running           = true
   spot              = false
-  cost_label        = false
   data_snapshot_id  = "snap-mock-one"
   region            = "eu-north-1"
   availability_zone = "eu-north-1b"
