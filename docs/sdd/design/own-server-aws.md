@@ -158,7 +158,7 @@ All under `server/aws/`:
   wait for SES to confirm the domain, because the DNS entries are added only after the `apply` has printed them.
 - **Warnings:** an SNS topic with the owner's address, the alarms of §5.6, and a $30 budget that also warns on the
   forecast. The budget counts everything in the account that belongs to the setup's region, before credits. It needs no
-  cost label, which only an organisation's main account can switch on. The label `Project = ostoja` stays on every
+  cost label: in an account that belongs to an organisation, only the main account can switch one on. The label `Project = ostoja` stays on every
   resource, also on the server, its system disk and the snapshots: the role's rights and the README's commands use it.
 - **Server role:** Session Manager, the one Parameter Store entry, writing the metrics of one namespace, listing
   snapshots and disks, attaching this one data disk and taking this one public address, both only for servers labelled
@@ -225,8 +225,7 @@ the server is created as `server/stack/README.md` says.
   a lifetime of five minutes, and opens it. The old setup is removed after that.
 - **Remove a setup:** in this order: 1) The `A` entry is deleted or points elsewhere, and the engineer waits ten
   minutes, longer than its lifetime. AWS gives a released address to someone else, who could otherwise answer under the
-  server's domain and get a certificate for it. 2) The data disk and the cost label are taken out of Terraform's state.
-  The label is left on, because Terraform would switch it off for the whole account. 3) Terraform destroys everything
+  server's domain and get a certificate for it. 2) The data disk is taken out of Terraform's state. 3) Terraform destroys everything
   else. 4) The engineer deletes the disk, the snapshots, the state bucket and SES's DNS entries by hand, on purpose.
 
 A replacement downloads Ubuntu's packages and the images (about 2 GB) again, on a server without CPU credits. Up to 30
