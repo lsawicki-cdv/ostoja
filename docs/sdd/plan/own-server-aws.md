@@ -92,6 +92,8 @@ T11. gitleaks runs on every commit.
     3. A second job in `server.yml` runs it, with `hashicorp/setup-terraform` pinned by SHA and no AWS access.
   - Done when: `just server-aws-check` and `just lint-ci` pass here and in CI.
 
+> Superseded by own-server-aws design §11 · 2026-12-30: there is no input `cost_label`.
+
 - [x] **T3: The bucket for the state**
   - Traces: design §5.1 Files (`state/`); §5.7 Order of the first start (step 1); §7 Security-relevant surface
     (Secrets); G1
@@ -208,6 +210,9 @@ T11. gitleaks runs on every commit.
     the owner's subscription, alarms, group notification, budget and cost label.
   - Done when: the check passes.
 
+> Superseded by own-server-aws design §11 · 2026-12-30: the budget is filtered by the setup's region; there is no cost
+> label.
+
 - [x] **T10: `update.sh`**
   - Traces: design §5.1 Files; §5.5 Update, restore, replace (Update); §8 Testing approach; G5; threat W9
   - Files: `server/aws/host/update.sh`, `server/aws/host/test_update.sh`, `justfile`
@@ -306,6 +311,9 @@ T11. gitleaks runs on every commit.
        the local test stack; it needs no mail. The engineer creates the real account and closes both registration
        windows. No device is connected; virtual devices are the next package.
   - Done when: each check has its result in the evidence file, and all alarms are quiet.
+
+> Superseded by own-server-aws design §11 · 2026-12-30: this task has no step for a cost label. The new budget (T17) is
+> applied before the opening.
 
 - [ ] **T15: Close**
   - Traces: design §11 Effect on existing specs (living documents); §12 Assumptions (free hours, cost label)
