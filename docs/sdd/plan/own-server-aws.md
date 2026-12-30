@@ -276,7 +276,7 @@ T11. gitleaks runs on every commit.
        address gets a password reset mail.
   - Done when: each check has its result in the evidence file. A failure is fixed in the code by a new task first.
 
-- [ ] **T13: Rehearsals on AWS**
+- [x] **T13: Rehearsals on AWS**
   - Traces: design §5.5 Update, restore, replace; §5.7 Order of the first start (step 4); §8 Testing approach; G3, G5;
     threats W5, W6, W7, W14
   - Files: `docs/sdd/evidence/own-server-aws/rehearsals.md`

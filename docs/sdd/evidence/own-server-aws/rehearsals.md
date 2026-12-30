@@ -47,7 +47,9 @@ that saw it, so the real time is somewhat shorter.
 - After the restore the alarm cleared only at 17:36:24, because the next replacement came before a reading with all
   services running. Replacing a server twice in a row keeps the alarm on.
 
-## Still open
+## Clean-up
 
-- Deleting the old data disk and the hand-made snapshot, once the disk in use has its own nightly snapshot (README,
-  Restore, step 6).
+- 2026-12-30, 19:39, with the engineer's yes: the old data disk and the hand-made snapshot were deleted with the README's
+  commands (Restore, step 6). A further `terraform plan` shows no changes.
+- Before that, the disk in use had its own nightly snapshot (01:20:39, complete), and the restored server had run for 26
+  hours with its account, three healthy services and no reading with a problem.
