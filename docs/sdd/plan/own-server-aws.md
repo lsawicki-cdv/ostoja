@@ -295,7 +295,7 @@ T11. gitleaks runs on every commit.
     4. The old data disk and the hand-made snapshot are deleted after the engineer's yes.
   - Done when: every row of design §8 that needs no open port, except the nightly snapshot, has its result.
 
-- [ ] **T17: The budget counts the region (before T14)**
+- [x] **T17: The budget counts the region (before T14)**
   - Traces: design revision 5 §5.2 Resources (Warnings); §5.5 Update, restore, replace (Remove a setup); §5.7 Order of
     the first start (step 5); §10 Behaviour changes and consequences; §11 Effect on existing specs
     (`server/aws/README.md`); G1, G6; threat W19

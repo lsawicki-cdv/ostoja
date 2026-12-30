@@ -160,6 +160,7 @@ Reads: docs/sdd/plan/own-server-aws.md
 - T16 code review 1 · Minor 1 — the comment on exit code 65 does not name a disk with only a copy of the own header (server/aws/host/setup.sh:3) — left: a comment only; corrected with the next change of the file
 - T16 code review 1 · Minor 2 — `label` in the inline script would be `LABEL` after PEP 8 (server/aws/host/setup.sh:72) — left: style only
 - T12, carried points — the group's messages reach the topic's subscriber (T9 review 1, Minor 5): confirmed by the topic's delivery counts; the time until a lost server raises the alarm (T9 review 1, Minor 1) — not measured in T12, carried to T13
+- T17 code review 1 · Minor 1 — the comment says an account in an organisation cannot switch a cost label on, but the organisation's main account can (server/aws/warnings.tf:93) — noted, not fixed: wording only, the design says it exactly
 
 ## Summary
 
